@@ -70,7 +70,10 @@ def find_d8(sdk: Path) -> Path:
 
 def compile_options(sdk: Path) -> Path:
     platforms = sdk / "platforms"
-    versions = sorted((p for p in platforms.iterdir() if p.is_dir()), key=lambda p: p.name)
+    versions = sorted(
+        (p for p in platforms.iterdir() if p.is_dir() and ".backup" not in p.name),
+        key=lambda p: p.name,
+    )
     if not versions:
         fail(f"no android platform under {platforms}")
     return versions[-1] / "android.jar"
