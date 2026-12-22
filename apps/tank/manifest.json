@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.tank",
+      "name": "坦克大战",
+      "desc": "方向键移动转向，确认键开炮，守住基地清掉全部敌军",
+      "type": "game",
+      "tags": [
+        "射击",
+        "街机"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.tank.TankApp",
+      "capabilities": [
+        "input.dpad",
+        "bestscore",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm",
+          "pause"
+        ],
+        "labels": {
+          "confirm": "开炮",
+          "pause": "暂停"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}

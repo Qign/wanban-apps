@@ -33,6 +33,7 @@ tools/pack.py                    构建 → dex → .wba → 回写根 index.jso
 python tools/pack.py --app maze --version 0.1.0
 python tools/pack.py --app plane --version 0.1.0
 python tools/pack.py --app rhythmcatch --version 0.1.0
+python tools/pack.py --app tank --version 0.1.0
 ```
 
 脚本会：`assembleRelease` → 从 AAR 取 `classes.jar` → `d8` 生成 `app.dex` → 校验（id 命名空间、entry 存在于 dex、dex 内不得含 `Ltv/wanban/sdk/` 类）→ 打包 `.wba` → 计算 `size`/`sha256` 并回写根 `index.json`。
