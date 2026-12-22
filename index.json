@@ -1,6 +1,9 @@
 {
-  "schemaVersion": 2,
-  "apps": [
+  "version": 2,
+  "repo": "https://raw.githubusercontent.com/Qign/wanban-apps/main/",
+  "base": "apps/",
+  "proxy": "https://gh-proxy.org/",
+  "items": [
     {
       "id": "tv.wanban.maze",
       "name": "迷宫追逐",
@@ -36,9 +39,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "url": "https://raw.githubusercontent.com/Qign/wanban-apps/main/apps/tv.wanban.maze/0.1.0.wba",
-      "size": 6804,
-      "sha256": "6a42a2a6d1521311c99e23a0951f93679733d14a460fceed4990b44c675fb12e"
+      "file": "tv.wanban.maze/0.1.0.wba",
+      "size": 6800,
+      "sha256": "202c09b1971e60b2a8e09620899d5c16feffbde30e9b70bbc8561383740baaeb"
     }
   ]
 }

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Pack a Wanban mini-app module into a .wba package and refresh manifest.json.
+"""Pack a Wanban mini-app module into a .wba package and refresh index.json.
 
-Implements E-07 §三 / C-01 schemaVersion 2:
+Implements E-07 §三 / C-01 (source format v2):
   1. assemble the app module (Android library) and take its classes.jar
   2. convert classes.jar -> app.dex with d8
   3. validate manifest + dex (no tv.wanban.sdk classes bundled)
   4. zip manifest.json + app.dex + assets/ -> apps/<id>/<version>.wba
-  5. update repo-root manifest.json (url / size / sha256)
+  5. refresh repo-root index.json (FC-style envelope: version/repo/base/proxy/items,
+     each item adds file / size / sha256)
 
 Usage:
   python tools/pack.py --app maze --version 0.1.0
@@ -28,6 +29,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_BASE_DEFAULT = "https://raw.githubusercontent.com/Qign/wanban-apps/main/"
+BASE_DEFAULT = "apps/"
+PROXY_DEFAULT = "https://gh-proxy.org/"
+SOURCE_VERSION = 2
 ID_RE = re.compile(r"^[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+$")
 ENTRY_RE = re.compile(r"^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)+$")
 SDK_PREFIX = "Ltv/wanban/sdk/"
@@ -150,12 +154,12 @@ def load_app_manifest(app_name: str) -> dict:
     if not path.is_file():
         fail(f"manifest not found: {path}")
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data.get("schemaVersion") != 2:
-        fail("manifest schemaVersion must be 2")
-    apps = data.get("apps")
-    if not isinstance(apps, list) or len(apps) != 1:
-        fail("app manifest must contain exactly one apps[] entry")
-    return apps[0]
+    if data.get("version") != SOURCE_VERSION:
+        fail(f"manifest version must be {SOURCE_VERSION}")
+    items = data.get("items")
+    if not isinstance(items, list) or len(items) != 1:
+        fail("app manifest must contain exactly one items[] entry")
+    return items[0]
 
 
 def validate_entry(entry: dict, version: str) -> None:
@@ -194,7 +198,7 @@ def build_wba(app_name: str, entry: dict, dex_path: Path) -> Path:
         fail(f"entry class {entry['entry']} not found in dex: {defined}")
 
     package_manifest = json.dumps(
-        {"schemaVersion": 2, "apps": [entry]}, ensure_ascii=False, indent=2
+        {"version": SOURCE_VERSION, "items": [entry]}, ensure_ascii=False, indent=2
     ) + "\n"
 
     out = ROOT / "apps" / entry["id"] / f"{entry['version']}.wba"
@@ -214,23 +218,47 @@ def build_wba(app_name: str, entry: dict, dex_path: Path) -> Path:
     return out
 
 
-def update_index(entry: dict, wba: Path, raw_base: str) -> Path:
-    index_path = ROOT / "manifest.json"
-    index = {"schemaVersion": 2, "apps": []}
+def load_items(index_path: Path, legacy_path: Path) -> list[dict]:
+    """Read existing items; migrate a legacy manifest.json (apps[]) if present."""
     if index_path.is_file():
-        index = json.loads(index_path.read_text(encoding="utf-8"))
+        data = json.loads(index_path.read_text(encoding="utf-8"))
+        return [i for i in data.get("items", []) if isinstance(i, dict)]
+    if legacy_path.is_file():
+        legacy = json.loads(legacy_path.read_text(encoding="utf-8"))
+        rows = []
+        for app in legacy.get("apps", []):
+            row = dict(app)
+            row.pop("url", None)
+            rows.append(row)
+        return rows
+    return []
+
+
+def update_index(entry: dict, wba: Path, raw_base: str, base: str, proxy: str) -> Path:
+    index_path = ROOT / "index.json"
+    legacy_path = ROOT / "manifest.json"
     data = wba.read_bytes()
-    url = raw_base.rstrip("/") + "/" + wba.relative_to(ROOT).as_posix()
+    file_rel = wba.relative_to(ROOT / base.strip("/")).as_posix()
     row = dict(entry)
-    row["url"] = url
+    row.pop("url", None)
+    row["file"] = file_rel
     row["size"] = len(data)
     row["sha256"] = hashlib.sha256(data).hexdigest()
-    apps = [a for a in index.get("apps", []) if a.get("id") != entry["id"]]
-    apps.append(row)
-    apps.sort(key=lambda a: a.get("id", ""))
-    index["schemaVersion"] = 2
-    index["apps"] = apps
+    items = [i for i in load_items(index_path, legacy_path) if i.get("id") != entry["id"]]
+    for old in items:
+        old.pop("url", None)
+    items.append(row)
+    items.sort(key=lambda a: a.get("id", ""))
+    index = {
+        "version": SOURCE_VERSION,
+        "repo": raw_base.rstrip("/") + "/",
+        "base": base,
+        "proxy": proxy,
+        "items": items,
+    }
     index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if legacy_path.is_file():
+        legacy_path.unlink()
     return index_path
 
 
@@ -240,7 +268,9 @@ def main() -> None:
     parser.add_argument("--version", required=True, help="must match apps/<app>/manifest.json version")
     parser.add_argument("--dex", help="use an existing classes.dex instead of building")
     parser.add_argument("--skip-build", action="store_true", help="skip gradle assemble (requires --dex)")
-    parser.add_argument("--raw-base", default=RAW_BASE_DEFAULT, help="raw URL prefix for generated urls")
+    parser.add_argument("--raw-base", default=RAW_BASE_DEFAULT, help="raw URL prefix written to index.json repo")
+    parser.add_argument("--base", default=BASE_DEFAULT, help="sub directory holding packages (index.json base)")
+    parser.add_argument("--proxy", default=PROXY_DEFAULT, help="accelerator prefix written to index.json")
     args = parser.parse_args()
 
     entry = load_app_manifest(args.app)
@@ -256,7 +286,7 @@ def main() -> None:
         dex_path = assemble_dex(args.app)
 
     wba = build_wba(args.app, entry, dex_path)
-    index_path = update_index(entry, wba, args.raw_base)
+    index_path = update_index(entry, wba, args.raw_base, args.base, args.proxy)
     print(f"[pack] package : {wba.relative_to(ROOT)} ({wba.stat().st_size} bytes)")
     print(f"[pack] sha256  : {hashlib.sha256(wba.read_bytes()).hexdigest()}")
     print(f"[pack] index   : {index_path.relative_to(ROOT)}")

@@ -6,14 +6,14 @@
 ## 目录结构
 
 ```
-manifest.json                    渠道索引（schemaVersion 2，apps[]，含 url/size/sha256）
+index.json                       渠道索引（FC 同构外壳：version/repo/base/proxy/items[]，条目含 file/size/sha256）
 apps/<id>/<version>.wba          小应用包（manifest.json + app.dex + assets/）
 apps/<module>/                   小应用工程（如 apps/maze）
-  manifest.json                  工程清单源（不含 url/size/sha256）
+  manifest.json                  工程清单源（version/items，单条，不含 file/size/sha256）
   src/main/java/...              入口类（实现 tv.wanban.sdk.GameApp）
   build.gradle.kts               Android library，compileOnly(:sdk)
 sdk/                             SDK v1 契约模块（compileOnly，不打进 dex）
-tools/pack.py                    构建 → dex → .wba → 回写根 manifest.json
+tools/pack.py                    构建 → dex → .wba → 回写根 index.json
 ```
 
 ## 当前应用
@@ -31,7 +31,31 @@ tools/pack.py                    构建 → dex → .wba → 回写根 manifest.
 python tools/pack.py --app maze --version 0.1.0
 ```
 
-脚本会：`assembleRelease` → 从 AAR 取 `classes.jar` → `d8` 生成 `app.dex` → 校验（id 命名空间、entry 存在于 dex、dex 内不得含 `Ltv/wanban/sdk/` 类）→ 打包 `.wba` → 计算 `size`/`sha256` 并回写根 `manifest.json`。
+脚本会：`assembleRelease` → 从 AAR 取 `classes.jar` → `d8` 生成 `app.dex` → 校验（id 命名空间、entry 存在于 dex、dex 内不得含 `Ltv/wanban/sdk/` 类）→ 打包 `.wba` → 计算 `size`/`sha256` 并回写根 `index.json`。
+
+## 宿主接入（一次配置，之后仓库更新不用再打宿主包）
+
+宿主 `assets/market/sources.json` 里的小应用源只需写清单地址：
+
+```json
+{
+  "id": "wanban-apps",
+  "name": "玩伴小应用",
+  "schema": "wanban-v2",
+  "manifest": "https://raw.githubusercontent.com/Qign/wanban-apps/main/index.json",
+  "slotRange": [300, 499],
+  "devOnly": true
+}
+```
+
+宿主取包地址 = `repo + base + file`（可选 `proxy` 前缀加速，失败回退 raw），与 FC ROM 源完全同一套规则：
+
+```
+https://raw.githubusercontent.com/Qign/wanban-apps/main/ + apps/ + tv.wanban.maze/0.1.0.wba
+```
+
+- 之后本仓库新增/升级小应用只改 `index.json`（`pack.py` 自动回写），宿主**不需要重新打包**，启动拉一次清单即可看到新条目。
+- 字段口径见知识库 `C-01-清单协议`；包内清单与渠道索引条目共用同一张字段表，只是渠道索引多了 `file/size/sha256` 与顶层 `repo/base/proxy`。
 
 ## 约定（摘要）
 
