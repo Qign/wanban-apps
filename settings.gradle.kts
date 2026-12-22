@@ -18,3 +18,4 @@ rootProject.name = "WanbanApps"
 include(":sdk")
 include(":apps:maze")
 include(":apps:plane")
+include(":apps:rhythmcatch")

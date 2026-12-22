@@ -82,6 +82,45 @@
       "file": "tv.wanban.plane/0.1.0.wba",
       "size": 12499,
       "sha256": "3915d5ef402151bfdf4ba18b5d3c96b2d3d341aa4ea184436161eab0b568e95e"
+    },
+    {
+      "id": "tv.wanban.rhythmcatch",
+      "name": "节奏接物",
+      "desc": "左右移动接住音符，躲开炸弹，能量满释放节拍冲击",
+      "type": "game",
+      "tags": [
+        "节奏",
+        "街机"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.rhythmcatch.RhythmCatchApp",
+      "capabilities": [
+        "input.dpad",
+        "save",
+        "bestscore",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "confirm"
+        ],
+        "labels": {
+          "confirm": "磁力/冲击"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "file": "tv.wanban.rhythmcatch/0.1.0.wba",
+      "size": 16264,
+      "sha256": "c790f21aa2e61676a6485555f4453db325f5601cd02ebd7b3ce1128ad7dae1d3"
     }
   ]
 }

@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.rhythmcatch",
+      "name": "节奏接物",
+      "desc": "左右移动接住音符，躲开炸弹，能量满释放节拍冲击",
+      "type": "game",
+      "tags": [
+        "节奏",
+        "街机"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.rhythmcatch.RhythmCatchApp",
+      "capabilities": [
+        "input.dpad",
+        "save",
+        "bestscore",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "confirm"
+        ],
+        "labels": {
+          "confirm": "磁力/冲击"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}
