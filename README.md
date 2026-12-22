@@ -21,14 +21,16 @@ tools/pack.py                    构建 → dex → .wba → 回写根 index.jso
 | id | 名称 | 版本 | 包 | 槽位段 |
 | --- | --- | --- | --- | --- |
 | `tv.wanban.maze` | 迷宫追逐 | 0.1.0 | `apps/tv.wanban.maze/0.1.0.wba` | 300..499 |
+| `tv.wanban.plane` | 飞机大战 | 0.1.0 | `apps/tv.wanban.plane/0.1.0.wba` | 300..499 |
 
 ## 出包（改一行逻辑到电视可玩）
 
 环境：JDK 17（`JAVA_HOME`）、Android SDK（`ANDROID_HOME` 或 `local.properties` 的 `sdk.dir`）、Python 3。
 
 ```bash
-# 改 apps/maze 下代码并同步 apps/maze/manifest.json 的 version 后：
+# 改 apps/<module> 下代码并同步 apps/<module>/manifest.json 的 version 后：
 python tools/pack.py --app maze --version 0.1.0
+python tools/pack.py --app plane --version 0.1.0
 ```
 
 脚本会：`assembleRelease` → 从 AAR 取 `classes.jar` → `d8` 生成 `app.dex` → 校验（id 命名空间、entry 存在于 dex、dex 内不得含 `Ltv/wanban/sdk/` 类）→ 打包 `.wba` → 计算 `size`/`sha256` 并回写根 `index.json`。

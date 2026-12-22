@@ -42,6 +42,46 @@
       "file": "tv.wanban.maze/0.1.0.wba",
       "size": 6800,
       "sha256": "202c09b1971e60b2a8e09620899d5c16feffbde30e9b70bbc8561383740baaeb"
+    },
+    {
+      "id": "tv.wanban.plane",
+      "name": "飞机大战",
+      "desc": "方向键走位，自动射击，OK 放炸弹清屏",
+      "type": "game",
+      "tags": [
+        "射击",
+        "街机"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.plane.PlaneWarsApp",
+      "capabilities": [
+        "input.dpad",
+        "bestscore",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm"
+        ],
+        "labels": {
+          "confirm": "炸弹"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "file": "tv.wanban.plane/0.1.0.wba",
+      "size": 12499,
+      "sha256": "3915d5ef402151bfdf4ba18b5d3c96b2d3d341aa4ea184436161eab0b568e95e"
     }
   ]
 }
