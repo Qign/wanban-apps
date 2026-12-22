@@ -1,5 +1,6 @@
 package tv.wanban.apps.plane;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -40,6 +41,14 @@ public final class PlaneWarsGame {
     // ===== 世界裁剪区 =====
     private static final int WORLD_L = 30, WORLD_T = 80, WORLD_R = 1250, WORLD_B = 660;
 
+    // ===== 静态 Typeface（避免每帧 create） =====
+    private static final Typeface TF_BOLD = Typeface.create("sans-serif", Typeface.BOLD);
+    private static final Typeface TF_NORMAL = Typeface.create("sans-serif", Typeface.NORMAL);
+
+    // ===== 星星分组（近 / 远） =====
+    private static final int NEAR_STAR_COUNT = 18;
+    private static final int FAR_STAR_COUNT = 42;
+
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private final Random random = new Random();
 
@@ -49,9 +58,11 @@ public final class PlaneWarsGame {
     private final ArrayList<PowerUp> powerUps = new ArrayList<>();
     private final ArrayList<Particle> particles = new ArrayList<>();
     private final ArrayList<FloatText> floats = new ArrayList<>();
-    private final Star[] stars = new Star[110];
+    private final Star[] nearStars = new Star[NEAR_STAR_COUNT];
+    private final Star[] farStars = new Star[FAR_STAR_COUNT];
+    private float[] bulletPts = new float[512];
 
-    private Shader bgShader, vignette;
+    private Bitmap bgBitmap;
     private boolean bgReady;
 
     private final AppContext ctx;
@@ -118,6 +129,7 @@ public final class PlaneWarsGame {
         drawBackdrop(c);
 
         // 顶部 HUD 半透明条
+        p.setShader(null);
         p.setColor(0xB305070F);
         c.drawRect(0, 0, 1280, 78, p);
 
@@ -133,50 +145,67 @@ public final class PlaneWarsGame {
         if(over) overlay(c, "游戏结束", "本局 " + score + " · 最高 " + best + " · OK / Enter 重开");
     }
 
-    // ==================== 背景 ====================
+    // ==================== 背景（静态缓存到 Bitmap） ====================
     private void ensureBg(){
         if(bgReady) return;
         bgReady = true;
-        bgShader = new LinearGradient(0, 0, 0, 720, 0xFF0D1326, 0xFF05070F, Shader.TileMode.CLAMP);
-        vignette = new RadialGradient(640, 360, 760,
+
+        // 渐变 + 星云 + 暗角一次性渲染到 Bitmap
+        bgBitmap = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888);
+        Canvas bc = new Canvas(bgBitmap);
+        Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+
+        bp.setShader(new LinearGradient(0, 0, 0, 720, 0xFF0D1326, 0xFF05070F, Shader.TileMode.CLAMP));
+        bc.drawRect(0, 0, 1280, 720, bp);
+        bp.setShader(null);
+
+        bp.setColor(0x181A2A4D);
+        bc.drawCircle(950, 180, 230, bp);
+        bc.drawCircle(950, 180, 150, bp);
+        bp.setColor(0x141A2A4D);
+        bc.drawCircle(200, 560, 190, bp);
+
+        bp.setShader(new RadialGradient(640, 360, 760,
                 new int[]{0x00000000, 0x00000000, 0x70000000},
                 new float[]{0f, 0.62f, 1f},
-                Shader.TileMode.CLAMP);
-        for(int i = 0; i < stars.length; i++){
-            boolean near = i % 3 == 0;
+                Shader.TileMode.CLAMP));
+        bc.drawRect(0, 0, 1280, 720, bp);
+        bp.setShader(null);
+
+        // 近星星
+        for(int i = 0; i < nearStars.length; i++){
             Star s = new Star();
             s.x = random.nextFloat() * 1280;
             s.y = random.nextFloat() * 720;
-            s.speed = near ? 45 + random.nextFloat() * 30 : 12 + random.nextFloat() * 14;
-            s.r = near ? 1.5f + random.nextFloat() * 1.1f : 0.8f + random.nextFloat() * 0.6f;
-            s.alpha = near ? 110 + random.nextInt(70) : 40 + random.nextInt(45);
-            stars[i] = s;
+            s.speed = 45 + random.nextFloat() * 30;
+            s.r = 1.5f + random.nextFloat() * 1.1f;
+            nearStars[i] = s;
+        }
+        // 远星星
+        for(int i = 0; i < farStars.length; i++){
+            Star s = new Star();
+            s.x = random.nextFloat() * 1280;
+            s.y = random.nextFloat() * 720;
+            s.speed = 12 + random.nextFloat() * 14;
+            s.r = 0.8f + random.nextFloat() * 0.6f;
+            farStars[i] = s;
         }
     }
 
     private void drawBackdrop(Canvas c){
-        // 底色渐变
-        p.setShader(bgShader);
-        c.drawRect(0, 0, 1280, 720, p);
+        if(bgBitmap != null) c.drawBitmap(bgBitmap, 0, 0, null);
+        drawStars(c);
+    }
+
+    private void drawStars(Canvas c){
         p.setShader(null);
+        p.setStyle(Paint.Style.FILL);
 
-        // 星云（低对比，避开中心）
-        p.setColor(0x181A2A4D);
-        c.drawCircle(950, 180, 230, p);
-        c.drawCircle(950, 180, 150, p);
-        p.setColor(0x141A2A4D);
-        c.drawCircle(200, 560, 190, p);
+        p.setColor(0x99FFFFFF);
+        for(Star s : nearStars) c.drawCircle(s.x, s.y, s.r, p);
 
-        // 星星
-        for(Star s : stars){
-            p.setColor(0x00FFFFFF | (s.alpha << 24));
-            c.drawCircle(s.x, s.y, s.r, p);
-        }
-
-        // 暗角
-        p.setShader(vignette);
-        c.drawRect(0, 0, 1280, 720, p);
-        p.setShader(null);
+        p.setColor(0x55FFFFFF);
+        for(Star s : farStars) c.drawCircle(s.x, s.y, s.r, p);
     }
 
     // ==================== 世界 ====================
@@ -187,7 +216,7 @@ public final class PlaneWarsGame {
         }
 
         for(PowerUp pu : powerUps) drawPowerUp(c, pu, now);
-        for(Bullet b : bullets) drawPlayerBullet(c, b);
+        drawPlayerBullets(c);
         for(Enemy e : enemies) drawEnemy(c, e, now);
         for(EBullet eb : enemyBullets) drawEnemyBullet(c, eb);
 
@@ -240,11 +269,46 @@ public final class PlaneWarsGame {
         }
     }
 
-    private void drawPlayerBullet(Canvas c, Bullet b){
+    /** 批量绘制所有玩家子弹：两次 drawLines 替代 2×N 次 drawRoundRect。 */
+    private void drawPlayerBullets(Canvas c){
+        int n = bullets.size();
+        if(n == 0) return;
+        int need = n * 4;
+        if(bulletPts.length < need) bulletPts = new float[need];
+
+        // 外框
+        int idx = 0;
+        for(int i = 0; i < n; i++){
+            Bullet b = bullets.get(i);
+            bulletPts[idx++] = b.x;
+            bulletPts[idx++] = b.y;
+            bulletPts[idx++] = b.x + 18;
+            bulletPts[idx++] = b.y;
+        }
+        p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeWidth(6);
         p.setColor(C_PLAYER_BULLET);
-        c.drawRoundRect(b.x, b.y - 3, b.x + 18, b.y + 3, 3, 3, p);
+        c.drawLines(bulletPts, 0, idx, p);
+
+        // 白色高光
+        idx = 0;
+        for(int i = 0; i < n; i++){
+            Bullet b = bullets.get(i);
+            bulletPts[idx++] = b.x + 3;
+            bulletPts[idx++] = b.y;
+            bulletPts[idx++] = b.x + 15;
+            bulletPts[idx++] = b.y;
+        }
+        p.setStrokeWidth(2);
         p.setColor(0xFFFFFFFF);
-        c.drawRoundRect(b.x + 3, b.y - 1, b.x + 15, b.y + 1, 1, 1, p);
+        c.drawLines(bulletPts, 0, idx, p);
+
+        // 恢复 Paint 状态
+        p.setStyle(Paint.Style.FILL);
+        p.setStrokeCap(Paint.Cap.BUTT);
+        p.setStrokeWidth(0);
     }
 
     private void drawEnemy(Canvas c, Enemy e, long now){
@@ -299,7 +363,7 @@ public final class PlaneWarsGame {
 
         p.setColor(0xFF05070F);
         p.setTextSize(18);
-        p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        p.setTypeface(TF_BOLD);
         p.setTextAlign(Paint.Align.CENTER);
         c.drawText(puLabel(pu.type), pu.x, pu.y + 6, p);
         p.setTextAlign(Paint.Align.LEFT);
@@ -314,7 +378,7 @@ public final class PlaneWarsGame {
         if(a < 0) a = 0;
         p.setColor((f.color & 0x00FFFFFF) | (a << 24));
         p.setTextSize(20);
-        p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        p.setTypeface(TF_BOLD);
         p.setTextAlign(Paint.Align.CENTER);
         c.drawText(f.text, f.x, yy, p);
         p.setTextAlign(Paint.Align.LEFT);
@@ -350,8 +414,15 @@ public final class PlaneWarsGame {
 
         if(shake > 0) shake = Math.max(0, shake - 40 * dt);
 
-        // 星星
-        for(Star s : stars){
+        // 星星（两组）
+        for(Star s : nearStars){
+            s.x -= s.speed * dt;
+            if(s.x < -4){
+                s.x = 1284 + random.nextFloat() * 40;
+                s.y = random.nextFloat() * 720;
+            }
+        }
+        for(Star s : farStars){
             s.x -= s.speed * dt;
             if(s.x < -4){
                 s.x = 1284 + random.nextFloat() * 40;
@@ -622,7 +693,7 @@ public final class PlaneWarsGame {
                     (float)Math.cos(ang) * sp, (float)Math.sin(ang) * sp,
                     life, life, 1.4f + random.nextFloat() * 2.8f, color));
         }
-        while(particles.size() > 420) particles.remove(0);
+        while(particles.size() > 150) particles.remove(0);
     }
 
     private void updateParticles(float dt){
@@ -684,7 +755,7 @@ public final class PlaneWarsGame {
         p.setColor(color);
         p.setTextSize(size);
         p.setTextAlign(Paint.Align.LEFT);
-        p.setTypeface(Typeface.create("sans-serif", bold ? Typeface.BOLD : Typeface.NORMAL));
+        p.setTypeface(bold ? TF_BOLD : TF_NORMAL);
         c.drawText(s, x, y, p);
     }
 
@@ -694,11 +765,11 @@ public final class PlaneWarsGame {
         c.drawRoundRect(340, 250, 940, 470, 24, 24, p);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTextSize(36);
-        p.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        p.setTypeface(TF_BOLD);
         p.setColor(C_UI);
         c.drawText(title, 640, 325, p);
         p.setTextSize(20);
-        p.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        p.setTypeface(TF_NORMAL);
         p.setColor(C_PLAYER);
         c.drawText(sub, 640, 382, p);
         p.setTextAlign(Paint.Align.LEFT);
@@ -752,6 +823,5 @@ public final class PlaneWarsGame {
 
     private static final class Star{
         float x, y, speed, r;
-        int alpha;
     }
 }
