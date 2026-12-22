@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "apps": [
+    {
+      "id": "tv.wanban.maze",
+      "name": "迷宫追逐",
+      "desc": "方向键持续移动，吃光目标躲开幽灵",
+      "type": "game",
+      "tags": [
+        "迷宫",
+        "街机"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.maze.MazeChaseApp",
+      "capabilities": [
+        "input.dpad",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm"
+        ],
+        "labels": {
+          "confirm": "确定"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "url": "https://raw.githubusercontent.com/Qign/wanban-apps/main/apps/tv.wanban.maze/0.1.0.wba",
+      "size": 6804,
+      "sha256": "6a42a2a6d1521311c99e23a0951f93679733d14a460fceed4990b44c675fb12e"
+    }
+  ]
+}
