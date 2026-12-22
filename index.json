@@ -14,7 +14,7 @@
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.maze.MazeChaseApp",
       "capabilities": [
@@ -39,9 +39,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.maze/0.1.0.wba",
-      "size": 6800,
-      "sha256": "202c09b1971e60b2a8e09620899d5c16feffbde30e9b70bbc8561383740baaeb"
+      "file": "tv.wanban.maze/0.1.1.wba",
+      "size": 11698,
+      "sha256": "cfde3728d895cd9f2d0979cd05a2ab6400fa6879381fa1a0bd83b1c663866810"
     },
     {
       "id": "tv.wanban.plane",
