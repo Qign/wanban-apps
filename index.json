@@ -93,7 +93,7 @@
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.rhythmcatch.RhythmCatchApp",
       "capabilities": [
@@ -118,9 +118,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.rhythmcatch/0.1.0.wba",
-      "size": 16264,
-      "sha256": "c790f21aa2e61676a6485555f4453db325f5601cd02ebd7b3ce1128ad7dae1d3"
+      "file": "tv.wanban.rhythmcatch/0.1.1.wba",
+      "size": 16940,
+      "sha256": "0bccb4565da3870abd7f4682d34d68ce8d4f7499f61d9e268aa33755e75ff212"
     },
     {
       "id": "tv.wanban.tank",
