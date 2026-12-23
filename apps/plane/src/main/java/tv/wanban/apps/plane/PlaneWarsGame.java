@@ -41,13 +41,18 @@ public final class PlaneWarsGame {
     // ===== 世界裁剪区 =====
     private static final int WORLD_L = 30, WORLD_T = 80, WORLD_R = 1250, WORLD_B = 660;
 
-    // ===== 静态 Typeface（避免每帧 create） =====
+    // ===== 静态 Typeface =====
     private static final Typeface TF_BOLD = Typeface.create("sans-serif", Typeface.BOLD);
     private static final Typeface TF_NORMAL = Typeface.create("sans-serif", Typeface.NORMAL);
 
-    // ===== 星星分组（近 / 远） =====
+    // ===== 星星分组 =====
     private static final int NEAR_STAR_COUNT = 18;
     private static final int FAR_STAR_COUNT = 42;
+
+    // ===== 道具上限 =====
+    private static final int MAX_BOMBS = 3;
+    private static final int MAX_LIVES = 5;
+    private static final int MAX_WEAPON = 5;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private final Random random = new Random();
@@ -128,7 +133,6 @@ public final class PlaneWarsGame {
         ensureBg();
         drawBackdrop(c);
 
-        // 顶部 HUD 半透明条
         p.setShader(null);
         p.setColor(0xB305070F);
         c.drawRect(0, 0, 1280, 78, p);
@@ -145,12 +149,11 @@ public final class PlaneWarsGame {
         if(over) overlay(c, "游戏结束", "本局 " + score + " · 最高 " + best + " · OK / Enter 重开");
     }
 
-    // ==================== 背景（静态缓存到 Bitmap） ====================
+    // ==================== 背景缓存 ====================
     private void ensureBg(){
         if(bgReady) return;
         bgReady = true;
 
-        // 渐变 + 星云 + 暗角一次性渲染到 Bitmap
         bgBitmap = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888);
         Canvas bc = new Canvas(bgBitmap);
         Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
@@ -167,12 +170,10 @@ public final class PlaneWarsGame {
 
         bp.setShader(new RadialGradient(640, 360, 760,
                 new int[]{0x00000000, 0x00000000, 0x70000000},
-                new float[]{0f, 0.62f, 1f},
-                Shader.TileMode.CLAMP));
+                new float[]{0f, 0.62f, 1f}, Shader.TileMode.CLAMP));
         bc.drawRect(0, 0, 1280, 720, bp);
         bp.setShader(null);
 
-        // 近星星
         for(int i = 0; i < nearStars.length; i++){
             Star s = new Star();
             s.x = random.nextFloat() * 1280;
@@ -181,7 +182,6 @@ public final class PlaneWarsGame {
             s.r = 1.5f + random.nextFloat() * 1.1f;
             nearStars[i] = s;
         }
-        // 远星星
         for(int i = 0; i < farStars.length; i++){
             Star s = new Star();
             s.x = random.nextFloat() * 1280;
@@ -211,7 +211,8 @@ public final class PlaneWarsGame {
     // ==================== 世界 ====================
     private void drawWorld(Canvas c, long now){
         c.save();
-        if(shake > 0){
+        // 修复：结束时不抖
+        if(shake > 0 && !over){
             c.translate((random.nextFloat() - .5f) * shake, (random.nextFloat() - .5f) * shake);
         }
 
@@ -238,27 +239,22 @@ public final class PlaneWarsGame {
         boolean inv = now < invulnerableUntil;
         int col = inv ? 0x883FE0FF : C_PLAYER;
 
-        // 尾焰
         float flick = 0.7f + 0.3f * (float)Math.sin(now / 45.0);
         p.setColor(0x553FE0FF);
         c.drawOval(x - 30 - 14 * flick, y - 6, x - 6, y + 6, p);
 
-        // 光晕
         p.setColor(0x1A3FE0FF);
         c.drawCircle(x + 2, y, 36, p);
 
-        // 机体
         p.setColor(col);
         c.drawCircle(x + 26, y, 13, p);
         c.drawCircle(x - 6, y - 11, 9, p);
         c.drawCircle(x - 6, y + 11, 9, p);
         c.drawCircle(x - 2, y, 11, p);
 
-        // 高光
         p.setColor(0xCCFFFFFF);
         c.drawCircle(x + 28, y - 4, 4, p);
 
-        // 护盾环
         if(inv){
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(2);
@@ -269,14 +265,12 @@ public final class PlaneWarsGame {
         }
     }
 
-    /** 批量绘制所有玩家子弹：两次 drawLines 替代 2×N 次 drawRoundRect。 */
     private void drawPlayerBullets(Canvas c){
         int n = bullets.size();
         if(n == 0) return;
         int need = n * 4;
         if(bulletPts.length < need) bulletPts = new float[need];
 
-        // 外框
         int idx = 0;
         for(int i = 0; i < n; i++){
             Bullet b = bullets.get(i);
@@ -292,7 +286,6 @@ public final class PlaneWarsGame {
         p.setColor(C_PLAYER_BULLET);
         c.drawLines(bulletPts, 0, idx, p);
 
-        // 白色高光
         idx = 0;
         for(int i = 0; i < n; i++){
             Bullet b = bullets.get(i);
@@ -305,7 +298,6 @@ public final class PlaneWarsGame {
         p.setColor(0xFFFFFFFF);
         c.drawLines(bulletPts, 0, idx, p);
 
-        // 恢复 Paint 状态
         p.setStyle(Paint.Style.FILL);
         p.setStrokeCap(Paint.Cap.BUTT);
         p.setStrokeWidth(0);
@@ -395,13 +387,13 @@ public final class PlaneWarsGame {
         }
 
         text(c, "生命", 900, 52, 17, C_MUTED, false);
-        for(int i = 0; i < lives && i < 5; i++){
+        for(int i = 0; i < lives && i < MAX_LIVES; i++){
             p.setColor(C_PLAYER);
             c.drawCircle(955 + i * 24, 46, 7, p);
         }
 
         text(c, "炸弹", 1080, 52, 17, C_MUTED, false);
-        for(int i = 0; i < bombs && i < 5; i++){
+        for(int i = 0; i < bombs && i < MAX_BOMBS; i++){
             p.setColor(C_PU_BOMB);
             c.drawRoundRect(1135 + i * 22, 38, 1151 + i * 22, 52, 3, 3, p);
         }
@@ -414,7 +406,6 @@ public final class PlaneWarsGame {
 
         if(shake > 0) shake = Math.max(0, shake - 40 * dt);
 
-        // 星星（两组）
         for(Star s : nearStars){
             s.x -= s.speed * dt;
             if(s.x < -4){
@@ -430,7 +421,6 @@ public final class PlaneWarsGame {
             }
         }
 
-        // 玩家移动
         float mx = movementX, my = movementY;
         float len = (float)Math.hypot(mx, my);
         if(len > 1){ mx /= len; my /= len; }
@@ -563,13 +553,20 @@ public final class PlaneWarsGame {
     }
 
     private void updateEnemies(long now, float dt){
+        int lvl = Math.min(4, score / 6000);
+        float bulletSp = 1f + lvl * 0.12f;  // 子弹速度随难度增长
+
         for(int i = enemies.size() - 1; i >= 0; i--){
             Enemy e = enemies.get(i);
             e.x -= e.speed * dt;
-            if(e.type == T_SCOUT){
-                e.y += (float)Math.sin(now / 240.0 + e.x / 80.0) * 62 * dt;
+
+            // 敌机运动：BASIC 也加入轻微摆动，SCOUT/BOMBER 摆幅加大
+            if(e.type == T_BASIC){
+                e.y += (float)Math.sin(now / 300.0 + e.x / 100.0) * 28 * dt;
+            }else if(e.type == T_SCOUT){
+                e.y += (float)Math.sin(now / 240.0 + e.x / 80.0) * 80 * dt;
             }else if(e.type == T_BOMBER){
-                e.y += (float)Math.sin(now / 180.0 + e.x / 60.0) * 46 * dt;
+                e.y += (float)Math.sin(now / 180.0 + e.x / 60.0) * 60 * dt;
             }
             e.y = Math.max(WORLD_T + 26, Math.min(WORLD_B - 26, e.y));
 
@@ -578,17 +575,54 @@ public final class PlaneWarsGame {
                 continue;
             }
 
-            if(e.type == T_SHOOTER){
+            // SCOUT：慢速瞄准弹
+            if(e.type == T_SCOUT){
+                if(e.nextFire == 0) e.nextFire = now + 1200 + random.nextInt(1000);
+                if(now >= e.nextFire && e.x < WORLD_R - 60){
+                    e.nextFire = now + 2000 + random.nextInt(1200);
+                    float tx = x - e.x, ty = y - e.y;
+                    float len = (float)Math.hypot(tx, ty);
+                    if(len < 1) len = 1;
+                    float sp = 200 * bulletSp;
+                    enemyBullets.add(new EBullet(e.x - 20, e.y, tx / len * sp, ty / len * sp));
+                }
+            }
+            // SHOOTER：三连散弹
+            else if(e.type == T_SHOOTER){
                 if(e.nextFire == 0) e.nextFire = now + 900 + random.nextInt(800);
                 if(now >= e.nextFire && e.x < WORLD_R - 60){
                     e.nextFire = now + 1500 + random.nextInt(900);
                     float tx = x - e.x, ty = y - e.y;
                     float len = (float)Math.hypot(tx, ty);
                     if(len < 1) len = 1;
-                    enemyBullets.add(new EBullet(e.x - 22, e.y, tx / len * 260, ty / len * 260));
+                    float baseAng = (float)Math.atan2(ty, tx);
+                    float sp = 240 * bulletSp;
+                    for(int k = -1; k <= 1; k++){
+                        float ang = baseAng + k * 0.20f;
+                        enemyBullets.add(new EBullet(e.x - 22, e.y,
+                            (float)Math.cos(ang) * sp, (float)Math.sin(ang) * sp));
+                    }
+                }
+            }
+            // HEAVY：V 字双发
+            else if(e.type == T_HEAVY){
+                if(e.nextFire == 0) e.nextFire = now + 1500 + random.nextInt(1200);
+                if(now >= e.nextFire && e.x < WORLD_R - 60){
+                    e.nextFire = now + 2200 + random.nextInt(1200);
+                    float tx = x - e.x, ty = y - e.y;
+                    float len = (float)Math.hypot(tx, ty);
+                    if(len < 1) len = 1;
+                    float baseAng = (float)Math.atan2(ty, tx);
+                    float sp = 220 * bulletSp;
+                    for(int k = -1; k <= 1; k += 2){
+                        float ang = baseAng + k * 0.18f;
+                        enemyBullets.add(new EBullet(e.x - 26, e.y,
+                            (float)Math.cos(ang) * sp, (float)Math.sin(ang) * sp));
+                    }
                 }
             }
 
+            // 碰撞玩家
             if(now >= invulnerableUntil && Math.abs(e.x - x) < 34 && Math.abs(e.y - y) < 25){
                 spawnParticles(e.x, e.y, 14, enemyColor(e.type));
                 enemies.remove(i);
@@ -623,6 +657,7 @@ public final class PlaneWarsGame {
         if(lives <= 0){
             lives = 0;
             over = true;
+            shake = 0;          // 修复：结束时不抖
             releaseInputs();
             saveBest();
         }
@@ -638,10 +673,22 @@ public final class PlaneWarsGame {
         floats.add(new FloatText(e.x, e.y - 30, "自爆!", now, now + 800, C_ENEMY_5));
     }
 
+    // ==================== 道具（降低掉落 + 条件掉落） ====================
     private void maybeDrop(float ex, float ey){
         int roll = random.nextInt(100);
-        if(roll >= 20) return;
-        int type = roll < 8 ? PU_WEAPON : roll < 13 ? PU_SHIELD : roll < 17 ? PU_BOMB : PU_LIFE;
+        if(roll >= 8) return;                  // 20% → 8%
+
+        int type;
+        if(roll < 3) type = PU_WEAPON;
+        else if(roll < 5) type = PU_SHIELD;
+        else if(roll < 6){
+            // 炸弹满时转武器
+            type = bombs >= MAX_BOMBS ? PU_WEAPON : PU_BOMB;
+        }else{
+            // 生命只在低血量时掉
+            type = lives <= 2 ? PU_LIFE : PU_WEAPON;
+        }
+
         float px = Math.max(WORLD_L + 40, Math.min(WORLD_R - 40, ex));
         float py = Math.max(WORLD_T + 30, Math.min(WORLD_B - 30, ey));
         powerUps.add(new PowerUp(px, py, type));
@@ -665,19 +712,19 @@ public final class PlaneWarsGame {
     private void applyPowerUp(PowerUp pu, long now){
         switch(pu.type){
             case PU_WEAPON:
-                weapon = Math.min(5, weapon + 1);
+                weapon = Math.min(MAX_WEAPON, weapon + 1);
                 floats.add(new FloatText(x, y - 42, "火力 Lv" + weapon, now, now + 900, C_PU_WEAPON));
                 break;
             case PU_SHIELD:
-                invulnerableUntil = Math.max(invulnerableUntil, now + 5000);
+                invulnerableUntil = Math.max(invulnerableUntil, now + 3000);  // 5s → 3s
                 floats.add(new FloatText(x, y - 42, "护盾", now, now + 900, C_PU_SHIELD));
                 break;
             case PU_BOMB:
-                bombs = Math.min(5, bombs + 1);
+                bombs = Math.min(MAX_BOMBS, bombs + 1);  // 5 → 3
                 floats.add(new FloatText(x, y - 42, "炸弹 +1", now, now + 900, C_PU_BOMB));
                 break;
             default:
-                lives = Math.min(5, lives + 1);
+                lives = Math.min(MAX_LIVES, lives + 1);
                 floats.add(new FloatText(x, y - 42, "生命 +1", now, now + 900, C_PU_LIFE));
         }
         score += 200;
