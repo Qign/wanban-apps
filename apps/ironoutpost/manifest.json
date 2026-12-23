@@ -4,14 +4,14 @@
     {
       "id": "tv.wanban.ironoutpost",
       "name": "铁甲据点",
-      "desc": "方向键移动，确认键开火，占领全部三处据点过关",
+      "desc": "全屏据点争夺：方向键移动，确认键开火，抢占据点、拾取道具、连击得分",
       "type": "game",
       "tags": [
         "射击",
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.ironoutpost.IronOutpostApp",
       "capabilities": [
