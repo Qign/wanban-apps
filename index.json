@@ -5,6 +5,48 @@
   "proxy": "https://gh-proxy.org/",
   "items": [
     {
+      "id": "tv.wanban.ironoutpost",
+      "name": "铁甲据点",
+      "desc": "方向键移动，确认键开火，占领全部三处据点过关",
+      "type": "game",
+      "tags": [
+        "射击",
+        "街机"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.ironoutpost.IronOutpostApp",
+      "capabilities": [
+        "input.dpad",
+        "bestscore",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm",
+          "pause"
+        ],
+        "labels": {
+          "confirm": "开火",
+          "pause": "暂停"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "file": "tv.wanban.ironoutpost/0.1.0.wba",
+      "size": 13077,
+      "sha256": "1e33714fe6ff70136f4c651f42c4afb94c2bc38b2a18a8155d91e64f896118cb"
+    },
+    {
       "id": "tv.wanban.maze",
       "name": "迷宫追逐",
       "desc": "方向键持续移动，吃光目标躲开幽灵",
@@ -121,48 +163,6 @@
       "file": "tv.wanban.rhythmcatch/0.1.1.wba",
       "size": 16940,
       "sha256": "0bccb4565da3870abd7f4682d34d68ce8d4f7499f61d9e268aa33755e75ff212"
-    },
-    {
-      "id": "tv.wanban.tank",
-      "name": "坦克大战",
-      "desc": "方向键移动转向，确认键开炮，守住基地清掉全部敌军",
-      "type": "game",
-      "tags": [
-        "射击",
-        "街机"
-      ],
-      "kind": "DEX",
-      "version": "0.1.0",
-      "apiVersion": 1,
-      "entry": "tv.wanban.apps.tank.TankApp",
-      "capabilities": [
-        "input.dpad",
-        "bestscore",
-        "pause"
-      ],
-      "input": {
-        "actions": [
-          "move.up",
-          "move.down",
-          "move.left",
-          "move.right",
-          "confirm",
-          "pause"
-        ],
-        "labels": {
-          "confirm": "开炮",
-          "pause": "暂停"
-        },
-        "repeat": [],
-        "pointer": {
-          "mode": "none"
-        },
-        "pad": "auto"
-      },
-      "backPolicy": "hall",
-      "file": "tv.wanban.tank/0.1.0.wba",
-      "size": 12609,
-      "sha256": "f82835f213ced1850204b855f376173e7ad0f38212e5ba2f4f426ff9f0ee97ad"
     }
   ]
 }

@@ -1,4 +1,4 @@
-package tv.wanban.apps.tank;
+package tv.wanban.apps.ironoutpost;
 
 import android.graphics.Canvas;
 import android.view.KeyEvent;
@@ -8,21 +8,21 @@ import tv.wanban.sdk.GameApp;
 import tv.wanban.sdk.InputActions;
 
 /**
- * 坦克大战 · DEX 小应用入口（SDK v1）。
+ * 铁甲据点 · DEX 小应用入口（SDK v1）。
  *
- * <p>清单 id {@code tv.wanban.tank}，入口类即本类。玩法本体在 {@link TankGame}，
+ * <p>清单 id {@code tv.wanban.ironoutpost}，入口类即本类。玩法本体在 {@link IronOutpostGame}，
  * 本类只做 SDK v1 生命周期 / 语义动作 token 到游戏内部状态与按键码的适配：
- * 方向键原样转发（游戏内单方向保持），确认键开炮与结算重开，暂停动作切换游戏内暂停，
+ * 方向键原样转发（游戏内单方向保持），确认键开火与结算重开，暂停动作切换游戏内暂停，
  * 游戏结束那一帧把得分写入 bestscore 能力。
  */
-public final class TankApp implements GameApp {
+public final class IronOutpostApp implements GameApp {
     private final AppContext ctx;
-    private final TankGame game;
+    private final IronOutpostGame game;
     private boolean wasOver;
 
-    public TankApp(AppContext ctx) {
+    public IronOutpostApp(AppContext ctx) {
         this.ctx = ctx;
-        this.game = new TankGame();
+        this.game = new IronOutpostGame();
     }
 
     @Override public void start(long now) {

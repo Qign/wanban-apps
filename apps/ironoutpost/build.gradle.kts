@@ -4,7 +4,7 @@ plugins {
 
 // 小应用是 Android library，不是 JVM jar；SDK 只 compileOnly，不打进 dex。
 android {
-    namespace = "tv.wanban.apps.tank"
+    namespace = "tv.wanban.apps.ironoutpost"
     compileSdk = 35
 
     defaultConfig {

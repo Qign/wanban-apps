@@ -1,4 +1,4 @@
-package tv.wanban.apps.tank;
+package tv.wanban.apps.ironoutpost;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -9,34 +9,26 @@ import android.graphics.Typeface;
 import android.view.KeyEvent;
 
 /**
- * 坦克大战 —— 玩伴 TV DEX 小应用
- *
- * 按《玩伴 TV 小应用 DEX 性能开发规范 v1.0》编写：
- *  - 静态背景 / 地形全部烘焙到 Bitmap，每帧只 2 次 drawBitmap
- *  - 子弹、炮管用 drawLines 批量提交，粒子用 drawPoints 一次提交
- *  - 坦克按颜色分组 setColor
- *  - 全对象预分配，draw() 内零 new、零 IO、零异常
+ * 铁甲据点 —— 据点争夺模式
+ * 按《玩伴 TV 小应用 DEX 性能开发规范 v1.0》编写
  */
-public class TankGame {
+public class IronOutpostGame {
 
     // ==================== 视口 / 地图 ====================
     private static final int VIEW_W = 1280;
     private static final int VIEW_H = 720;
-
     private static final int COLS = 15;
     private static final int ROWS = 15;
     private static final int TILE = 48;
     private static final int MAP_X = 280;
     private static final int MAP_Y = 0;
-    private static final int MAP_W = COLS * TILE;   // 720
-    private static final int MAP_H = ROWS * TILE;   // 720
+    private static final int MAP_W = COLS * TILE;
+    private static final int MAP_H = ROWS * TILE;
 
-    // ==================== 地形枚举 ====================
+    // ==================== 地形 ====================
     private static final byte T_EMPTY = 0;
     private static final byte T_BRICK = 1;
     private static final byte T_STEEL = 2;
-    private static final byte T_WATER = 3;
-    private static final byte T_BASE  = 4;
 
     // ==================== 方向 ====================
     private static final int UP = 0, RIGHT = 1, DOWN = 2, LEFT = 3;
@@ -44,20 +36,36 @@ public class TankGame {
     private static final int[] DY = {-1, 0, 1, 0};
 
     // ==================== 容量上限 ====================
-    private static final int MAX_TANKS     = 6;    // 1 玩家 + 5 敌人（上限 4 在场）
-    private static final int MAX_BULLETS   = 24;
-    private static final int MAX_PARTICLES = 64;
+    private static final int MAX_TANKS      = 6;
+    private static final int MAX_BULLETS    = 24;
+    private static final int MAX_PARTICLES  = 64;
     private static final int MAX_ENEMY_ALIVE = 4;
+    private static final int MAX_POINTS     = 3;
 
-    // ==================== 数值参数 ====================
-    private static final float TANK_SPEED     = 5.2f;   // 格/秒
-    private static final float ENEMY_SPEED    = 4.0f;
-    private static final float BULLET_SPEED   = 880f;   // px/秒
-    private static final float PLAYER_FIRE_CD = 0.30f;
-    private static final float ENEMY_FIRE_CD  = 1.45f;
+    // ==================== 速度参数（遥控器友好） ====================
+    private static final float TANK_SPEED       = 4.0f;   // 玩家：每格 250ms
+    private static final float ENEMY_SPEED_BASE = 2.2f;   // 敌人：每格 454ms
+    private static final float ENEMY_SPEED_MAX  = 3.0f;   // 上限
+    private static final float ENEMY_SPEED_GAIN = 0.12f;  // 每关增益
+
+    private static final float BULLET_SPEED   = 820f;
+    private static final float PLAYER_FIRE_CD = 0.32f;
+    private static final float ENEMY_FIRE_CD  = 1.60f;
     private static final float SPAWN_INTERVAL = 2.6f;
     private static final float RESPAWN_DELAY  = 1.6f;
     private static final float SHIELD_TIME    = 2.2f;
+
+    // ==================== 据点参数 ====================
+    private static final float CAPTURE_TIME  = 3.0f;   // 占领耗时
+    private static final float POINT_RADIUS  = 50f;    // 半径约 1 格
+
+    // 据点位置：左、右、上
+    private static final int[] POINT_COL = {2, 12, 7};
+    private static final int[] POINT_ROW = {7, 7, 2};
+
+    private static final int PLAYER_SPAWN_C = 7;
+    private static final int PLAYER_SPAWN_R = 12;
+    private static final int[] ENEMY_SPAWN_C = {0, 7, 14};
 
     // ==================== 配色 ====================
     private static final int C_PLAYER      = 0xFF4EC3F0;
@@ -70,7 +78,6 @@ public class TankGame {
     private static final int C_TEXT        = 0xFFE8F0FF;
     private static final int C_TEXT_DIM    = 0xFF7E93B0;
 
-    // ==================== 字体（常量提取，不在 draw 里 create） ====================
     private static final Typeface TF_BOLD = Typeface.create("sans-serif", Typeface.BOLD);
     private static final Typeface TF_NORM = Typeface.create("sans-serif", Typeface.NORMAL);
 
@@ -78,8 +85,8 @@ public class TankGame {
     private static final String[] MAP_TEMPLATE = {
         "...............",
         "...............",
-        "..BB..BBB..BB..",
-        "..BB..B.B..BB..",
+        "..BB.......BB..",
+        "..BB.......BB..",
         "...............",
         "BB..SS...SS..BB",
         "...............",
@@ -89,23 +96,16 @@ public class TankGame {
         "..BB..BBB..BB..",
         "..BB..B.B..BB..",
         "...............",
-        "......BBB......",
-        "......BEB......"
+        "...............",
+        "..............."
     };
 
-    private static final int PLAYER_SPAWN_C = 7;
-    private static final int PLAYER_SPAWN_R = 12;
-    private static final int BASE_C = 7;
-    private static final int BASE_R = 14;
-    private static final int[] ENEMY_SPAWN_C = {0, 7, 14};
-
-    // ==================== Paint（全部复用） ====================
+    // ==================== Paint ====================
     private final Paint pFill = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private final Paint pStroke = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-    private final Paint pText = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG
-            | Paint.SUBPIXEL_TEXT_FLAG);
+    private final Paint pText = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
 
-    // ==================== 缓存资源 ====================
+    // ==================== 缓存 ====================
     private Bitmap bgBitmap;
     private Bitmap terrainBitmap;
     private Canvas terrainCanvas;
@@ -113,11 +113,11 @@ public class TankGame {
 
     // ==================== 逻辑状态 ====================
     private final byte[][] map = new byte[ROWS][COLS];
-
     private final Tank player = new Tank();
     private final Tank[] tanks = new Tank[MAX_TANKS];
     private final Bullet[] bullets = new Bullet[MAX_BULLETS];
     private final Particle[] particles = new Particle[MAX_PARTICLES];
+    private final Point[] points = new Point[MAX_POINTS];
 
     private int score = 0;
     private int level = 1;
@@ -131,44 +131,61 @@ public class TankGame {
     private boolean gameOver = false;
     private float gameOverTimer = 0f;
 
-    // ==================== 输入状态 ====================
     private int heldDir = -1;
     private boolean confirmDown = false;
-
-    // ==================== 时间 ====================
     private long lastFrame = 0L;
 
-    // ==================== 预分配数组（批量绘制用） ====================
+    // ==================== 预分配数组 ====================
     private final float[] bulletPtsP = new float[MAX_BULLETS * 4];
     private final float[] bulletPtsE = new float[MAX_BULLETS * 4];
     private final float[] barrelPtsP = new float[4];
     private final float[] barrelPtsE = new float[MAX_TANKS * 4];
     private final float[] particlePts = new float[MAX_PARTICLES * 2];
 
-    // ==================== HUD 缓存字符串 ====================
+    // ==================== HUD 缓存 ====================
     private String scoreStr = "0";
     private String levelStr = "1";
     private String enemyStr = "0";
     private String livesStr = "3";
+    private String pointsStr = "0/3";
 
-    // ==================== 确定性随机（避免 Math.random） ====================
+    // ==================== 确定性随机 ====================
     private int rngState = 0x1234ABCD;
     private float rnd() {
         rngState = rngState * 1103515245 + 12345;
         return ((rngState >>> 8) & 0xFFFF) / 65536f;
     }
 
-    // ==================== 粒子游标 ====================
     private int particleCursor = 0;
 
     // ==================== 构造 ====================
-    public TankGame() {
+    public IronOutpostGame() {
         for (int i = 0; i < MAX_BULLETS; i++) bullets[i] = new Bullet();
         for (int i = 0; i < MAX_PARTICLES; i++) particles[i] = new Particle();
+        for (int i = 0; i < MAX_POINTS; i++) points[i] = new Point();
         tanks[0] = player;
         player.isPlayer = true;
         for (int i = 1; i < MAX_TANKS; i++) tanks[i] = new Tank();
         restart();
+    }
+
+    // ==================== 宿主（SDK v1）接入 ====================
+
+    public void resetForStart() {
+        restart();
+        lastFrame = 0L;
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    public int scoreValue() {
+        return score;
+    }
+
+    public void setHostPaused(boolean hostPaused) {
+        paused = hostPaused;
     }
 
     // ==================== 生命周期 ====================
@@ -194,8 +211,19 @@ public class TankGame {
         for (int i = 0; i < MAX_BULLETS; i++) bullets[i].alive = false;
         for (int i = 0; i < MAX_PARTICLES; i++) particles[i].alive = false;
 
-        enemyTotal = 8 + (level - 1) * 2;
-        if (enemyTotal > 24) enemyTotal = 24;
+        // 初始化据点
+        for (int i = 0; i < MAX_POINTS; i++) {
+            Point pt = points[i];
+            pt.x = MAP_X + (POINT_COL[i] + 0.5f) * TILE;
+            pt.y = MAP_Y + (POINT_ROW[i] + 0.5f) * TILE;
+            pt.progress = 0f;
+            pt.owner = -1;
+            pt.playerIn = false;
+            pt.enemyIn = false;
+        }
+
+        enemyTotal = 6 + (level - 1) * 2;
+        if (enemyTotal > 16) enemyTotal = 16;
         enemySpawned = 0;
         spawnCursor = 0;
         spawnTimer = 1.2f;
@@ -213,9 +241,27 @@ public class TankGame {
                 byte t = T_EMPTY;
                 if (ch == 'B') t = T_BRICK;
                 else if (ch == 'S') t = T_STEEL;
-                else if (ch == 'W') t = T_WATER;
-                else if (ch == 'E') t = T_BASE;
                 map[r][c] = t;
+            }
+        }
+        // 清空据点周围 ±1 格，保证据点内可通行
+        for (int i = 0; i < MAX_POINTS; i++) {
+            clearArea(POINT_COL[i], POINT_ROW[i], 1);
+        }
+        // 玩家出生点清空
+        clearArea(PLAYER_SPAWN_C, PLAYER_SPAWN_R, 1);
+        // 敌人出生点清空
+        for (int i = 0; i < ENEMY_SPAWN_C.length; i++) {
+            clearArea(ENEMY_SPAWN_C[i], 0, 1);
+        }
+    }
+
+    private void clearArea(int pc, int pr, int radius) {
+        for (int r = pr - radius; r <= pr + radius; r++) {
+            for (int c = pc - radius; c <= pc + radius; c++) {
+                if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+                    map[r][c] = T_EMPTY;
+                }
             }
         }
     }
@@ -225,9 +271,14 @@ public class TankGame {
         levelStr = Integer.toString(level);
         enemyStr = Integer.toString(Math.max(0, enemyTotal - enemySpawned));
         livesStr = Integer.toString(Math.max(0, lives));
+        int captured = 0;
+        for (int i = 0; i < MAX_POINTS; i++) {
+            if (points[i].owner == 0) captured++;
+        }
+        pointsStr = captured + "/" + MAX_POINTS;
     }
 
-    // ==================== 输入（由宿主转发） ====================
+    // ==================== 输入 ====================
 
     public boolean onKeyDown(int keyCode) {
         switch (keyCode) {
@@ -235,14 +286,12 @@ public class TankGame {
             case KeyEvent.KEYCODE_DPAD_DOWN:  heldDir = DOWN;  return true;
             case KeyEvent.KEYCODE_DPAD_LEFT:  heldDir = LEFT;  return true;
             case KeyEvent.KEYCODE_DPAD_RIGHT: heldDir = RIGHT; return true;
-
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_BUTTON_A:
                 confirmDown = true;
                 if (gameOver && gameOverTimer > 0.8f) restart();
                 return true;
-
             case KeyEvent.KEYCODE_BACK:
                 if (!gameOver) paused = !paused;
                 return true;
@@ -260,7 +309,6 @@ public class TankGame {
                 if (heldDir == LEFT) heldDir = -1; return true;
             case KeyEvent.KEYCODE_DPAD_RIGHT:
                 if (heldDir == RIGHT) heldDir = -1; return true;
-
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_BUTTON_A:
@@ -271,7 +319,6 @@ public class TankGame {
 
     // ==================== 主循环 ====================
 
-    /** 宿主每帧调用。now = SystemClock.uptimeMillis() */
     public void draw(Canvas c, long now) {
         ensureResources();
 
@@ -292,52 +339,41 @@ public class TankGame {
 
         if (terrainDirty) rebuildTerrain();
 
-        // ---- 绘制 ----
         c.drawBitmap(bgBitmap, 0, 0, null);
         c.drawBitmap(terrainBitmap, MAP_X, MAP_Y, null);
 
+        drawPoints(c);
         drawTanks(c);
         drawBullets(c);
         drawParticles(c);
-
-        c.save();
-        c.clipRect(MAP_X, MAP_Y, MAP_X + MAP_W, MAP_Y + MAP_H);
-        // 世界层之后不再追加图元，仅为规范保留
-        c.restore();
-
         drawHud(c);
 
         if (paused) drawPauseOverlay(c);
         if (gameOver) drawGameOverOverlay(c);
     }
 
-    // ==================== 资源初始化 ====================
+    // ==================== 资源 ====================
 
     private void ensureResources() {
         if (bgBitmap != null) return;
 
-        // --- 全屏静态背景（一次性，含渐变 + 暗角） ---
         bgBitmap = Bitmap.createBitmap(VIEW_W, VIEW_H, Bitmap.Config.ARGB_8888);
         Canvas bc = new Canvas(bgBitmap);
         Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        bp.setShader(new LinearGradient(0, 0, 0, VIEW_H,
-                0xFF101822, 0xFF05080D, Shader.TileMode.CLAMP));
+        bp.setShader(new LinearGradient(0, 0, 0, VIEW_H, 0xFF101822, 0xFF05080D, Shader.TileMode.CLAMP));
         bc.drawRect(0, 0, VIEW_W, VIEW_H, bp);
 
-        bp.setShader(new LinearGradient(MAP_X - 120, 0, MAP_X, 0,
-                0x00000000, 0xFF05080D, Shader.TileMode.CLAMP));
+        bp.setShader(new LinearGradient(MAP_X - 120, 0, MAP_X, 0, 0x00000000, 0xFF05080D, Shader.TileMode.CLAMP));
         bc.drawRect(MAP_X - 120, 0, MAP_X, VIEW_H, bp);
 
-        bp.setShader(new LinearGradient(MAP_X + MAP_W + 120, 0, MAP_X + MAP_W, 0,
-                0x00000000, 0xFF05080D, Shader.TileMode.CLAMP));
+        bp.setShader(new LinearGradient(MAP_X + MAP_W + 120, 0, MAP_X + MAP_W, 0, 0x00000000, 0xFF05080D, Shader.TileMode.CLAMP));
         bc.drawRect(MAP_X + MAP_W, 0, MAP_X + MAP_W + 120, VIEW_H, bp);
 
         bp.setShader(null);
         bp.setColor(0xFF0A1018);
         bc.drawRect(MAP_X, MAP_Y, MAP_X + MAP_W, MAP_Y + MAP_H, bp);
 
-        // --- 地形图（动态变化时重绘） ---
         terrainBitmap = Bitmap.createBitmap(MAP_W, MAP_H, Bitmap.Config.ARGB_8888);
         terrainCanvas = new Canvas(terrainBitmap);
         terrainDirty = true;
@@ -347,7 +383,6 @@ public class TankGame {
         terrainDirty = false;
         terrainCanvas.drawColor(0xFF0B1119);
 
-        // 网格底纹
         pFill.setStyle(Paint.Style.FILL);
         pFill.setShader(null);
         pFill.setColor(0x0DFFFFFF);
@@ -358,31 +393,12 @@ public class TankGame {
             terrainCanvas.drawRect(0, i * TILE - 0.5f, MAP_W, i * TILE + 0.5f, pFill);
         }
 
-        // 按类型分组烘焙（重建非热路径，但仍按色分组）
-        for (int r = 0; r < ROWS; r++) {
-            for (int c = 0; c < COLS; c++) {
-                byte t = map[r][c];
-                if (t == T_BRICK) drawBrickTile(c, r);
-            }
-        }
-        for (int r = 0; r < ROWS; r++) {
-            for (int c = 0; c < COLS; c++) {
-                byte t = map[r][c];
-                if (t == T_STEEL) drawSteelTile(c, r);
-            }
-        }
-        for (int r = 0; r < ROWS; r++) {
-            for (int c = 0; c < COLS; c++) {
-                byte t = map[r][c];
-                if (t == T_WATER) drawWaterTile(c, r);
-            }
-        }
-        for (int r = 0; r < ROWS; r++) {
-            for (int c = 0; c < COLS; c++) {
-                byte t = map[r][c];
-                if (t == T_BASE) drawBaseTile(c, r);
-            }
-        }
+        for (int r = 0; r < ROWS; r++)
+            for (int c = 0; c < COLS; c++)
+                if (map[r][c] == T_BRICK) drawBrickTile(c, r);
+        for (int r = 0; r < ROWS; r++)
+            for (int c = 0; c < COLS; c++)
+                if (map[r][c] == T_STEEL) drawSteelTile(c, r);
 
         pFill.setStyle(Paint.Style.FILL);
         pFill.setShader(null);
@@ -412,30 +428,7 @@ public class TankGame {
         terrainCanvas.drawRect(x + 13, y + 13, x + TILE - 13, y + TILE - 13, pFill);
     }
 
-    private void drawWaterTile(int col, int row) {
-        float x = col * TILE, y = row * TILE;
-        pFill.setStyle(Paint.Style.FILL);
-        pFill.setColor(0xFF14364F);
-        terrainCanvas.drawRect(x, y, x + TILE, y + TILE, pFill);
-        pFill.setColor(0xFF2A6E9E);
-        terrainCanvas.drawRect(x + 4, y + 14, x + TILE - 4, y + 19, pFill);
-        terrainCanvas.drawRect(x + 10, y + 30, x + TILE - 10, y + 35, pFill);
-    }
-
-    private void drawBaseTile(int col, int row) {
-        float x = col * TILE, y = row * TILE;
-        pFill.setStyle(Paint.Style.FILL);
-        pFill.setColor(0xFF2A3440);
-        terrainCanvas.drawRect(x, y, x + TILE, y + TILE, pFill);
-        pFill.setColor(0xFFE8C24A);
-        terrainCanvas.drawRect(x + 12, y + 16, x + TILE - 12, y + TILE - 12, pFill);
-        pFill.setColor(0xFF2A3440);
-        terrainCanvas.drawRect(x + 20, y + 24, x + 27, y + 32, pFill);
-        terrainCanvas.drawRect(x + 30, y + 24, x + 37, y + 32, pFill);
-        terrainCanvas.drawRect(x + 22, y + 38, x + 35, y + 44, pFill);
-    }
-
-    // ==================== 逻辑更新 ====================
+    // ==================== 逻辑 ====================
 
     private void step(float dt) {
         updatePlayer(dt);
@@ -443,15 +436,16 @@ public class TankGame {
         updateBullets(dt);
         updateParticles(dt);
         updateSpawner(dt);
+        updatePoints(dt);
 
-        if (enemySpawned >= enemyTotal && countEnemiesAlive() == 0) {
+        // 过关：所有据点归玩家
+        if (allPointsCaptured()) {
+            score += 200;
             level++;
             refreshHudStrings();
             resetLevel();
         }
     }
-
-    // ---------- 玩家 ----------
 
     private void updatePlayer(float dt) {
         if (!player.alive) {
@@ -464,7 +458,6 @@ public class TankGame {
         if (player.shield > 0f) player.shield -= dt;
         if (player.fireCd > 0f) player.fireCd -= dt;
 
-        // 移动（格中心 → 格中心）
         if (player.moving) {
             player.prog += TANK_SPEED * dt;
             if (player.prog >= 1f) {
@@ -481,7 +474,6 @@ public class TankGame {
             }
         }
 
-        // 开火
         if (confirmDown && player.fireCd <= 0f) {
             boolean hasBullet = false;
             for (int i = 0; i < MAX_BULLETS; i++) {
@@ -504,9 +496,12 @@ public class TankGame {
         player.shield = SHIELD_TIME;
     }
 
-    // ---------- 敌人 ----------
+    private float enemySpeed() {
+        return Math.min(ENEMY_SPEED_MAX, ENEMY_SPEED_BASE + (level - 1) * ENEMY_SPEED_GAIN);
+    }
 
     private void updateEnemies(float dt) {
+        float espd = enemySpeed();
         for (int i = 1; i < MAX_TANKS; i++) {
             Tank t = tanks[i];
             if (!t.alive) continue;
@@ -514,7 +509,7 @@ public class TankGame {
             if (t.fireCd > 0f) t.fireCd -= dt;
 
             if (t.moving) {
-                t.prog += ENEMY_SPEED * dt;
+                t.prog += espd * dt;
                 if (t.prog >= 1f) {
                     t.col += DX[t.dir];
                     t.row += DY[t.dir];
@@ -527,7 +522,7 @@ public class TankGame {
                 int want;
                 if (t.aiTimer <= 0f || !canEnter(t, t.col + DX[t.dir], t.row + DY[t.dir])) {
                     want = chooseEnemyDir(t);
-                    t.aiTimer = 0.5f + rnd() * 1.1f;
+                    t.aiTimer = 0.8f + rnd() * 1.2f;   // 敌人停顿更长，给玩家反应
                 } else {
                     want = t.dir;
                 }
@@ -541,20 +536,39 @@ public class TankGame {
 
             if (t.fireCd <= 0f) {
                 shoot(t);
-                t.fireCd = ENEMY_FIRE_CD * (0.55f + rnd() * 0.9f);
+                t.fireCd = ENEMY_FIRE_CD * (0.6f + rnd() * 0.8f);
             }
         }
     }
 
+    /** 敌人 AI：优先向未占领据点移动；若在玩家据点内，向中心靠拢夺回 */
     private int chooseEnemyDir(Tank t) {
+        Point target = null;
+        // 找最近的未占领据点
+        float bestDist = Float.MAX_VALUE;
+        for (int i = 0; i < MAX_POINTS; i++) {
+            Point pt = points[i];
+            if (pt.owner == 1) continue;
+            float dx = pt.x - t.px();
+            float dy = pt.y - t.py();
+            float d = dx * dx + dy * dy;
+            if (d < bestDist) { bestDist = d; target = pt; }
+        }
+
         int back = (t.dir + 2) & 3;
         int best = -1;
         float bestScore = -1f;
         for (int d = 0; d < 4; d++) {
             if (d == back) continue;
             if (!canEnter(t, t.col + DX[d], t.row + DY[d])) continue;
-            float s = rnd();
-            if (DY[d] > 0) s += 0.35f;          // 倾向往下（冲基地）
+            float s = rnd() * 0.4f;
+            if (target != null) {
+                float dx = DX[d] * TILE;
+                float dy = DY[d] * TILE;
+                float tdx = target.x - t.px();
+                float tdy = target.y - t.py();
+                if (dx * tdx + dy * tdy > 0) s += 0.6f;
+            }
             if (s > bestScore) { bestScore = s; best = d; }
         }
         return best;
@@ -597,8 +611,8 @@ public class TankGame {
                 t.col = c;
                 t.row = r;
                 t.dir = DOWN;
-                t.fireCd = 1.0f + rnd() * 1.4f;
-                t.aiTimer = rnd() * 0.7f;
+                t.fireCd = 1.2f + rnd() * 1.4f;
+                t.aiTimer = 0.8f + rnd() * 0.8f;
                 enemySpawned++;
                 refreshHudStrings();
                 return;
@@ -612,8 +626,6 @@ public class TankGame {
         return n;
     }
 
-    // ---------- 可通行判定 ----------
-
     private boolean canEnter(Tank self, int c, int r) {
         if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return false;
         if (map[r][c] != T_EMPTY) return false;
@@ -622,6 +634,48 @@ public class TankGame {
             if (o == null || !o.alive || o == self) continue;
             if (o.col == c && o.row == r) return false;
             if (o.moving && o.col + DX[o.dir] == c && o.row + DY[o.dir] == r) return false;
+        }
+        return true;
+    }
+
+    // ---------- 据点 ----------
+
+    private void updatePoints(float dt) {
+        for (int i = 0; i < MAX_POINTS; i++) {
+            Point pt = points[i];
+            pt.playerIn = false;
+            pt.enemyIn = false;
+
+            if (player.alive && inPoint(player, pt)) pt.playerIn = true;
+            for (int k = 1; k < MAX_TANKS; k++) {
+                Tank t = tanks[k];
+                if (t.alive && inPoint(t, pt)) { pt.enemyIn = true; break; }
+            }
+
+            float delta = 0f;
+            if (pt.playerIn && !pt.enemyIn) delta = dt / CAPTURE_TIME;
+            else if (pt.enemyIn && !pt.playerIn) delta = -dt / CAPTURE_TIME;
+
+            pt.progress += delta;
+            if (pt.progress > 1f) pt.progress = 1f;
+            if (pt.progress < -1f) pt.progress = -1f;
+
+            if (pt.progress >= 1f) pt.owner = 0;
+            else if (pt.progress <= -1f) pt.owner = 1;
+            else pt.owner = -1;
+        }
+        refreshHudStrings();
+    }
+
+    private boolean inPoint(Tank t, Point pt) {
+        float dx = t.px() - pt.x;
+        float dy = t.py() - pt.y;
+        return dx * dx + dy * dy <= POINT_RADIUS * POINT_RADIUS;
+    }
+
+    private boolean allPointsCaptured() {
+        for (int i = 0; i < MAX_POINTS; i++) {
+            if (points[i].owner != 0) return false;
         }
         return true;
     }
@@ -656,7 +710,6 @@ public class TankGame {
             float nx = b.x + b.vx * dt;
             float ny = b.y + b.vy * dt;
 
-            // 地形碰撞
             int c = (int) ((nx - MAP_X) / TILE);
             int r = (int) ((ny - MAP_Y) / TILE);
             if (c < 0 || c >= COLS || r < 0 || r >= ROWS) {
@@ -676,20 +729,10 @@ public class TankGame {
                 spawnExplosion(nx, ny, 3);
                 continue;
             }
-            if (tile == T_BASE) {
-                b.alive = false;
-                map[r][c] = T_EMPTY;
-                terrainDirty = true;
-                spawnExplosion(nx, ny, 14);
-                gameOver = true;
-                gameOverTimer = 0f;
-                continue;
-            }
 
             b.x = nx;
             b.y = ny;
 
-            // 坦克碰撞
             boolean hit = false;
             for (int k = 0; k < MAX_TANKS; k++) {
                 Tank t = tanks[k];
@@ -774,20 +817,65 @@ public class TankGame {
 
     // ==================== 绘制 ====================
 
+    private void drawPoints(Canvas c) {
+        pFill.setStyle(Paint.Style.FILL);
+        pFill.setShader(null);
+
+        // 未占领底圈
+        pFill.setColor(0x33FFFFFF);
+        for (int i = 0; i < MAX_POINTS; i++) {
+            if (points[i].owner == -1) c.drawCircle(points[i].x, points[i].y, POINT_RADIUS, pFill);
+        }
+        // 玩家据点
+        pFill.setColor(0x664EC3F0);
+        for (int i = 0; i < MAX_POINTS; i++) {
+            if (points[i].owner == 0) c.drawCircle(points[i].x, points[i].y, POINT_RADIUS, pFill);
+        }
+        // 敌人据点
+        pFill.setColor(0x66E8703A);
+        for (int i = 0; i < MAX_POINTS; i++) {
+            if (points[i].owner == 1) c.drawCircle(points[i].x, points[i].y, POINT_RADIUS, pFill);
+        }
+
+        // 中心标记
+        pFill.setColor(0xAAFFFFFF);
+        for (int i = 0; i < MAX_POINTS; i++) {
+            c.drawCircle(points[i].x, points[i].y, 5f, pFill);
+        }
+
+        // 进度条（矩形，drawArc 成本高）
+        for (int i = 0; i < MAX_POINTS; i++) {
+            Point pt = points[i];
+            if (pt.owner >= 0) continue;
+            float barW = 84f, barH = 8f;
+            float bx = pt.x - barW * 0.5f;
+            float by = pt.y - POINT_RADIUS - 18f;
+
+            pFill.setColor(0x88000000);
+            c.drawRect(bx, by, bx + barW, by + barH, pFill);
+
+            float prog = pt.progress;
+            if (prog > 0.001f) {
+                pFill.setColor(0xFF4EC3F0);
+                c.drawRect(bx, by, bx + barW * prog, by + barH, pFill);
+            } else if (prog < -0.001f) {
+                pFill.setColor(0xFFE8703A);
+                c.drawRect(bx + barW * (1f + prog), by, bx + barW, by + barH, pFill);
+            }
+        }
+    }
+
     private void drawTanks(Canvas c) {
         pFill.setShader(null);
         pFill.setStyle(Paint.Style.FILL);
 
-        // ---- 玩家车身 ----
         if (player.alive) {
             float x = player.px();
             float y = player.py();
-
             pFill.setColor(C_PLAYER_DARK);
             c.drawRoundRect(x - 21f, y - 21f, x + 21f, y + 21f, 8f, 8f, pFill);
             pFill.setColor(C_PLAYER);
             c.drawRoundRect(x - 15f, y - 15f, x + 15f, y + 15f, 6f, 6f, pFill);
-
             if (player.shield > 0f) {
                 pStroke.setStyle(Paint.Style.STROKE);
                 pStroke.setStrokeWidth(3f);
@@ -796,30 +884,23 @@ public class TankGame {
             }
         }
 
-        // ---- 敌人车身（同色批量） ----
         pFill.setColor(C_ENEMY_DARK);
         for (int i = 1; i < MAX_TANKS; i++) {
             Tank t = tanks[i];
             if (!t.alive) continue;
-            float x = t.px();
-            float y = t.py();
-            c.drawRoundRect(x - 21f, y - 21f, x + 21f, y + 21f, 8f, 8f, pFill);
+            c.drawRoundRect(t.px() - 21f, t.py() - 21f, t.px() + 21f, t.py() + 21f, 8f, 8f, pFill);
         }
         pFill.setColor(C_ENEMY);
         for (int i = 1; i < MAX_TANKS; i++) {
             Tank t = tanks[i];
             if (!t.alive) continue;
-            float x = t.px();
-            float y = t.py();
-            c.drawRoundRect(x - 15f, y - 15f, x + 15f, y + 15f, 6f, 6f, pFill);
+            c.drawRoundRect(t.px() - 15f, t.py() - 15f, t.px() + 15f, t.py() + 15f, 6f, 6f, pFill);
         }
 
-        // ---- 炮管（批量 drawLines） ----
         pStroke.setStyle(Paint.Style.STROKE);
         pStroke.setStrokeCap(Paint.Cap.ROUND);
         pStroke.setStrokeWidth(9f);
 
-        // 玩家炮管
         if (player.alive) {
             float x = player.px();
             float y = player.py();
@@ -831,7 +912,6 @@ public class TankGame {
             c.drawLines(barrelPtsP, 0, 4, pStroke);
         }
 
-        // 敌人炮管
         int idx = 0;
         for (int i = 1; i < MAX_TANKS; i++) {
             Tank t = tanks[i];
@@ -848,7 +928,6 @@ public class TankGame {
             c.drawLines(barrelPtsE, 0, idx, pStroke);
         }
 
-        // 恢复 Paint 状态
         pStroke.setStyle(Paint.Style.FILL);
         pStroke.setStrokeCap(Paint.Cap.BUTT);
         pStroke.setStrokeWidth(0f);
@@ -859,7 +938,6 @@ public class TankGame {
         pStroke.setStrokeCap(Paint.Cap.ROUND);
         pStroke.setStrokeWidth(7f);
 
-        // 玩家子弹
         int nP = 0;
         for (int i = 0; i < MAX_BULLETS; i++) {
             Bullet b = bullets[i];
@@ -874,7 +952,6 @@ public class TankGame {
             c.drawLines(bulletPtsP, 0, nP, pStroke);
         }
 
-        // 敌方子弹
         int nE = 0;
         for (int i = 0; i < MAX_BULLETS; i++) {
             Bullet b = bullets[i];
@@ -920,11 +997,9 @@ public class TankGame {
         pText.setTypeface(TF_BOLD);
         pText.setTextAlign(Paint.Align.LEFT);
 
-        // ---- 左栏 ----
         pText.setColor(C_TEXT_DIM);
         pText.setTextSize(20f);
         c.drawText("分数", 36f, 118f, pText);
-
         pText.setColor(C_TEXT);
         pText.setTextSize(46f);
         c.drawText(scoreStr, 36f, 170f, pText);
@@ -932,16 +1007,22 @@ public class TankGame {
         pText.setColor(C_TEXT_DIM);
         pText.setTextSize(20f);
         c.drawText("关卡", 36f, 268f, pText);
-
         pText.setColor(C_TEXT);
         pText.setTextSize(46f);
         c.drawText(levelStr, 36f, 320f, pText);
 
-        // ---- 右栏 ----
+        // 据点进度（主目标）
+        pText.setColor(C_TEXT_DIM);
+        pText.setTextSize(20f);
+        c.drawText("据点", 36f, 418f, pText);
+        pText.setColor(C_PLAYER);
+        pText.setTextSize(46f);
+        c.drawText(pointsStr, 36f, 470f, pText);
+
+        // 右栏
         pText.setColor(C_TEXT_DIM);
         pText.setTextSize(20f);
         c.drawText("剩余敌人", 1010f, 118f, pText);
-
         pText.setColor(C_TEXT);
         pText.setTextSize(46f);
         c.drawText(enemyStr, 1010f, 170f, pText);
@@ -949,8 +1030,6 @@ public class TankGame {
         pText.setColor(C_TEXT_DIM);
         pText.setTextSize(20f);
         c.drawText("生命", 1010f, 268f, pText);
-
-        // 生命图标
         pFill.setStyle(Paint.Style.FILL);
         pFill.setColor(C_PLAYER);
         int n = Math.min(lives, 5);
@@ -959,7 +1038,6 @@ public class TankGame {
             c.drawRoundRect(x, 290f, x + 24f, 314f, 4f, 4f, pFill);
         }
 
-        // ---- 操作提示 ----
         pText.setTypeface(TF_NORM);
         pText.setColor(0xFF5A6E88);
         pText.setTextSize(17f);
@@ -970,76 +1048,38 @@ public class TankGame {
 
     private void drawPauseOverlay(Canvas c) {
         c.drawColor(0xB0000000);
-
         pText.setShader(null);
         pText.setTypeface(TF_BOLD);
         pText.setTextAlign(Paint.Align.CENTER);
-
         pText.setColor(C_TEXT);
         pText.setTextSize(64f);
         c.drawText("已暂停", VIEW_W * 0.5f, VIEW_H * 0.5f - 20f, pText);
-
         pText.setColor(C_TEXT_DIM);
         pText.setTextSize(24f);
         c.drawText("按返回键继续", VIEW_W * 0.5f, VIEW_H * 0.5f + 50f, pText);
-
         pText.setTextAlign(Paint.Align.LEFT);
     }
 
     private void drawGameOverOverlay(Canvas c) {
         c.drawColor(0xB8000000);
-
         pText.setShader(null);
         pText.setTypeface(TF_BOLD);
         pText.setTextAlign(Paint.Align.CENTER);
-
         pText.setColor(0xFFFF6A5A);
         pText.setTextSize(72f);
         c.drawText("游戏结束", VIEW_W * 0.5f, VIEW_H * 0.5f - 40f, pText);
-
         pText.setColor(C_TEXT);
         pText.setTextSize(34f);
         c.drawText("得分 " + scoreStr, VIEW_W * 0.5f, VIEW_H * 0.5f + 30f, pText);
-
         if (gameOverTimer > 0.8f) {
             pText.setColor(C_TEXT_DIM);
             pText.setTextSize(24f);
             c.drawText("按确认键重新开始", VIEW_W * 0.5f, VIEW_H * 0.5f + 90f, pText);
         }
-
         pText.setTextAlign(Paint.Align.LEFT);
     }
 
-    // ==================== 宿主适配（SDK v1 入口层使用） ====================
-
-    /** 入口层重置：回到初始状态，并把帧计时清零避免首帧 dt 跳变。 */
-    public void resetForStart() {
-        lastFrame = 0L;
-        restart();
-    }
-
-    /** 当前得分，供 bestscore 能力上报。 */
-    public int scoreValue() {
-        return score;
-    }
-
-    public boolean isGameOver() {
-        return gameOver;
-    }
-
-    /** 宿主要求暂停/恢复时调用；暂停时清掉按键保持状态，避免恢复后坦克自走。 */
-    public void setHostPaused(boolean value) {
-        if (value) {
-            paused = true;
-            heldDir = -1;
-            confirmDown = false;
-        } else {
-            paused = false;
-            lastFrame = 0L;
-        }
-    }
-
-    // ==================== 内部数据结构 ====================
+    // ==================== 内部类 ====================
 
     private static final class Tank {
         int col, row, dir;
@@ -1061,12 +1101,18 @@ public class TankGame {
     private static final class Bullet {
         float x, y, vx, vy, life;
         int dir;
-        boolean fromPlayer;
-        boolean alive;
+        boolean fromPlayer, alive;
     }
 
     private static final class Particle {
         float x, y, vx, vy, life;
         boolean alive;
+    }
+
+    private static final class Point {
+        float x, y;
+        float progress;   // -1 全敌, 0 中立, 1 全玩家
+        int owner;        // -1 未占领, 0 玩家, 1 敌人
+        boolean playerIn, enemyIn;
     }
 }
