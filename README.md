@@ -16,14 +16,26 @@ sdk/                             SDK v1 契约模块（compileOnly，不打进 d
 tools/pack.py                    构建 → dex → .wba → 回写根 index.json
 ```
 
+## 在线网页应用清单 `webapps.json`
+
+在线型网页应用（`kind=WEB`、`source.mode=online`）不打包、不进 `index.json`，单独放在仓库根目录的 `webapps.json`：
+
+- 外壳：`version: 2` + `items[]`（字段复用 C-01 清单条目，`source` 声明 `url/ua/governance/allowHosts`）。
+- 宿主固定拉取 `https://raw.githubusercontent.com/Qign/wanban-apps/main/webapps.json`，本地缓存 `files/market/webapps.json`；**改这个文件即可新增/更新在线网页应用，不用重发宿主包**。
+- 只能声明命名档位：`source.ua` = `tv | desktop`；`source.governance` 目前只认 `media-unmute`；`source.allowHosts` 是域名白名单（等于或子域）。清单不允许携带任意 UA 或 JS 文本。
+- 离线 H5（页面在 `www/` 的包）仍走 `apps/<id>/<version>.wba` 包，不进这个文件。
+- 规范：知识库 `技术方案/E-02-网页应用封装`。
+
 ## 当前应用
 
-| id | 名称 | 版本 | 包 | 槽位段 |
-| --- | --- | --- | --- | --- |
-| `tv.wanban.maze` | 迷宫追逐 | 0.1.1 | `apps/tv.wanban.maze/0.1.1.wba` | 300..499 |
-| `tv.wanban.plane` | 飞机大战 | 0.1.1 | `apps/tv.wanban.plane/0.1.1.wba` | 300..499 |
-| `tv.wanban.rhythmcatch` | 节奏接物 | 0.1.1 | `apps/tv.wanban.rhythmcatch/0.1.1.wba` | 300..499 |
-| `tv.wanban.ironoutpost` | 铁甲据点 | 0.1.0 | `apps/tv.wanban.ironoutpost/0.1.0.wba` | 300..499 |
+| id | 名称 | 版本 | 包 |
+| --- | --- | --- | --- |
+| `tv.wanban.maze` | 迷宫追逐 | 0.1.1 | `apps/tv.wanban.maze/0.1.1.wba` |
+| `tv.wanban.plane` | 飞机大战 | 0.1.1 | `apps/tv.wanban.plane/0.1.1.wba` |
+| `tv.wanban.rhythmcatch` | 节奏接物 | 0.1.1 | `apps/tv.wanban.rhythmcatch/0.1.1.wba` |
+| `tv.wanban.ironoutpost` | 铁甲据点 | 0.1.0 | `apps/tv.wanban.ironoutpost/0.1.0.wba` |
+
+> 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
 
 ## 出包（改一行逻辑到电视可玩）
 
@@ -49,8 +61,7 @@ python tools/pack.py --app ironoutpost --version 0.1.0
   "name": "玩伴小应用",
   "schema": "wanban-v2",
   "manifest": "https://raw.githubusercontent.com/Qign/wanban-apps/main/index.json",
-  "slotRange": [300, 499],
-  "devOnly": true
+  "enabled": true
 }
 ```
 
