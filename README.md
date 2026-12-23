@@ -20,9 +20,10 @@ tools/pack.py                    构建 → dex → .wba → 回写根 index.jso
 
 | id | 名称 | 版本 | 包 | 槽位段 |
 | --- | --- | --- | --- | --- |
-| `tv.wanban.maze` | 迷宫追逐 | 0.1.0 | `apps/tv.wanban.maze/0.1.0.wba` | 300..499 |
-| `tv.wanban.plane` | 飞机大战 | 0.1.0 | `apps/tv.wanban.plane/0.1.0.wba` | 300..499 |
-| `tv.wanban.rhythmcatch` | 节奏接物 | 0.1.0 | `apps/tv.wanban.rhythmcatch/0.1.0.wba` | 300..499 |
+| `tv.wanban.maze` | 迷宫追逐 | 0.1.1 | `apps/tv.wanban.maze/0.1.1.wba` | 300..499 |
+| `tv.wanban.plane` | 飞机大战 | 0.1.1 | `apps/tv.wanban.plane/0.1.1.wba` | 300..499 |
+| `tv.wanban.rhythmcatch` | 节奏接物 | 0.1.1 | `apps/tv.wanban.rhythmcatch/0.1.1.wba` | 300..499 |
+| `tv.wanban.ironoutpost` | 铁甲据点 | 0.1.0 | `apps/tv.wanban.ironoutpost/0.1.0.wba` | 300..499 |
 
 ## 出包（改一行逻辑到电视可玩）
 
@@ -30,10 +31,10 @@ tools/pack.py                    构建 → dex → .wba → 回写根 index.jso
 
 ```bash
 # 改 apps/<module> 下代码并同步 apps/<module>/manifest.json 的 version 后：
-python tools/pack.py --app maze --version 0.1.0
-python tools/pack.py --app plane --version 0.1.0
-python tools/pack.py --app rhythmcatch --version 0.1.0
-python tools/pack.py --app tank --version 0.1.0
+python tools/pack.py --app maze --version 0.1.1
+python tools/pack.py --app plane --version 0.1.1
+python tools/pack.py --app rhythmcatch --version 0.1.1
+python tools/pack.py --app ironoutpost --version 0.1.0
 ```
 
 脚本会：`assembleRelease` → 从 AAR 取 `classes.jar` → `d8` 生成 `app.dex` → 校验（id 命名空间、entry 存在于 dex、dex 内不得含 `Ltv/wanban/sdk/` 类）→ 打包 `.wba` → 计算 `size`/`sha256` 并回写根 `index.json`。
@@ -56,7 +57,7 @@ python tools/pack.py --app tank --version 0.1.0
 宿主取包地址 = `repo + base + file`（可选 `proxy` 前缀加速，失败回退 raw），与 FC ROM 源完全同一套规则：
 
 ```
-https://raw.githubusercontent.com/Qign/wanban-apps/main/ + apps/ + tv.wanban.maze/0.1.0.wba
+https://raw.githubusercontent.com/Qign/wanban-apps/main/ + apps/ + tv.wanban.ironoutpost/0.1.0.wba
 ```
 
 - 之后本仓库新增/升级小应用只改 `index.json`（`pack.py` 自动回写），宿主**不需要重新打包**，启动拉一次清单即可看到新条目。
