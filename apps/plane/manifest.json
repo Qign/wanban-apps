@@ -11,7 +11,7 @@
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.plane.PlaneWarsApp",
       "capabilities": [
