@@ -3,11 +3,11 @@
   "hud": {
     "team": "队伍",
     "score": "分数",
-    "time": "时间"
+    "time": "存活"
   },
   "ready": {
     "start": "按 OK 开始",
-    "hint": "上下键换道，躲开纸箱和下水道"
+    "hint": "上下键换道，躲开纸箱"
   },
   "pause": {
     "title": "暂停",

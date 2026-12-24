@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "items": [
     {
       "id": "tv.wanban.web.dino",
@@ -93,6 +93,36 @@
         "allowHosts": [
           "kuaishou.com", "gifshow.com", "kuaishouzt.com",
           "kwimgs.com", "yximgs.com", "kwaicdn.com",
+          "google.com", "gstatic.com", "googleapis.com"
+        ]
+      },
+      "input": {
+        "actions": ["move.down", "confirm"],
+        "labels": { "confirm": "下一条" },
+        "pointer": { "mode": "none" },
+        "web": { "profile": "pointer", "confirmKeys": ["ArrowDown"] }
+      },
+      "backPolicy": "hall"
+    },
+    {
+      "id": "tv.wanban.web.douyin",
+      "name": "抖音",
+      "icon": "抖",
+      "desc": "网页应用 · 下键翻条",
+      "type": "app",
+      "tags": ["网页", "视频"],
+      "kind": "WEB",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "source": {
+        "mode": "online",
+        "url": "https://www.douyin.com/?recommend=1",
+        "ua": "desktop",
+        "governance": ["media-unmute"],
+        "allowHosts": [
+          "douyin.com", "douyinpic.com", "douyinvod.com", "douyinstatic.com",
+          "bytedance.com", "byteimg.com", "snssdk.com", "volccdn.com",
+          "volcvideo.com", "zjcdn.com", "amemv.com",
           "google.com", "gstatic.com", "googleapis.com"
         ]
       },
