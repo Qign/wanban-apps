@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "com.example.hexwar",
+      "name": "六角战棋",
+      "desc": "单屏六边形回合制战棋，方向键操作",
+      "type": "game",
+      "tags": [
+        "策略",
+        "回合制",
+        "战棋"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "com.example.hexwar.MyGameApp",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "bestscore"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm"
+        ],
+        "labels": {
+          "confirm": "确认"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}

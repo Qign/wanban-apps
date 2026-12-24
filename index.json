@@ -5,6 +5,47 @@
   "proxy": "https://gh-proxy.org/",
   "items": [
     {
+      "id": "com.example.hexwar",
+      "name": "六角战棋",
+      "desc": "单屏六边形回合制战棋，方向键操作",
+      "type": "game",
+      "tags": [
+        "策略",
+        "回合制",
+        "战棋"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "com.example.hexwar.MyGameApp",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "bestscore"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm"
+        ],
+        "labels": {
+          "confirm": "确认"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "file": "com.example.hexwar/0.1.0.wba",
+      "size": 9628,
+      "sha256": "2f259335256930c3f2dd760ea537de4f560448103fa1b7c36b49504d82f5b037"
+    },
+    {
       "id": "tv.wanban.ironoutpost",
       "name": "铁甲据点",
       "desc": "全屏据点争夺：方向键移动，确认键开火，抢占据点、拾取道具、连击得分",
