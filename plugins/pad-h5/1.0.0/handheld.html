@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<title>玩伴 TV · 手机手柄</title>
+<style>
+  /*
+   * 布局来源：FigCraft 设计稿 wanban-tv-ui-design-v4
+   *   页面「J · 手机手柄 H5」/ 面板 phoneA_connected（812 x 375，圆角 24）
+   * 所有按键用设计稿原始 px 坐标绝对定位，整体等比缩放适配屏幕，不改按钮比例。
+   * 与设计稿的唯一差异：中文「暂停」按钮不再放页头，按用户要求移到底部按钮区（与 HOME 同排）。
+   */
+  :root{
+    --s:1;
+    --bg:#0F1319;
+    --panel:#0F1319;
+    --edge:#242B3A;
+    --key-face:#161A23;
+    --key-face-dim:#12161F;
+    --key-face-btn:#1A1F29;
+    --key-line:#2A3141;
+    --text:#E6EAF2;
+    --text-dim:#8A94A6;
+    --text-faint:#6C7686;
+    --brand:#F4F6FA;
+    --green:#3DD68C;
+    --green-text:#5BE38F;
+    --green-face:#132A1F;
+    --green-edge:#24402F;
+    --blue:#4D8DFF;
+    --blue-chip:#6E7CFF;
+    --yellow:#F2C14E;
+    --red:#FF6B6B;
+    --toast-bg:rgba(18,23,33,.96);
+  }
+  *{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+  }
+  /* 只有手柄控件屏蔽长按选中/系统菜单，保证操作不被打断 */
+  .k,.dk,.abtn,.stick,.stick .knob,.stick .hit,
+  .chip,.hline,.sheet,.sheet button,.fs-gate,.rotate,
+  .bk,.bk *{
+    -webkit-user-select:none;
+    -moz-user-select:none;
+    -ms-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+  }
+  /* 明确允许长按复制的文字：品牌名、连接状态、短提示 */
+  .brand,#statusText,.toast{
+    -webkit-user-select:text;
+    -moz-user-select:text;
+    -ms-user-select:text;
+    user-select:text;
+    -webkit-touch-callout:default;
+    cursor:copy;
+  }
+  html,body{
+    height:100%;margin:0;padding:0;background:#0F1319;color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Roboto,"Helvetica Neue",sans-serif;
+    overflow: hidden;
+    touch-action: manipulation;
+    overscroll-behavior:none;
+  }
+  .app{
+    position:fixed;left:0;top:0;right:0;bottom:0;
+    display:flex;flex-direction:column;
+    padding:constant(safe-area-inset-top,0px) constant(safe-area-inset-right,0px) constant(safe-area-inset-bottom,0px) constant(safe-area-inset-left,0px);
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+    background:#0F1319;
+  }
+  .viewport{flex:1 1 auto;min-height:0;min-width:0;position:relative;display:block;overflow:hidden;}
+
+  /* ---------------- 设计稿画布：812 x 375 ---------------- */
+  .stage{position:absolute;left:0;top:0;width:100%;height:100%;background:var(--panel);overflow:hidden;border:0;border-radius:0;box-shadow:none;transform:none;}
+
+  /* ---------------- 页头（设计稿 header 高 56） ---------------- */
+  .hd{position:absolute;left:0;top:0;width:100%;height:56px;background:#0D1017;z-index:3;}
+  .brand{position:absolute;left:28px;top:18px;font-size:calc(17px * var(--s));font-weight:600;letter-spacing:.3px;color:var(--brand);white-space:nowrap;line-height:calc(21px * var(--s));}
+  .chip{position:absolute;top:14px;height:28px;border-radius:calc(14px * var(--s));display:flex;align-items:center;justify-content:center;gap:calc(5px * var(--s));padding:0 calc(8px * var(--s));line-height:1;white-space:nowrap;font-family:inherit;font-size:calc(12px * var(--s));border:calc(1.5px * var(--s)) solid var(--key-line);background:var(--key-face-btn);color:#C7CFDE;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation;}
+  #status{background:var(--green-face);border-color:var(--green-edge);color:var(--green-text);}
+  #status .dot{width:calc(8px * var(--s));height:calc(8px * var(--s));border-radius:50%;background:#77839A;flex:0 0 auto;}
+  #status.live .dot{background:var(--green);box-shadow:0 0 9px rgba(61,214,140,.9);}
+  #status.wait{background:rgba(245,181,68,.13);border-color:rgba(245,181,68,.42);color:#F3C979;}
+  #status.wait .dot{background:#F5B544;animation:blink 1.1s ease-in-out infinite;}
+  #status.bad{background:rgba(239,91,91,.13);border-color:rgba(239,91,91,.42);color:#FF9B9B;}
+  #status.bad .dot{background:#EF5B5B;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+  #slot{flex-direction:column;gap:calc(1px * var(--s));border-color:var(--blue-chip);background:#1E2431;opacity:.55;}
+  #slot b{font-size:calc(15px * var(--s));font-weight:700;color:#FFFFFF;}
+  #slot i{font-style:normal;font-size:calc(9px * var(--s));color:var(--text-dim);}
+  #slot[disabled]{cursor:default;}
+  .act{font-size:calc(12px * var(--s));}
+  .act:active{background:#26303F;border-color:#3B465C;}
+  #disconnect{font-size:calc(11px * var(--s));color:#F0A0A0;border-color:rgba(239,91,91,.4);}
+  #fullscreen{font-size:calc(12px * var(--s));color:#BFD0FF;border-color:rgba(110,124,255,.45);}
+  #modeBtn{color:#BFD0FF;border-color:rgba(110,124,255,.42);}
+  #modeBtn b{font-size:calc(13px * var(--s));font-weight:700;color:#FFFFFF;line-height:1;}
+  #modeBtn i{font-style:normal;font-size:calc(10px * var(--s));color:#7C8AA5;line-height:1;}
+  .hline{position:absolute;left:0;top:55px;width:100%;height:1px;background:#1A1F29;z-index:2;pointer-events:none;}
+
+  /* ---------------- 手柄区（padLayer：y=56，812 x 319） ---------------- */
+  .pad{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;}
+
+  .k{
+    position:absolute;padding:0;margin:0;
+    touch-action:none;
+    border:calc(1.5px * var(--s)) solid var(--key-line);
+    background:var(--key-face);
+    color:var(--text-dim);
+    font-family:inherit;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .07s ease,border-color .07s ease,transform .06s ease;
+  }
+  .trig{font-size:calc(13px * var(--s));font-weight:500;letter-spacing:.5px;}
+  .trig.low{background:var(--key-face-dim);color:var(--text-faint);font-size:calc(12px * var(--s));}
+  .pill{background:var(--key-face-btn);border-radius:calc(14px * var(--s));font-size:calc(12px * var(--s));}
+  .home{background:var(--key-face);border-radius:calc(12px * var(--s));font-size:calc(10px * var(--s));color:var(--text-faint);}
+  .home[disabled]{opacity:.75;}
+
+  .pause{
+    background:#1E2431;border-color:var(--green);color:#C7CFDE;
+    border-radius:16px;font-size:calc(13px * var(--s));gap:8px;
+  }
+  .pause .bar{width:3px;height:12px;border-radius:1.5px;background:#8FF0BB;flex:0 0 auto;}
+  .pause.active,.pause:active{
+    background:#22C97C;border-color:#22C97C;color:#04140C;transform:scale(.96);
+  }
+  .pause.active .bar,.pause:active .bar{background:#04140C;}
+
+  .k.active,.k:active{
+    background:#26303F;border-color:#4F8CFF;color:#DCE6F7;transform:scale(.96);
+  }
+
+  .stick{
+    position:absolute;border-radius:50%;
+    border:calc(2px * var(--s)) solid var(--key-line);background:var(--key-face-dim);
+    touch-action:none;
+    pointer-events:none;
+    transition:box-shadow .14s ease,border-color .12s ease;
+  }
+  .stick .knob{
+    position:absolute;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#96A2FF 0%,var(--blue-chip) 48%,#5460D6 100%);
+    box-shadow:0 calc(4px * var(--s)) calc(11px * var(--s)) rgba(0,0,0,.5);
+    pointer-events:none;will-change:transform;
+  }
+  .stick .hit{
+    position:absolute;left:50%;top:50%;
+    width:135%;height:135%;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    pointer-events:auto;touch-action:none;
+    border:calc(1.5px * var(--s)) dashed rgba(110,124,255,0);
+    background:radial-gradient(circle,rgba(110,124,255,.05) 0%,rgba(110,124,255,0) 70%);
+    transition:border-color .14s ease,background .14s ease;
+  }
+  .stick.active{border-color:rgba(110,124,255,.85);box-shadow:0 0 calc(18px * var(--s)) rgba(110,124,255,.25);}
+  .stick.active .hit{border-color:rgba(110,124,255,.32);background:radial-gradient(circle,rgba(110,124,255,.11) 0%,rgba(110,124,255,0) 72%);}
+  .stick .origin{
+    position:absolute;left:50%;top:50%;
+    width:calc(7px * var(--s));height:calc(7px * var(--s));
+    margin:calc(-3.5px * var(--s)) 0 0 calc(-3.5px * var(--s));
+    border-radius:50%;background:rgba(196,208,255,.6);
+    opacity:0;pointer-events:none;transition:opacity .12s ease;
+  }
+  .stick.active .origin{opacity:1;}
+
+  .abtn{
+    position:absolute;border:0;padding:0;border-radius:50%;touch-action:none;
+    display:flex;align-items:center;justify-content:center;
+    font-family:inherit;font-size:calc(19px * var(--s));font-weight:700;line-height:1;color:#FFFFFF;
+    transition:transform .06s ease,filter .07s ease;
+  }
+  .abtn.y{background:var(--yellow);color:#1B1206;}
+  .abtn.x{background:var(--blue);color:#FFFFFF;}
+  .abtn.b{background:var(--red);color:#FFFFFF;}
+  .abtn.a{background:var(--green);color:#07251A;}
+  .abtn.active,.abtn:active{filter:brightness(1.18);transform:scale(.94);}
+
+  .dk{
+    position:absolute;touch-action:none;
+    border:calc(2px * var(--s)) solid var(--key-line);border-radius:5px;
+    background:var(--key-face-dim);color:var(--text);
+    font-family:inherit;font-size:calc(18px * var(--s));line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .07s ease,border-color .07s ease,transform .06s ease;
+  }
+  .dk.big{font-size:calc(25px * var(--s));font-weight:600;background:#141926;}
+  .dk.active,.dk:active{background:#1B2230;border-color:#4F8CFF;transform:scale(.95);}
+
+  /* ---------------- 模式层：鼠标 / 键盘 ---------------- */
+  .mlayer,.klayer{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;display:none;}
+  .stage.m-mouse .pad,.stage.m-kb .pad{display:none;}
+  .stage.m-mouse .mlayer{display:block;}
+  .stage.m-kb .klayer{display:block;}
+
+  .tp{
+    position:absolute;touch-action:none;overflow:hidden;
+    border:calc(1.5px * var(--s)) solid var(--key-line);border-radius:calc(14px * var(--s));
+    background:radial-gradient(130% 110% at 50% -10%,rgba(110,124,255,.10),rgba(110,124,255,0) 62%),var(--key-face);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--text-faint);font-size:calc(12px * var(--s));letter-spacing:.6px;
+    transition:border-color .12s ease;
+  }
+  .tp .tip{pointer-events:none;opacity:.7;transition:opacity .14s ease;text-align:center;line-height:1.6;padding:0 calc(10px * var(--s));}
+  .tp.active{border-color:rgba(110,124,255,.6);}
+  .tp.active .tip{opacity:.12;}
+  .tp.dragging{border-color:var(--green);}
+  .tp .cur{
+    position:absolute;left:0;top:0;width:calc(30px * var(--s));height:calc(30px * var(--s));
+    margin:calc(-15px * var(--s)) 0 0 calc(-15px * var(--s));border-radius:50%;
+    background:radial-gradient(circle,rgba(140,160,255,.5),rgba(110,124,255,0) 70%);
+    opacity:0;pointer-events:none;transition:opacity .12s ease;
+  }
+  .tp.active .cur{opacity:1;}
+  .tp .badge{
+    position:absolute;right:calc(10px * var(--s));top:calc(8px * var(--s));
+    font-size:calc(11px * var(--s));color:#8FA3D8;letter-spacing:.4px;pointer-events:none;opacity:0;
+    transition:opacity .12s ease;
+  }
+  .tp.active .badge{opacity:1;}
+
+  .wheel{
+    position:absolute;touch-action:none;
+    border:calc(1.5px * var(--s)) solid var(--key-line);border-radius:calc(12px * var(--s));
+    background:var(--key-face-dim);color:var(--text-faint);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(3px * var(--s));
+    font-size:calc(11px * var(--s));line-height:1.25;
+    transition:border-color .12s ease,color .12s ease;
+  }
+  .wheel .ar{font-size:calc(14px * var(--s));color:#7C8AA5;}
+  .wheel.active{border-color:rgba(110,124,255,.6);color:#BFD0FF;background:#171D29;}
+  .wheel.active .ar{color:#AFC1FF;}
+
+  .mbtn{
+    position:absolute;touch-action:none;padding:0;
+    border:calc(1.5px * var(--s)) solid var(--key-line);border-radius:calc(12px * var(--s));
+    background:var(--key-face-btn);color:#C7CFDE;font-family:inherit;
+    font-size:calc(13px * var(--s));font-weight:600;line-height:1;letter-spacing:.4px;
+    display:flex;align-items:center;justify-content:center;gap:calc(5px * var(--s));
+    transition:background .07s ease,border-color .07s ease,transform .06s ease,color .07s ease;
+  }
+  .mbtn i{font-style:normal;font-size:calc(11px * var(--s));color:var(--text-faint);}
+  .mbtn.active,.mbtn:active{background:#26303F;border-color:#4F8CFF;color:#E4ECFA;transform:scale(.97);}
+  .mbtn.lock.on{background:#22C97C;border-color:#22C97C;color:#04140C;}
+  .mbtn.lock.on i{color:#0B3A22;}
+
+  .kb{
+    position:absolute;touch-action:none;padding:0;
+    border:calc(1.5px * var(--s)) solid var(--key-line);border-radius:calc(9px * var(--s));
+    background:var(--key-face-btn);color:#DFE7F4;font-family:inherit;
+    font-size:calc(20px * var(--s));font-weight:600;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .06s ease,border-color .06s ease,transform .06s ease;
+  }
+  .kb:active,.kb.active{background:#303C52;border-color:#4F8CFF;transform:scale(.95);}
+  .kb.fn{background:#1E2431;color:#A6B4CB;font-size:calc(14px * var(--s));}
+  .kb.fn.on{background:#22C97C;border-color:#22C97C;color:#04140C;}
+  .kb.act{background:#1B2F27;border-color:rgba(61,214,140,.5);color:#8FF0BB;font-size:calc(15px * var(--s));}
+  .kb.space{font-size:calc(12px * var(--s));color:var(--text-faint);letter-spacing:2px;}
+
+  /* ---------------- 手柄·大 模式 ---------------- */
+  .bigpad{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;display:none;}
+  .stage.m-big .pad,.stage.m-big .mlayer,.stage.m-big .klayer{display:none;}
+  .stage.m-big .bigpad{display:block;}
+
+  .bk{
+    position:absolute;padding:0;margin:0;touch-action:none;
+    border:calc(2px * var(--s)) solid var(--key-line);
+    background:var(--key-face);color:var(--text);
+    font-family:inherit;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .07s ease,border-color .07s ease,transform .06s ease;
+  }
+  .bk.active,.bk:active{
+    background:#26303F;border-color:#4F8CFF;color:#DCE6F7;transform:scale(.96);
+  }
+
+  /* 方向键（SVG 箭头，currentColor 跟随按钮色，彻底避免长按复制） */
+  .dk-big{background:var(--key-face-dim);}
+  .dk-big .ico{width:48%;height:48%;display:block;pointer-events:none;color:var(--text);}
+  .dk-big.up    .ico{transform:rotate(-90deg);}
+  .dk-big.left  .ico{transform:rotate(180deg);}
+  .dk-big.down  .ico{transform:rotate(90deg);}
+  .dk-big.active .ico,.dk-big:active .ico{color:#DCE6F7;}
+
+  /* ABXY 大键：圆形、无边框、沿用现有配色 */
+  .abtn-big{border:0;border-radius:50%;font-size:calc(30px * var(--s));font-weight:700;color:#FFFFFF;}
+  .abtn-big.y{background:var(--yellow);color:#1B1206;}
+  .abtn-big.x{background:var(--blue);color:#FFFFFF;}
+  .abtn-big.b{background:var(--red);color:#FFFFFF;}
+  .abtn-big.a{background:var(--green);color:#07251A;}
+  .abtn-big.active,.abtn-big:active{filter:brightness(1.18);transform:scale(.94);border:0;}
+
+  /* 功能键：视图 / 菜单 / 返回 */
+  .bk.fn{border-radius:calc(12px * var(--s));background:var(--key-face-btn);color:#C7CFDE;font-size:calc(12px * var(--s));letter-spacing:.5px;}
+  .bk.fn.back{border-color:rgba(239,91,91,.42);color:#F0A0A0;}
+
+  /* ---------------- 模式选择弹窗 ---------------- */
+  .sheet .card.wide{width:min(92vw,560px);}
+  .sheet .mode-grid{width:100%;}
+  .sheet .mode-opt{flex:0 0 auto;height:auto;border-radius:calc(12px * var(--s));}
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:calc(8px * var(--s));}
+  .mode-opt{
+    display:flex;flex-direction:column;align-items:flex-start;gap:calc(3px * var(--s));
+    padding:calc(9px * var(--s)) calc(11px * var(--s));border-radius:calc(12px * var(--s));
+    border:calc(1.5px * var(--s)) solid var(--edge);background:rgba(255,255,255,.05);
+    font-family:inherit;text-align:left;color:#C9D4E4;cursor:pointer;
+    transition:border-color .1s ease,background .1s ease,transform .08s ease;
+  }
+  .mode-opt b{font-size:calc(15px * var(--s));font-weight:700;color:#EAF1FB;letter-spacing:.4px;line-height:1.2;}
+  .mode-opt span{font-size:calc(11px * var(--s));color:#8794A8;line-height:1.35;}
+  .mode-opt:active{transform:scale(.97);}
+  .mode-opt.cur{border-color:rgba(61,214,140,.65);background:rgba(34,201,124,.12);}
+  .mode-opt.cur b{color:#8FF0BB;}
+
+  .toast{
+    position:absolute;left:50%;top:calc(62px * var(--s));
+    transform:translateX(-50%) translateY(-8px);
+    max-width:calc(560px * var(--s));padding:calc(6px * var(--s)) calc(14px * var(--s));border-radius:calc(14px * var(--s));
+    background:var(--toast-bg);border:1px solid var(--edge);
+    color:#DBE4F2;font-size:calc(12px * var(--s));line-height:1.3;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+    opacity:0;pointer-events:none;
+    transition:opacity .18s ease,transform .18s ease;
+    z-index:20;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.warn{border-color:rgba(245,181,68,.45);color:#F3CD8B;}
+  .stage.m-kb .toast,.stage.m-mouse .toast{top:auto !important;bottom:calc(5px * var(--s));}
+  .toast.bad{border-color:rgba(239,91,91,.45);color:#FFA3A3;}
+
+  .sheet{
+    position:fixed;left:0;top:0;right:0;bottom:0;z-index:40;
+    display:none;align-items:center;justify-content:center;
+    background:rgba(4,6,11,.72);
+  }
+  .sheet.show{display:flex;}
+  .sheet .card{
+    width:min(74vw,420px);padding:clamp(16px,3.4vh,26px) clamp(16px,3vw,28px);
+    border-radius:18px;border:1px solid var(--edge);
+    background:linear-gradient(180deg,rgba(28,35,48,.98),rgba(15,20,29,.98));
+    box-shadow:0 22px 50px rgba(0,0,0,.55);text-align:center;
+  }
+  .sheet h2{margin:0 0 6px;font-size:clamp(15px,2.9vh,20px);color:#EAF1FB;letter-spacing:1px;}
+  .sheet p{margin:0 0 clamp(12px,2.4vh,20px);font-size:clamp(10px,2vh,13px);color:#8794A8;line-height:1.5;}
+  .sheet .acts{display:flex;gap:10px;justify-content:center;}
+  .sheet button{
+    flex:1 1 0;height:clamp(38px,7.6vh,48px);border-radius:12px;
+    font-family:inherit;font-weight:700;font-size:clamp(11px,2.1vh,14px);
+    border:1px solid var(--edge);background:rgba(255,255,255,.06);color:#C9D4E4;
+  }
+  .sheet button.main{
+    border-color:rgba(61,214,140,.55);color:#0C1A12;
+    background:linear-gradient(180deg,#5EE39B,#2FBF74);
+  }
+  .sheet button:active{transform:scale(.97);}
+
+  .fs-gate{
+    position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;
+    display:none;align-items:center;justify-content:center;
+    background:rgba(5,7,12,.96);color:#CFD9E8;
+    font-size:clamp(12px,2.4vh,16px);letter-spacing:1px;
+  }
+  .fs-gate.show{display:flex;}
+
+  .rotate{display:none;}
+  @media (orientation:portrait){
+    .rotate{
+      display:flex;position:fixed;left:0;top:0;right:0;bottom:0;z-index:70;
+      align-items:center;justify-content:center;background:#05070C;
+      color:#9AA7BB;font-size:clamp(12px,2.6vh,16px);letter-spacing:1px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="viewport" id="vp">
+    <div class="stage" id="stage">
+
+      <div class="hd">
+        <div class="brand" data-gl="28" data-gy="18">玩伴TV</div>
+        <button class="chip act" data-gr="480" data-gy="14" data-gw="88" data-gh="28" id="modeBtn">模式<b id="modeName">手柄1</b><i>▾</i></button>
+        <div class="chip" data-gr="352" data-gy="14" data-gw="120" data-gh="28" id="status"><span class="dot"></span><span id="statusText">未连接</span></div>
+        <button class="chip" data-gr="272" data-gy="14" data-gw="72" data-gh="28" id="slot" disabled><b>1P</b><i>切换</i></button>
+        <button class="chip act" data-gr="190" data-gy="14" data-gw="74" data-gh="28" id="retry">重试连接</button>
+        <button class="chip act" data-gr="106" data-gy="14" data-gw="76" data-gh="28" id="disconnect">断开连接</button>
+        <button class="chip act" data-gr="28" data-gy="14" data-gw="70" data-gh="28" id="fullscreen">全屏</button>
+      </div>
+      <div class="hline"></div>
+
+      <div class="pad">
+        <button class="k trig" data-code="LB" data-gl="24" data-gy="68" data-gw="116" data-gh="38" data-grad="10">L1</button>
+        <button class="k trig low" data-code="LT" data-gl="24" data-gy="114" data-gw="116" data-gh="32" data-grad="10">L2</button>
+
+        <div class="stick" id="stick" data-axis="1"
+             data-gl="44" data-gy="194" data-gw="130" data-gh="130"
+             data-l2-gl="213" data-l2-gy="216" data-l2-gw="130" data-l2-gh="130">
+          <div class="hit"></div>
+          <div class="origin"></div>
+          <div class="knob" id="knob" data-kx="37" data-ky="37" data-kw="56" data-kh="56"></div>
+        </div>
+
+        <button class="dk" data-code="DPAD_UP" aria-label="上" data-gl="253" data-gy="218" data-gw="42" data-gh="42" data-grad="5"
+                data-l2-gl="83" data-l2-gy="181" data-l2-gw="52" data-l2-gh="52" data-l2-grad="8">&#8593;</button>
+        <button class="dk" data-code="DPAD_LEFT" aria-label="左" data-gl="211" data-gy="260" data-gw="42" data-gh="42" data-grad="5"
+                data-l2-gl="31" data-l2-gy="233" data-l2-gw="52" data-l2-gh="52" data-l2-grad="8">&#8592;</button>
+        <button class="dk" data-code="DPAD_RIGHT" aria-label="右" data-gl="295" data-gy="259" data-gw="42" data-gh="42" data-grad="5"
+                data-l2-gl="135" data-l2-gy="233" data-l2-gw="52" data-l2-gh="52" data-l2-grad="8">&#8594;</button>
+        <button class="dk" data-code="DPAD_DOWN" aria-label="下" data-gl="253" data-gy="301" data-gw="42" data-gh="42" data-grad="5"
+                data-l2-gl="83" data-l2-gy="285" data-l2-gw="52" data-l2-gh="52" data-l2-grad="8">&#8595;</button>
+
+        <button class="k pill" data-code="SELECT" data-gl="177" data-gy="156" data-gw="76" data-gh="28" data-grad="14">视图</button>
+        <button class="k pill" data-code="START" data-gr="177" data-gy="156" data-gw="76" data-gh="28" data-grad="14">菜单</button>
+
+        <button class="k home" id="homeKey" disabled aria-label="HOME" data-gc="0" data-gy="196" data-gw="64" data-gh="24" data-grad="12">HOME</button>
+
+        <button class="k trig" data-code="RB" data-gr="24" data-gy="68" data-gw="116" data-gh="38" data-grad="10">R1</button>
+        <button class="k trig low" data-code="RT" data-gr="24" data-gy="114" data-gw="116" data-gh="32" data-grad="10">R2</button>
+
+        <div class="stick" id="stickR" data-axis="0" data-gr="229" data-gy="232" data-gw="108" data-gh="108">
+          <div class="hit"></div>
+          <div class="origin"></div>
+          <div class="knob" id="knobR" data-kx="30" data-ky="30" data-kw="48" data-kh="48"></div>
+        </div>
+
+        <button class="abtn y" data-code="Y" data-gr="95" data-gy="182" data-gw="52" data-gh="52">Y</button>
+        <button class="abtn x" data-code="X" data-gr="143" data-gy="230" data-gw="52" data-gh="52">X</button>
+        <button class="abtn b" data-code="B" data-gr="47" data-gy="230" data-gw="52" data-gh="52">B</button>
+        <button class="abtn a" data-code="A" data-gr="95" data-gy="279" data-gw="52" data-gh="52">A</button>
+      </div>
+
+      <div class="mlayer">
+        <div class="tp" id="tp" data-gl="24" data-gy="64" data-gw="664" data-gh="232" data-grad="14">
+          <div class="cur" id="tpCur"></div>
+          <div class="badge" id="tpBadge">拖拽锁定中 · 移动即拖动</div>
+          <div class="tip">单指拖动移动光标 · 轻点＝左键<br>双指轻点＝右键 · 双指上下拖动＝滚轮</div>
+        </div>
+        <div class="wheel" id="wheel" data-gl="700" data-gy="64" data-gw="88" data-gh="200" data-grad="12">
+          <div class="ar">&#9650;</div>
+          <div>滚轮</div>
+          <div class="ar">&#9660;</div>
+        </div>
+        <button class="mbtn" id="sensBtn" data-gl="700" data-gy="272" data-gw="88" data-gh="76" data-grad="12">灵敏度<b id="sensVal">中</b></button>
+        <button class="mbtn" data-btn="left" data-gl="24" data-gy="304" data-gw="208" data-gh="44" data-grad="12">左键</button>
+        <button class="mbtn" data-btn="right" data-gl="244" data-gy="304" data-gw="208" data-gh="44" data-grad="12">右键</button>
+        <button class="mbtn" data-btn="middle" data-gl="464" data-gy="304" data-gw="112" data-gh="44" data-grad="12">中键</button>
+        <button class="mbtn lock" id="dragLock" data-gl="588" data-gy="304" data-gw="100" data-gh="44" data-grad="12">拖拽<i>锁定</i></button>
+      </div>
+
+      <div class="klayer" id="klayer"></div>
+
+      <!-- ============ 手柄·大 模式：顶部功能键 + 左右两组大按钮 ============
+           功能键：y=58 h=36；D-pad/ABXY：92x92，十字无缝，左右贴边（边距 14）
+           方向键用内联 SVG 箭头（currentColor），无文本节点，长按不触发复制 -->
+      <div class="bigpad">
+        <button class="bk fn" data-code="SELECT" data-gl="226" data-gy="58" data-gw="112" data-gh="36" data-grad="12">视图</button>
+        <button class="bk fn" data-code="START"  data-gl="350" data-gy="58" data-gw="112" data-gh="36" data-grad="12">菜单</button>
+        <button class="bk fn back" data-code="BACK" data-gl="474" data-gy="58" data-gw="112" data-gh="36" data-grad="12">返回</button>
+
+        <button class="bk dk-big up" data-code="DPAD_UP" data-gl="106" data-gy="94" data-gw="92" data-gh="92" data-grad="20" aria-label="上">
+          <svg class="ico" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M42 24H6" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 12L42 24L30 36" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="bk dk-big left" data-code="DPAD_LEFT" data-gl="14" data-gy="186" data-gw="92" data-gh="92" data-grad="20" aria-label="左">
+          <svg class="ico" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M42 24H6" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 12L42 24L30 36" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="bk dk-big right" data-code="DPAD_RIGHT" data-gl="198" data-gy="186" data-gw="92" data-gh="92" data-grad="20" aria-label="右">
+          <svg class="ico" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M42 24H6" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 12L42 24L30 36" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="bk dk-big down" data-code="DPAD_DOWN" data-gl="106" data-gy="278" data-gw="92" data-gh="92" data-grad="20" aria-label="下">
+          <svg class="ico" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M42 24H6" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 12L42 24L30 36" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button class="bk abtn-big y" data-code="Y" data-gl="614" data-gy="94" data-gw="92" data-gh="92">Y</button>
+        <button class="bk abtn-big x" data-code="X" data-gl="522" data-gy="186" data-gw="92" data-gh="92">X</button>
+        <button class="bk abtn-big b" data-code="B" data-gl="706" data-gy="186" data-gw="92" data-gh="92">B</button>
+        <button class="bk abtn-big a" data-code="A" data-gl="614" data-gy="278" data-gw="92" data-gh="92">A</button>
+      </div>
+
+      <div class="toast" id="toast" data-gy="62"></div>
+    </div>
+  </div>
+</div><div class="sheet" id="pauseSheet">
+  <div class="card">
+    <h2>已暂停</h2>
+    <p>电视上的游戏已暂停，继续游戏后回到手柄。</p>
+    <div class="acts">
+      <button id="pauseResume" class="main">继续游戏</button>
+      <button id="pauseClose">留在这里</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="modeSheet">
+  <div class="card wide">
+    <h2>选择输入模式</h2>
+    <p>切换后立即生效，手机会记住上次用的模式。</p>
+    <div class="mode-grid" id="modeGrid">
+      <button class="mode-opt" data-mode="pad1"><b>手柄 1</b><span>摇杆在左，十字键居中（默认）</span></button>
+      <button class="mode-opt" data-mode="pad2"><b>手柄 2</b><span>十字键移到左侧并放大，摇杆居中</span></button>
+      <button class="mode-opt" data-mode="padBig"><b>手柄·大</b><span>大按钮：方向键 + ABXY + 视图/菜单/返回</span></button>
+      <button class="mode-opt" data-mode="mouse"><b>鼠标</b><span>手机当触控板，点按即左键</span></button>
+      <button class="mode-opt" data-mode="kb"><b>键盘</b><span>完整 QWERTY，支持大小写与符号</span></button>
+    </div>
+    <div class="acts"><button id="modeCancel">取消</button></div>
+  </div>
+</div>
+
+<div class="fs-gate" id="fs">点击进入全屏手柄</div>
+<div class="rotate">请把手机横过来使用手柄</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var stage = document.getElementById("stage");
+  var vp = document.getElementById("vp");
+  var statusEl = document.getElementById("status");
+  var statusText = document.getElementById("statusText");
+  var retryEl = document.getElementById("retry");
+  var disconnectEl = document.getElementById("disconnect");
+  var toastEl = document.getElementById("toast");
+  var fullscreenEl = document.getElementById("fullscreen");
+  var pauseSheet = document.getElementById("pauseSheet");
+  var modeBtnEl = document.getElementById("modeBtn");
+  var modeNameEl = document.getElementById("modeName");
+  var modeSheetEl = document.getElementById("modeSheet");
+  var modeGridEl = document.getElementById("modeGrid");
+  var klayerEl = document.getElementById("klayer");
+  var stageEl = document.getElementById("stage");
+
+  var MODE_KEY = "wanban_pad_mode";
+  var LAYOUT_KEY = "wanban_pad_layout";
+  var MODES = {
+    pad1:   { name: "手柄1",  layout: 1 },
+    pad2:   { name: "手柄2",  layout: 2 },
+    padBig: { name: "手柄·大", layout: 1 },
+    mouse:  { name: "鼠标",   layout: 1 },
+    kb:     { name: "键盘",   layout: 1 }
+  };
+  var mode = "pad1";
+  var layout = 1;
+
+  try {
+    var ls = window.localStorage || null;
+    var saved = ls ? ls.getItem(MODE_KEY) : null;
+    if (!saved && ls) saved = ls.getItem(LAYOUT_KEY) === "2" ? "pad2" : null;
+    if (MODES[saved]) mode = saved;
+  } catch (e) { }
+
+  function saveMode() {
+    try {
+      if (!window.localStorage) return;
+      window.localStorage.setItem(MODE_KEY, mode);
+      window.localStorage.removeItem(LAYOUT_KEY);
+    } catch (e) { }
+  }
+
+  var ws = null;
+  var token = query("t");
+  var live = false;
+  var userClosed = false;
+  var byeReason = "";
+  var active = {};
+  var axisX = 0, axisY = 0, axisDirty = false;
+  var toastTimer = null;
+  var retryTimer = null;
+  var retryCount = 0;
+  var wantLive = true;
+  var scaleK = 1;
+
+  function query(name) {
+    var m = new RegExp("[?&]" + name + "=([^&]*)").exec(location.search || "");
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+
+  function deviceName() {
+    var ua = navigator.userAgent || "";
+    if (/iPhone/.test(ua)) return "iPhone";
+    if (/iPad/.test(ua)) return "iPad";
+    if (/Android/.test(ua)) return "Android 手机";
+    return "手机";
+  }
+
+  /* ---------------- 自适应：设计稿 812 x 375 整块等比缩放，按钮比例不变 ---------------- */
+
+  var DESIGN_W = 812;
+  var DESIGN_H = 375;
+  var HEAD_H = 56;
+  var geoList = null;
+  var geoKnobs = null;
+  var fitRaf = 0;
+
+  function geoNum(el, name) {
+    var v = parseFloat(el.getAttribute(name));
+    return isFinite(v) ? v : 0;
+  }
+
+  function readBox(el, pfx) {
+    var p = pfx ? "data-" + pfx + "-" : "data-";
+    function has(n) { return el.hasAttribute(n); }
+    function num(n) { return geoNum(el, n); }
+    return {
+      y: num(p + "gy"),
+      w: has(p + "gw") ? num(p + "gw") : null,
+      h: has(p + "gh") ? num(p + "gh") : null,
+      l: has(p + "gl") ? num(p + "gl") : null,
+      r: has(p + "gr") ? num(p + "gr") : null,
+      c: has(p + "gc") ? num(p + "gc") : null,
+      rad: has(p + "grad") ? num(p + "grad") : null
+    };
+  }
+
+  function collectGeo() {
+    geoList = [];
+    geoKnobs = [];
+    var nodes = document.querySelectorAll("[data-gy]");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var a = readBox(el, "");
+      var b = null;
+      if (el.hasAttribute("data-l2-gy") || el.hasAttribute("data-l2-gl") || el.hasAttribute("data-l2-gr")) {
+        b = readBox(el, "l2");
+        if (b.w === null) b.w = a.w;
+        if (b.h === null) b.h = a.h;
+        if (b.rad === null) b.rad = a.rad;
+        if (b.l === null && b.r === null && b.c === null) { b.l = a.l; b.r = a.r; b.c = a.c; }
+      }
+      geoList.push({ el: el, a: a, b: b });
+    }
+    var knobs = document.querySelectorAll("[data-kw]");
+    for (var j = 0; j < knobs.length; j++) {
+      geoKnobs.push({
+        el: knobs[j],
+        x: geoNum(knobs[j], "data-kx"),
+        y: geoNum(knobs[j], "data-ky"),
+        w: geoNum(knobs[j], "data-kw"),
+        h: geoNum(knobs[j], "data-kh")
+      });
+    }
+  }
+
+  function fit() {
+    var w = vp ? vp.clientWidth : window.innerWidth;
+    var h = vp ? vp.clientHeight : window.innerHeight;
+    if (!w || !h) return;
+    scaleK = Math.min(w / DESIGN_W, h / DESIGN_H);
+    if (!isFinite(scaleK) || scaleK <= 0) scaleK = 1;
+    var s = scaleK;
+    if (!geoList) collectGeo();
+    document.documentElement.style.setProperty("--s", String(s));
+    var headH = HEAD_H * s;
+    var padTop = headH + Math.max(0, (h - DESIGN_H * s) / 2);
+    var hdEl = document.querySelector(".hd");
+    if (hdEl) { hdEl.style.width = w + "px"; hdEl.style.height = headH + "px"; }
+    var lineEl = document.querySelector(".hline");
+    if (lineEl) { lineEl.style.top = (HEAD_H - 1) * s + "px"; lineEl.style.width = w + "px"; lineEl.style.height = Math.max(1, s) + "px"; }
+    for (var i = 0; i < geoList.length; i++) {
+      var g = geoList[i];
+      var el = g.el;
+      var box = (layout === 2 && g.b) ? g.b : g.a;
+      var ew = box.w !== null ? box.w * s : -1;
+      el.style.top = (box.y < HEAD_H ? box.y * s : padTop + (box.y - HEAD_H) * s) + "px";
+      if (ew >= 0) el.style.width = ew + "px";
+      if (box.h !== null) el.style.height = (box.h * s) + "px";
+      if (box.rad !== null) el.style.borderRadius = (box.rad * s) + "px";
+      if (box.l !== null) el.style.left = (box.l * s) + "px";
+      else if (box.r !== null && ew >= 0) el.style.left = (w - box.r * s - ew) + "px";
+      else if (box.c !== null && ew >= 0) el.style.left = (w / 2 + box.c * s - ew / 2) + "px";
+    }
+    for (var k = 0; k < geoKnobs.length; k++) {
+      var kg = geoKnobs[k];
+      kg.el.style.left = (kg.x * s) + "px";
+      kg.el.style.top = (kg.y * s) + "px";
+      kg.el.style.width = (kg.w * s) + "px";
+      kg.el.style.height = (kg.h * s) + "px";
+    }
+    syncSticks();
+    if (mode === "kb" && klayerEl && klayerEl.children.length) buildKeyboard();
+  }
+
+  function applyLayout(next) {
+    layout = next === 1 || next === 2 ? next : layout;
+    var dks = document.querySelectorAll(".dk");
+    for (var i = 0; i < dks.length; i++) {
+      if (layout === 2) dks[i].classList.add("big");
+      else dks[i].classList.remove("big");
+    }
+    fit();
+  }
+
+  function applyMode(next, quiet) {
+    if (!MODES[next]) next = "pad1";
+    mode = next;
+    releaseAll();
+    if (stageEl) {
+      stageEl.classList.remove("m-mouse");
+      stageEl.classList.remove("m-kb");
+      stageEl.classList.remove("m-big");
+      if (mode === "mouse") stageEl.classList.add("m-mouse");
+      else if (mode === "kb") stageEl.classList.add("m-kb");
+      else if (mode === "padBig") stageEl.classList.add("m-big");
+    }
+    applyLayout(MODES[mode].layout);
+    if (modeNameEl) modeNameEl.textContent = MODES[mode].name;
+    if (modeGridEl) {
+      var opts = modeGridEl.querySelectorAll(".mode-opt");
+      for (var i = 0; i < opts.length; i++) {
+        if (opts[i].getAttribute("data-mode") === mode) opts[i].classList.add("cur");
+        else opts[i].classList.remove("cur");
+      }
+    }
+    if (mode === "kb") buildKeyboard();
+    saveMode();
+    send({ type: "mode", mode: mode, layout: layout });
+    if (!quiet) toast("已切到「" + MODES[mode].name + "」模式", "", 2200);
+  }
+
+  function showModeSheet() { if (modeSheetEl) modeSheetEl.className = "sheet show"; }
+  function hideModeSheet() { if (modeSheetEl) modeSheetEl.className = "sheet"; }
+
+  function scheduleFit() {
+    if (fitRaf) return;
+    if (window.requestAnimationFrame) {
+      fitRaf = window.requestAnimationFrame(function () { fitRaf = 0; fit(); });
+    } else {
+      fitRaf = setTimeout(function () { fitRaf = 0; fit(); }, 16);
+    }
+  }
+
+  window.addEventListener("resize", scheduleFit);
+  window.addEventListener("orientationchange", function () { scheduleFit(); setTimeout(fit, 160); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", scheduleFit);
+    window.visualViewport.addEventListener("scroll", scheduleFit);
+  }
+  document.addEventListener("fullscreenchange", scheduleFit);
+  document.addEventListener("webkitfullscreenchange", scheduleFit);
+
+  function toast(text, kind, ms) {
+    if (!text) return;
+    toastEl.textContent = text;
+    toastEl.className = "toast show" + (kind ? " " + kind : "");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.className = "toast" + (kind ? " " + kind : "");
+    }, ms || 5000);
+  }
+
+  function setState(kind, text) {
+    statusEl.className = "chip" + (kind ? " " + kind : "");
+    statusText.textContent = text;
+  }
+
+  function wsUrl() {
+    var proto = (location.protocol === "https:") ? "wss:" : "ws:";
+    return proto + "//" + location.host + "/handheld/ws";
+  }
+
+  function send(obj) {
+    if (!ws || ws.readyState !== 1) return false;
+    try { ws.send(JSON.stringify(obj)); return true; } catch (e) { return false; }
+  }
+
+  function closeQuietly(socket) {
+    if (!socket) return;
+    socket.onopen = null;
+    socket.onmessage = null;
+    socket.onclose = null;
+    socket.onerror = null;
+    try { socket.close(); } catch (e) { }
+  }
+
+  function connect() {
+    if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+    byeReason = "";
+    userClosed = false;
+    releaseAll();
+    setState("wait", "连接中");
+    var socket;
+    try {
+      socket = new WebSocket(wsUrl());
+    } catch (e) {
+      setState("bad", "连接失败");
+      toast("连接失败，请确认手机与电视在同一 Wi-Fi", "bad");
+      return;
+    }
+    ws = socket;
+    socket.onopen = function () {
+      if (ws !== socket) return;
+      send({ type: "hello", t: token, deviceName: deviceName(), ua: navigator.userAgent });
+    };
+    socket.onmessage = function (event) {
+      if (ws !== socket) return;
+      var msg;
+      try { msg = JSON.parse(event.data); } catch (e) { return; }
+      onMessage(msg);
+    };
+    socket.onclose = function (event) {
+      if (ws !== socket) return;
+      ws = null;
+      live = false;
+      releaseAll();
+      hidePauseSheet();
+      if (userClosed) {
+        setState("", "已断开");
+        toast("已断开，点「重试连接」可以接回来");
+        return;
+      }
+      var reason = byeReason || reasonOf(event);
+      if (reason && reason.indexOf("接管") >= 0) {
+        setState("bad", "已被另一台手机接管");
+        toast("另一台手机已经接上电视，点「重试连接」可以抢回来", "warn", 6000);
+        return;
+      }
+      if (reason && reason.indexOf("关闭") >= 0) {
+        setState("", "电视已关闭手机手柄");
+        toast("电视上已关闭手机手柄，打开开关后点「重试连接」", "warn", 6000);
+        return;
+      }
+      setState("bad", "连接失败");
+      toast("连接失败", "bad", 2600);
+      scheduleReconnect();
+    };
+    socket.onerror = function () { };
+  }
+
+  function reasonOf(event) {
+    var raw = event && event.reason ? String(event.reason) : "";
+    if (!raw) return "";
+    try {
+      var obj = JSON.parse(raw);
+      if (obj && obj.reason) return String(obj.reason);
+    } catch (e) { }
+    return raw;
+  }
+
+  function scheduleReconnect() {
+    if (!wantLive || userClosed) return;
+    if (retryCount >= 3) {
+      setState("bad", "连接失败");
+      toast("连接失败，请重新扫码或回电视确认开关", "bad", 8000);
+      return;
+    }
+    retryCount++;
+    var delay = 500 * Math.pow(2, retryCount - 1);
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = setTimeout(function () {
+      retryTimer = null;
+      if (wantLive && !userClosed) connect();
+    }, delay);
+  }
+
+  function onMessage(msg) {
+    if (!msg || !msg.type) return;
+    if (msg.type === "welcome") {
+      live = true;
+      retryCount = 0;
+      byeReason = "";
+      setState("live", "已连接 · " + (msg.slot || 1) + "P");
+      toast("已连接", "", 2000);
+      return;
+    }
+    if (msg.type === "reject") {
+      live = false;
+      setState("bad", "无法接入");
+      toast(msg.reason || "无法接入，请回电视重新打开手机手柄", "bad", 7000);
+      return;
+    }
+    if (msg.type === "bye") {
+      live = false;
+      byeReason = msg.reason || "";
+      releaseAll();
+      hidePauseSheet();
+      closeQuietly(ws);
+      return;
+    }
+    if (msg.type === "control") {
+      if (msg.action === "pause") showPauseSheet();
+      else if (msg.action === "pause_closed") hidePauseSheet();
+      return;
+    }
+  }
+
+  function showPauseSheet() { if (pauseSheet) pauseSheet.className = "sheet show"; }
+
+  function hidePauseSheet() { if (pauseSheet) pauseSheet.className = "sheet"; }
+
+  function releaseAll() {
+    for (var code in active) {
+      if (active.hasOwnProperty(code) && active[code]) {
+        send({ type: "key", code: code, action: "up" });
+      }
+    }
+    active = {};
+    var nodes = document.querySelectorAll(".active");
+    for (var i = 0; i < nodes.length; i++) nodes[i].classList.remove("active");
+    resetStick();
+    releaseMouse();
+    releaseKeyboard();
+  }
+
+  function keyDown(code, node) {
+    if (active[code]) return;
+    active[code] = true;
+    if (node) node.classList.add("active");
+    send({ type: "key", code: code, action: "down" });
+  }
+
+  function keyUp(code, node) {
+    if (!active[code]) return;
+    active[code] = false;
+    if (node) node.classList.remove("active");
+    send({ type: "key", code: code, action: "up" });
+  }
+
+  var keys = document.querySelectorAll("[data-code]");
+  for (var i = 0; i < keys.length; i++) {
+    (function (node) {
+      var code = node.getAttribute("data-code");
+      node.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        node.setPointerCapture && node.setPointerCapture(e.pointerId);
+        keyDown(code, node);
+      });
+      var up = function (e) {
+        e.preventDefault();
+        keyUp(code, node);
+      };
+      node.addEventListener("pointerup", up);
+      node.addEventListener("pointercancel", up);
+      node.addEventListener("pointerleave", up);
+      node.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    })(keys[i]);
+  }
+
+  var sticks = [];
+  var lastAX = 0, lastAY = 0;
+  var ST_TRAVEL = 0.38;
+  var ST_ORIGIN = 0.26;
+  var ST_SNAP = 0.16;
+  var ST_FOLLOW = 34;
+  var ST_ORIGIN_FOLLOW = 22;
+  var SPRING_K = 340;
+  var SPRING_D = 25;
+  var DEADZONE = 0.10;
+
+  function clamp1(v) { return v < -1 ? -1 : (v > 1 ? 1 : v); }
+
+  function resetStick() {
+    axisX = 0; axisY = 0; axisDirty = true;
+    lastAX = 0; lastAY = 0;
+    for (var i = 0; i < sticks.length; i++) {
+      var st = sticks[i];
+      st.down = false;
+      st.tx = 0; st.ty = 0; st.ox = 0; st.oy = 0;
+      st.cx = 0; st.cy = 0; st.sx = 0; st.sy = 0;
+      st.vx = 0; st.vy = 0;
+      st.paint();
+      st.el.classList.remove("active");
+    }
+  }
+
+  function syncSticks() {
+    for (var i = 0; i < sticks.length; i++) {
+      var st = sticks[i];
+      var rect = st.el.getBoundingClientRect();
+      if (!rect.width) continue;
+      st.rect = rect;
+      st.w = rect.width;
+      st.travel = st.w * ST_TRAVEL;
+      st.maxOrigin = st.w * ST_ORIGIN;
+    }
+  }
+
+  function bindStick(el) {
+    var knob = el.querySelector(".knob");
+    if (!knob) return;
+    var hit = el.querySelector(".hit") || el;
+    var dot = el.querySelector(".origin");
+    var report = el.getAttribute("data-axis") === "1";
+    var pid = null;
+    var rect = el.getBoundingClientRect();
+
+    var st = {
+      el: el, knob: knob, report: report, down: false,
+      tx: 0, ty: 0, cx: 0, cy: 0, ox: 0, oy: 0, sx: 0, sy: 0, vx: 0, vy: 0,
+      rect: rect, w: rect.width || 1,
+      travel: (rect.width || 1) * ST_TRAVEL,
+      maxOrigin: (rect.width || 1) * ST_ORIGIN,
+      paint: function () {
+        var kx = st.sx + st.cx, ky = st.sy + st.cy;
+        var r = Math.sqrt(kx * kx + ky * ky) / (st.travel || 1);
+        if (r > 1) r = 1;
+        var sc = st.down ? 1 + 0.11 * r : 1 + 0.03 * r;
+        knob.style.transform = "translate(" + kx.toFixed(2) + "px," + ky.toFixed(2) + "px) scale(" + sc.toFixed(3) + ")";
+      }
+    };
+    sticks.push(st);
+
+    function aim(px, py) {
+      var bcx = st.rect.left + st.rect.width / 2;
+      var bcy = st.rect.top + st.rect.height / 2;
+      var odx = px - bcx, ody = py - bcy;
+      var ol = Math.sqrt(odx * odx + ody * ody);
+      if (ol < st.w * ST_SNAP) { odx = 0; ody = 0; }
+      else if (ol > st.maxOrigin) { odx = odx / ol * st.maxOrigin; ody = ody / ol * st.maxOrigin; }
+      st.ox = odx; st.oy = ody;
+      var dx = px - (bcx + odx), dy = py - (bcy + ody);
+      var raw = Math.sqrt(dx * dx + dy * dy);
+      var t = st.travel, mag = raw;
+      if (raw > t) mag = t + (Math.min(raw, t * 2.4) - t) * 0.22;
+      st.tx = raw ? dx / raw * mag : 0;
+      st.ty = raw ? dy / raw * mag : 0;
+    }
+
+    function markDot() {
+      if (dot) dot.style.transform = "translate(" + st.ox.toFixed(2) + "px," + st.oy.toFixed(2) + "px)";
+    }
+
+    hit.addEventListener("pointerdown", function (e) {
+      if (pid !== null) return;
+      e.preventDefault();
+      pid = e.pointerId;
+      if (hit.setPointerCapture) { try { hit.setPointerCapture(e.pointerId); } catch (err) { } }
+      st.rect = el.getBoundingClientRect();
+      st.w = st.rect.width || 1;
+      st.travel = st.w * ST_TRAVEL;
+      st.maxOrigin = st.w * ST_ORIGIN;
+      st.down = true;
+      st.vx = 0; st.vy = 0;
+      el.classList.add("active");
+      aim(e.clientX, e.clientY);
+      markDot();
+    });
+
+    hit.addEventListener("pointermove", function (e) {
+      if (pid !== e.pointerId || !st.down) return;
+      e.preventDefault();
+      aim(e.clientX, e.clientY);
+      markDot();
+    });
+
+    var end = function (e) {
+      if (pid === null || (e && e.pointerId !== undefined && e.pointerId !== pid)) return;
+      pid = null;
+      st.down = false;
+      st.tx = 0; st.ty = 0; st.ox = 0; st.oy = 0;
+      el.classList.remove("active");
+    };
+    hit.addEventListener("pointerup", end);
+    hit.addEventListener("pointercancel", end);
+    hit.addEventListener("lostpointercapture", end);
+    hit.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+
+  function stepStick(st, dt) {
+    if (st.down) {
+      var a = 1 - Math.exp(-ST_FOLLOW * dt);
+      st.cx += (st.tx - st.cx) * a;
+      st.cy += (st.ty - st.cy) * a;
+      st.vx = 0; st.vy = 0;
+      var ao = 1 - Math.exp(-ST_ORIGIN_FOLLOW * dt);
+      st.sx += (st.ox - st.sx) * ao;
+      st.sy += (st.oy - st.sy) * ao;
+    } else {
+      st.vx += (-SPRING_K * st.cx - SPRING_D * st.vx) * dt;
+      st.vy += (-SPRING_K * st.cy - SPRING_D * st.vy) * dt;
+      st.cx += st.vx * dt;
+      st.cy += st.vy * dt;
+      if (Math.abs(st.cx) < 0.12 && Math.abs(st.vx) < 1.2) { st.cx = 0; st.vx = 0; }
+      if (Math.abs(st.cy) < 0.12 && Math.abs(st.vy) < 1.2) { st.cy = 0; st.vy = 0; }
+      var as = 1 - Math.exp(-16 * dt);
+      st.sx += (0 - st.sx) * as;
+      st.sy += (0 - st.sy) * as;
+      if (Math.abs(st.sx) < 0.05) st.sx = 0;
+      if (Math.abs(st.sy) < 0.05) st.sy = 0;
+    }
+    st.paint();
+
+    if (!st.report) return;
+    var t = st.travel || 1;
+    var ax = st.cx / t, ay = st.cy / t;
+    var m = Math.sqrt(ax * ax + ay * ay);
+    if (m <= DEADZONE) { ax = 0; ay = 0; }
+    else {
+      var k = (m - DEADZONE) / (1 - DEADZONE) / m;
+      ax *= k; ay *= k;
+      var om = Math.sqrt(ax * ax + ay * ay);
+      if (om > 1) { ax /= om; ay /= om; }
+    }
+    ax = clamp1(ax); ay = clamp1(ay);
+    if (Math.abs(ax - lastAX) > 0.015 || Math.abs(ay - lastAY) > 0.015 ||
+        (ax === 0 && ay === 0 && (lastAX !== 0 || lastAY !== 0))) {
+      lastAX = ax; lastAY = ay;
+      axisX = ax; axisY = ay;
+      axisDirty = true;
+    }
+  }
+
+  var stickNodes = document.querySelectorAll(".stick");
+  for (var si = 0; si < stickNodes.length; si++) bindStick(stickNodes[si]);
+
+  var axisTimer = null;
+  var lastFrame = 0;
+  /* 键鼠模式没有 axis 流：鼠标不滑、键盘不敲时一个报文都不发，TV 侧
+   * PhonePadLink 5 秒收不到东西就判超时，浮层会退回等待扫码。
+   * 这里用 1 秒一次的 ping 兜住空置期，靠 pong 往返顺带探活。 */
+  var PING_MS = 1000;
+  var lastPing = 0;
+
+  function tick(now) {
+    now = now || Date.now();
+    var dt = lastFrame ? (now - lastFrame) / 1000 : 0.016;
+    lastFrame = now;
+    if (dt > 0.05) dt = 0.05;
+    if (dt <= 0) dt = 0.016;
+    var padMode = (mode === "pad1" || mode === "pad2");
+    if (padMode) {
+      for (var i = 0; i < sticks.length; i++) stepStick(sticks[i], dt);
+      if (axisDirty) {
+        axisDirty = false;
+        send({ type: "axis", x: Math.round(axisX * 1000) / 1000, y: Math.round(axisY * 1000) / 1000, seq: Date.now() });
+      }
+    } else {
+      mouseFlush();
+      if (axisDirty) { axisDirty = false; send({ type: "axis", x: 0, y: 0, seq: Date.now() }); }
+    }
+    /* 心跳：键鼠模式没有 axis 流，手柄模式摇杆静止时同样一个报文都不发，
+     * 两种空置都会撞上 TV 侧 5 秒看门狗。统一 1 秒一次 ping 兜住。 */
+    if (now - lastPing >= PING_MS) {
+      lastPing = now;
+      send({ type: "ping", t: String(now), seq: now });
+    }
+    if (window.requestAnimationFrame) axisTimer = requestAnimationFrame(tick);
+    else axisTimer = setTimeout(function () { tick(Date.now()); }, 16);
+  }
+
+  var PROTO = { mouseType: "mouse", keyType: "keyboard", modeType: "mode" };
+  var protoSeq = 0;
+
+  function stamp(o) { protoSeq++; o.seq = protoSeq; o.t = Date.now(); return o; }
+
+  function sendMouse(action, extra) {
+    var m = { type: PROTO.mouseType, action: action };
+    if (extra) { for (var k in extra) { if (extra.hasOwnProperty(k)) m[k] = extra[k]; } }
+    return send(stamp(m));
+  }
+
+  function sendKey(action, desc, opts) {
+    var mods = { shift: false, ctrl: false, alt: false, meta: false, caps: !!KB.shift };
+    if (desc.shift) mods.shift = true;
+    var msg = {
+      type: PROTO.keyType, action: action,
+      key: desc.key, code: desc.code || "",
+      keyCode: desc.kc === undefined ? null : desc.kc,
+      modifiers: mods
+    };
+    if (opts && opts.repeat) msg.repeat = opts.repeat;
+    return send(stamp(msg));
+  }
+
+  var tpEl = document.getElementById("tp");
+  var tpCur = document.getElementById("tpCur");
+  var tpBadge = document.getElementById("tpBadge");
+  var wheelEl = document.getElementById("wheel");
+  var dragLockEl = document.getElementById("dragLock");
+  var sensBtnEl = document.getElementById("sensBtn");
+  var sensValEl = document.getElementById("sensVal");
+
+  var SENS_KEY = "wanban_mouse_sens";
+  var SENS = [{ k: "低", mul: 0.7 }, { k: "中", mul: 1 }, { k: "高", mul: 1.65 }];
+  var sensIdx = 1;
+  try {
+    var si0 = window.localStorage ? window.localStorage.getItem(SENS_KEY) : null;
+    if (si0 === "0" || si0 === "2") sensIdx = parseInt(si0, 10);
+  } catch (e) { }
+
+  var mouse = {
+    pts: {}, count: 0, maxCount: 0, down: false, lock: false,
+    mx: 0, my: 0, dx: 0, dy: 0, wdy: 0, buttons: {}
+  };
+
+  function paintCursor() {
+    if (!tpCur) return;
+    if (!mouse.down) return;
+    tpCur.style.transform = "translate(" + mouse.mx.toFixed(1) + "px," + mouse.my.toFixed(1) + "px)";
+  }
+
+  function pressButton(name, on) {
+    if (mouse.buttons[name] === !!on) return;
+    mouse.buttons[name] = !!on;
+    sendMouse(on ? "down" : "up", { button: name });
+    var el = document.querySelector('.mbtn[data-btn="' + name + '"]');
+    if (el) { if (on) el.classList.add("active"); else el.classList.remove("active"); }
+  }
+  function clickButton(name) { pressButton(name, true); pressButton(name, false); }
+
+  function releaseMouse() {
+    for (var b in mouse.buttons) { if (mouse.buttons.hasOwnProperty(b) && mouse.buttons[b]) pressButton(b, false); }
+    mouse.pts = {}; mouse.count = 0; mouse.maxCount = 0; mouse.down = false;
+    mouse.dx = 0; mouse.dy = 0; mouse.wdy = 0;
+    if (tpEl) { tpEl.classList.remove("active"); tpEl.classList.remove("dragging"); }
+    if (wheelEl) wheelEl.classList.remove("active");
+  }
+
+  function mouseFlush() {
+    if (mode !== "mouse") return;
+    if (mouse.dx || mouse.dy) {
+      sendMouse("move", { dx: Math.round(mouse.dx), dy: Math.round(mouse.dy) });
+      mouse.dx = 0; mouse.dy = 0;
+    }
+    if (mouse.wdy) {
+      sendMouse("wheel", { dx: 0, dy: Math.round(mouse.wdy) });
+      mouse.wdy = 0;
+    }
+  }
+
+  if (tpEl) {
+    tpEl.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      if (tpEl.setPointerCapture) { try { tpEl.setPointerCapture(e.pointerId); } catch (err) { } }
+      var r = tpEl.getBoundingClientRect();
+      var p = { x: e.clientX - r.left, y: e.clientY - r.top };
+      p.x0 = p.x; p.y0 = p.y; p.t0 = Date.now();
+      mouse.pts[e.pointerId] = p;
+      mouse.count++;
+      if (mouse.count > mouse.maxCount) mouse.maxCount = mouse.count;
+      mouse.down = true;
+      mouse.mx = p.x; mouse.my = p.y;
+      tpEl.classList.add("active");
+      paintCursor();
+      if (mouse.lock && mouse.count === 1) { pressButton("left", true); tpEl.classList.add("dragging"); }
+    });
+
+    tpEl.addEventListener("pointermove", function (e) {
+      var p = mouse.pts[e.pointerId];
+      if (!p || !mouse.down) return;
+      e.preventDefault();
+      var r = tpEl.getBoundingClientRect();
+      var nx = e.clientX - r.left, ny = e.clientY - r.top;
+      var vx = nx - p.x, vy = ny - p.y;
+      p.x = nx; p.y = ny;
+      mouse.mx = nx; mouse.my = ny;
+      paintCursor();
+      if (mouse.maxCount >= 2) {
+        mouse.wdy += vy * 1.7;
+      } else {
+        var sp = Math.sqrt(vx * vx + vy * vy);
+        var gain = (1 + Math.min(2.1, sp * 0.055)) * SENS[sensIdx].mul;
+        mouse.dx += vx * gain;
+        mouse.dy += vy * gain;
+      }
+    });
+
+    var tpEnd = function (e) {
+      var p = mouse.pts[e.pointerId];
+      if (!p) return;
+      delete mouse.pts[e.pointerId];
+      mouse.count = Math.max(0, mouse.count - 1);
+      var dur = Date.now() - p.t0;
+      var travel = Math.abs(p.x - p.x0) + Math.abs(p.y - p.y0);
+      var two = mouse.maxCount >= 2;
+      if (mouse.count === 0) {
+        if (mouse.lock) {
+          pressButton("left", false);
+        } else if (travel < 16 && dur < 320) {
+          clickButton(two ? "right" : "left");
+        }
+        mouse.down = false; mouse.maxCount = 0;
+        tpEl.classList.remove("active");
+        tpEl.classList.remove("dragging");
+      }
+    };
+    tpEl.addEventListener("pointerup", tpEnd);
+    tpEl.addEventListener("pointercancel", tpEnd);
+    tpEl.addEventListener("lostpointercapture", tpEnd);
+    tpEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+
+  if (wheelEl) {
+    var wid = null, wy = 0;
+    wheelEl.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      wid = e.pointerId; wy = e.clientY;
+      if (wheelEl.setPointerCapture) { try { wheelEl.setPointerCapture(e.pointerId); } catch (err) { } }
+      wheelEl.classList.add("active");
+    });
+    wheelEl.addEventListener("pointermove", function (e) {
+      if (wid !== e.pointerId) return;
+      e.preventDefault();
+      mouse.wdy += (e.clientY - wy) * 1.9;
+      wy = e.clientY;
+    });
+    var wheelEnd = function (e) {
+      if (wid !== e.pointerId) return;
+      wid = null; wheelEl.classList.remove("active");
+    };
+    wheelEl.addEventListener("pointerup", wheelEnd);
+    wheelEl.addEventListener("pointercancel", wheelEnd);
+    wheelEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+
+  var mbtns = document.querySelectorAll("[data-btn]");
+  for (var mb = 0; mb < mbtns.length; mb++) (function (el) {
+    var name = el.getAttribute("data-btn");
+    el.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (err) { } }
+      pressButton(name, true);
+    });
+    var up = function (e) { if (e && e.preventDefault) e.preventDefault(); pressButton(name, false); };
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("lostpointercapture", up);
+    el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  })(mbtns[mb]);
+
+  if (dragLockEl) {
+    dragLockEl.addEventListener("click", function (e) {
+      e.preventDefault();
+      mouse.lock = !mouse.lock;
+      if (mouse.lock) dragLockEl.classList.add("on"); else dragLockEl.classList.remove("on");
+      if (tpBadge) tpBadge.style.opacity = mouse.lock ? "1" : "";
+      toast(mouse.lock ? "拖拽锁定已开：按住触控板拖动即可选中 / 拖动窗口" : "拖拽锁定已关", "", 2200);
+    });
+    dragLockEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+
+  function paintSens() { if (sensValEl) sensValEl.textContent = SENS[sensIdx].k; }
+  if (sensBtnEl) {
+    sensBtnEl.addEventListener("click", function (e) {
+      e.preventDefault();
+      sensIdx = (sensIdx + 1) % SENS.length;
+      paintSens();
+      try { if (window.localStorage) window.localStorage.setItem(SENS_KEY, String(sensIdx)); } catch (err) { }
+      toast("光标灵敏度：" + SENS[sensIdx].k, "", 1600);
+    });
+    sensBtnEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  paintSens();
+
+  var KB = { layer: "letters", shift: false };
+  var KX0 = 24, KTW = 764, KGAP = 4, KTOP = 62, KROWH = 44, KSTEP = 48;
+  var kbRepeat = null;
+  var kbPressed = {};
+
+  function kbdLetter(ch) {
+    return { label: ch, key: ch, code: "Key" + ch.toUpperCase(), kc: 29 + (ch.charCodeAt(0) - 97), w: 1 };
+  }
+  function kbdDigit(ch) {
+    return { label: ch, key: ch, code: "Digit" + ch, kc: ch === "0" ? 7 : 7 + parseInt(ch, 10), w: 1 };
+  }
+  var SYM = {
+    "!": ["Digit1", 8, 1], "@": ["Digit2", 9, 1], "#": ["Digit3", 10, 1], "$": ["Digit4", 11, 1],
+    "%": ["Digit5", 12, 1], "^": ["Digit6", 13, 1], "&": ["Digit7", 14, 1], "*": ["Digit8", 15, 1],
+    "(": ["Digit9", 16, 1], ")": ["Digit0", 7, 1],
+    "-": ["Minus", 69], "_": ["Minus", 69, 1], "=": ["Equal", 71], "+": ["Equal", 71, 1],
+    "[": ["BracketLeft", 72], "{": ["BracketLeft", 72, 1], "]": ["BracketRight", 73], "}": ["BracketRight", 73, 1],
+    ";": ["Semicolon", 74], ":": ["Semicolon", 74, 1], "'": ["Quote", 75], "\"": ["Quote", 75, 1],
+    ",": ["Comma", 55], "<": ["Comma", 55, 1], ".": ["Period", 56], ">": ["Period", 56, 1],
+    "/": ["Slash", 76], "?": ["Slash", 76, 1], "\\": ["Backslash", null], "|": ["Backslash", null, 1],
+    "`": ["Backquote", null], "~": ["Backquote", null, 1]
+  };
+  function kbdSym(ch, w) {
+    var m = SYM[ch] || ["", null];
+    return { label: ch, key: ch, code: m[0], kc: m[1], shift: !!m[2], w: w || 1 };
+  }
+  function kbdSpecial(label, code, kc, w, cls, fn) {
+    return { label: label, key: code, code: code, kc: kc, w: w || 1, cls: cls || "fn", fn: fn || "" };
+  }
+
+  function kbRows() {
+    var rows = [];
+    rows.push("1234567890".split("").map(kbdDigit));
+    if (KB.layer === "letters") {
+      rows.push("qwertyuiop".split("").map(kbdLetter));
+      rows.push([{ w: 0.5, blank: true }].concat("asdfghjkl".split("").map(kbdLetter), [{ w: 0.5, blank: true }]));
+      rows.push([kbdSpecial("⇧ Shift", "", null, 1.55, "fn", "shift")]
+        .concat("zxcvbnm".split("").map(kbdLetter), [kbdSym(",", 0.95), kbdSym(".", 0.95)]));
+    } else {
+      rows.push("!@#$%^&*()".split("").map(function (c) { return kbdSym(c, 1); }));
+      rows.push([{ w: 0.5, blank: true }].concat("-=[];{}'\"".split("").map(function (c) { return kbdSym(c, 1); }), [{ w: 0.5, blank: true }]));
+      rows.push([kbdSpecial("⇧ Shift", "", null, 1.55, "fn", "shift")]
+        .concat("\\|_+~`<>?/".split("").map(function (c) { return kbdSym(c, 1); })));
+      return [rows[0], rows[1], rows[2], rows[3], kbFuncRow(), kbCtrlRow(true)];
+    }
+    return [rows[0], rows[1], rows[2], rows[3], kbFuncRow(), kbCtrlRow(false)];
+  }
+  function kbFuncRow() {
+    return [
+      kbdSpecial("Esc", "Escape", 111, 1.25),
+      kbdSpecial("◀", "ArrowLeft", 21, 1.1),
+      kbdSpecial("▲", "ArrowUp", 19, 1.1),
+      kbdSpecial("▼", "ArrowDown", 20, 1.1),
+      kbdSpecial("▶", "ArrowRight", 22, 1.1),
+      kbdSpecial("Tab", "Tab", 61, 1.35),
+      kbdSpecial("⌫", "Backspace", 67, 1.5, "fn")
+    ];
+  }
+  function kbCtrlRow(sym) {
+    return [
+      sym ? kbdSpecial("ABC", "", null, 1.5, "fn", "layer") : kbdSpecial("#+=", "", null, 1.5, "fn", "layer"),
+      kbdSpecial("空格", "Space", 62, 5.5, "space"),
+      kbdSpecial("↵ 回车", "Enter", 66, 2, "act")
+    ];
+  }
+
+  function kbLabel(d) {
+    if (d.fn === "shift") return KB.shift ? "⇧ Shift·开" : "⇧ Shift";
+    if (KB.layer === "letters" && KB.shift && /^[a-z]$/.test(d.label)) return d.label.toUpperCase();
+    return d.label;
+  }
+
+  function buildKeyboard() {
+    if (!klayerEl) return;
+    klayerEl.innerHTML = "";
+    var s = scaleK || 1;
+    var rows = kbRows();
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r], sum = 0, i;
+      for (i = 0; i < row.length; i++) sum += row[i].w || 1;
+      var unit = (KTW - KGAP * (row.length - 1)) / sum;
+      var x = KX0;
+      var top = KTOP + r * KSTEP;
+      for (i = 0; i < row.length; i++) {
+        var d = row[i];
+        var w = d.w || 1;
+        var bw = w * unit;
+        if (!d.blank) {
+          var el = document.createElement("button");
+          el.type = "button";
+          el.className = "kb" + (d.cls ? " " + d.cls : "") + (d.fn === "shift" && KB.shift ? " on" : "");
+          el.textContent = kbLabel(d);
+          el.style.left = (x * s) + "px";
+          el.style.top = (top * s) + "px";
+          el.style.width = (bw * s) + "px";
+          el.style.height = (KROWH * s) + "px";
+          el.setAttribute("data-kid", r + "-" + i);
+          bindKbBtn(el, d);
+          klayerEl.appendChild(el);
+        }
+        x += bw + KGAP;
+      }
+    }
+  }
+
+  function bindKbBtn(el, d) {
+    var kid = el.getAttribute("data-kid");
+    el.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (err) { } }
+      if (d.fn === "shift") { KB.shift = !KB.shift; buildKeyboard(); return; }
+      if (d.fn === "layer") { KB.layer = (KB.layer === "letters") ? "symbols" : "letters"; KB.shift = false; buildKeyboard(); return; }
+      if (kbPressed[kid]) return;
+      kbPressed[kid] = d;
+      el.classList.add("active");
+      sendKey("down", d);
+      if (kbRepeat) { clearTimeout(kbRepeat); kbRepeat = null; }
+      var rep = 0;
+      var loop = function () {
+        kbRepeat = setTimeout(function () {
+          rep++;
+          sendKey("down", d, { repeat: rep });
+          loop();
+        }, 55);
+      };
+      kbRepeat = setTimeout(function () {
+        rep++;
+        sendKey("down", d, { repeat: rep });
+        loop();
+      }, 400);
+    });
+    var up = function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (d.fn === "shift" || d.fn === "layer") return;
+      if (kbPressed[kid]) {
+        delete kbPressed[kid];
+        el.classList.remove("active");
+        sendKey("up", d);
+      }
+      if (kbRepeat) { clearTimeout(kbRepeat); kbRepeat = null; }
+    };
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("pointerleave", up);
+    el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+
+  function releaseKeyboard() {
+    if (kbRepeat) { clearTimeout(kbRepeat); kbRepeat = null; }
+    for (var kid in kbPressed) {
+      if (kbPressed.hasOwnProperty(kid)) sendKey("up", kbPressed[kid]);
+    }
+    kbPressed = {};
+    if (klayerEl) {
+      var act = klayerEl.querySelectorAll(".kb.active");
+      for (var i = 0; i < act.length; i++) act[i].classList.remove("active");
+    }
+  }
+
+  if (modeBtnEl) {
+    modeBtnEl.addEventListener("click", function (e) { e.preventDefault(); showModeSheet(); });
+  }
+  if (modeGridEl) {
+    modeGridEl.addEventListener("click", function (e) {
+      var t = e.target;
+      while (t && t !== modeGridEl && !t.getAttribute) t = t.parentNode;
+      if (!t || t === modeGridEl) return;
+      var m = t.getAttribute("data-mode");
+      if (!m) return;
+      hideModeSheet();
+      applyMode(m, false);
+    });
+  }
+  var modeCancelEl = document.getElementById("modeCancel");
+  if (modeCancelEl) {
+    modeCancelEl.addEventListener("click", function (e) { e.preventDefault(); hideModeSheet(); });
+  }
+  if (modeSheetEl) {
+    modeSheetEl.addEventListener("click", function (e) { if (e.target === modeSheetEl) hideModeSheet(); });
+  }
+
+  if (retryEl) {
+    retryEl.addEventListener("click", function (e) {
+      e.preventDefault();
+      retryCount = 0;
+      userClosed = false;
+      wantLive = true;
+      connect();
+    });
+  }
+  if (disconnectEl) {
+    disconnectEl.addEventListener("click", function (e) {
+      e.preventDefault();
+      userClosed = true;
+      wantLive = false;
+      releaseAll();
+      send({ type: "bye" });
+      if (ws) { closeQuietly(ws); ws = null; }
+      setState("", "已断开");
+      toast("已断开，点「重试连接」可以接回来");
+    });
+  }
+  function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function enterFullscreen() {
+    var el = document.documentElement;
+    try {
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } catch (err) {}
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        var lock = screen.orientation.lock("landscape");
+        if (lock && lock.catch) lock.catch(function () {});
+      }
+    } catch (err2) {}
+  }
+
+  function exitFullscreen() {
+    try {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } catch (err) {}
+    try {
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    } catch (err2) {}
+  }
+
+  function toggleFullscreen() {
+    if (isFullscreen()) exitFullscreen();
+    else enterFullscreen();
+  }
+
+  if (fullscreenEl) {
+    fullscreenEl.addEventListener("click", function (e) {
+      e.preventDefault();
+      toggleFullscreen();
+    });
+  }
+
+  var pauseResumeEl = document.getElementById("pauseResume");
+  var pauseCloseEl = document.getElementById("pauseClose");
+  if (pauseResumeEl) {
+    pauseResumeEl.addEventListener("click", function (e) {
+      e.preventDefault();
+      send({ type: "control", action: "resume" });
+      hidePauseSheet();
+    });
+  }
+  if (pauseCloseEl) {
+    pauseCloseEl.addEventListener("click", function (e) { e.preventDefault(); hidePauseSheet(); });
+  }
+
+  document.addEventListener("selectstart", function (e) { e.preventDefault(); });
+
+  applyMode(mode, true);
+  scheduleFit();
+  connect();
+  tick(0);
+})();
+</script>
+</body>
+</html>

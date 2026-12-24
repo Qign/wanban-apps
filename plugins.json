@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "repo": "https://raw.githubusercontent.com/Qign/wanban-apps/main/",
+  "base": "plugins/",
+  "proxy": "https://gh-proxy.org/",
+  "items": [
+    {
+      "id": "tv.wanban.pad.h5",
+      "name": "手机手柄 H5",
+      "kind": "pad-h5",
+      "version": "1.0.0",
+      "api": 1,
+      "desc": "玩伴 TV 手机手柄页面：TV 内置局域网服务下发给扫码的手机浏览器",
+      "file": "pad-h5/1.0.0/handheld.html",
+      "size": 69708,
+      "sha256": "aec9b819eb8d0aa274368811cde1598a1950012bf3af211fd45492c6b026bb91"
+    }
+  ]
+}
