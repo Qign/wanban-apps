@@ -4,14 +4,14 @@
     {
       "id": "tv.wanban.petrush",
       "name": "萌宠大暴走",
-      "desc": "剪纸风三车道跑酷：带队上下换道，躲开纸箱和下水道，收集小鱼干",
+      "desc": "剪纸风三车道无尽跑酷：带队换道躲纸箱，收集小鱼干",
       "type": "game",
       "tags": [
         "跑酷",
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.petrush.PetRushApp",
       "capabilities": [
