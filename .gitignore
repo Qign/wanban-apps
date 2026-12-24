@@ -8,3 +8,6 @@ local.properties
 *.hprof
 .DS_Store
 __pycache__/
+
+# local AI workspace config (project-level skill links)
+.workbuddy/

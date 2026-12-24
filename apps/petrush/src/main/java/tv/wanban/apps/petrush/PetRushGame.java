@@ -1,0 +1,787 @@
+package tv.wanban.apps.petrush;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Typeface;
+import android.view.KeyEvent;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
+import tv.wanban.sdk.AppContext;
+
+/**
+ * 萌宠大暴走 v0.1 —— 玩法本体
+ * 剪纸风 / 3车道 / 90s / 纸箱+下水道 / 小鱼干 / 无音效 / 无道具
+ * 逻辑视口 1280x720，纯 Canvas 程序化绘制，无贴图
+ *
+ * <p>生命周期 / 语义输入 / bestscore 适配在 {@link PetRushApp}；
+ * 文案从包内 {@code assets/petrush/strings.json} 读取，缺失或损坏时使用内置默认值。
+ */
+public class PetRushGame {
+
+    // ===== 视口与布局 =====
+    private static final int W = 1280, H = 720;
+    private static final int HUD_H = 80;
+    private static final int LANE_COUNT = 3;
+    private static final float[] LANE_Y = {245f, 405f, 565f};
+    private static final float LEAD_X = 800f;
+
+    // ===== 数值 =====
+    private static final float GAME_DURATION = 90f;
+    private static final int MAX_TEAM = 30;
+    private static final int MAX_OBSTACLES = 12;
+    private static final int MAX_FISH = 16;
+    private static final int MAX_PARTICLES = 80;
+    private static final int BUF_SIZE = 128;
+    private static final int BUF_MASK = BUF_SIZE - 1;
+
+    // ===== 剪纸色板 =====
+    private static final int C_BG = 0xFFF5E6C8;
+    private static final int C_LEAD = 0xFFFF8A3D;
+    private static final int C_FOLLOW = 0xFFFFB74D;
+    private static final int C_SHADOW = 0xFF5A3A22;
+    private static final int C_BOX = 0xFFB98A5A;
+    private static final int C_FISH = 0xFFFFD54F;
+    private static final int C_HOLE = 0xFF3A2A1A;
+    private static final int C_HOLE_RIM = 0xFFD8B78A;
+    private static final int C_HUD = 0xFF2A1A0E;
+    private static final int C_ACCENT = 0xFFFF7043;
+    private static final int C_WHITE = 0xFFFFFFFF;
+    private static final int C_EYE = 0xFF2A1A0E;
+
+    // ===== 状态 =====
+    private static final int STATE_READY = 0;
+    private static final int STATE_RUNNING = 1;
+    private static final int STATE_PAUSED = 2;
+    private static final int STATE_OVER = 3;
+    private int state = STATE_READY;
+    private boolean hostPaused;
+
+    // ===== 绘制资源（全部复用，draw 内不 new） =====
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+    private static final Typeface TF = Typeface.create("sans-serif", Typeface.BOLD);
+    private final Path path = new Path();
+    private final StringBuilder sb = new StringBuilder(32);
+    private final float[] lineBuf = new float[256];
+
+    private Bitmap bg;
+    private boolean bgReady;
+
+    // ===== 游戏字段 =====
+    private long lastFrame;
+    private float elapsed;
+    private float speed = 280f;
+    private int teamSize = 1;
+    private int score;
+    private int bestScore;
+    private int currentLane = 1;
+    private float leadY = LANE_Y[1];
+    private float targetLeadY = LANE_Y[1];
+    private int pauseSel;
+
+    // 队首历史 y（环形缓冲，轨迹采样）
+    private final float[] trail = new float[BUF_SIZE];
+    private int trailHead;
+
+    // 障碍：type 0=纸箱 1=下水道
+    private final float[] obsX = new float[MAX_OBSTACLES];
+    private final int[] obsLane = new int[MAX_OBSTACLES];
+    private final int[] obsType = new int[MAX_OBSTACLES];
+    private int obsCount;
+
+    // 小鱼干
+    private final float[] fishX = new float[MAX_FISH];
+    private final int[] fishLane = new int[MAX_FISH];
+    private int fishCount;
+    private int fishZig = 1;
+    private int fishZigDir = 1;
+
+    // 粒子
+    private final float[] parX = new float[MAX_PARTICLES];
+    private final float[] parY = new float[MAX_PARTICLES];
+    private final float[] parVX = new float[MAX_PARTICLES];
+    private final float[] parVY = new float[MAX_PARTICLES];
+    private final float[] parLife = new float[MAX_PARTICLES];
+    private int parCount;
+
+    private float obsTimer = 1.0f;
+    private float fishTimer = 1.5f;
+    private int rngState = 12345;
+
+    // ===== 文案（assets/petrush/strings.json，可缺省） =====
+    private String titleText = "萌宠大暴走";
+    private String teamLabel = "队伍";
+    private String scoreLabel = "分数";
+    private String timeLabel = "时间";
+    private String readyStart = "按 OK 开始";
+    private String readyHint = "上下键换道，躲开纸箱和下水道";
+    private String pauseTitle = "暂停";
+    private String[] pauseItems = {"继续", "重新开始", "返回主菜单"};
+    private String overTitle = "本局结束";
+    private String overTeam = "剩余队伍";
+    private String overFish = "收集小鱼干";
+    private String overBest = "最高分";
+    private String overRestart = "按 OK 重新开始";
+
+    public PetRushGame(AppContext ctx) {
+        loadCopy(ctx);
+    }
+
+    private void loadCopy(AppContext ctx) {
+        if (ctx == null) return;
+        InputStream in = null;
+        try {
+            in = ctx.openAsset("petrush/strings.json");
+            if (in == null) return;
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[1024];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            JSONObject root = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
+
+            titleText = root.optString("title", titleText);
+            JSONObject hud = root.optJSONObject("hud");
+            if (hud != null) {
+                teamLabel = hud.optString("team", teamLabel);
+                scoreLabel = hud.optString("score", scoreLabel);
+                timeLabel = hud.optString("time", timeLabel);
+            }
+            JSONObject ready = root.optJSONObject("ready");
+            if (ready != null) {
+                readyStart = ready.optString("start", readyStart);
+                readyHint = ready.optString("hint", readyHint);
+            }
+            JSONObject pause = root.optJSONObject("pause");
+            if (pause != null) {
+                pauseTitle = pause.optString("title", pauseTitle);
+                JSONArray items = pause.optJSONArray("items");
+                if (items != null && items.length() > 0) {
+                    String[] next = new String[items.length()];
+                    for (int i = 0; i < items.length(); i++) {
+                        next[i] = items.optString(i, pauseItems[Math.min(i, pauseItems.length - 1)]);
+                    }
+                    pauseItems = next;
+                }
+            }
+            JSONObject over = root.optJSONObject("over");
+            if (over != null) {
+                overTitle = over.optString("title", overTitle);
+                overTeam = over.optString("team", overTeam);
+                overFish = over.optString("fish", overFish);
+                overBest = over.optString("best", overBest);
+                overRestart = over.optString("restart", overRestart);
+            }
+        } catch (Throwable ignored) {
+            // 素材缺失或损坏时退回内置文案
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    // =========================================================
+    // 主循环
+    // =========================================================
+    public void draw(Canvas c, long now) {
+        try {
+            ensureBg();
+            if (!hostPaused) {
+                if (lastFrame == 0L) lastFrame = now;
+                float dt = Math.min(0.05f, Math.max(0f, (now - lastFrame) / 1000f));
+                lastFrame = now;
+
+                if (state == STATE_RUNNING) update(dt);
+            }
+
+            c.drawBitmap(bg, 0, 0, null);       // 背景只 drawBitmap
+
+            c.save();
+            c.clipRect(0, HUD_H, W, H);         // 世界区裁剪一次
+            drawWorld(c);
+            c.restore();
+
+            drawHud(c);
+
+            if (state == STATE_READY) drawReady(c);
+            else if (state == STATE_PAUSED) drawPause(c);
+            else if (state == STATE_OVER) drawOver(c);
+        } catch (Throwable t) {
+            // 绝不向宿主抛异常，避免 blocked
+        }
+    }
+
+    // =========================================================
+    // 背景缓存（一次性）
+    // =========================================================
+    private void ensureBg() {
+        if (bgReady) return;
+        bgReady = true;
+        bg = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas bc = new Canvas(bg);
+        Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        bp.setColor(C_BG);
+        bc.drawRect(0, 0, W, H, bp);
+
+        // 远景剪纸山丘
+        bp.setColor(0xFFE8D5A8);
+        Path hill = new Path();
+        hill.moveTo(0, 640);
+        hill.quadTo(200, 520, 420, 600);
+        hill.quadTo(640, 500, 860, 590);
+        hill.quadTo(1080, 510, 1280, 600);
+        hill.lineTo(1280, 720);
+        hill.lineTo(0, 720);
+        hill.close();
+        bc.drawPath(hill, bp);
+
+        // 三车道色带（静态，不随世界滚动）
+        bp.setColor(0xFFEADAB0);
+        bc.drawRect(0, 170, W, 320, bp);
+        bp.setColor(0xFFE0CC9C);
+        bc.drawRect(0, 330, W, 480, bp);
+        bp.setColor(0xFFEADAB0);
+        bc.drawRect(0, 490, W, 640, bp);
+
+        // 近景草地
+        bp.setColor(0xFFD8C090);
+        bc.drawRect(0, 640, W, H, bp);
+    }
+
+    // =========================================================
+    // 逻辑更新
+    // =========================================================
+    private void update(float dt) {
+        elapsed += dt;
+        if (elapsed >= GAME_DURATION) {
+            endGame();
+            return;
+        }
+        float t = elapsed / GAME_DURATION;
+        speed = 280f + 240f * t;            // 280 → 520
+
+        // 队首换道插值
+        float step = 900f * dt;
+        if (leadY < targetLeadY) leadY = Math.min(targetLeadY, leadY + step);
+        else if (leadY > targetLeadY) leadY = Math.max(targetLeadY, leadY - step);
+
+        // 记录轨迹
+        trailHead = (trailHead + 1) & BUF_MASK;
+        trail[trailHead] = leadY;
+
+        // 移动障碍
+        for (int i = 0; i < obsCount; ) {
+            obsX[i] -= speed * dt;
+            if (obsX[i] < -100f) {
+                obsX[i] = obsX[obsCount - 1];
+                obsLane[i] = obsLane[obsCount - 1];
+                obsType[i] = obsType[obsCount - 1];
+                obsCount--;
+            } else i++;
+        }
+
+        // 移动小鱼干
+        for (int i = 0; i < fishCount; ) {
+            fishX[i] -= speed * dt;
+            if (fishX[i] < -100f) {
+                fishX[i] = fishX[fishCount - 1];
+                fishLane[i] = fishLane[fishCount - 1];
+                fishCount--;
+            } else i++;
+        }
+
+        // 生成障碍：间隔 1.8s → 0.7s
+        obsTimer -= dt;
+        if (obsTimer <= 0f) {
+            obsTimer = 1.8f - 1.1f * t;
+            if (obsTimer < 0.7f) obsTimer = 0.7f;
+            spawnObstacle();
+        }
+
+        // 生成小鱼干：每 0.55s 一颗，之字形
+        fishTimer -= dt;
+        if (fishTimer <= 0f) {
+            fishTimer = 0.55f;
+            spawnFish();
+        }
+
+        checkCollisions();
+        updateParticles(dt);
+    }
+
+    private void spawnObstacle() {
+        if (obsCount >= MAX_OBSTACLES) return;
+        int lane = nextRand(LANE_COUNT);
+        int type = 0;
+        if (elapsed >= 25f && nextRand(100) < 55) type = 1;   // 25s 后才出现坑
+        obsX[obsCount] = W + 60f;
+        obsLane[obsCount] = lane;
+        obsType[obsCount] = type;
+        obsCount++;
+    }
+
+    private void spawnFish() {
+        if (fishCount >= MAX_FISH) return;
+        fishX[fishCount] = W + 40f;
+        fishLane[fishCount] = fishZig;
+        fishCount++;
+        fishZig += fishZigDir;
+        if (fishZig >= LANE_COUNT - 1) { fishZig = LANE_COUNT - 1; fishZigDir = -1; }
+        if (fishZig <= 0) { fishZig = 0; fishZigDir = 1; }
+    }
+
+    private void checkCollisions() {
+        // 小鱼干收集
+        for (int i = 0; i < fishCount; ) {
+            float fy = LANE_Y[fishLane[i]];
+            if (Math.abs(fishX[i] - LEAD_X) < 45f && Math.abs(fy - leadY) < 55f) {
+                if (teamSize < MAX_TEAM) teamSize++;
+                score++;
+                spawnParticles(fishX[i], fy, 4);
+                fishX[i] = fishX[fishCount - 1];
+                fishLane[i] = fishLane[fishCount - 1];
+                fishCount--;
+            } else i++;
+        }
+        // 障碍碰撞
+        for (int i = 0; i < obsCount; ) {
+            float oy = LANE_Y[obsLane[i]];
+            if (Math.abs(obsX[i] - LEAD_X) < 48f && Math.abs(oy - leadY) < 52f) {
+                if (obsType[i] == 0) {
+                    // 纸箱：掉 1 只，纸箱撞飞（移除）
+                    loseTeam(1);
+                    spawnParticles(obsX[i], oy, 6);
+                    obsX[i] = obsX[obsCount - 1];
+                    obsLane[i] = obsLane[obsCount - 1];
+                    obsType[i] = obsType[obsCount - 1];
+                    obsCount--;
+                } else {
+                    // 下水道：掉 3~5 只，坑继续向左；把坑瞬移到队首左侧避免连续触发
+                    int drop = 3 + nextRand(3);
+                    loseTeam(drop);
+                    spawnParticles(obsX[i], oy, 8);
+                    obsX[i] = LEAD_X - 70f;
+                    i++;
+                }
+            } else i++;
+        }
+    }
+
+    private void loseTeam(int amount) {
+        teamSize -= amount;
+        if (teamSize < 1) {
+            teamSize = 0;
+            endGame();
+        }
+    }
+
+    private void endGame() {
+        if (state != STATE_RUNNING) return;
+        state = STATE_OVER;
+        if (score > bestScore) bestScore = score;
+    }
+
+    private void spawnParticles(float x, float y, int count) {
+        for (int i = 0; i < count; i++) {
+            if (parCount >= MAX_PARTICLES) return;      // 硬上限，满了就不再生成
+            parX[parCount] = x;
+            parY[parCount] = y;
+            parVX[parCount] = (nextRand(100) - 50) * 3f;
+            parVY[parCount] = -100f - nextRand(120);
+            parLife[parCount] = 0.4f + nextRand(30) / 100f;
+            parCount++;
+        }
+    }
+
+    private void updateParticles(float dt) {
+        for (int i = 0; i < parCount; ) {
+            parX[i] += parVX[i] * dt;
+            parY[i] += parVY[i] * dt;
+            parLife[i] -= dt;
+            if (parLife[i] <= 0f) {
+                parX[i] = parX[parCount - 1];
+                parY[i] = parY[parCount - 1];
+                parVX[i] = parVX[parCount - 1];
+                parVY[i] = parVY[parCount - 1];
+                parLife[i] = parLife[parCount - 1];
+                parCount--;
+            } else i++;
+        }
+    }
+
+    private int nextRand(int bound) {
+        rngState = rngState * 1103515245 + 12345;
+        int r = (rngState >>> 16) & 0x7FFF;
+        return r % bound;
+    }
+
+    // =========================================================
+    // 世界绘制
+    // =========================================================
+    private void drawWorld(Canvas c) {
+        p.setShader(null);
+        p.setStyle(Paint.Style.FILL);
+
+        // 下水道：按颜色分组，setColor 只 2 次
+        p.setColor(C_HOLE_RIM);
+        for (int i = 0; i < obsCount; i++) {
+            if (obsType[i] == 1) {
+                float y = LANE_Y[obsLane[i]];
+                c.drawOval(obsX[i] - 50, y - 28, obsX[i] + 50, y + 28, p);
+            }
+        }
+        p.setColor(C_HOLE);
+        for (int i = 0; i < obsCount; i++) {
+            if (obsType[i] == 1) {
+                float y = LANE_Y[obsLane[i]];
+                c.drawOval(obsX[i] - 42, y - 20, obsX[i] + 42, y + 20, p);
+            }
+        }
+
+        // 纸箱：阴影层 + 主色层
+        p.setColor(C_SHADOW);
+        for (int i = 0; i < obsCount; i++) {
+            if (obsType[i] == 0) {
+                float y = LANE_Y[obsLane[i]];
+                c.drawRoundRect(obsX[i] - 28, y - 28 + 4, obsX[i] + 28, y + 28 + 4, 6, 6, p);
+            }
+        }
+        p.setColor(C_BOX);
+        for (int i = 0; i < obsCount; i++) {
+            if (obsType[i] == 0) {
+                float y = LANE_Y[obsLane[i]];
+                c.drawRoundRect(obsX[i] - 28, y - 28, obsX[i] + 28, y + 28, 6, 6, p);
+            }
+        }
+
+        // 小鱼干
+        p.setColor(C_FISH);
+        for (int i = 0; i < fishCount; i++) {
+            float y = LANE_Y[fishLane[i]];
+            c.drawCircle(fishX[i], y, 14f, p);
+        }
+
+        // 跟随单位：从队尾到队首，单层圆，一次 setColor
+        p.setColor(C_FOLLOW);
+        for (int i = teamSize - 1; i >= 1; i--) {
+            float fx = LEAD_X - i * 22f;
+            float fy = trail[(trailHead - i * 2) & BUF_MASK];
+            c.drawCircle(fx, fy, 17f, p);
+        }
+
+        // 队首：剪纸多层
+        drawLeader(c, LEAD_X, leadY);
+
+        // 粒子：drawPoints 批量
+        drawParticles(c);
+    }
+
+    private void drawLeader(Canvas c, float x, float y) {
+        // 投影层
+        p.setColor(C_SHADOW);
+        c.drawRoundRect(x - 34, y - 24 + 5, x + 34, y + 26 + 5, 20, 20, p);
+        path.reset();
+        path.moveTo(x - 28, y - 22 + 5);
+        path.lineTo(x - 18, y - 46 + 5);
+        path.lineTo(x - 6, y - 22 + 5);
+        path.close();
+        c.drawPath(path, p);
+        path.reset();
+        path.moveTo(x + 6, y - 22 + 5);
+        path.lineTo(x + 18, y - 46 + 5);
+        path.lineTo(x + 28, y - 22 + 5);
+        path.close();
+        c.drawPath(path, p);
+
+        // 主色层
+        p.setColor(C_LEAD);
+        c.drawRoundRect(x - 34, y - 24, x + 34, y + 26, 20, 20, p);
+        path.reset();
+        path.moveTo(x - 28, y - 22);
+        path.lineTo(x - 18, y - 46);
+        path.lineTo(x - 6, y - 22);
+        path.close();
+        c.drawPath(path, p);
+        path.reset();
+        path.moveTo(x + 6, y - 22);
+        path.lineTo(x + 18, y - 46);
+        path.lineTo(x + 28, y - 22);
+        path.close();
+        c.drawPath(path, p);
+
+        // 眼睛
+        p.setColor(C_EYE);
+        c.drawCircle(x + 14, y - 6, 5f, p);
+        c.drawCircle(x + 28, y - 6, 5f, p);
+
+        // 王冠标记
+        p.setColor(C_ACCENT);
+        path.reset();
+        path.moveTo(x - 6, y - 46);
+        path.lineTo(x - 2, y - 58);
+        path.lineTo(x + 4, y - 48);
+        path.lineTo(x + 10, y - 58);
+        path.lineTo(x + 14, y - 46);
+        path.close();
+        c.drawPath(path, p);
+    }
+
+    private void drawParticles(Canvas c) {
+        if (parCount == 0) return;
+        int n = parCount * 2;
+        if (lineBuf.length < n) return;
+        int idx = 0;
+        for (int i = 0; i < parCount; i++) {
+            lineBuf[idx++] = parX[i];
+            lineBuf[idx++] = parY[i];
+        }
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeWidth(6f);
+        p.setColor(C_FISH);
+        c.drawPoints(lineBuf, 0, n, p);
+        // 恢复 Paint 状态
+        p.setStyle(Paint.Style.FILL);
+        p.setStrokeCap(Paint.Cap.BUTT);
+        p.setStrokeWidth(0f);
+    }
+
+    // =========================================================
+    // HUD
+    // =========================================================
+    private void drawHud(Canvas c) {
+        p.setShader(null);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(C_HUD);
+        c.drawRect(0, 0, W, HUD_H, p);
+
+        p.setTypeface(TF);
+        p.setTextSize(38f);
+
+        p.setTextAlign(Paint.Align.LEFT);
+        p.setColor(C_FISH);
+        sb.setLength(0);
+        sb.append(teamLabel).append(" ").append(teamSize);
+        c.drawText(sb.toString(), 30, 52, p);
+
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setColor(C_WHITE);
+        sb.setLength(0);
+        sb.append(scoreLabel).append(" ").append(score);
+        c.drawText(sb.toString(), W / 2f, 52, p);
+
+        p.setTextAlign(Paint.Align.RIGHT);
+        p.setColor(C_FISH);
+        int remain = (int) Math.max(0, GAME_DURATION - elapsed);
+        sb.setLength(0);
+        sb.append(timeLabel).append(" ").append(remain);
+        c.drawText(sb.toString(), W - 30, 52, p);
+    }
+
+    // =========================================================
+    // 覆盖层
+    // =========================================================
+    private void drawReady(Canvas c) {
+        p.setShader(null);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xAA000000);
+        c.drawRect(0, 0, W, H, p);
+
+        p.setTypeface(TF);
+        p.setTextAlign(Paint.Align.CENTER);
+
+        p.setTextSize(72f);
+        p.setColor(C_LEAD);
+        c.drawText(titleText, W / 2f, 300, p);
+
+        p.setTextSize(32f);
+        p.setColor(C_WHITE);
+        c.drawText(readyStart, W / 2f, 400, p);
+
+        p.setTextSize(26f);
+        p.setColor(C_FISH);
+        c.drawText(readyHint, W / 2f, 460, p);
+    }
+
+    private void drawPause(Canvas c) {
+        p.setShader(null);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xCC000000);
+        c.drawRect(0, 0, W, H, p);
+
+        p.setTypeface(TF);
+        p.setTextAlign(Paint.Align.CENTER);
+
+        p.setTextSize(56f);
+        p.setColor(C_LEAD);
+        c.drawText(pauseTitle, W / 2f, 240, p);
+
+        p.setTextSize(38f);
+        for (int i = 0; i < pauseItems.length; i++) {
+            p.setColor(i == pauseSel ? C_FISH : C_WHITE);
+            c.drawText(pauseItems[i], W / 2f, 340 + i * 70, p);
+        }
+    }
+
+    private void drawOver(Canvas c) {
+        p.setShader(null);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xCC000000);
+        c.drawRect(0, 0, W, H, p);
+
+        p.setTypeface(TF);
+        p.setTextAlign(Paint.Align.CENTER);
+
+        p.setTextSize(64f);
+        p.setColor(C_LEAD);
+        c.drawText(overTitle, W / 2f, 240, p);
+
+        p.setTextSize(40f);
+        p.setColor(C_WHITE);
+        sb.setLength(0);
+        sb.append(overTeam).append(" ").append(teamSize);
+        c.drawText(sb.toString(), W / 2f, 340, p);
+
+        sb.setLength(0);
+        sb.append(overFish).append(" ").append(score);
+        c.drawText(sb.toString(), W / 2f, 400, p);
+
+        sb.setLength(0);
+        sb.append(overBest).append(" ").append(bestScore);
+        c.drawText(sb.toString(), W / 2f, 460, p);
+
+        p.setTextSize(32f);
+        p.setColor(C_FISH);
+        c.drawText(overRestart, W / 2f, 560, p);
+    }
+
+    // =========================================================
+    // 输入（PetRushApp 把语义动作转成内部按键码）
+    // =========================================================
+    public boolean onKeyDown(int keyCode) {
+        try {
+            switch (state) {
+                case STATE_READY:
+                    if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) {
+                        startGame();
+                        return true;
+                    }
+                    break;
+                case STATE_RUNNING:
+                    if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                        if (currentLane > 0) { currentLane--; targetLeadY = LANE_Y[currentLane]; }
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                        if (currentLane < LANE_COUNT - 1) { currentLane++; targetLeadY = LANE_Y[currentLane]; }
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_BACK) {
+                        state = STATE_PAUSED;
+                        pauseSel = 0;
+                        return true;
+                    }
+                    break;
+                case STATE_PAUSED:
+                    if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                        if (pauseSel > 0) pauseSel--;
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                        if (pauseSel < pauseItems.length - 1) pauseSel++;
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) {
+                        if (pauseSel == 0) state = STATE_RUNNING;
+                        else if (pauseSel == 1) startGame();
+                        else state = STATE_READY;
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_BACK) {
+                        state = STATE_RUNNING;
+                        return true;
+                    }
+                    break;
+                case STATE_OVER:
+                    if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) {
+                        startGame();
+                        return true;
+                    } else if (keyCode == KeyEvent.KEYCODE_BACK) {
+                        state = STATE_READY;
+                        return true;
+                    }
+                    break;
+            }
+        } catch (Throwable t) {
+            // 吞掉，避免宿主 blocked
+        }
+        return false;
+    }
+
+    private void startGame() {
+        resetRound();
+        state = STATE_RUNNING;
+    }
+
+    private void resetRound() {
+        elapsed = 0f;
+        speed = 280f;
+        teamSize = 1;
+        score = 0;
+        currentLane = 1;
+        leadY = LANE_Y[1];
+        targetLeadY = LANE_Y[1];
+        obsCount = 0;
+        fishCount = 0;
+        parCount = 0;
+        obsTimer = 1.0f;
+        fishTimer = 1.5f;
+        fishZig = 1;
+        fishZigDir = 1;
+        for (int i = 0; i < BUF_SIZE; i++) trail[i] = leadY;
+        trailHead = 0;
+        rngState = 12345;
+        lastFrame = 0L;
+    }
+
+    // =========================================================
+    // 宿主适配
+    // =========================================================
+    public void resetForStart(int savedBest) {
+        if (savedBest > bestScore) bestScore = savedBest;
+        resetRound();
+        hostPaused = false;
+        state = STATE_READY;
+        pauseSel = 0;
+    }
+
+    public boolean isGameOver() {
+        return state == STATE_OVER;
+    }
+
+    public int scoreValue() {
+        return score;
+    }
+
+    public void setHostPaused(boolean value) {
+        hostPaused = value;
+        if (!value) lastFrame = 0L;
+    }
+
+    // =========================================================
+    // 释放
+    // =========================================================
+    public void release() {
+        if (bg != null && !bg.isRecycled()) {
+            bg.recycle();
+            bg = null;
+        }
+        bgReady = false;
+    }
+}
