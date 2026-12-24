@@ -17,7 +17,7 @@ import java.nio.charset.StandardCharsets;
 import tv.wanban.sdk.AppContext;
 
 /**
- * 萌宠大暴走 v0.2 —— 无尽模式 + 盒子组
+ * 萌宠大暴走 v0.3 —— 无尽模式 + 阶梯盒子组
  * 剪纸风 / 3车道 / 无尽 / 纸箱组 / 小鱼干 / 无音效 / 无道具
  * 逻辑视口 1280x720，纯 Canvas 程序化绘制，无贴图
  */
@@ -28,11 +28,11 @@ public class PetRushGame {
     private static final int HUD_H = 80;
     private static final int LANE_COUNT = 3;
     private static final float[] LANE_Y = {245f, 405f, 565f};
-    private static final float LEAD_X = 640f;          // 队首居中
+    private static final float LEAD_X = 400f;          // 队首靠左
     private static final float FOLLOW_SPACING = 18f;   // 队伍间距
 
     // ===== 数值 =====
-    private static final int MAX_TEAM = 30;
+    private static final int MAX_TEAM = 20;            // 队伍上限 20
     private static final int MAX_OBSTACLES = 32;
     private static final int MAX_FISH = 16;
     private static final int MAX_PARTICLES = 80;
@@ -41,7 +41,10 @@ public class PetRushGame {
 
     // 盒子尺寸
     private static final float BOX_HALF = 28f;
-    private static final float BOX_STEP = 56f;         // 横向连续盒子的间距
+    private static final float BOX_STEP = 56f;
+
+    // 固定速度
+    private static final float BASE_SPEED = 280f;
 
     // ===== 剪纸色板 =====
     private static final int C_BG = 0xFFF5E6C8;
@@ -63,7 +66,7 @@ public class PetRushGame {
     private int state = STATE_READY;
     private boolean hostPaused;
 
-    // ===== 绘制资源（全部复用，draw 内不 new） =====
+    // ===== 绘制资源 =====
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private static final Typeface TF = Typeface.create("sans-serif", Typeface.BOLD);
     private final Path path = new Path();
@@ -75,8 +78,8 @@ public class PetRushGame {
 
     // ===== 游戏字段 =====
     private long lastFrame;
-    private float elapsed;                    // 不封顶：无尽模式
-    private float speed = 280f;
+    private float elapsed;
+    private float speed = BASE_SPEED;
     private int teamSize = 1;
     private int score;
     private int bestScore;
@@ -85,11 +88,11 @@ public class PetRushGame {
     private float targetLeadY = LANE_Y[1];
     private int pauseSel;
 
-    // 队首历史 y（环形缓冲，轨迹采样）
+    // 队首历史 y
     private final float[] trail = new float[BUF_SIZE];
     private int trailHead;
 
-    // 障碍：全部是盒子（不再区分类型）
+    // 障碍（全部是盒子）
     private final float[] obsX = new float[MAX_OBSTACLES];
     private final int[] obsLane = new int[MAX_OBSTACLES];
     private int obsCount;
@@ -113,7 +116,7 @@ public class PetRushGame {
     private float fishTimer = 1.5f;
     private int rngState = 12345;
 
-    // ===== 文案（assets/petrush/strings.json，可缺省） =====
+    // ===== 文案 =====
     private String titleText = "萌宠大暴走";
     private String teamLabel = "队伍";
     private String scoreLabel = "分数";
@@ -218,7 +221,7 @@ public class PetRushGame {
     }
 
     // =========================================================
-    // 背景缓存（一次性）
+    // 背景缓存
     // =========================================================
     private void ensureBg() {
         if (bgReady) return;
@@ -253,14 +256,11 @@ public class PetRushGame {
     }
 
     // =========================================================
-    // 逻辑更新（无尽模式）
+    // 逻辑更新（无尽模式，固定速度，阶梯难度）
     // =========================================================
     private void update(float dt) {
         elapsed += dt;
-
-        // 难度 0-1：90 秒到顶
-        float t = Math.min(1f, elapsed / 90f);
-        speed = 280f + 240f * t;            // 280 → 520
+        speed = BASE_SPEED;   // 速度固定，不再加速
 
         // 队首换道插值
         float step = 900f * dt;
@@ -291,16 +291,15 @@ public class PetRushGame {
             } else i++;
         }
 
-        // 生成盒子组：间隔 1.8s → 0.6s
+        // 生成盒子：阶梯难度
         obsTimer -= dt;
         if (obsTimer <= 0f) {
-            float interval = 1.8f - 1.2f * t;
-            if (interval < 0.6f) interval = 0.6f;
-            obsTimer = interval;
-            spawnObstacleGroup(t);
+            int level = getLevel();
+            obsTimer = intervalForLevel(level);
+            spawnObstacleGroup(level);
         }
 
-        // 生成小鱼干：每 0.55s 一颗，之字形
+        // 生成小鱼干：每 0.55s 一颗
         fishTimer -= dt;
         if (fishTimer <= 0f) {
             fishTimer = 0.55f;
@@ -311,69 +310,94 @@ public class PetRushGame {
         updateParticles(dt);
     }
 
+    /** 难度等级：60s 前 0，之后每 30s +1 */
+    private int getLevel() {
+        if (elapsed < 60f) return 0;
+        return 1 + (int) ((elapsed - 60f) / 30f);
+    }
+
+    /** 生成间隔：随 level 缩短 */
+    private float intervalForLevel(int level) {
+        switch (level) {
+            case 0: return 1.5f;
+            case 1: return 1.2f;
+            case 2: return 1.0f;
+            case 3: return 0.8f;
+            default: return 0.6f;
+        }
+    }
+
     /**
-     * 按难度生成盒子组：
+     * 按 level 生成盒子组：
      * 0 单盒 | 1 双盒横排 | 2 三盒横排 | 3 双道纵排 | 4 满道纵排 | 5 双道横排
      */
-    private void spawnObstacleGroup(float t) {
+    private void spawnObstacleGroup(int level) {
         int r = nextRand(100);
         int groupType;
 
-        if (t < 0.25f) {
-            if (r < 70) groupType = 0;
-            else if (r < 90) groupType = 1;
-            else groupType = 3;
-        } else if (t < 0.5f) {
-            if (r < 40) groupType = 0;
-            else if (r < 65) groupType = 1;
-            else if (r < 85) groupType = 2;
-            else groupType = 3;
-        } else if (t < 0.75f) {
-            if (r < 20) groupType = 0;
-            else if (r < 40) groupType = 1;
-            else if (r < 60) groupType = 2;
-            else if (r < 80) groupType = 3;
-            else groupType = 4;
-        } else {
-            if (r < 15) groupType = 1;
-            else if (r < 30) groupType = 2;
-            else if (r < 55) groupType = 3;
-            else if (r < 80) groupType = 4;
-            else groupType = 5;
+        switch (level) {
+            case 0:   // 0-60s：单盒为主
+                if (r < 70) groupType = 0;
+                else if (r < 90) groupType = 1;
+                else groupType = 3;
+                break;
+            case 1:   // 60-90s：双盒开始
+                if (r < 40) groupType = 0;
+                else if (r < 70) groupType = 1;
+                else if (r < 85) groupType = 2;
+                else groupType = 3;
+                break;
+            case 2:   // 90-120s：三盒、纵排
+                if (r < 25) groupType = 1;
+                else if (r < 50) groupType = 2;
+                else if (r < 80) groupType = 3;
+                else groupType = 4;
+                break;
+            case 3:   // 120-150s：满道开始
+                if (r < 20) groupType = 2;
+                else if (r < 50) groupType = 3;
+                else if (r < 80) groupType = 4;
+                else groupType = 5;
+                break;
+            default:  // 150s+：满道 / 双道横排为主
+                if (r < 20) groupType = 2;
+                else if (r < 60) groupType = 4;
+                else groupType = 5;
+                break;
         }
 
         float startX = W + 60f;
         switch (groupType) {
-            case 0: // 单盒
+            case 0:
                 addBox(startX, nextRand(LANE_COUNT));
                 break;
-            case 1: { // 双盒横排（同一 lane）
+            case 1: {
                 int lane = nextRand(LANE_COUNT);
                 addBox(startX, lane);
                 addBox(startX + BOX_STEP, lane);
                 break;
             }
-            case 2: { // 三盒横排（同一 lane）
+            case 2: {
                 int lane = nextRand(LANE_COUNT);
                 addBox(startX, lane);
                 addBox(startX + BOX_STEP, lane);
                 addBox(startX + BOX_STEP * 2, lane);
                 break;
             }
-            case 3: { // 双道纵排（留一条活路）
+            case 3: {
                 int skip = nextRand(LANE_COUNT);
                 for (int l = 0; l < LANE_COUNT; l++) {
                     if (l != skip) addBox(startX, l);
                 }
                 break;
             }
-            case 4: { // 满道纵排（无处可躲）
+            case 4: {
                 for (int l = 0; l < LANE_COUNT; l++) {
                     addBox(startX, l);
                 }
                 break;
             }
-            case 5: { // 双道横排（2 道各连续 2 个）
+            case 5: {
                 int skip = nextRand(LANE_COUNT);
                 for (int l = 0; l < LANE_COUNT; l++) {
                     if (l != skip) {
@@ -404,7 +428,7 @@ public class PetRushGame {
     }
 
     private void checkCollisions() {
-        // 小鱼干收集
+        // 小鱼干
         for (int i = 0; i < fishCount; ) {
             float fy = LANE_Y[fishLane[i]];
             if (Math.abs(fishX[i] - LEAD_X) < 45f && Math.abs(fy - leadY) < 55f) {
@@ -484,7 +508,7 @@ public class PetRushGame {
         p.setShader(null);
         p.setStyle(Paint.Style.FILL);
 
-        // 纸箱：阴影层 + 主色层（同色分组，setColor 只 2 次）
+        // 纸箱：阴影层 + 主色层
         p.setColor(C_SHADOW);
         for (int i = 0; i < obsCount; i++) {
             float y = LANE_Y[obsLane[i]];
@@ -503,11 +527,11 @@ public class PetRushGame {
             c.drawCircle(fishX[i], y, 14f, p);
         }
 
-        // 跟随单位：从队尾到队首
+        // 跟随单位：从队尾到队首，1 帧/只，减少拖影
         p.setColor(C_FOLLOW);
         for (int i = teamSize - 1; i >= 1; i--) {
             float fx = LEAD_X - i * FOLLOW_SPACING;
-            float fy = trail[(trailHead - i * 2) & BUF_MASK];
+            float fy = trail[(trailHead - i) & BUF_MASK];
             c.drawCircle(fx, fy, 17f, p);
         }
 
@@ -519,7 +543,6 @@ public class PetRushGame {
     }
 
     private void drawLeader(Canvas c, float x, float y) {
-        // 投影层
         p.setColor(C_SHADOW);
         c.drawRoundRect(x - 34, y - 24 + 5, x + 34, y + 26 + 5, 20, 20, p);
         path.reset();
@@ -535,7 +558,6 @@ public class PetRushGame {
         path.close();
         c.drawPath(path, p);
 
-        // 主色层
         p.setColor(C_LEAD);
         c.drawRoundRect(x - 34, y - 24, x + 34, y + 26, 20, 20, p);
         path.reset();
@@ -551,12 +573,10 @@ public class PetRushGame {
         path.close();
         c.drawPath(path, p);
 
-        // 眼睛
         p.setColor(C_EYE);
         c.drawCircle(x + 14, y - 6, 5f, p);
         c.drawCircle(x + 28, y - 6, 5f, p);
 
-        // 王冠标记
         p.setColor(C_ACCENT);
         path.reset();
         path.moveTo(x - 6, y - 46);
@@ -611,7 +631,6 @@ public class PetRushGame {
         sb.append(scoreLabel).append(" ").append(score);
         c.drawText(sb.toString(), W / 2f, 52, p);
 
-        // 存活时间（正计时）
         p.setTextAlign(Paint.Align.RIGHT);
         p.setColor(C_FISH);
         int sec = (int) elapsed;
@@ -761,7 +780,7 @@ public class PetRushGame {
 
     private void resetRound() {
         elapsed = 0f;
-        speed = 280f;
+        speed = BASE_SPEED;
         teamSize = 1;
         score = 0;
         currentLane = 1;
@@ -804,9 +823,6 @@ public class PetRushGame {
         if (!value) lastFrame = 0L;
     }
 
-    // =========================================================
-    // 释放
-    // =========================================================
     public void release() {
         if (bg != null && !bg.isRecycled()) {
             bg.recycle();
