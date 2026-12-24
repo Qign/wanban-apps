@@ -91,9 +91,15 @@
         "ua": "desktop",
         "governance": ["media-unmute"],
         "allowHosts": [
-          "kuaishou.com", "gifshow.com", "kuaishouzt.com",
-          "kwimgs.com", "yximgs.com", "kwaicdn.com",
-          "google.com", "gstatic.com", "googleapis.com"
+          "kuaishou.com",
+          "gifshow.com",
+          "kuaishouzt.com",
+          "kwimgs.com",
+          "yximgs.com",
+          "kwaicdn.com",
+          "google.com",
+          "gstatic.com",
+          "googleapis.com"
         ]
       },
       "input": {
@@ -120,10 +126,20 @@
         "ua": "desktop",
         "governance": ["media-unmute"],
         "allowHosts": [
-          "douyin.com", "douyinpic.com", "douyinvod.com", "douyinstatic.com",
-          "bytedance.com", "byteimg.com", "snssdk.com", "volccdn.com",
-          "volcvideo.com", "zjcdn.com", "amemv.com",
-          "google.com", "gstatic.com", "googleapis.com"
+          "douyin.com",
+          "douyinpic.com",
+          "douyinvod.com",
+          "douyinstatic.com",
+          "bytedance.com",
+          "byteimg.com",
+          "snssdk.com",
+          "volccdn.com",
+          "volcvideo.com",
+          "zjcdn.com",
+          "amemv.com",
+          "google.com",
+          "gstatic.com",
+          "googleapis.com"
         ]
       },
       "input": {
@@ -132,7 +148,7 @@
         "pointer": { "mode": "none" },
         "web": { "profile": "pointer", "confirmKeys": ["ArrowDown"] }
       },
-      "backPolicy": "hall"
+      "backPolicy": "first-page"
     }
   ]
 }
