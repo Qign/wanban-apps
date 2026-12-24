@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "标准布局",
+  "elements": {
+    "dpad": { "anchor": "left-bottom", "x": 191, "y": 216, "size": 96, "arm": 100 },
+    "stick": { "anchor": "left-bottom", "x": 191, "y": 216, "size": 132, "thumb": 56 },
+    "a": { "anchor": "right-bottom", "x": 163, "y": 177, "size": 120 },
+    "b": { "anchor": "right-bottom", "x": 407, "y": 177, "size": 108 },
+    "x": { "anchor": "right-bottom", "x": 407, "y": 385, "size": 84 },
+    "y": { "anchor": "right-bottom", "x": 163, "y": 397, "size": 84 },
+    "l2": { "anchor": "left-top", "x": 64, "y": 64, "size": 50 },
+    "l1": { "anchor": "left-top", "x": 182, "y": 64, "size": 54 },
+    "r2": { "anchor": "right-top", "x": 64, "y": 64, "size": 50 },
+    "r1": { "anchor": "right-top", "x": 182, "y": 64, "size": 54 },
+    "start": { "anchor": "right-top", "x": 93, "y": 227, "size": 50 },
+    "select": { "anchor": "right-top", "x": 216, "y": 227, "size": 48 },
+    "back": { "anchor": "right-top", "x": 328, "y": 227, "size": 48 },
+    "m": { "anchor": "center-top", "x": 0, "y": 107, "size": 36 }
+  }
+}

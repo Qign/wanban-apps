@@ -14,6 +14,17 @@
       "file": "pad-h5/1.0.0/handheld.html",
       "size": 69708,
       "sha256": "aec9b819eb8d0aa274368811cde1598a1950012bf3af211fd45492c6b026bb91"
+    },
+    {
+      "id": "tv.wanban.pad.layout",
+      "name": "虚拟手柄布局",
+      "kind": "pad-layout",
+      "version": "1.0.0",
+      "api": 1,
+      "desc": "玩伴 TV 虚拟手柄布局参数包：按键位置与尺寸（短边 720 单位、边锚点）",
+      "file": "pad-layout/1.0.0/layout.json",
+      "size": 1074,
+      "sha256": "4f084c764bfd60737346e75551abe27b8b3d4edbc1138d2fd759005f202f6e5a"
     }
   ]
 }
