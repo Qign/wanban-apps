@@ -8,6 +8,9 @@
 ```
 index.json                       渠道索引（FC 同构外壳：version/repo/base/proxy/items[]，条目含 file/size/sha256）
 fc-rom.json                      FC 游戏白名单清单（v1 外壳：version/repo/base/proxy/items[]，宿主在线拉取）
+webapps.json                     在线网页应用清单（v2 外壳：items[] 含 source 声明）
+plugins.json                     插件清单（v1 外壳：items[] 用 kind 区分 pad-h5 / pad-layout / core）
+plugins/pad-h5/<version>/handheld.html   手机手柄 H5 页面插件（宿主 0.5.2+ 可在设置›扩展与插件在线更新）
 apps/<id>/<version>.wba          小应用包（manifest.json + app.dex + assets/）
 apps/<module>/                   小应用工程（如 apps/maze）
   manifest.json                  工程清单源（version/items，单条，不含 file/size/sha256）
@@ -26,6 +29,16 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 - `repo/base/proxy` 指向 ROM 文件来源（上游 `qizhuocai/FCEmulator_Qizhuo@1.0.0` 的 `ROM/CN/`，下载经 `gh-proxy.org` 加速、失败回退 raw）。
 - **改这个文件即可新增/下架/调整 FC 条目，不用重发宿主包**；断网首启且无缓存时市场不显示 FC 条目。
 - 规范：知识库 `技术方案/C-01-清单协议`、`E-06-ROM元数据扩展`。
+
+## 插件清单 `plugins.json`
+
+插件（宿主侧可在线更新的能力/页面）统一放在仓库根目录的 `plugins.json`，宿主 0.5.2 起拉取：
+
+- 外壳：`version: 1` + `repo/base/proxy` + `items[]`（字段 `id/name/kind/version/api/desc/file/size/sha256`）。
+- 条目用 `kind` 分品类：`pad-h5` = 手机手柄页面（当前已启用）；`pad-layout`（虚拟手柄布局包）、`core`（模拟器核心）为后续预留，宿主不认识的 kind 直接跳过。
+- `api` 是接口版本（当前 1）：宿主只取 `api ≤ 宿主支持版本` 的条目；下载后校验 `size` + `sha256`，通过才生效，读不到或校验不过回退宿主内置页面。
+- 宿主固定拉取 `https://raw.githubusercontent.com/Qign/wanban-apps/main/plugins.json`（raw 不通时走 `gh-proxy.org`），本地缓存 `files/plugins/plugins.json`；插件文件落 `files/plugins/<kind>/<version>/`。
+- **改手机手柄页只需替换/新增 `plugins/pad-h5/<version>/handheld.html` 并更新 `plugins.json` 的 `version/file/size/sha256`**，宿主不用重新发版（老宿主继续用内置页）。
 
 ## 在线网页应用清单 `webapps.json`
 
