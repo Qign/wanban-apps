@@ -7,6 +7,7 @@
 
 ```
 index.json                       渠道索引（FC 同构外壳：version/repo/base/proxy/items[]，条目含 file/size/sha256）
+fc-rom.json                      FC 游戏白名单清单（v1 外壳：version/repo/base/proxy/items[]，宿主在线拉取）
 apps/<id>/<version>.wba          小应用包（manifest.json + app.dex + assets/）
 apps/<module>/                   小应用工程（如 apps/maze）
   manifest.json                  工程清单源（version/items，单条，不含 file/size/sha256）
@@ -15,6 +16,16 @@ apps/<module>/                   小应用工程（如 apps/maze）
 sdk/                             SDK v1 契约模块（compileOnly，不打进 dex）
 tools/pack.py                    构建 → dex → .wba → 回写根 index.json
 ```
+
+## FC 游戏白名单清单 `fc-rom.json`
+
+FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**不内置副本**，只保留在线拉取能力：
+
+- 外壳：`version: 1` + `repo/base/proxy` + `items[]`（字段 `id/name/file/size/type/year/controls`，可选 `remote`）；条目 `id` 就是字符串 slug（如 `contra`、`battle_city`），顺序即市场页顺序。
+- 宿主 `assets/market/sources.json` 的 `fc-rom` 源固定指向 `https://raw.githubusercontent.com/Qign/wanban-apps/main/fc-rom.json`；启动先读上次缓存 `files/market/fc-rom.json`，再后台拉取一次，成功后原子写缓存并整表替换（raw 不通时回退 `gh-proxy.org` 再试）。
+- `repo/base/proxy` 指向 ROM 文件来源（上游 `qizhuocai/FCEmulator_Qizhuo@1.0.0` 的 `ROM/CN/`，下载经 `gh-proxy.org` 加速、失败回退 raw）。
+- **改这个文件即可新增/下架/调整 FC 条目，不用重发宿主包**；断网首启且无缓存时市场不显示 FC 条目。
+- 规范：知识库 `技术方案/C-01-清单协议`、`E-06-ROM元数据扩展`。
 
 ## 在线网页应用清单 `webapps.json`
 
