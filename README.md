@@ -12,6 +12,7 @@ webapps.json                     在线网页应用清单（v2 外壳：items[] 
 plugins.json                     插件清单（v1 外壳：items[] 用 kind 区分 pad-h5 / pad-layout / core）
 plugins/pad-h5/<version>/handheld.html   手机手柄 H5 页面插件（宿主 0.5.2+ 可在设置›扩展与插件在线更新）
 plugins/pad-layout/<version>/layout.json  虚拟手柄布局参数包（宿主 0.5.2.2+ 可在设置›扩展与插件在线更新）
+plugins/pad-layout/README.md              布局包格式、校验与发布流程（设计与开发对接用）
 apps/<id>/<version>.wba          小应用包（manifest.json + app.dex + assets/）
 apps/<module>/                   小应用工程（如 apps/maze）
   manifest.json                  工程清单源（version/items，单条，不含 file/size/sha256）
