@@ -11,7 +11,7 @@
   },
   "items": [
     {
-      "id": "contra",
+      "id": "fc.contra",
       "name": "魂斗罗",
       "file": "魂斗罗.nes",
       "size": 131088,
@@ -20,7 +20,7 @@
       "controls": "方向移动 · A 射击 · B 跳跃"
     },
     {
-      "id": "smb3",
+      "id": "fc.smb3",
       "name": "超级马里奥兄弟3",
       "file": "超级马里奥兄弟3_.NES",
       "size": 393232,
@@ -29,7 +29,7 @@
       "controls": "方向移动 · A 跳跃 · B 加速/攻击"
     },
     {
-      "id": "battle_city",
+      "id": "fc.battle-city",
       "name": "坦克大战",
       "file": "坦克大战.nes",
       "size": 24592,
@@ -39,7 +39,7 @@
       "remote": true
     },
     {
-      "id": "bomberman",
+      "id": "fc.bomberman",
       "name": "炸弹人",
       "file": "炸弹人.nes",
       "size": 24592,
@@ -49,7 +49,7 @@
       "remote": true
     },
     {
-      "id": "goonies",
+      "id": "fc.goonies",
       "name": "七宝奇谋",
       "file": "七宝奇谋.nes",
       "size": 49296,
@@ -58,7 +58,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "jackal",
+      "id": "fc.jackal",
       "name": "赤色要塞",
       "file": "赤色要塞.nes",
       "size": 131088,
@@ -67,7 +67,7 @@
       "controls": "方向移动 · A 机炮 · B 手雷"
     },
     {
-      "id": "rush_n_attack",
+      "id": "fc.rush-n-attack",
       "name": "绿色兵团",
       "file": "绿色兵团.nes",
       "size": 131088,
@@ -76,7 +76,7 @@
       "controls": "方向移动 · A 攻击 · B 跳"
     },
     {
-      "id": "dd1",
+      "id": "fc.dd1",
       "name": "双截龙",
       "file": "双截龙1.nes",
       "size": 262288,
@@ -85,7 +85,7 @@
       "controls": "方向移动 · A 拳 · B 踢"
     },
     {
-      "id": "tmnt1",
+      "id": "fc.tmnt1",
       "name": "忍者神龟",
       "file": "忍者神龟1.nes",
       "size": 1048608,
@@ -94,7 +94,7 @@
       "controls": "方向移动 · A 攻击 · B 跳"
     },
     {
-      "id": "adventure_island",
+      "id": "fc.adventure-island",
       "name": "冒险岛",
       "file": "冒险岛一代.nes",
       "size": 65552,
@@ -103,7 +103,7 @@
       "controls": "方向移动 · A 跳 · B 加速跑"
     },
     {
-      "id": "salamander",
+      "id": "fc.salamander",
       "name": "沙罗曼蛇",
       "file": "沙罗曼蛇.nes",
       "size": 131088,
@@ -112,7 +112,7 @@
       "controls": "方向移动 · A 射击 · B 导弹"
     },
     {
-      "id": "sq1",
+      "id": "fc.sq1",
       "name": "松鼠大战",
       "file": "松鼠大战1.nes",
       "size": 262287,
@@ -121,7 +121,7 @@
       "controls": "方向移动 · A 攻击 · B 举起/扔"
     },
     {
-      "id": "nekketsu",
+      "id": "fc.nekketsu",
       "name": "热血硬派",
       "file": "热血硬派.nes",
       "size": 131088,
@@ -130,7 +130,7 @@
       "controls": "方向移动 · A 攻击 · B 跳"
     },
     {
-      "id": "rockman1",
+      "id": "fc.rockman1",
       "name": "洛克人",
       "file": "洛克人.nes",
       "size": 131088,
@@ -139,7 +139,7 @@
       "controls": "方向移动 · A 跳 · B 射击"
     },
     {
-      "id": "castlevania1",
+      "id": "fc.castlevania1",
       "name": "恶魔城",
       "file": "恶魔城.nes",
       "size": 131088,
@@ -148,7 +148,7 @@
       "controls": "方向移动 · A 跳 · B 挥鞭"
     },
     {
-      "id": "circus",
+      "id": "fc.circus",
       "name": "马戏团",
       "file": "马戏团.nes",
       "size": 24592,
@@ -157,7 +157,7 @@
       "controls": "左右移动 · A 跳"
     },
     {
-      "id": "pacman",
+      "id": "fc.pacman",
       "name": "吃豆",
       "file": "吃豆.nes",
       "size": 24592,
@@ -166,7 +166,7 @@
       "controls": "方向键移动 · 无需其他键"
     },
     {
-      "id": "galaga",
+      "id": "fc.galaga",
       "name": "小蜜蜂",
       "file": "小蜜蜂.nes",
       "size": 24592,
@@ -175,7 +175,7 @@
       "controls": "方向移动 · A 射击"
     },
     {
-      "id": "tetris",
+      "id": "fc.tetris",
       "name": "俄罗斯方块",
       "file": "俄罗斯方块.nes",
       "size": 65552,
@@ -184,7 +184,7 @@
       "controls": "左右移动 · A 旋转 · B 加速下落"
     },
     {
-      "id": "excitebike",
+      "id": "fc.excitebike",
       "name": "越野摩托",
       "file": "越野摩托.nes",
       "size": 24592,
@@ -193,7 +193,7 @@
       "controls": "左右移动 · A 加速"
     },
     {
-      "id": "kage",
+      "id": "fc.kage",
       "name": "影子传说",
       "file": "影子传说.nes",
       "size": 49168,
@@ -202,7 +202,7 @@
       "controls": "方向移动 · A 攻击 · B 跳"
     },
     {
-      "id": "hinotori",
+      "id": "fc.hinotori",
       "name": "火之鸟",
       "file": "火之鸟.nes",
       "size": 131088,
@@ -211,7 +211,7 @@
       "controls": "方向移动 · A 攻击 · B 跳"
     },
     {
-      "id": "saiyuuki",
+      "id": "fc.saiyuuki",
       "name": "西游记",
       "file": "西游记.nes",
       "size": 131088,
@@ -220,7 +220,7 @@
       "controls": "方向移动 · A 攻击 · B 跳"
     },
     {
-      "id": "dragonball",
+      "id": "fc.dragonball",
       "name": "七龙珠",
       "file": "七龙珠.nes",
       "size": 1048608,
@@ -229,7 +229,7 @@
       "controls": "方向移动 · A 拳 · B 跳"
     },
     {
-      "id": "seiya",
+      "id": "fc.seiya",
       "name": "圣斗士星矢",
       "file": "圣斗士星矢.nes",
       "size": 262160,
@@ -238,7 +238,7 @@
       "controls": "方向移动 · A 攻击 · B 跳"
     },
     {
-      "id": "ninja_gaiden1",
+      "id": "fc.ninja-gaiden1",
       "name": "忍者龙剑传",
       "file": "忍者龙剑传1.nes",
       "size": 262160,
@@ -247,7 +247,7 @@
       "controls": "方向移动 · A 攻击 · B 跳"
     },
     {
-      "id": "tunshi1",
+      "id": "fc.tunshi1",
       "name": "吞食天地",
       "file": "吞食天地1.nes",
       "size": 524304,
@@ -256,7 +256,7 @@
       "controls": "方向移动 · A 确认 · B 取消"
     },
     {
-      "id": "metal_max",
+      "id": "fc.metal-max",
       "name": "重装机兵",
       "file": "重装机兵.nes",
       "size": 786448,
@@ -265,7 +265,7 @@
       "controls": "方向移动 · A 确认 · B 取消"
     },
     {
-      "id": "ff1",
+      "id": "fc.ff1",
       "name": "最终幻想",
       "file": "最终幻想1.NES",
       "size": 262160,
@@ -274,7 +274,7 @@
       "controls": "方向移动 · A 确认 · B 取消"
     },
     {
-      "id": "dq1",
+      "id": "fc.dq1",
       "name": "勇者斗恶龙",
       "file": "勇者斗恶龙.NES",
       "size": 262160,
@@ -283,7 +283,7 @@
       "controls": "方向移动 · A 确认 · B 取消"
     },
     {
-      "id": "zelda1",
+      "id": "fc.zelda1",
       "name": "塞尔达传说",
       "file": "塞尔达传说(东方的传说).nes",
       "size": 131088,
@@ -292,7 +292,7 @@
       "controls": "方向移动 · A 攻击 · B 道具"
     },
     {
-      "id": "kirby",
+      "id": "fc.kirby",
       "name": "星之卡比",
       "file": "星之卡比.nes",
       "size": 786448,
@@ -301,7 +301,7 @@
       "controls": "方向移动 · A 跳 · B 吸收"
     },
     {
-      "id": "guerrilla",
+      "id": "fc.guerrilla",
       "name": "古巴战士",
       "file": "古巴战士.nes",
       "size": 262160,
@@ -310,7 +310,7 @@
       "controls": "方向移动 · A 射击 · B 手雷"
     },
     {
-      "id": "ikari1",
+      "id": "fc.ikari1",
       "name": "怒",
       "file": "怒1.nes",
       "size": 131088,
@@ -319,7 +319,7 @@
       "controls": "方向移动 · A 射击 · B 手雷"
     },
     {
-      "id": "xevious",
+      "id": "fc.xevious",
       "name": "铁板阵",
       "file": "铁板阵.nes",
       "size": 40976,
@@ -328,7 +328,7 @@
       "controls": "方向移动 · A 射击 · B 炸弹"
     },
     {
-      "id": "arkanoid",
+      "id": "fc.arkanoid",
       "name": "打砖块",
       "file": "打砖块.nes",
       "size": 40976,
@@ -337,7 +337,7 @@
       "controls": "左右移动 · A 发球"
     },
     {
-      "id": "twinbee",
+      "id": "fc.twinbee",
       "name": "兵蜂",
       "file": "兵蜂.nes",
       "size": 49168,
@@ -346,7 +346,7 @@
       "controls": "方向移动 · A 对空 · B 对地"
     },
     {
-      "id": "makaimura",
+      "id": "fc.makaimura",
       "name": "魔界村",
       "file": "魔界村.nes",
       "size": 131088,
@@ -355,7 +355,7 @@
       "controls": "方向移动 · A 攻击 · B 跳"
     },
     {
-      "id": "final_fight",
+      "id": "fc.final-fight",
       "name": "快打旋风",
       "file": "快打旋风.nes",
       "size": 262160,
@@ -364,7 +364,7 @@
       "controls": "方向移动 · A 攻击 · B 跳"
     },
     {
-      "id": "sf12",
+      "id": "fc.sf12",
       "name": "街霸12人",
       "file": "街霸12人.nes",
       "size": 262160,
@@ -373,7 +373,7 @@
       "controls": "方向移动 · A 拳 · B 脚"
     },
     {
-      "id": "gunsmoke",
+      "id": "fc.gunsmoke",
       "name": "荒野大镖客",
       "file": "荒野大镖客.nes",
       "size": 131088,
@@ -382,7 +382,7 @@
       "controls": "方向移动 · A 射击 · B 换枪"
     },
     {
-      "id": "kage2",
+      "id": "fc.kage2",
       "name": "霹雳神兵",
       "file": "霹雳神兵.nes",
       "size": 262160,
@@ -391,7 +391,7 @@
       "controls": "方向移动 · A 射击 · B 跳"
     },
     {
-      "id": "choujin",
+      "id": "fc.choujin",
       "name": "鸟人战队",
       "file": "鸟人战队.nes",
       "size": 262160,
@@ -400,7 +400,7 @@
       "controls": "方向移动 · A 攻击 · B 跳"
     },
     {
-      "id": "field_combat",
+      "id": "fc.field-combat",
       "name": "杀戮战场",
       "file": "杀戮战场(原野战斗).nes",
       "size": 49168,
@@ -409,7 +409,7 @@
       "controls": "方向移动 · A 射击 · B 上车"
     },
     {
-      "id": "dr_mario",
+      "id": "fc.dr-mario",
       "name": "马里奥医生",
       "file": "马里奥医生.nes",
       "size": 65552,
@@ -418,7 +418,7 @@
       "controls": "方向移动 · A 换位/落下 · B 旋转"
     },
     {
-      "id": "contra2",
+      "id": "fc.contra2",
       "name": "超级魂斗罗",
       "file": "魂斗罗2.nes",
       "size": 253968,
@@ -427,7 +427,7 @@
       "controls": "方向移动 · A 射击 · B 跳跃"
     },
     {
-      "id": "ninja_gaiden2",
+      "id": "fc.ninja-gaiden2",
       "name": "忍者龙剑传2",
       "file": "忍者龙剑传2.nes",
       "size": 335888,
@@ -436,7 +436,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "ninja_gaiden3",
+      "id": "fc.ninja-gaiden3",
       "name": "忍者龙剑传3",
       "file": "忍者龙剑传3.nes",
       "size": 348817,
@@ -445,7 +445,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "dd2",
+      "id": "fc.dd2",
       "name": "双截龙2",
       "file": "双截龙2.nes",
       "size": 786464,
@@ -454,7 +454,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "dd3",
+      "id": "fc.dd3",
       "name": "双截龙3",
       "file": "双截龙3.nes",
       "size": 262288,
@@ -463,7 +463,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "tmnt2",
+      "id": "fc.tmnt2",
       "name": "忍者神龟2",
       "file": "忍者神龟2.nes",
       "size": 524304,
@@ -472,7 +472,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "tmnt3",
+      "id": "fc.tmnt3",
       "name": "忍者神龟3",
       "file": "忍者神龟3.nes",
       "size": 524304,
@@ -481,7 +481,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "rockman2",
+      "id": "fc.rockman2",
       "name": "洛克人2",
       "file": "洛克人2.nes",
       "size": 262160,
@@ -490,7 +490,7 @@
       "controls": "方向移动 · A 跳跃 · B 射击"
     },
     {
-      "id": "rockman3",
+      "id": "fc.rockman3",
       "name": "洛克人3",
       "file": "洛克人3.nes",
       "size": 393232,
@@ -499,7 +499,7 @@
       "controls": "方向移动 · A 跳跃 · B 射击"
     },
     {
-      "id": "castlevania2",
+      "id": "fc.castlevania2",
       "name": "恶魔城2",
       "file": "恶魔城2.nes",
       "size": 196752,
@@ -508,7 +508,7 @@
       "controls": "方向移动 · A 跳跃 · B 攻击"
     },
     {
-      "id": "castlevania3",
+      "id": "fc.castlevania3",
       "name": "恶魔城3",
       "file": "恶魔城3.nes",
       "size": 262160,
@@ -517,7 +517,7 @@
       "controls": "方向移动 · A 跳跃 · B 攻击"
     },
     {
-      "id": "adventure_island2",
+      "id": "fc.adventure-island2",
       "name": "冒险岛2",
       "file": "冒险岛2.nes",
       "size": 262160,
@@ -526,7 +526,7 @@
       "controls": "方向移动 · A 跳跃 · B 攻击"
     },
     {
-      "id": "adventure_island3",
+      "id": "fc.adventure-island3",
       "name": "冒险岛3",
       "file": "冒险岛3.nes",
       "size": 262160,
@@ -535,7 +535,7 @@
       "controls": "方向移动 · A 跳跃 · B 攻击"
     },
     {
-      "id": "adventure_island4",
+      "id": "fc.adventure-island4",
       "name": "冒险岛4",
       "file": "冒险岛4.nes",
       "size": 393232,
@@ -544,7 +544,7 @@
       "controls": "方向移动 · A 跳跃 · B 攻击"
     },
     {
-      "id": "sq2",
+      "id": "fc.sq2",
       "name": "松鼠大战2",
       "file": "松鼠大战2.nes",
       "size": 262160,
@@ -553,7 +553,7 @@
       "controls": "方向移动 · A 跳跃 · B 举箱/攻击"
     },
     {
-      "id": "shadow_ninja",
+      "id": "fc.shadow-ninja",
       "name": "赤影战士",
       "file": "赤影战士.nes",
       "size": 262160,
@@ -562,7 +562,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "mitsume",
+      "id": "fc.mitsume",
       "name": "三目童子",
       "file": "三目童子.nes",
       "size": 786464,
@@ -571,7 +571,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "rainbow_island",
+      "id": "fc.rainbow-island",
       "name": "彩虹岛",
       "file": "彩虹岛.nes",
       "size": 131088,
@@ -580,7 +580,7 @@
       "controls": "方向移动 · A 跳跃 · B 攻击"
     },
     {
-      "id": "jackie_chan",
+      "id": "fc.jackie-chan",
       "name": "成龙踢馆",
       "file": "成龙踢馆.nes",
       "size": 40976,
@@ -589,7 +589,7 @@
       "controls": "方向移动 · A 拳 · B 脚"
     },
     {
-      "id": "bubble_bobble",
+      "id": "fc.bubble-bobble",
       "name": "泡泡龙",
       "file": "泡泡龙.nes",
       "size": 163856,
@@ -598,7 +598,7 @@
       "controls": "方向移动 · A 吐泡泡 · B 跳跃"
     },
     {
-      "id": "snow_bros",
+      "id": "fc.snow-bros",
       "name": "雪人兄弟",
       "file": "雪人兄弟.nes",
       "size": 262160,
@@ -607,7 +607,7 @@
       "controls": "方向移动 · A 喷雪 · B 跳跃"
     },
     {
-      "id": "human_weapon",
+      "id": "fc.human-weapon",
       "name": "人间兵器",
       "file": "人间兵器.nes",
       "size": 294944,
@@ -616,7 +616,7 @@
       "controls": "方向移动 · A 射击 · B 跳跃"
     },
     {
-      "id": "batman",
+      "id": "fc.batman",
       "name": "蝙蝠侠",
       "file": "蝙蝠侠.nes",
       "size": 262160,
@@ -625,7 +625,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "battletoads",
+      "id": "fc.battletoads",
       "name": "忍者蛙",
       "file": "忍者蛙.nes",
       "size": 262160,
@@ -634,7 +634,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "shatterhand",
+      "id": "fc.shatterhand",
       "name": "特救指令",
       "file": "特救指令.nes",
       "size": 262160,
@@ -643,7 +643,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "gun_nac",
+      "id": "fc.gun-nac",
       "name": "加纳战机",
       "file": "加纳战机.nes",
       "size": 262160,
@@ -652,7 +652,7 @@
       "controls": "方向移动 · A 射击 · B 炸弹"
     },
     {
-      "id": "gradius2",
+      "id": "fc.gradius2",
       "name": "宇宙巡航机2",
       "file": "宇宙巡航机2.nes",
       "size": 262160,
@@ -661,7 +661,7 @@
       "controls": "方向移动 · A 射击"
     },
     {
-      "id": "twinbee3",
+      "id": "fc.twinbee3",
       "name": "兵蜂3",
       "file": "兵蜂3.nes",
       "size": 262160,
@@ -670,7 +670,7 @@
       "controls": "方向移动 · A 射击 · B 炸弹"
     },
     {
-      "id": "tiger_heli",
+      "id": "fc.tiger-heli",
       "name": "究极虎",
       "file": "究极虎.nes",
       "size": 262160,
@@ -679,7 +679,7 @@
       "controls": "方向移动 · A 射击"
     },
     {
-      "id": "samurai",
+      "id": "fc.samurai",
       "name": "侍魂",
       "file": "侍魂.nes",
       "size": 393232,
@@ -688,7 +688,7 @@
       "controls": "方向移动 · A 轻斩 · B 重斩"
     },
     {
-      "id": "samurai2",
+      "id": "fc.samurai2",
       "name": "真侍魂 霸王丸地狱变",
       "file": "真侍魂-霸王丸地狱变.nes",
       "size": 655376,
@@ -697,7 +697,7 @@
       "controls": "方向移动 · A 轻斩 · B 中斩"
     },
     {
-      "id": "tmnt_tournament",
+      "id": "fc.tmnt-tournament",
       "name": "忍者神龟格斗",
       "file": "忍者神龟格斗.nes",
       "size": 262160,
@@ -706,7 +706,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "nekketsu_soccer",
+      "id": "fc.nekketsu-soccer",
       "name": "热血足球",
       "file": "热血足球.nes",
       "size": 786464,
@@ -715,7 +715,7 @@
       "controls": "方向移动 · A 射门 · B 传球"
     },
     {
-      "id": "nekketsu_basket",
+      "id": "fc.nekketsu-basket",
       "name": "热血篮球",
       "file": "热血篮球.nes",
       "size": 786464,
@@ -724,7 +724,7 @@
       "controls": "方向移动 · A 投球 · B 跳跃"
     },
     {
-      "id": "nekketsu_parade",
+      "id": "fc.nekketsu-parade",
       "name": "热血进行曲",
       "file": "热血进行曲.nes",
       "size": 262160,
@@ -733,7 +733,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "nekketsu_record",
+      "id": "fc.nekketsu-record",
       "name": "热血新纪录",
       "file": "热血新纪录.nes",
       "size": 786464,
@@ -742,7 +742,7 @@
       "controls": "方向移动 · A 攻击 · B 跳跃"
     },
     {
-      "id": "captain_tsubasa",
+      "id": "fc.captain-tsubasa",
       "name": "足球小将",
       "file": "大空翼(足球小将)(J).nes",
       "size": 786464,
@@ -751,7 +751,7 @@
       "controls": "方向移动 · A 射门 · B 传球"
     },
     {
-      "id": "tennis",
+      "id": "fc.tennis",
       "name": "网球",
       "file": "网球.nes",
       "size": 24719,
@@ -760,7 +760,7 @@
       "controls": "方向移动 · A 挥拍 · B 吊球"
     },
     {
-      "id": "chinese_chess",
+      "id": "fc.chinese-chess",
       "name": "中国象棋",
       "file": "中国象棋.nes",
       "size": 40976,
@@ -769,7 +769,7 @@
       "controls": "方向移动 · A 选子/落子"
     },
     {
-      "id": "gomoku",
+      "id": "fc.gomoku",
       "name": "五子棋",
       "file": "五子棋.nes",
       "size": 24592,
@@ -778,7 +778,7 @@
       "controls": "方向移动 · A 落子"
     },
     {
-      "id": "shanghai_tycoon",
+      "id": "fc.shanghai-tycoon",
       "name": "上海大亨",
       "file": "上海大亨.nes",
       "size": 524304,
@@ -787,7 +787,7 @@
       "controls": "方向移动 · A 确认"
     },
     {
-      "id": "tunshi2",
+      "id": "fc.tunshi2",
       "name": "吞食天地2 诸葛孔明传",
       "file": "吞食天地2.nes",
       "size": 655376,
@@ -796,7 +796,7 @@
       "controls": "方向移动 · A 确认 · B 取消"
     },
     {
-      "id": "ff2",
+      "id": "fc.ff2",
       "name": "最终幻想2",
       "file": "最终幻想2.NES",
       "size": 262160,
@@ -805,7 +805,7 @@
       "controls": "方向移动 · A 确认 · B 取消"
     },
     {
-      "id": "ff3",
+      "id": "fc.ff3",
       "name": "最终幻想3",
       "file": "最终幻想3.nes",
       "size": 524304,
@@ -814,7 +814,7 @@
       "controls": "方向移动 · A 确认 · B 取消"
     },
     {
-      "id": "dq3",
+      "id": "fc.dq3",
       "name": "勇者斗恶龙3",
       "file": "勇者斗恶龙3.nes",
       "size": 524304,
@@ -823,7 +823,7 @@
       "controls": "方向移动 · A 确认 · B 取消"
     },
     {
-      "id": "fengshenbang",
+      "id": "fc.fengshenbang",
       "name": "封神榜",
       "file": "封神榜.nes",
       "size": 524304,
@@ -832,7 +832,7 @@
       "controls": "方向移动 · A 确认 · B 取消"
     },
     {
-      "id": "road_racer",
+      "id": "fc.road-racer",
       "name": "公路赛车",
       "file": "公路赛车.nes",
       "size": 24592,
