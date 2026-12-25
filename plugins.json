@@ -19,12 +19,12 @@
       "id": "tv.wanban.pad.layout",
       "name": "虚拟手柄布局",
       "kind": "pad-layout",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "api": 1,
-      "desc": "玩伴 TV 虚拟手柄布局参数包：按键位置与尺寸（短边 720 单位、边锚点）",
-      "file": "pad-layout/1.0.0/layout.json",
-      "size": 1074,
-      "sha256": "4f084c764bfd60737346e75551abe27b8b3d4edbc1138d2fd759005f202f6e5a"
+      "desc": "玩伴 TV 虚拟手柄布局参数包：按键位置与尺寸 + 多样式（左摇杆/方向键）切换",
+      "file": "pad-layout/2.0.0/layout.json",
+      "size": 2482,
+      "sha256": "94872617dff8ecd8a6d9b47ea103592811ec0305cde1e8dba046ff9611c58a00"
     }
   ]
 }
