@@ -11,7 +11,7 @@
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.petrush.PetRushApp",
       "capabilities": [
