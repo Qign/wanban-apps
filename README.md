@@ -26,7 +26,7 @@ tools/pack.py                    构建 → dex → .wba → 回写根 index.jso
 
 FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**不内置副本**，只保留在线拉取能力：
 
-- 外壳：`version: 1` + `repo/base/proxy` + `input` + `items[]`（字段 `id/name/file/size/type/year/controls`，可选 `remote`）；条目 `id` 就是字符串 slug（如 `contra`、`battle_city`），顺序即市场页顺序。
+- 外壳：`version: 1` + `repo/base/proxy` + `input` + `items[]`（字段 `id/name/file/size/type/year/controls`，可选 `remote`）；条目 `id` 统一为 `fc.<slug>`（如 `fc.contra`、`fc.battle-city`），顺序即市场页顺序。
 - `input.turbo` 是通用的分发连发声明：当前 `{"default":["b"],"core":["b"]}` = FC 的 B 键默认连发且脉冲由 NES 核心按帧翻转；宿主不再按游戏类型硬编码连发，新增/调整只改这里。
 - 宿主 `assets/market/sources.json` 的 `fc-rom` 源固定指向 `https://raw.githubusercontent.com/Qign/wanban-apps/main/fc-rom.json`；启动先读上次缓存 `files/market/fc-rom.json`，再后台拉取一次，成功后原子写缓存并整表替换（raw 不通时回退 `gh-proxy.org` 再试）。
 - `repo/base/proxy` 指向 ROM 文件来源（上游 `qizhuocai/FCEmulator_Qizhuo@1.0.0` 的 `ROM/CN/`，下载经 `gh-proxy.org` 加速、失败回退 raw）。
@@ -110,7 +110,7 @@ https://raw.githubusercontent.com/Qign/wanban-apps/main/ + apps/ + tv.wanban.iro
 
 ## 约定（摘要）
 
-- **id**：`tv.wanban.<name>` 为官方保留命名空间；外部开发者用 `github.<owner>.<app>` 或反向域名；不超过 64 字符。
+- **id**：`tv.wanban.<name>` 为官方保留命名空间；外部开发者用 `github.<owner>.<app>` 或反向域名；不超过 64 字符。FC 模拟器条目用 `fc.<slug>`（只含小写字母/数字/连字符，如 `fc.double-dragon1`），一旦发布不再改 id（改 id 会让旧收藏 `fav_ids` 失效）；`name`/`file` 可随时改。
 - **版本**：`major.minor.patch`；同 id 升级必须升 version，不得覆盖已发布版本文件。
 - **包内容**：根目录 `manifest.json` + `app.dex` + `assets/**`；禁止 `.so`、额外 dex、`.jar`、`.apk`；单包 ≤ 8 MB。
 - **SDK**：应用 `compileOnly(project(":sdk"))`，只用 `tv.wanban.sdk.*` 与 Android/Java 系统 API。
