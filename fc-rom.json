@@ -3,6 +3,12 @@
   "repo": "https://raw.githubusercontent.com/qizhuocai/FCEmulator_Qizhuo/1.0.0/",
   "base": "ROM/CN/",
   "proxy": "https://gh-proxy.org/",
+  "input": {
+    "turbo": {
+      "default": ["b"],
+      "core": ["b"]
+    }
+  },
   "items": [
     {
       "id": "contra",

@@ -26,7 +26,8 @@ tools/pack.py                    构建 → dex → .wba → 回写根 index.jso
 
 FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**不内置副本**，只保留在线拉取能力：
 
-- 外壳：`version: 1` + `repo/base/proxy` + `items[]`（字段 `id/name/file/size/type/year/controls`，可选 `remote`）；条目 `id` 就是字符串 slug（如 `contra`、`battle_city`），顺序即市场页顺序。
+- 外壳：`version: 1` + `repo/base/proxy` + `input` + `items[]`（字段 `id/name/file/size/type/year/controls`，可选 `remote`）；条目 `id` 就是字符串 slug（如 `contra`、`battle_city`），顺序即市场页顺序。
+- `input.turbo` 是通用的分发连发声明：当前 `{"default":["b"],"core":["b"]}` = FC 的 B 键默认连发且脉冲由 NES 核心按帧翻转；宿主不再按游戏类型硬编码连发，新增/调整只改这里。
 - 宿主 `assets/market/sources.json` 的 `fc-rom` 源固定指向 `https://raw.githubusercontent.com/Qign/wanban-apps/main/fc-rom.json`；启动先读上次缓存 `files/market/fc-rom.json`，再后台拉取一次，成功后原子写缓存并整表替换（raw 不通时回退 `gh-proxy.org` 再试）。
 - `repo/base/proxy` 指向 ROM 文件来源（上游 `qizhuocai/FCEmulator_Qizhuo@1.0.0` 的 `ROM/CN/`，下载经 `gh-proxy.org` 加速、失败回退 raw）。
 - **改这个文件即可新增/下架/调整 FC 条目，不用重发宿主包**；断网首启且无缓存时市场不显示 FC 条目。
@@ -37,7 +38,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 插件（宿主侧可在线更新的能力/页面）统一放在仓库根目录的 `plugins.json`，宿主 0.5.2 起拉取：
 
 - 外壳：`version: 1` + `repo/base/proxy` + `items[]`（字段 `id/name/kind/version/api/desc/file/size/sha256`）。
-- 条目用 `kind` 分品类：`pad-h5` = 手机手柄页面（0.5.2+）；`pad-layout` = 虚拟手柄布局参数包（0.5.2.2+，JSON：短边 720 单位 + 边锚点，改按钮位置/尺寸不用发宿主）；`core`（模拟器核心）为后续预留，宿主不认识的 kind 直接跳过。
+- 条目用 `kind` 分品类：`pad-h5` = 手机手柄页面（0.5.2+）；`pad-layout` = 虚拟手柄布局参数包（v2 多样式：左摇杆/方向键 + 顶部切换键，短边 720 单位 + 边锚点，改布局/样式不用发宿主）；`core`（模拟器核心）为后续预留，宿主不认识的 kind 直接跳过。
 - `api` 是接口版本（当前 1）：宿主只取 `api ≤ 宿主支持版本` 的条目；下载后校验 `size` + `sha256`，通过才生效，读不到或校验不过回退宿主内置页面。
 - 宿主固定拉取 `https://raw.githubusercontent.com/Qign/wanban-apps/main/plugins.json`（raw 不通时走 `gh-proxy.org`），本地缓存 `files/plugins/plugins.json`；插件文件落 `files/plugins/<kind>/<version>/`。
 - **改手机手柄页只需替换/新增 `plugins/pad-h5/<version>/handheld.html` 并更新 `plugins.json` 的 `version/file/size/sha256`**，宿主不用重新发版（老宿主继续用内置页）。
