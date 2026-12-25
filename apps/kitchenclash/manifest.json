@@ -1,0 +1,48 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "com.example.kitchenclash",
+      "name": "厨房大乱斗",
+      "desc": "遥控器回合制厨房炮击验证版",
+      "type": "game",
+      "tags": [
+        "休闲",
+        "射击"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "com.example.kitchenclash.KitchenClashApp",
+      "capabilities": [
+        "input.dpad",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down",
+          "confirm",
+          "menu"
+        ],
+        "labels": {
+          "confirm": "瞄准/发射",
+          "menu": "切换移动/发射"
+        },
+        "repeat": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down"
+        ],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}
