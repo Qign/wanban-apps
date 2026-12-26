@@ -1,4 +1,4 @@
-package com.example.hexwar;
+package tv.wanban.apps.hexwar;
 
 import android.graphics.Canvas;
 
@@ -10,7 +10,7 @@ import tv.wanban.sdk.InputTarget;
 /**
  * 六角战棋 · DEX 小应用入口（SDK v1）。
  *
- * <p>清单 id {@code com.example.hexwar}，入口类即本类。玩法本体在 {@link MyGame}，
+ * <p>清单 id {@code tv.wanban.hexwar}，入口类即本类。玩法本体在 {@link MyGame}，
  * 本类只做 SDK v1 生命周期与语义动作 token 到玩法回调的适配。
  */
 public final class MyGameApp implements GameApp, InputTarget {

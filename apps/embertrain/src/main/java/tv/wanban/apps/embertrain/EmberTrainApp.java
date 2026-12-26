@@ -1,4 +1,4 @@
-package com.example.embertrain;
+package tv.wanban.apps.embertrain;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -10,42 +10,37 @@ import tv.wanban.sdk.AppPalette;
 import tv.wanban.sdk.GameApp;
 
 /**
- * 玩伴 TV · 余烬列车
- * 入口类只做生命周期适配，玩法全部在本类内完成。
- * 清单 entry: com.example.embertrain.EmberTrainApp
+ * 玩伴 TV · 余烬列车 v0.2
+ * 入口类只做生命周期适配。
+ * 交互：上下选择，OK 确认；事件 A/B 上下排列，上下切换。
  */
 public final class EmberTrainApp implements GameApp {
 
     private static final String ACT_UP = "move.up";
     private static final String ACT_DOWN = "move.down";
-    private static final String ACT_LEFT = "move.left";
-    private static final String ACT_RIGHT = "move.right";
     private static final String ACT_CONFIRM = "confirm";
 
-    private static final String START_LOG = "永夜。列车停在无名站台。";
+    private static final String START_LOG = "你在黑暗中醒来。火炉快熄了。";
     private static final String GAME_OVER_LOG = "火炉熄灭，列车沉寂。";
-    private static final String HINT_1 = "上下选择设施，确认执行";
-    private static final String HINT_2 = "事件中左右选择，确认结算";
-    private static final String HINT_3 = "返回键呼出暂停";
+    private static final String LOCKED = "未解锁";
+    private static final String UNLOCKED = "可执行";
+    private static final String HINT = "上下选择，OK 确认，返回暂停";
+    private static final String NO_EVENT_HINT = "选择设施，按 OK 执行。";
 
     private final AppContext ctx;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Random rng = new Random(12345L);
 
     private final String[] facilityNames = {
-            "火炉", "仓库", "卧铺车厢", "修理台", "信号塔"
+            "火炉", "探索站台", "卧铺车厢", "修理台", "信号塔"
     };
 
-    private final String[] levelTexts = {
-            "Lv0", "Lv1", "Lv2", "Lv3"
-    };
-
-    private final String[] facilityActions = {
-            "添燃料 燃料-1 温度+2",
-            "扩建仓库 零件-2",
-            "收留乘员 食物-2 乘员+1",
-            "修理列车 零件-1 燃料-1 分数+5",
-            "探索站点 燃料-1 食物-1"
+    private final String[] facilityEffect = {
+            "添燃料：燃料-1，温度+2",
+            "探索：燃料-1 食物-1，触发事件",
+            "收留：食物-2，乘员+1",
+            "修理：零件-1 燃料-1，分数+5",
+            "信号：零件-2，定位下一站"
     };
 
     private final String[] eventTexts = {
@@ -66,8 +61,7 @@ public final class EmberTrainApp implements GameApp {
             "交换物资 分数+6 温度-2"
     };
 
-    private final int[] levels = new int[5];
-
+    // 游戏状态
     private int fuel;
     private int food;
     private int parts;
@@ -78,15 +72,20 @@ public final class EmberTrainApp implements GameApp {
     private int best;
 
     private int focus;
+    private int phase; // 0 点火 1 探索 2 收留 3 修车 4 信号 5 出发
     private int eventType;
     private int eventChoice;
     private boolean eventActive;
     private boolean gameOver;
     private boolean pendingConfirm;
+    private boolean exploredOnce;
+    private boolean repairedOnce;
+    private boolean signalFixed;
 
     private float tick;
     private long lastFrame;
 
+    // 缓存文本，避免 draw 里拼接
     private String fuelText = "";
     private String foodText = "";
     private String partsText = "";
@@ -96,6 +95,8 @@ public final class EmberTrainApp implements GameApp {
     private String scoreText = "";
     private String bestText = "";
     private String logText = START_LOG;
+    private String goalText = "";
+    private String guideText = "";
     private String eventText = "";
     private String optionAText = "";
     private String optionBText = "";
@@ -110,33 +111,33 @@ public final class EmberTrainApp implements GameApp {
         best = ctx.bestScore();
         resetGame();
         lastFrame = now;
-        tick = 0f;
-        pendingConfirm = false;
     }
 
     private void resetGame() {
-        fuel = 10;
+        fuel = 8;
         food = 10;
         parts = 3;
-        crew = 3;
-        warmth = 8;
+        crew = 1;
+        warmth = 6;
         score = 0;
         day = 1;
+
         focus = 0;
+        phase = 0;
         eventType = 0;
         eventChoice = 0;
         eventActive = false;
         gameOver = false;
         pendingConfirm = false;
+        exploredOnce = false;
+        repairedOnce = false;
+        signalFixed = false;
+
         tick = 0f;
         logText = START_LOG;
         eventText = "";
         optionAText = "";
         optionBText = "";
-
-        for (int i = 0; i < levels.length; i++) {
-            levels[i] = 0;
-        }
 
         refreshText();
     }
@@ -180,6 +181,10 @@ public final class EmberTrainApp implements GameApp {
             return;
         }
 
+        if (!isFacilityUnlocked(focus)) {
+            return;
+        }
+
         switch (focus) {
             case 0:
                 if (fuel >= 1) {
@@ -187,41 +192,13 @@ public final class EmberTrainApp implements GameApp {
                     warmth = Math.min(10, warmth + 2);
                     score += 1;
                     logText = "你添了燃料，火炉更旺。";
+                    checkPhase();
                 } else {
                     logText = "燃料不足。";
                 }
                 break;
+
             case 1:
-                if (parts >= 2 && levels[1] < 3) {
-                    parts -= 2;
-                    levels[1]++;
-                    score += 2;
-                    logText = "仓库扩建完成。";
-                } else {
-                    logText = "零件不足或已满级。";
-                }
-                break;
-            case 2:
-                if (food >= 2 && crew < 6) {
-                    food -= 2;
-                    crew++;
-                    score += 2;
-                    logText = "新的乘员加入。";
-                } else {
-                    logText = "食物不足或乘员已满。";
-                }
-                break;
-            case 3:
-                if (parts >= 1 && fuel >= 1) {
-                    parts--;
-                    fuel--;
-                    score += 5;
-                    logText = "列车修复进度提升。";
-                } else {
-                    logText = "零件或燃料不足。";
-                }
-                break;
-            case 4:
                 if (fuel >= 1 && food >= 1) {
                     fuel--;
                     food--;
@@ -231,6 +208,44 @@ public final class EmberTrainApp implements GameApp {
                     logText = "燃料或食物不足。";
                 }
                 break;
+
+            case 2:
+                if (food >= 2 && crew < 6) {
+                    food -= 2;
+                    crew++;
+                    score += 2;
+                    logText = "新的乘员加入。";
+                    checkPhase();
+                } else {
+                    logText = "食物不足或乘员已满。";
+                }
+                break;
+
+            case 3:
+                if (parts >= 1 && fuel >= 1) {
+                    parts--;
+                    fuel--;
+                    score += 5;
+                    repairedOnce = true;
+                    logText = "列车修复进度提升。";
+                    checkPhase();
+                } else {
+                    logText = "零件或燃料不足。";
+                }
+                break;
+
+            case 4:
+                if (parts >= 2) {
+                    parts -= 2;
+                    score += 10;
+                    signalFixed = true;
+                    logText = "信号塔指向下一站。";
+                    checkPhase();
+                } else {
+                    logText = "零件不足。";
+                }
+                break;
+
             default:
                 break;
         }
@@ -285,9 +300,30 @@ public final class EmberTrainApp implements GameApp {
             }
         }
 
+        exploredOnce = true;
         eventActive = false;
+        checkPhase();
         checkGameOver();
         refreshText();
+    }
+
+    private void checkPhase() {
+        if (phase == 0 && warmth >= 8) {
+            phase = 1;
+            logText = "火炉稳定了。站台外传来风声。";
+        } else if (phase == 1 && exploredOnce) {
+            phase = 2;
+            logText = "幸存者加入。卧铺车厢解锁。";
+        } else if (phase == 2 && crew >= 4) {
+            phase = 3;
+            logText = "乘员多了。修理台解锁。";
+        } else if (phase == 3 && repairedOnce) {
+            phase = 4;
+            logText = "列车修好了。信号塔解锁。";
+        } else if (phase == 4 && signalFixed) {
+            phase = 5;
+            logText = "信号塔指向下一站。列车准备出发。";
+        }
     }
 
     private void checkGameOver() {
@@ -297,6 +333,34 @@ public final class EmberTrainApp implements GameApp {
             logText = GAME_OVER_LOG;
             ctx.submitScore(score);
             best = ctx.bestScore();
+            refreshText();
+        }
+    }
+
+    private boolean isFacilityUnlocked(int index) {
+        switch (index) {
+            case 0:
+                return true;
+            case 1:
+                return phase >= 1;
+            case 2:
+                return phase >= 2;
+            case 3:
+                return phase >= 3;
+            case 4:
+                return phase >= 4;
+            default:
+                return false;
+        }
+    }
+
+    private void moveFocus(int dir) {
+        int len = facilityNames.length;
+        for (int i = 0; i < len; i++) {
+            focus = (focus + dir + len) % len;
+            if (isFacilityUnlocked(focus)) {
+                return;
+            }
         }
     }
 
@@ -309,6 +373,43 @@ public final class EmberTrainApp implements GameApp {
         dayText = "第 " + day + " 天";
         scoreText = "分数 " + score;
         bestText = "最高 " + best;
+
+        if (gameOver) {
+            goalText = "火炉熄灭";
+            guideText = "按 OK 重开";
+            return;
+        }
+
+        switch (phase) {
+            case 0:
+                goalText = "目标：添柴，让温度回到 8";
+                guideText = "选中火炉，按 OK 添燃料。每次燃料-1，温度+2。";
+                break;
+            case 1:
+                goalText = "目标：探索站台，找到幸存者";
+                guideText = "选中探索站台，按 OK。会消耗燃料和食物，触发事件。";
+                break;
+            case 2:
+                goalText = "目标：收留一名乘员";
+                guideText = "选中卧铺车厢，按 OK。消耗食物2，乘员+1。";
+                break;
+            case 3:
+                goalText = "目标：修理列车";
+                guideText = "选中修理台，按 OK。消耗零件1燃料1，分数+5。";
+                break;
+            case 4:
+                goalText = "目标：修复信号塔";
+                guideText = "选中信号塔，按 OK。消耗零件2，定位下一站。";
+                break;
+            case 5:
+                goalText = "目标：列车准备出发";
+                guideText = "继续守夜，或按 OK 结算。";
+                break;
+            default:
+                goalText = "";
+                guideText = "";
+                break;
+        }
     }
 
     private void render(Canvas c) {
@@ -330,7 +431,7 @@ public final class EmberTrainApp implements GameApp {
         c.drawText(scoreText, 880f, 55f, paint);
         c.drawText(bestText, 1040f, 55f, paint);
 
-        // 面板底色
+        // 三栏面板
         paint.setColor(AppPalette.SURFACE);
         c.drawRect(30f, 110f, 360f, 650f, paint);
 
@@ -340,15 +441,15 @@ public final class EmberTrainApp implements GameApp {
         paint.setColor(AppPalette.SURFACE);
         c.drawRect(920f, 110f, 1250f, 650f, paint);
 
-        // 分隔线
         paint.setColor(AppPalette.OUTLINE);
         c.drawRect(360f, 110f, 362f, 650f, paint);
         c.drawRect(900f, 110f, 902f, 650f, paint);
 
-        // 左侧设施列表
+        // 左侧设施
         paint.setTextSize(24f);
         for (int i = 0; i < facilityNames.length; i++) {
             float y = 170f + i * 72f;
+            boolean unlocked = isFacilityUnlocked(i);
 
             if (i == focus) {
                 paint.setColor(AppPalette.SURFACE_ELEVATED);
@@ -358,11 +459,11 @@ public final class EmberTrainApp implements GameApp {
             paint.setColor(i == focus ? AppPalette.PRIMARY : AppPalette.TEXT_SECONDARY);
             c.drawText(facilityNames[i], 60f, y, paint);
 
-            paint.setColor(AppPalette.TEXT_MUTED);
-            c.drawText(levelTexts[levels[i]], 260f, y, paint);
+            paint.setColor(unlocked ? AppPalette.TEXT_MUTED : AppPalette.ERROR);
+            c.drawText(unlocked ? UNLOCKED : LOCKED, 260f, y, paint);
         }
 
-        // 中间日志区
+        // 中间日志与引导
         paint.setColor(AppPalette.TEXT_PRIMARY);
         paint.setTextSize(32f);
         c.drawText("车厢日志", 410f, 150f, paint);
@@ -371,35 +472,54 @@ public final class EmberTrainApp implements GameApp {
         paint.setColor(AppPalette.TEXT_SECONDARY);
         c.drawText(logText, 410f, 200f, paint);
 
+        paint.setColor(AppPalette.ACCENT);
+        c.drawText(goalText, 410f, 250f, paint);
+
+        paint.setColor(AppPalette.TEXT_SECONDARY);
+        c.drawText(guideText, 410f, 290f, paint);
+
         if (eventActive) {
             paint.setColor(AppPalette.TEXT_PRIMARY);
-            c.drawText(eventText, 410f, 270f, paint);
+            c.drawText(eventText, 410f, 350f, paint);
+
+            float yA = 430f;
+            float yB = 490f;
 
             paint.setColor(eventChoice == 0 ? AppPalette.ACCENT : AppPalette.TEXT_SECONDARY);
-            c.drawText("A", 410f, 350f, paint);
-            c.drawText(optionAText, 440f, 350f, paint);
+            if (eventChoice == 0) {
+                c.drawText(">", 410f, yA, paint);
+            }
+            c.drawText("A", 430f, yA, paint);
+            c.drawText(optionAText, 460f, yA, paint);
 
             paint.setColor(eventChoice == 1 ? AppPalette.ACCENT : AppPalette.TEXT_SECONDARY);
-            c.drawText("B", 410f, 400f, paint);
-            c.drawText(optionBText, 440f, 400f, paint);
+            if (eventChoice == 1) {
+                c.drawText(">", 410f, yB, paint);
+            }
+            c.drawText("B", 430f, yB, paint);
+            c.drawText(optionBText, 460f, yB, paint);
+
+            paint.setColor(AppPalette.TEXT_MUTED);
+            c.drawText("上下切换选项，OK 结算", 410f, 560f, paint);
         } else {
             paint.setColor(AppPalette.TEXT_MUTED);
-            c.drawText("选择左侧设施，按确认执行。", 410f, 300f, paint);
+            c.drawText(NO_EVENT_HINT, 410f, 350f, paint);
         }
 
-        // 右侧操作区
+        // 右侧操作说明
         paint.setColor(AppPalette.TEXT_PRIMARY);
         paint.setTextSize(28f);
         c.drawText("操作", 950f, 150f, paint);
 
         paint.setTextSize(20f);
         paint.setColor(AppPalette.TEXT_SECONDARY);
-        c.drawText(facilityActions[focus], 950f, 210f, paint);
+        c.drawText(facilityEffect[focus], 950f, 210f, paint);
 
         paint.setColor(AppPalette.TEXT_MUTED);
-        c.drawText(HINT_1, 950f, 300f, paint);
-        c.drawText(HINT_2, 950f, 340f, paint);
-        c.drawText(HINT_3, 950f, 380f, paint);
+        c.drawText("上下：选择", 950f, 300f, paint);
+        c.drawText("OK：确认", 950f, 340f, paint);
+        c.drawText("返回：暂停", 950f, 380f, paint);
+        c.drawText(HINT, 950f, 440f, paint);
 
         // 结束覆盖层
         if (gameOver) {
@@ -416,7 +536,7 @@ public final class EmberTrainApp implements GameApp {
 
             paint.setTextSize(24f);
             paint.setColor(AppPalette.TEXT_SECONDARY);
-            c.drawText("按确认重开", 640f, 450f, paint);
+            c.drawText("按 OK 重开", 640f, 450f, paint);
 
             paint.setTextAlign(Paint.Align.LEFT);
         }
@@ -433,24 +553,21 @@ public final class EmberTrainApp implements GameApp {
             return false;
         }
 
-        if (ACT_UP.equals(action)) {
-            if (!eventActive) {
-                focus = (focus + facilityNames.length - 1) % facilityNames.length;
+        if (eventActive) {
+            if (ACT_UP.equals(action) || ACT_DOWN.equals(action)) {
+                eventChoice = 1 - eventChoice;
+                return true;
             }
+            return false;
+        }
+
+        if (ACT_UP.equals(action)) {
+            moveFocus(-1);
             return true;
         }
 
         if (ACT_DOWN.equals(action)) {
-            if (!eventActive) {
-                focus = (focus + 1) % facilityNames.length;
-            }
-            return true;
-        }
-
-        if (ACT_LEFT.equals(action) || ACT_RIGHT.equals(action)) {
-            if (eventActive) {
-                eventChoice = 1 - eventChoice;
-            }
+            moveFocus(1);
             return true;
         }
 

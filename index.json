@@ -5,7 +5,7 @@
   "proxy": "https://gh-proxy.org/",
   "items": [
     {
-      "id": "com.example.embertrain",
+      "id": "tv.wanban.embertrain",
       "name": "余烬列车",
       "desc": "永夜列车经营：添燃料、收乘员、探索站台求生",
       "type": "game",
@@ -14,9 +14,9 @@
         "经营"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "apiVersion": 1,
-      "entry": "com.example.embertrain.EmberTrainApp",
+      "entry": "tv.wanban.apps.embertrain.EmberTrainApp",
       "capabilities": [
         "input.dpad",
         "bestscore",
@@ -26,15 +26,11 @@
         "actions": [
           "move.up",
           "move.down",
-          "move.left",
-          "move.right",
           "confirm"
         ],
         "labels": {
-          "move.up": "上一设施",
-          "move.down": "下一设施",
-          "move.left": "切换选项",
-          "move.right": "切换选项",
+          "move.up": "选择/切换选项",
+          "move.down": "选择/切换选项",
           "confirm": "确认/执行"
         },
         "repeat": [],
@@ -44,23 +40,23 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "com.example.embertrain/0.1.0.wba",
-      "size": 5671,
-      "sha256": "e2257616200687413a6b22d2438f42d919c91b59b15be82f53232e62280922aa"
+      "file": "tv.wanban.embertrain/0.2.0.wba",
+      "size": 6487,
+      "sha256": "f34c1dc5687f2fbeaf2683e08a4ca9cc5be0532f7ce542683064f0be999763cd"
     },
     {
-      "id": "com.example.hextris",
+      "id": "tv.wanban.hextris",
       "name": "六边消消",
-      "desc": "旋转六边形，让同色块三连消除",
+      "desc": "旋转六边形，线条块三连消除",
       "type": "game",
       "tags": [
         "益智",
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "apiVersion": 1,
-      "entry": "com.example.hextris.HextrisApp",
+      "entry": "tv.wanban.apps.hextris.HextrisApp",
       "capabilities": [
         "input.dpad",
         "pause",
@@ -71,12 +67,20 @@
         "actions": [
           "move.left",
           "move.right",
-          "confirm"
+          "move.up",
+          "move.down",
+          "confirm",
+          "cancel",
+          "menu"
         ],
         "labels": {
           "move.left": "左旋",
           "move.right": "右旋",
-          "confirm": "加速/开始"
+          "move.up": "上",
+          "move.down": "下",
+          "confirm": "加速/确认",
+          "cancel": "面板/返回",
+          "menu": "菜单"
         },
         "repeat": [
           "move.left",
@@ -88,12 +92,12 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "com.example.hextris/0.1.0.wba",
-      "size": 6359,
-      "sha256": "04692a4d822f3c5305c2f4c3ee903a9dc23ebe39c9f83bdc1c14c3fb08e3ed6c"
+      "file": "tv.wanban.hextris/0.2.0.wba",
+      "size": 8441,
+      "sha256": "8989fbeeb358243adb51c5f23f8dd5770b6c9b37daf107eff3b902d5c85d9397"
     },
     {
-      "id": "com.example.hexwar",
+      "id": "tv.wanban.hexwar",
       "name": "六角战棋",
       "desc": "单屏六边形回合制战棋，方向键操作",
       "type": "game",
@@ -105,7 +109,7 @@
       "kind": "DEX",
       "version": "0.1.0",
       "apiVersion": 1,
-      "entry": "com.example.hexwar.MyGameApp",
+      "entry": "tv.wanban.apps.hexwar.MyGameApp",
       "capabilities": [
         "input.dpad",
         "pause",
@@ -129,55 +133,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "com.example.hexwar/0.1.0.wba",
-      "size": 9628,
-      "sha256": "2f259335256930c3f2dd760ea537de4f560448103fa1b7c36b49504d82f5b037"
-    },
-    {
-      "id": "com.example.kitchenclash",
-      "name": "厨房大乱斗",
-      "desc": "遥控器回合制厨房炮击验证版",
-      "type": "game",
-      "tags": [
-        "休闲",
-        "射击"
-      ],
-      "kind": "DEX",
-      "version": "0.1.0",
-      "apiVersion": 1,
-      "entry": "com.example.kitchenclash.KitchenClashApp",
-      "capabilities": [
-        "input.dpad",
-        "pause"
-      ],
-      "input": {
-        "actions": [
-          "move.left",
-          "move.right",
-          "move.up",
-          "move.down",
-          "confirm",
-          "menu"
-        ],
-        "labels": {
-          "confirm": "瞄准/发射",
-          "menu": "切换移动/发射"
-        },
-        "repeat": [
-          "move.left",
-          "move.right",
-          "move.up",
-          "move.down"
-        ],
-        "pointer": {
-          "mode": "none"
-        },
-        "pad": "auto"
-      },
-      "backPolicy": "hall",
-      "file": "com.example.kitchenclash/0.1.0.wba",
-      "size": 8510,
-      "sha256": "b10ca86c12373aabf446fa9ffe7e866355d07a60a91e5a83b4e2550c16f4d549"
+      "file": "tv.wanban.hexwar/0.1.0.wba",
+      "size": 9629,
+      "sha256": "fa97d2095d075138043eea7da3290928f9af64c7ee3457f8ce627380429ccfb8"
     },
     {
       "id": "tv.wanban.ironoutpost",
@@ -220,6 +178,52 @@
       "file": "tv.wanban.ironoutpost/0.1.1.wba",
       "size": 16898,
       "sha256": "79512a5f2f3c8b568c20e04f56ca7cdb303509b94e12358ed8adcbc4661f69e7"
+    },
+    {
+      "id": "tv.wanban.kitchenclash",
+      "name": "厨房大乱斗",
+      "desc": "遥控器回合制厨房炮击验证版",
+      "type": "game",
+      "tags": [
+        "休闲",
+        "射击"
+      ],
+      "kind": "DEX",
+      "version": "0.1.1",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.kitchenclash.KitchenClashApp",
+      "capabilities": [
+        "input.dpad",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down",
+          "confirm",
+          "menu"
+        ],
+        "repeat": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down"
+        ],
+        "labels": {
+          "confirm": "瞄准/发射",
+          "menu": "切换移动/发射"
+        },
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "file": "tv.wanban.kitchenclash/0.1.1.wba",
+      "size": 8735,
+      "sha256": "f7a81df8a633e4990b434f556ce6d4eef3ab6212fe5ccc559329c6950a549cd2"
     },
     {
       "id": "tv.wanban.maze",

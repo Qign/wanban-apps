@@ -1,4 +1,4 @@
-package com.example.hextris;
+package tv.wanban.apps.hextris;
 
 final class InputState {
     boolean left;

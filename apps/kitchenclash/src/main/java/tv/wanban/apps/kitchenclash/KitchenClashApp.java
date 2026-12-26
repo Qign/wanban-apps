@@ -1,4 +1,4 @@
-package com.example.kitchenclash;
+package tv.wanban.apps.kitchenclash;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -13,8 +13,8 @@ import tv.wanban.sdk.GameApp;
 import tv.wanban.sdk.InputActions;
 
 /**
- * 厨房大乱斗 · 玩法验证版
- * 单遥控器热座，移动/发射双模式，三把武器。
+ * 厨房大乱斗 · 玩法验证版 0.1.1
+ * 单遥控器热座，移动/发射双模式，三把武器参数。
  * 纯 Java + Canvas，热路径零分配。
  */
 public final class KitchenClashApp implements GameApp {
@@ -41,7 +41,6 @@ public final class KitchenClashApp implements GameApp {
     private static final int WEAPON_PAN = 0;
     private static final int WEAPON_BEAN = 1;
     private static final int WEAPON_PEPPER = 2;
-    private static final int WEAPON_COUNT = 3;
 
     private static final float GRAVITY = 520f;
     private static final float WIND_SCALE = 18f;
@@ -56,11 +55,11 @@ public final class KitchenClashApp implements GameApp {
     private static final float POWER_STEP = 2f;
 
     private static final float TURN_LOCK_SEC = 0.8f;
+    private static final float PROJ_OWNER_GRACE = 0.12f;
 
     // 武器参数：弹道/爆炸/击退/地形
     private static final float[] W_GRAVITY = { 520f, 80f, 0f };
     private static final float[] W_WIND = { 1f, 0.25f, 0f };
-    private static final float[] W_SPEED = { 6.2f, 9.5f, 0f };
     private static final float[] W_RADIUS = { 52f, 22f, 0f };
     private static final float[] W_DAMAGE = { 38f, 14f, 10f };
     private static final float[] W_KNOCK = { 260f, 90f, 300f };
@@ -79,14 +78,13 @@ public final class KitchenClashApp implements GameApp {
 
     // ---------- 输入状态 ----------
     private boolean left, right, up, down;
-    private boolean menuDown;
 
     // ---------- 游戏状态 ----------
     private int state;
     private int mode;
     private int currentPlayer;
     private int weapon;
-    private int winner; // -1 无，0/1 玩家
+    private int winner;
 
     private float angle;
     private float power;
@@ -107,12 +105,13 @@ public final class KitchenClashApp implements GameApp {
     private final float[] hp = new float[2];
     private final boolean[] alive = new boolean[2];
 
-    // 弹体（单发足够，保留数组便于扩展）
+    // 弹体
     private static final int MAX_PROJ = 8;
     private final float[] projX = new float[MAX_PROJ];
     private final float[] projY = new float[MAX_PROJ];
     private final float[] projVx = new float[MAX_PROJ];
     private final float[] projVy = new float[MAX_PROJ];
+    private final float[] projGrace = new float[MAX_PROJ];
     private final int[] projWeapon = new int[MAX_PROJ];
     private final int[] projOwner = new int[MAX_PROJ];
     private int projCount;
@@ -120,7 +119,7 @@ public final class KitchenClashApp implements GameApp {
     // 地形
     private final byte[] cells = new byte[COLS * ROWS];
 
-    // 飘字/提示缓存
+    // 文本缓存
     private String hintText = "";
     private String turnText = "";
     private String weaponText = "";
@@ -130,10 +129,13 @@ public final class KitchenClashApp implements GameApp {
     private String hpText0 = "";
     private String hpText1 = "";
 
-    private final Random rnd = new Random(20261225L);
+    // 字符串变化检测
+    private float lastAimAngle = Float.NaN;
+    private float lastAimPower = Float.NaN;
+    private float lastHp0 = Float.NaN;
+    private float lastHp1 = Float.NaN;
 
-    // 临时采样，避免热路径 new
-    private float tmpX, tmpY, tmpVx, tmpVy;
+    private final Random rnd = new Random(20261225L);
 
     public KitchenClashApp(AppContext ctx) {
         this.ctx = ctx;
@@ -148,8 +150,7 @@ public final class KitchenClashApp implements GameApp {
 
     @Override
     public void start(long now) {
-        // 重置全部可变状态
-        left = right = up = down = menuDown = false;
+        left = right = up = down = false;
         state = STATE_TURN_START;
         mode = MODE_MOVE;
         currentPlayer = 0;
@@ -165,6 +166,11 @@ public final class KitchenClashApp implements GameApp {
         wind = 0f;
         projCount = 0;
         rnd.setSeed(20261225L);
+
+        lastAimAngle = Float.NaN;
+        lastAimPower = Float.NaN;
+        lastHp0 = Float.NaN;
+        lastHp1 = Float.NaN;
 
         for (int i = 0; i < 2; i++) {
             alive[i] = true;
@@ -200,21 +206,19 @@ public final class KitchenClashApp implements GameApp {
         if (InputActions.MOVE_RIGHT.equals(action)) { right = true; return true; }
         if (InputActions.MOVE_UP.equals(action)) { up = true; return true; }
         if (InputActions.MOVE_DOWN.equals(action)) { down = true; return true; }
-        if (InputActions.CONFIRM.equals(action)) {
-            if (!inputLocked) {
-                if (state == STATE_MOVE) {
-                    enterAim();
-                } else if (state == STATE_AIM) {
-                    fire();
-                }
-            }
-            return true;
-        }
-        if ("menu".equals(action)) {
-            menuDown = true;
+
+        if (InputActions.MENU.equals(action)) {
             if (!inputLocked) {
                 if (state == STATE_MOVE) enterAim();
                 else if (state == STATE_AIM) enterMove();
+            }
+            return true;
+        }
+
+        if (InputActions.CONFIRM.equals(action)) {
+            if (!inputLocked) {
+                if (state == STATE_MOVE) enterAim();
+                else if (state == STATE_AIM) fire();
             }
             return true;
         }
@@ -227,14 +231,14 @@ public final class KitchenClashApp implements GameApp {
         if (InputActions.MOVE_RIGHT.equals(action)) { right = false; return true; }
         if (InputActions.MOVE_UP.equals(action)) { up = false; return true; }
         if (InputActions.MOVE_DOWN.equals(action)) { down = false; return true; }
+        if (InputActions.MENU.equals(action)) return true;
         if (InputActions.CONFIRM.equals(action)) return true;
-        if ("menu".equals(action)) { menuDown = false; return true; }
         return false;
     }
 
     @Override
     public void pause(long now) {
-        left = right = up = down = menuDown = false;
+        left = right = up = down = false;
         acc = 0f;
     }
 
@@ -246,8 +250,7 @@ public final class KitchenClashApp implements GameApp {
 
     @Override
     public void stop() {
-        // 首版无存档/最高分
-        left = right = up = down = menuDown = false;
+        left = right = up = down = false;
     }
 
     // =====================================================================
@@ -271,22 +274,42 @@ public final class KitchenClashApp implements GameApp {
 
     private void fire() {
         if (!alive[currentPlayer]) return;
+
         if (weapon == WEAPON_PEPPER) {
             applyPepper();
             finishTurn();
             return;
         }
         if (projCount >= MAX_PROJ) return;
+
         float rad = (float) Math.toRadians(angle);
-        float speed = 180f + power * 4.2f; // 设计坐标/秒
+        float speed = 180f + power * 4.2f;
         float dir = currentPlayer == 0 ? 1f : -1f;
+        float vx = (float) Math.cos(rad) * speed * dir;
+        float vy = -(float) Math.sin(rad) * speed;
+
+        float len = (float) Math.sqrt(vx * vx + vy * vy);
+        float ux = len > 0.001f ? vx / len : dir;
+        float uy = len > 0.001f ? vy / len : 0f;
+        float offset = PLAYER_RADIUS + 12f;
+        float spawnX = px[currentPlayer] + ux * offset;
+        float spawnY = py[currentPlayer] - 6f + uy * offset;
+
+        // 若出生点在地形里，回退到玩家位置，靠 grace 避免立即自爆
+        if (isSolidAt(spawnX, spawnY)) {
+            spawnX = px[currentPlayer];
+            spawnY = py[currentPlayer] - 6f;
+        }
+
         int i = projCount++;
-        projX[i] = px[currentPlayer];
-        projY[i] = py[currentPlayer] - 6f;
-        projVx[i] = (float) Math.cos(rad) * speed * dir;
-        projVy[i] = -(float) Math.sin(rad) * speed;
+        projX[i] = spawnX;
+        projY[i] = spawnY;
+        projVx[i] = vx;
+        projVy[i] = vy;
         projWeapon[i] = weapon;
         projOwner[i] = currentPlayer;
+        projGrace[i] = PROJ_OWNER_GRACE;
+
         state = STATE_FLY;
         stateTime = 0f;
         refreshTexts(false);
@@ -300,12 +323,6 @@ public final class KitchenClashApp implements GameApp {
     }
 
     private void nextTurn() {
-        // 换人
-        currentPlayer = 1 - currentPlayer;
-        if (!alive[currentPlayer]) {
-            currentPlayer = 1 - currentPlayer;
-        }
-        // 胜负
         if (!alive[0] || !alive[1]) {
             winner = alive[0] ? 0 : (alive[1] ? 1 : -1);
             state = STATE_MATCH_END;
@@ -314,7 +331,12 @@ public final class KitchenClashApp implements GameApp {
             refreshTexts(false);
             return;
         }
-        // 重置回合
+
+        currentPlayer = 1 - currentPlayer;
+        if (!alive[currentPlayer]) {
+            currentPlayer = 1 - currentPlayer;
+        }
+
         mode = MODE_MOVE;
         state = STATE_MOVE;
         stateTime = 0f;
@@ -350,23 +372,18 @@ public final class KitchenClashApp implements GameApp {
                     refreshTexts(true);
                 }
                 break;
-
             case STATE_MOVE:
                 updateMove(dt);
                 break;
-
             case STATE_AIM:
                 updateAim();
                 break;
-
             case STATE_FLY:
                 updateFly(dt);
                 break;
-
             case STATE_SETTLE:
                 updateSettle(dt);
                 break;
-
             case STATE_MATCH_END:
             default:
                 break;
@@ -381,7 +398,6 @@ public final class KitchenClashApp implements GameApp {
         if (left) vx -= 260f;
         if (right) vx += 260f;
 
-        // 简单水平移动 + 地形阻挡
         float nx = px[p] + vx * dt;
         if (nx < PLAYER_RADIUS) nx = PLAYER_RADIUS;
         if (nx > DESIGN_W - PLAYER_RADIUS) nx = DESIGN_W - PLAYER_RADIUS;
@@ -389,18 +405,15 @@ public final class KitchenClashApp implements GameApp {
             px[p] = nx;
         }
 
-        // 重力/掉落
         pvy[p] += GRAVITY * dt;
         float ny = py[p] + pvy[p] * dt;
         if (isSolidAt(px[p], ny + PLAYER_RADIUS)) {
-            // 落地：简单贴到格顶
             int row = (int) ((ny + PLAYER_RADIUS) / CELL);
             ny = row * CELL - PLAYER_RADIUS;
             pvy[p] = 0f;
         }
         py[p] = ny;
 
-        // 掉出台面
         if (py[p] > DESIGN_H + 40f) {
             alive[p] = false;
             hp[p] = 0f;
@@ -442,8 +455,14 @@ public final class KitchenClashApp implements GameApp {
         projX[i] += projVx[i] * dt;
         projY[i] += projVy[i] * dt;
 
+        if (projGrace[i] > 0f) {
+            projGrace[i] -= dt;
+            if (projGrace[i] < 0f) projGrace[i] = 0f;
+        }
+
         // 出界
-        if (projX[i] < -80f || projX[i] > DESIGN_W + 80f || projY[i] > DESIGN_H + 80f) {
+        if (projX[i] < -80f || projX[i] > DESIGN_W + 80f
+                || projY[i] > DESIGN_H + 80f || projY[i] < -200f) {
             projCount = 0;
             finishTurn();
             return;
@@ -458,11 +477,15 @@ public final class KitchenClashApp implements GameApp {
         }
 
         // 角色命中
+        int owner = projOwner[i];
+        float hitR = PLAYER_RADIUS + 6f;
+        float hitR2 = hitR * hitR;
         for (int p = 0; p < 2; p++) {
             if (!alive[p]) continue;
+            if (p == owner && projGrace[i] > 0f) continue;
             float dx = projX[i] - px[p];
             float dy = projY[i] - py[p];
-            if (dx * dx + dy * dy <= (PLAYER_RADIUS + 6f) * (PLAYER_RADIUS + 6f)) {
+            if (dx * dx + dy * dy <= hitR2) {
                 explode(projX[i], projY[i], projWeapon[i], projOwner[i]);
                 projCount = 0;
                 finishTurn();
@@ -472,7 +495,6 @@ public final class KitchenClashApp implements GameApp {
     }
 
     private void updateSettle(float dt) {
-        // 让被击退/掉落的角色继续运动一会儿
         for (int p = 0; p < 2; p++) {
             if (!alive[p]) continue;
             pvy[p] += GRAVITY * dt;
@@ -490,7 +512,6 @@ public final class KitchenClashApp implements GameApp {
                 alive[p] = false;
                 hp[p] = 0f;
             }
-            hp[p] -= 0f;
             if (hp[p] <= 0f) {
                 hp[p] = 0f;
                 alive[p] = false;
@@ -521,12 +542,10 @@ public final class KitchenClashApp implements GameApp {
         float damage = W_DAMAGE[w];
         float knock = W_KNOCK[w];
 
-        // 地形挖洞
         if (W_TERRAIN[w] > 0f) {
             carveCircle(x, y, radius * W_TERRAIN[w]);
         }
 
-        // 伤害/击退
         for (int p = 0; p < 2; p++) {
             if (!alive[p]) continue;
             float dx = px[p] - x;
@@ -581,13 +600,11 @@ public final class KitchenClashApp implements GameApp {
     private void initTerrain() {
         for (int i = 0; i < cells.length; i++) cells[i] = 0;
 
-        // 底部实心台面
         for (int y = 30; y < ROWS; y++) {
             for (int x = 0; x < COLS; x++) {
                 cells[y * COLS + x] = 1;
             }
         }
-        // 中间两个平台
         fillRect(10, 22, 20, 2);
         fillRect(34, 22, 20, 2);
         fillRect(22, 15, 20, 2);
@@ -627,13 +644,12 @@ public final class KitchenClashApp implements GameApp {
     }
 
     // =====================================================================
-    // 渲染：只画，不分配
+    // 渲染
     // =====================================================================
 
     private void render(Canvas c) {
         c.drawColor(AppPalette.BACKGROUND);
 
-        // 地形：同色批量
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(AppPalette.SURFACE_ELEVATED);
         for (int y = 0; y < ROWS; y++) {
@@ -650,19 +666,16 @@ public final class KitchenClashApp implements GameApp {
             }
         }
 
-        // 玩家
         for (int p = 0; p < 2; p++) {
             if (!alive[p]) continue;
             paint.setColor(p == currentPlayer ? AppPalette.PRIMARY : AppPalette.TEXT_MUTED);
             c.drawCircle(px[p], py[p], PLAYER_RADIUS, paint);
-            // 当前玩家头顶标记
             if (p == currentPlayer) {
                 paint.setColor(AppPalette.ACCENT);
                 c.drawCircle(px[p], py[p] - PLAYER_RADIUS - 10f, 5f, paint);
             }
         }
 
-        // 弹体
         if (projCount > 0) {
             paint.setColor(AppPalette.ACCENT);
             for (int i = 0; i < projCount; i++) {
@@ -670,15 +683,12 @@ public final class KitchenClashApp implements GameApp {
             }
         }
 
-        // 瞄准预览
         if (state == STATE_AIM) {
             drawAimPreview(c);
         }
 
-        // HUD
         drawHud(c);
 
-        // 回合提示/结算
         if (inputLocked && (state == STATE_TURN_START || state == STATE_SETTLE)) {
             paint.setColor(AppPalette.SCRIM);
             c.drawRect(0f, DESIGN_H * 0.5f - 60f, DESIGN_W, DESIGN_H * 0.5f + 60f, paint);
@@ -696,7 +706,7 @@ public final class KitchenClashApp implements GameApp {
             c.drawText(winner == 0 ? "玩家 1 胜利" : "玩家 2 胜利",
                     DESIGN_W * 0.5f, DESIGN_H * 0.5f, textPaint);
             textPaint.setTextSize(26f);
-            c.drawText("按返回键回大厅", DESIGN_W * 0.5f, DESIGN_H * 0.5f + 50f, textPaint);
+            c.drawText("按返回键打开暂停", DESIGN_W * 0.5f, DESIGN_H * 0.5f + 50f, textPaint);
         }
     }
 
@@ -719,7 +729,7 @@ public final class KitchenClashApp implements GameApp {
             t += 0.06f;
             float sx = x + vx * t + 0.5f * wf * t * t;
             float sy = y + vy * t + 0.5f * g * t * t;
-            if (sx < 0f || sx > DESIGN_W || sy > DESIGN_H) break;
+            if (sx < 0f || sx > DESIGN_W || sy > DESIGN_H || sy < 0f) break;
             aimPath.lineTo(sx, sy);
         }
         paint.setStyle(Paint.Style.STROKE);
@@ -755,7 +765,7 @@ public final class KitchenClashApp implements GameApp {
     }
 
     // =====================================================================
-    // 文本缓存：只在变化时拼
+    // 文本缓存
     // =====================================================================
 
     private void refreshTexts(boolean newTurn) {
@@ -766,17 +776,29 @@ public final class KitchenClashApp implements GameApp {
         if (newTurn || turnText.isEmpty()) {
             turnText = "玩家 " + (currentPlayer + 1) + " 操作";
         }
-        hintText = "方向键移动  OK 瞄准  MENU 切换";
+        hintText = "方向键移动  OK 瞄准  菜单键切换";
     }
 
     private void refreshHp() {
-        hpText0 = "玩家1 HP " + (int) Math.max(0f, hp[0]);
-        hpText1 = "玩家2 HP " + (int) Math.max(0f, hp[1]);
+        if (hp[0] != lastHp0) {
+            lastHp0 = hp[0];
+            hpText0 = "玩家1 HP " + (int) Math.max(0f, hp[0]);
+        }
+        if (hp[1] != lastHp1) {
+            lastHp1 = hp[1];
+            hpText1 = "玩家2 HP " + (int) Math.max(0f, hp[1]);
+        }
     }
 
     private void refreshAimText() {
-        angleText = "角度 " + (int) angle + "°";
-        powerText = "力度 " + (int) power + "%";
+        if (angle != lastAimAngle) {
+            lastAimAngle = angle;
+            angleText = "角度 " + (int) angle + "°";
+        }
+        if (power != lastAimPower) {
+            lastAimPower = power;
+            powerText = "力度 " + (int) power + "%";
+        }
     }
 
     private void refreshWeaponText() {

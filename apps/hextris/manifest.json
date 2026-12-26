@@ -2,18 +2,18 @@
   "version": 2,
   "items": [
     {
-      "id": "com.example.hextris",
+      "id": "tv.wanban.hextris",
       "name": "六边消消",
-      "desc": "旋转六边形，让同色块三连消除",
+      "desc": "旋转六边形，线条块三连消除",
       "type": "game",
       "tags": [
         "益智",
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "apiVersion": 1,
-      "entry": "com.example.hextris.HextrisApp",
+      "entry": "tv.wanban.apps.hextris.HextrisApp",
       "capabilities": [
         "input.dpad",
         "pause",
@@ -24,12 +24,20 @@
         "actions": [
           "move.left",
           "move.right",
-          "confirm"
+          "move.up",
+          "move.down",
+          "confirm",
+          "cancel",
+          "menu"
         ],
         "labels": {
           "move.left": "左旋",
           "move.right": "右旋",
-          "confirm": "加速/开始"
+          "move.up": "上",
+          "move.down": "下",
+          "confirm": "加速/确认",
+          "cancel": "面板/返回",
+          "menu": "菜单"
         },
         "repeat": [
           "move.left",
