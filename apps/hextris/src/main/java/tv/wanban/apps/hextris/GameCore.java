@@ -25,8 +25,8 @@ final class GameCore {
 
     static final float FALL_SPEED = 150f;      // 固定落速，不随分数增加
     static final float FAST_FALL = 260f;       // 按住 OK 临时加速
-    static final float SPAWN_INTERVAL = 2.0f;  // 固定批次间隔 t
     static final float SPAWN_HOLD = 1.0f;      // 每批生成后在外圈停留 1s 再下落
+    static final float SPAWN_GAP = 0.15f;      // 前批落地后到下一批排队出现的间隔
 
     // 几何：用 apothem（中心到边的距离）表示层半径
     static final float CX = 640f;
@@ -40,6 +40,7 @@ final class GameCore {
     static final class Block {
         int baseSlot;   // 0..5，屏幕坐标下的相邻下落轨道
         float radius;   // apothem 距离，沿轨道向内减
+        float hold;     // 本块在外圈停留的剩余时间
         int color;
         boolean active;
     }
@@ -53,7 +54,6 @@ final class GameCore {
     int webRotation;   // 左右键旋转整个蛛网与已落色块；相对屏幕转过的 60° 步数
     int batchIndex;
     float spawnTimer;
-    float holdTimer;   // 新批次在外圈静止停留的剩余时间
     int state;
     int score;
     int bestScore;
@@ -75,7 +75,6 @@ final class GameCore {
         webRotation = 0;
         batchIndex = 0;
         spawnTimer = 0f;
-        holdTimer = 0f;
         state = STATE_READY;
         score = 0;
         pendingSound = SOUND_NONE;
@@ -88,6 +87,7 @@ final class GameCore {
         }
         for (int i = 0; i < MAX_BLOCKS; i++) {
             blocks[i].active = false;
+            blocks[i].hold = 0f;
         }
         blockCount = 0;
         rng.setSeed(seed == 0L ? 20261226L : seed);
@@ -98,7 +98,6 @@ final class GameCore {
             state = STATE_RUNNING;
             pendingSound = SOUND_START;
             spawnTimer = 0f;
-            holdTimer = 0f;
             batchIndex = 0;
         }
     }
@@ -125,25 +124,27 @@ final class GameCore {
 
         float speed = confirm ? FAST_FALL : FALL_SPEED;
 
-        spawnTimer -= dt;
-        if (spawnTimer <= 0f) {
-            if (spawnBatch()) {
-                spawnTimer = SPAWN_INTERVAL;   // t 固定
-                holdTimer = SPAWN_HOLD;        // 新批次先在外圈停留 1s
-            } else {
-                spawnTimer = 0.2f;
+        // 前一批全部落地后，下一批才排队出现在最外圈；画面不暂停，期间仍可旋转蛛网
+        if (blockCount == 0) {
+            spawnTimer -= dt;
+            if (spawnTimer <= 0f) {
+                if (spawnBatch()) {
+                    spawnTimer = SPAWN_GAP;
+                } else {
+                    spawnTimer = 0.2f;
+                }
             }
-        }
-
-        // 停留期间蛛网仍可左右旋转，但色块暂不下落；OK 加速不跳过停留
-        if (holdTimer > 0f) {
-            holdTimer -= dt;
             return;
         }
 
         for (int i = 0; i < blockCount; i++) {
             Block b = blocks[i];
             if (!b.active) {
+                continue;
+            }
+            // 只让刚出现的这批块在外圈停留 1s；OK 加速不跳过停留
+            if (b.hold > 0f) {
+                b.hold -= dt;
                 continue;
             }
             b.radius -= speed * dt;
@@ -214,6 +215,7 @@ final class GameCore {
             b.active = true;
             b.baseSlot = (startSlot + k) % SLOT_COUNT;
             b.radius = SPAWN_R;
+            b.hold = SPAWN_HOLD;
             b.color = rng.nextInt(COLOR_COUNT); // 同批位置相邻，颜色各自随机
         }
         batchIndex++;
