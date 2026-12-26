@@ -4,7 +4,7 @@ plugins {
 
 // 小应用是 Android library，不是 JVM jar；SDK 只 compileOnly，不打进 dex。
 android {
-    namespace = "com.example.embertrain"
+    namespace = "tv.wanban.apps.embertrain"
     compileSdk = 35
 
     defaultConfig {

@@ -1,11 +1,11 @@
-package com.example.hextris;
+package tv.wanban.apps.hextris;
 
 import java.util.Random;
 
 final class GameCore {
     static final int SLOT_COUNT = 6;
     static final int SLOT_CAP = 3;
-    static final int MAX_BLOCKS = 32;
+    static final int MAX_BLOCKS = 16;
     static final int MAX_CHAIN = 3;
     static final int COLOR_COUNT = 6;
 
@@ -19,13 +19,15 @@ final class GameCore {
     static final int SOUND_GAME_OVER = 3;
     static final int SOUND_START = 4;
 
-    static final float ROT_SPEED = 150f;      // 度/秒
-    static final float NORMAL_FALL = 120f;    // 半径/秒
-    static final float FAST_FALL = 360f;
-    static final float SPAWN_INTERVAL = 0.9f;
+    static final float ROT_SPEED = 120f;
+    static final float BASE_FALL = 75f;
+    static final float FAST_FALL = 190f;
+    static final float SPAWN_BASE = 1.15f;
+    static final float SPAWN_MIN = 0.70f;
 
-    static final float INNER_R = 150f;
-    static final float OUTER_R = 420f;
+    // 安全圈放大：六边形 230，槽位半径 265，落槽判定 290
+    static final float INNER_R = 290f;
+    static final float OUTER_R = 430f;
 
     static final class Block {
         int dirIndex;   // 0..5，世界方向
@@ -47,7 +49,7 @@ final class GameCore {
     int pendingSound;
     float gameOverTimer;
 
-    final Random rng = new Random(20261224L);
+    final Random rng = new Random(20261226L);
 
     GameCore() {
         for (int i = 0; i < MAX_BLOCKS; i++) {
@@ -58,7 +60,7 @@ final class GameCore {
 
     void reset(long seed) {
         boardAngle = 0f;
-        spawnTimer = 0.4f;
+        spawnTimer = 0f;
         state = STATE_READY;
         score = 0;
         pendingSound = SOUND_NONE;
@@ -73,13 +75,14 @@ final class GameCore {
             blocks[i].active = false;
         }
         blockCount = 0;
-        rng.setSeed(seed == 0L ? 20261224L : seed);
+        rng.setSeed(seed == 0L ? 20261226L : seed);
     }
 
     void startGame() {
         if (state == STATE_READY) {
             state = STATE_RUNNING;
             pendingSound = SOUND_START;
+            spawnTimer = 0f;   // 下一帧只生成第一个块
         }
     }
 
@@ -104,12 +107,17 @@ final class GameCore {
             }
         }
 
-        float speed = confirm ? FAST_FALL : NORMAL_FALL;
+        float speed = confirm ? FAST_FALL : baseFallSpeed();
 
         spawnTimer -= dt;
         if (spawnTimer <= 0f) {
-            spawnBlock();
-            spawnTimer = SPAWN_INTERVAL;
+            if (activeFallingCount() < maxActiveFalling()) {
+                spawnBlock();
+                spawnTimer = spawnInterval();
+            } else {
+                // 前一个没落完，不重复生成，稍后再检查
+                spawnTimer = 0.08f;
+            }
         }
 
         for (int i = 0; i < blockCount; i++) {
@@ -126,6 +134,29 @@ final class GameCore {
                 i--;
             }
         }
+    }
+
+    private float baseFallSpeed() {
+        return BASE_FALL + Math.min(70f, score * 0.12f);
+    }
+
+    private float spawnInterval() {
+        return Math.max(SPAWN_MIN, SPAWN_BASE - score * 0.0015f);
+    }
+
+    private int maxActiveFalling() {
+        // 前期一次只落一个，分数高了才允许两个
+        return score >= 200 ? 2 : 1;
+    }
+
+    private int activeFallingCount() {
+        int n = 0;
+        for (int i = 0; i < blockCount; i++) {
+            if (blocks[i].active) {
+                n++;
+            }
+        }
+        return n;
     }
 
     private void spawnBlock() {
@@ -194,7 +225,7 @@ final class GameCore {
             score += 10 * chain;
             pendingSound = (chain >= 2) ? SOUND_CHAIN : SOUND_CLEAR;
         }
-        if (chain > 0 && score > bestScore) {
+        if (score > bestScore) {
             bestScore = score;
         }
     }

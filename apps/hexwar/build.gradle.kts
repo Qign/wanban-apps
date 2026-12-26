@@ -4,7 +4,7 @@ plugins {
 
 // 小应用是 Android library，不是 JVM jar；SDK 只 compileOnly，不打进 dex。
 android {
-    namespace = "com.example.hexwar"
+    namespace = "tv.wanban.apps.hexwar"
     compileSdk = 35
 
     defaultConfig {

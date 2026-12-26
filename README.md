@@ -63,10 +63,10 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.rhythmcatch` | 节奏接物 | 0.1.1 | `apps/tv.wanban.rhythmcatch/0.1.1.wba` |
 | `tv.wanban.ironoutpost` | 铁甲据点 | 0.1.1 | `apps/tv.wanban.ironoutpost/0.1.1.wba` |
 | `tv.wanban.petrush` | 萌宠大暴走 | 0.1.4 | `apps/tv.wanban.petrush/0.1.4.wba` |
-| `com.example.hexwar` | 六角战棋 | 0.1.0 | `apps/com.example.hexwar/0.1.0.wba` |
-| `com.example.kitchenclash` | 厨房大乱斗 | 0.1.0 | `apps/com.example.kitchenclash/0.1.0.wba` |
-| `com.example.hextris` | 六边消消 | 0.1.0 | `apps/com.example.hextris/0.1.0.wba` |
-| `com.example.embertrain` | 余烬列车 | 0.1.0 | `apps/com.example.embertrain/0.1.0.wba` |
+| `tv.wanban.embertrain` | 余烬列车 | 0.2.0 | `apps/tv.wanban.embertrain/0.2.0.wba` |
+| `tv.wanban.hextris` | 六边消消 | 0.2.0 | `apps/tv.wanban.hextris/0.2.0.wba` |
+| `tv.wanban.hexwar` | 六角战棋 | 0.1.0 | `apps/tv.wanban.hexwar/0.1.0.wba` |
+| `tv.wanban.kitchenclash` | 厨房大乱斗 | 0.1.1 | `apps/tv.wanban.kitchenclash/0.1.1.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
 
@@ -81,10 +81,10 @@ python tools/pack.py --app plane --version 0.1.1
 python tools/pack.py --app rhythmcatch --version 0.1.1
 python tools/pack.py --app ironoutpost --version 0.1.1
 python tools/pack.py --app petrush --version 0.1.4
+python tools/pack.py --app hextris --version 0.2.0
+python tools/pack.py --app embertrain --version 0.2.0
+python tools/pack.py --app kitchenclash --version 0.1.1
 python tools/pack.py --app hexwar --version 0.1.0
-python tools/pack.py --app kitchenclash --version 0.1.0
-python tools/pack.py --app hextris --version 0.1.0
-python tools/pack.py --app embertrain --version 0.1.0
 ```
 
 脚本会：`assembleRelease` → 从 AAR 取 `classes.jar` → `d8` 生成 `app.dex` → 校验（id 命名空间、entry 存在于 dex、dex 内不得含 `Ltv/wanban/sdk/` 类）→ 打包 `.wba` → 计算 `size`/`sha256` 并回写根 `index.json`。

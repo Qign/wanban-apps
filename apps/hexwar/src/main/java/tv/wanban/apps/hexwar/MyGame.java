@@ -1,4 +1,4 @@
-package com.example.hexwar;
+package tv.wanban.apps.hexwar;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
