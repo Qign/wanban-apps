@@ -29,10 +29,10 @@ final class Renderer {
     static final String[] HELP_LINES = {
             "左右方向：切换下落轨道",
             "OK：加速下落 / 开始",
-            "相邻三格同色：自动消除",
+            "成批相邻掉落，最多 4 颗",
+            "横向/纵向/2+1 同色消除",
             "每条边 9 层，堆满再落失败",
-            "返回：打开面板 / 暂停",
-            "菜单键：面板辅助入口"
+            "返回：打开面板 / 暂停"
     };
 
     final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -131,7 +131,6 @@ final class Renderer {
         hexPath.close();
     }
 
-    /** 已填充的格子用完整梯形 Path 填充，不是只画线。 */
     private void drawFilledCells(Canvas c, GameCore core) {
         paint.setStyle(Paint.Style.FILL);
         for (int color = 0; color < GameCore.COLOR_COUNT; color++) {
@@ -172,7 +171,6 @@ final class Renderer {
         c.drawLines(webBuf, 0, n, webPaint);
     }
 
-    /** 下落色块改为圆形；左右键只切换轨道。 */
     private void drawFalling(Canvas c, GameCore core) {
         paint.setStyle(Paint.Style.FILL);
         for (int color = 0; color < GameCore.COLOR_COUNT; color++) {
@@ -282,7 +280,7 @@ final class Renderer {
             textPaint.setTextSize(26f);
             textPaint.setColor(AppPalette.TEXT_PRIMARY);
             for (int i = 0; i < HELP_LINES.length; i++) {
-                c.drawText(HELP_LINES[i], 640f, 250f + i * 44f, textPaint);
+                c.drawText(HELP_LINES[i], 640f, 240f + i * 44f, textPaint);
             }
             textPaint.setTextSize(28f);
             textPaint.setColor(AppPalette.TEXT_SECONDARY);
