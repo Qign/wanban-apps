@@ -5,6 +5,49 @@
   "proxy": "https://gh-proxy.org/",
   "items": [
     {
+      "id": "tv.wanban.dianbing",
+      "name": "点兵三国",
+      "desc": "五路点兵御敌：上下换道、轮换阵型，收粮草斩敌将",
+      "type": "game",
+      "tags": [
+        "策略",
+        "街机"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.dianbing.DianBingApp",
+      "cover": "covers/tv.wanban.dianbing.jpg",
+      "capabilities": [
+        "input.dpad",
+        "bestscore",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "confirm",
+          "pause"
+        ],
+        "labels": {
+          "move.up": "全军上移一道",
+          "move.down": "全军下移一道",
+          "confirm": "轮换阵型 / 重开",
+          "pause": "暂停"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "file": "tv.wanban.dianbing/0.1.0.wba",
+      "size": 11725,
+      "sha256": "95a11ea19d8d5dae4079f0ca4022a89dbf43517089cafb5bcee3e9947c22a196"
+    },
+    {
       "id": "tv.wanban.embertrain",
       "name": "余烬列车",
       "desc": "永夜列车经营：添燃料、收乘员、探索站台求生",
