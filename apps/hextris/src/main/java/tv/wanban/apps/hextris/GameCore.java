@@ -8,7 +8,9 @@ final class GameCore {
     static final int MAX_BLOCKS = 24;
     static final int MAX_CHAIN = 3;
     static final int COLOR_COUNT = 6;
-    static final int MAX_BATCH = 4;
+    static final int MAX_BATCH = 3;
+    static final int SINGLE_BATCH_TURNS = 10;
+    static final int DOUBLE_BATCH_TURNS = 20;
 
     static final int STATE_READY = 0;
     static final int STATE_RUNNING = 1;
@@ -24,6 +26,7 @@ final class GameCore {
     static final float FALL_SPEED = 150f;      // 固定落速，不随分数增加
     static final float FAST_FALL = 260f;       // 按住 OK 临时加速
     static final float SPAWN_INTERVAL = 2.0f;  // 固定批次间隔 t
+    static final float SPAWN_HOLD = 1.0f;      // 每批生成后在外圈停留 1s 再下落
 
     // 几何：用 apothem（中心到边的距离）表示层半径
     static final float CX = 640f;
@@ -35,7 +38,7 @@ final class GameCore {
     static final float COS30 = 0.8660254f;
 
     static final class Block {
-        int baseSlot;   // 0..5，批次内相邻轨道
+        int baseSlot;   // 0..5，屏幕坐标下的相邻下落轨道
         float radius;   // apothem 距离，沿轨道向内减
         int color;
         boolean active;
@@ -47,9 +50,10 @@ final class GameCore {
     final int[] spawnFree = new int[MAX_BATCH];
     int blockCount;
 
-    int trackOffset;   // 左右键改变的全局轨道偏移；实际槽 = (baseSlot + trackOffset) % 6
+    int webRotation;   // 左右键旋转整个蛛网与已落色块；相对屏幕转过的 60° 步数
     int batchIndex;
     float spawnTimer;
+    float holdTimer;   // 新批次在外圈静止停留的剩余时间
     int state;
     int score;
     int bestScore;
@@ -68,9 +72,10 @@ final class GameCore {
     }
 
     void reset(long seed) {
-        trackOffset = 0;
+        webRotation = 0;
         batchIndex = 0;
         spawnTimer = 0f;
+        holdTimer = 0f;
         state = STATE_READY;
         score = 0;
         pendingSound = SOUND_NONE;
@@ -93,16 +98,17 @@ final class GameCore {
             state = STATE_RUNNING;
             pendingSound = SOUND_START;
             spawnTimer = 0f;
+            holdTimer = 0f;
             batchIndex = 0;
         }
     }
 
-    /** 左右键只切下落色块的轨道，蜘蛛网不动；同批块保持相邻。 */
+    /** 左右键旋转整个蛛网与已落色块，下落色块保持屏幕轨道不动。 */
     void rotateStep(int dir) {
         if (state != STATE_RUNNING) {
             return;
         }
-        trackOffset = (trackOffset + dir + SLOT_COUNT) % SLOT_COUNT;
+        webRotation = (webRotation + dir + SLOT_COUNT) % SLOT_COUNT;
     }
 
     void update(float dt, boolean confirm) {
@@ -123,9 +129,16 @@ final class GameCore {
         if (spawnTimer <= 0f) {
             if (spawnBatch()) {
                 spawnTimer = SPAWN_INTERVAL;   // t 固定
+                holdTimer = SPAWN_HOLD;        // 新批次先在外圈停留 1s
             } else {
                 spawnTimer = 0.2f;
             }
+        }
+
+        // 停留期间蛛网仍可左右旋转，但色块暂不下落；OK 加速不跳过停留
+        if (holdTimer > 0f) {
+            holdTimer -= dt;
+            return;
         }
 
         for (int i = 0; i < blockCount; i++) {
@@ -135,12 +148,13 @@ final class GameCore {
             }
             b.radius -= speed * dt;
 
-            int slot = (b.baseSlot + trackOffset) % SLOT_COUNT;
-            float surface = INNER_APOTHEM + slotCount[slot] * LAYER_THICK;
+            // 下落轨道按屏幕坐标固定，落槽时换算到旋转后的蛛网槽位
+            int gridSlot = (b.baseSlot - webRotation + SLOT_COUNT) % SLOT_COUNT;
+            float surface = INNER_APOTHEM + slotCount[gridSlot] * LAYER_THICK;
 
             // 块内沿碰到当前堆叠外表面就落槽
             if (b.radius - LAYER_THICK * 0.5f <= surface) {
-                landBlock(i, slot);
+                landBlock(i, gridSlot);
                 if (state == STATE_GAME_OVER) {
                     return;
                 }
@@ -148,9 +162,16 @@ final class GameCore {
         }
     }
 
-    /** 第 1 批 1 颗，之后每批 2、3、4 颗，封顶 4 颗；同批轨道相邻、同时下落。 */
+    /** 前 10 批每批 1 颗，第 11~20 批 2 颗，第 21 批起 3 颗封顶；同批屏幕轨道相邻、同时下落。 */
     private boolean spawnBatch() {
-        int batchSize = Math.min(MAX_BATCH, batchIndex + 1);
+        int batchSize;
+        if (batchIndex < SINGLE_BATCH_TURNS) {
+            batchSize = 1;
+        } else if (batchIndex < DOUBLE_BATCH_TURNS) {
+            batchSize = 2;
+        } else {
+            batchSize = MAX_BATCH;
+        }
 
         int count = 0;
         for (int i = 0; i < blockCount && count < batchSize; i++) {

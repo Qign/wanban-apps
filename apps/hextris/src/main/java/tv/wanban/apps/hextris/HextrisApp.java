@@ -148,7 +148,7 @@ public final class HextrisApp implements GameApp {
             return false;
         }
 
-        // 左右键只切下落色块轨道，蜘蛛网固定不动
+        // 左右键旋转蛛网与已落色块，下落色块保持屏幕轨道不动
         if (InputActions.MOVE_LEFT.equals(action)) {
             core.rotateStep(-1);
             ctx.playAudio("rotate");
