@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "desc": "玩伴 TV 直播解码验证清单：m3u8 链接仅在本仓库分发，宿主只保存本清单地址并按需拉取",
+  "sample": "https://gh-proxy.com/raw.githubusercontent.com/vbskycn/iptv/refs/heads/master/tv/iptv4.m3u",
+  "items": [
+    {
+      "id": "probe.cctv13",
+      "name": "CCTV13 · http",
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8"
+    },
+    {
+      "id": "probe.guangde",
+      "name": "广德生活 · https",
+      "url": "https://live.gdtv.ah.cn/live/newsTV.m3u8"
+    },
+    {
+      "id": "probe.zhijiang",
+      "name": "之江纪录 · https",
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel012/1080p.m3u8"
+    }
+  ]
+}
