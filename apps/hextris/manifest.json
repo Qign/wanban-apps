@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "com.example.hextris",
+      "name": "六边消消",
+      "desc": "旋转六边形，让同色块三连消除",
+      "type": "game",
+      "tags": [
+        "益智",
+        "休闲"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "com.example.hextris.HextrisApp",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "bestscore",
+        "audio"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "confirm"
+        ],
+        "labels": {
+          "move.left": "左旋",
+          "move.right": "右旋",
+          "confirm": "加速/开始"
+        },
+        "repeat": [
+          "move.left",
+          "move.right"
+        ],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}
