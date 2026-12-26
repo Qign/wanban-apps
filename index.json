@@ -14,7 +14,7 @@
         "经营"
       ],
       "kind": "DEX",
-      "version": "0.2.0",
+      "version": "0.1.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.embertrain.EmberTrainApp",
       "capabilities": [
@@ -40,9 +40,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.embertrain/0.2.0.wba",
-      "size": 6487,
-      "sha256": "f34c1dc5687f2fbeaf2683e08a4ca9cc5be0532f7ce542683064f0be999763cd"
+      "file": "tv.wanban.embertrain/0.1.1.wba",
+      "size": 6489,
+      "sha256": "999e8d6034a4f7f3f5d34e998de1ceb278fa835c489407717e6aa4737f72debc"
     },
     {
       "id": "tv.wanban.hextris",
@@ -54,7 +54,7 @@
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.2.0",
+      "version": "0.1.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.hextris.HextrisApp",
       "capabilities": [
@@ -92,9 +92,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.hextris/0.2.0.wba",
-      "size": 8441,
-      "sha256": "8989fbeeb358243adb51c5f23f8dd5770b6c9b37daf107eff3b902d5c85d9397"
+      "file": "tv.wanban.hextris/0.1.1.wba",
+      "size": 8442,
+      "sha256": "d7cc1bb7fa7e6d6b3d5b197841f7211ad7a5febb15f939532240422068a3afeb"
     },
     {
       "id": "tv.wanban.hexwar",
