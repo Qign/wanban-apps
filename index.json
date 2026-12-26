@@ -54,7 +54,7 @@
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.hextris.HextrisApp",
       "capabilities": [
@@ -74,8 +74,8 @@
           "menu"
         ],
         "labels": {
-          "move.left": "左旋一边",
-          "move.right": "右旋一边",
+          "move.left": "左切轨道",
+          "move.right": "右切轨道",
           "move.up": "上",
           "move.down": "下",
           "confirm": "加速/确认",
@@ -92,9 +92,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.hextris/0.1.3.wba",
-      "size": 8792,
-      "sha256": "2d49f3d3707c54768bab8f3e1159920caee7c7041c98d5e4868a5e4dbcb301c7"
+      "file": "tv.wanban.hextris/0.1.4.wba",
+      "size": 8544,
+      "sha256": "64c220fe02813ad87c76d96fc78219336a4512239c233c695e1630208390506e"
     },
     {
       "id": "tv.wanban.hexwar",

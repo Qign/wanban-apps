@@ -2,19 +2,18 @@ package tv.wanban.apps.hextris;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import tv.wanban.sdk.AppPalette;
 
 final class Renderer {
     static final float CX = GameCore.CX;
     static final float CY = GameCore.CY;
-    static final float INNER_R = GameCore.INNER_R;
-    static final float OUTER_R = GameCore.OUTER_R;
-    static final float SLOT_THICK = GameCore.SLOT_THICK;
-    static final float INNER_APOTHEM = GameCore.INNER_APOTHEM;
-
-    static final float BAR_LEN = INNER_R * 0.80f;        // 切向长度
-    static final float BAR_STROKE = SLOT_THICK - 4f;     // 径向厚度
+    static final float INNER_A = GameCore.INNER_APOTHEM;
+    static final float OUTER_A = GameCore.OUTER_APOTHEM;
+    static final float LAYER_T = GameCore.LAYER_THICK;
+    static final float COS30 = GameCore.COS30;
+    static final float TAN30 = 0.57735026f;
 
     static final int[] COLORS = {
             0xFFFF6B6B,
@@ -27,25 +26,24 @@ final class Renderer {
 
     static final String[] PANEL_BUTTONS = {"继续游戏", "最高分", "操作说明", "重新开始"};
     static final String[] HELP_LINES = {
-            "左右方向：每次旋转一个边",
+            "左右方向：切换下落轨道",
             "OK：加速下落 / 开始",
             "相邻三边同色：自动消除",
+            "每条边 9 层，堆满再落失败",
             "返回：打开面板 / 暂停",
-            "菜单键：面板辅助入口",
-            "上下方向：面板内选择"
+            "菜单键：面板辅助入口"
     };
 
     final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    final Paint webPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     final Paint hexFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    final Paint hexStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    final Path hexPath = new Path();
 
-    final float[] vertexX = new float[6];
-    final float[] vertexY = new float[6];
-    final float[] hexLineBuf = new float[6 * 4];
+    final float[] webBuf = new float[320];
     final float[] fallBuf = new float[GameCore.MAX_BLOCKS * 4];
-    final float[] slotBuf = new float[GameCore.SLOT_COUNT * GameCore.SLOT_CAP * 4];
+    final float[] slotBuf = new float[GameCore.SLOT_COUNT * GameCore.LAYERS * 4];
     final RectF panelRect = new RectF();
     final RectF buttonRect = new RectF();
 
@@ -62,19 +60,22 @@ final class Renderer {
         textPaint.setTextSize(28f);
         textPaint.setTextAlign(Paint.Align.CENTER);
 
+        webPaint.setStyle(Paint.Style.STROKE);
+        webPaint.setStrokeWidth(2.5f);
+        webPaint.setColor(0x22FFFFFF);
+
         hexFillPaint.setStyle(Paint.Style.FILL);
-        hexStrokePaint.setStyle(Paint.Style.STROKE);
+        hexFillPaint.setColor(0xFF0B0F14);
 
         linePaint.setStyle(Paint.Style.STROKE);
         linePaint.setStrokeCap(Paint.Cap.BUTT);
-        linePaint.setStrokeJoin(Paint.Join.MITER);
 
         paint.setStyle(Paint.Style.FILL);
     }
 
     void render(Canvas c, GameCore core, boolean panelOpen, int panelPage, int panelIndex) {
         c.drawColor(AppPalette.BACKGROUND);
-        drawBoard(c, core);
+        drawWeb(c);
         drawSlots(c, core);
         drawFalling(c, core);
         drawHud(c, core);
@@ -83,58 +84,59 @@ final class Renderer {
         }
     }
 
-    private void drawBoard(Canvas c, GameCore core) {
-        float angle = core.boardAngle;
+    private void drawWeb(Canvas c) {
+        // 内圈小六边形深色填充
+        buildHexPath(INNER_A);
+        c.drawPath(hexPath, hexFillPaint);
 
-        // 外圈安全线：淡描边，不抢眼
-        buildHexLines(angle, OUTER_R);
-        hexStrokePaint.setColor(0x33FFFFFF);
-        hexStrokePaint.setStrokeWidth(3f);
-        c.drawLines(hexLineBuf, 0, 24, hexStrokePaint);
-
-        // 内圈承接六边形：小、深色填充、亮描边
-        buildHexVertices(angle, INNER_R);
-        hexFillPaint.setColor(0xFF0B0F14);
-        drawHexFill(c, hexFillPaint);
-        buildHexLines(angle, INNER_R);
-        hexStrokePaint.setColor(AppPalette.PRIMARY);
-        hexStrokePaint.setStrokeWidth(4f);
-        c.drawLines(hexLineBuf, 0, 24, hexStrokePaint);
-    }
-
-    private void buildHexVertices(float angle, float radius) {
-        for (int i = 0; i < 6; i++) {
-            double rad = Math.toRadians(angle - 90 + i * 60);
-            vertexX[i] = CX + radius * (float) Math.cos(rad);
-            vertexY[i] = CY + radius * (float) Math.sin(rad);
+        int n = 0;
+        // 9 层同心六边形环（含内圈、外圈）
+        for (int l = 0; l <= GameCore.LAYERS; l++) {
+            float a = INNER_A + l * LAYER_T;
+            float r = a / COS30;
+            for (int i = 0; i < 6; i++) {
+                double a1 = Math.toRadians(-120 + i * 60);
+                double a2 = Math.toRadians(-120 + (i + 1) * 60);
+                webBuf[n++] = CX + r * (float) Math.cos(a1);
+                webBuf[n++] = CY + r * (float) Math.sin(a1);
+                webBuf[n++] = CX + r * (float) Math.cos(a2);
+                webBuf[n++] = CY + r * (float) Math.sin(a2);
+            }
         }
-    }
-
-    private void drawHexFill(Canvas c, Paint p) {
-        c.save();
+        // 6 条辐条
+        float rIn = INNER_A / COS30;
+        float rOut = OUTER_A / COS30;
         for (int i = 0; i < 6; i++) {
-            int j = (i + 1) % 6;
-            c.drawLine(CX, CY, vertexX[i], vertexY[i], p);
-            c.drawLine(vertexX[i], vertexY[i], vertexX[j], vertexY[j], p);
+            double ang = Math.toRadians(-120 + i * 60);
+            float cs = (float) Math.cos(ang);
+            float sn = (float) Math.sin(ang);
+            webBuf[n++] = CX + rIn * cs;
+            webBuf[n++] = CY + rIn * sn;
+            webBuf[n++] = CX + rOut * cs;
+            webBuf[n++] = CY + rOut * sn;
         }
-        c.restore();
+        c.drawLines(webBuf, 0, n, webPaint);
     }
 
-    private void buildHexLines(float angle, float radius) {
-        buildHexVertices(angle, radius);
+    private void buildHexPath(float apothem) {
+        float r = apothem / COS30;
+        hexPath.reset();
         for (int i = 0; i < 6; i++) {
-            int j = (i + 1) % 6;
-            hexLineBuf[i * 4] = vertexX[i];
-            hexLineBuf[i * 4 + 1] = vertexY[i];
-            hexLineBuf[i * 4 + 2] = vertexX[j];
-            hexLineBuf[i * 4 + 3] = vertexY[j];
+            double ang = Math.toRadians(-120 + i * 60);
+            float x = CX + r * (float) Math.cos(ang);
+            float y = CY + r * (float) Math.sin(ang);
+            if (i == 0) {
+                hexPath.moveTo(x, y);
+            } else {
+                hexPath.lineTo(x, y);
+            }
         }
+        hexPath.close();
     }
 
-    /** 槽位条：沿边切向，一圈圈向外叠。 */
+    /** 填充色：固定边、按层从内向外叠；切向长度随层半径变化。 */
     private void drawSlots(Canvas c, GameCore core) {
-        float angle = core.boardAngle;
-        linePaint.setStrokeWidth(BAR_STROKE);
+        linePaint.setStrokeWidth(LAYER_T - 3f);
         for (int color = 0; color < GameCore.COLOR_COUNT; color++) {
             int m = 0;
             for (int s = 0; s < 6; s++) {
@@ -142,19 +144,19 @@ final class Renderer {
                 if (count <= 0) {
                     continue;
                 }
-                double normalRad = Math.toRadians(angle + s * 60 - 60);
-                float nx = (float) Math.cos(normalRad);
-                float ny = (float) Math.sin(normalRad);
+                double normal = Math.toRadians(-90 + s * 60);
+                float nx = (float) Math.cos(normal);
+                float ny = (float) Math.sin(normal);
                 float tx = -ny;
                 float ty = nx;
                 for (int k = 0; k < count; k++) {
-                    if (core.slotColor[s * GameCore.SLOT_CAP + k] != color) {
+                    if (core.slotColor[s * GameCore.LAYERS + k] != color) {
                         continue;
                     }
-                    float r = INNER_APOTHEM + (k + 0.5f) * SLOT_THICK;
-                    float mx = CX + r * nx;
-                    float my = CY + r * ny;
-                    float half = BAR_LEN * 0.5f;
+                    float a = INNER_A + (k + 0.5f) * LAYER_T;
+                    float mx = CX + a * nx;
+                    float my = CY + a * ny;
+                    float half = a * TAN30;
                     slotBuf[m * 4] = mx - tx * half;
                     slotBuf[m * 4 + 1] = my - ty * half;
                     slotBuf[m * 4 + 2] = mx + tx * half;
@@ -169,10 +171,9 @@ final class Renderer {
         }
     }
 
-    /** 下落条：切向长条，方向随六边形当前角度，始终与边对齐。 */
+    /** 下落色块：沿固定蜘蛛网轨道从外圈外向内，左右键只切轨道。 */
     private void drawFalling(Canvas c, GameCore core) {
-        float angle = core.boardAngle;
-        linePaint.setStrokeWidth(BAR_STROKE);
+        linePaint.setStrokeWidth(LAYER_T - 4f);
         for (int color = 0; color < GameCore.COLOR_COUNT; color++) {
             int m = 0;
             for (int i = 0; i < core.blockCount; i++) {
@@ -180,14 +181,16 @@ final class Renderer {
                 if (!b.active || b.color != color) {
                     continue;
                 }
-                double normalRad = Math.toRadians(angle + b.slotIndex * 60 - 60);
-                float nx = (float) Math.cos(normalRad);
-                float ny = (float) Math.sin(normalRad);
+                int slot = (b.baseSlot + core.trackOffset) % GameCore.SLOT_COUNT;
+                double normal = Math.toRadians(-90 + slot * 60);
+                float nx = (float) Math.cos(normal);
+                float ny = (float) Math.sin(normal);
                 float tx = -ny;
                 float ty = nx;
-                float mx = CX + b.radius * nx;
-                float my = CY + b.radius * ny;
-                float half = BAR_LEN * 0.5f;
+                float a = b.radius;
+                float mx = CX + a * nx;
+                float my = CY + a * ny;
+                float half = Math.max(10f, a * TAN30);
                 fallBuf[m * 4] = mx - tx * half;
                 fallBuf[m * 4 + 1] = my - ty * half;
                 fallBuf[m * 4 + 2] = mx + tx * half;
@@ -225,13 +228,11 @@ final class Renderer {
             }
         }
 
-        // 内六边形里的分数
         textPaint.setTextAlign(Paint.Align.CENTER);
-        textPaint.setTextSize(34f);
+        textPaint.setTextSize(32f);
         textPaint.setColor(AppPalette.TEXT_PRIMARY);
-        c.drawText(scoreText, CX, CY + 12f, textPaint);
+        c.drawText(scoreText, CX, CY + 11f, textPaint);
 
-        // 顶部最高分
         textPaint.setTextSize(24f);
         textPaint.setColor(AppPalette.TEXT_SECONDARY);
         c.drawText(bestText, CX, 52f, textPaint);
@@ -239,7 +240,7 @@ final class Renderer {
         if (stateText.length() > 0) {
             textPaint.setTextSize(40f);
             textPaint.setColor(AppPalette.ACCENT);
-            c.drawText(stateText, CX, CY - OUTER_R - 28f, textPaint);
+            c.drawText(stateText, CX, CY - OUTER_A - 40f, textPaint);
         }
     }
 

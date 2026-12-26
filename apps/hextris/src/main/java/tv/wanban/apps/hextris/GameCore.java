@@ -4,7 +4,7 @@ import java.util.Random;
 
 final class GameCore {
     static final int SLOT_COUNT = 6;
-    static final int SLOT_CAP = 3;
+    static final int LAYERS = 9;
     static final int MAX_BLOCKS = 12;
     static final int MAX_CHAIN = 3;
     static final int COLOR_COUNT = 6;
@@ -20,35 +20,32 @@ final class GameCore {
     static final int SOUND_START = 4;
     static final int SOUND_LAND = 5;
 
-    static final float ROT_SPEED = 150f;       // 追目标角度的速度
-    static final float FALL_SPEED = 95f;       // 固定落速，不随分数增加
-    static final float FAST_FALL = 210f;       // 按住 OK 临时加速
+    static final float FALL_SPEED = 90f;       // 固定落速，不随分数增加
+    static final float FAST_FALL = 200f;       // 按住 OK 临时加速
     static final float SPAWN_INTERVAL = 1.20f;
 
-    // 几何：中心 640,360；内六边形半径 80；外圈安全线 260
+    // 几何：用 apothem（中心到边的距离）表示层半径
     static final float CX = 640f;
     static final float CY = 360f;
-    static final float INNER_R = 80f;
-    static final float OUTER_R = 260f;
-    static final float APOTHEM_FACTOR = 0.8660254f;
-    static final float INNER_APOTHEM = INNER_R * APOTHEM_FACTOR; // ≈69.28
-    static final float SLOT_THICK = 26f;
-    static final float SPAWN_R = OUTER_R + 30f;
+    static final float INNER_APOTHEM = 64f;    // 内圈小六边形
+    static final float OUTER_APOTHEM = 280f;   // 外圈安全线
+    static final float LAYER_THICK = (OUTER_APOTHEM - INNER_APOTHEM) / LAYERS; // 24
+    static final float SPAWN_R = OUTER_APOTHEM + 70f;
+    static final float COS30 = 0.8660254f;
 
     static final class Block {
-        int slotIndex;   // 0..5，相对六边形的槽位；块随六边形旋转，始终边对齐
-        float radius;
+        int baseSlot;   // 随机基准轨道 0..5
+        float radius;   // apothem 距离，沿轨道向内减
         int color;
         boolean active;
     }
 
-    final int[] slotColor = new int[SLOT_COUNT * SLOT_CAP];
+    final int[] slotColor = new int[SLOT_COUNT * LAYERS];
     final int[] slotCount = new int[SLOT_COUNT];
     final Block[] blocks = new Block[MAX_BLOCKS];
     int blockCount;
 
-    float boardAngle;
-    float targetAngle;
+    int trackOffset;   // 左右键改变的全局轨道偏移；实际槽 = (baseSlot + trackOffset) % 6
     float spawnTimer;
     int state;
     int score;
@@ -66,8 +63,7 @@ final class GameCore {
     }
 
     void reset(long seed) {
-        boardAngle = 0f;
-        targetAngle = 0f;
+        trackOffset = 0;
         spawnTimer = 0f;
         state = STATE_READY;
         score = 0;
@@ -75,8 +71,8 @@ final class GameCore {
         gameOverTimer = 0f;
         for (int s = 0; s < SLOT_COUNT; s++) {
             slotCount[s] = 0;
-            for (int k = 0; k < SLOT_CAP; k++) {
-                slotColor[s * SLOT_CAP + k] = 0;
+            for (int k = 0; k < LAYERS; k++) {
+                slotColor[s * LAYERS + k] = 0;
             }
         }
         for (int i = 0; i < MAX_BLOCKS; i++) {
@@ -94,16 +90,12 @@ final class GameCore {
         }
     }
 
-    /** 每次旋转一个边：目标角度 ±60°，update 里平滑追上。 */
+    /** 左右键只切下落色块的轨道，蜘蛛网不动。 */
     void rotateStep(int dir) {
         if (state != STATE_RUNNING) {
             return;
         }
-        targetAngle += dir * 60f;
-        targetAngle %= 360f;
-        if (targetAngle < 0f) {
-            targetAngle += 360f;
-        }
+        trackOffset = (trackOffset + dir + SLOT_COUNT) % SLOT_COUNT;
     }
 
     void update(float dt, boolean confirm) {
@@ -116,25 +108,6 @@ final class GameCore {
         if (state == STATE_GAME_OVER) {
             gameOverTimer += dt;
             return;
-        }
-
-        // 平滑追目标角度：每次按键目标 ±60°，块和槽位都随 boardAngle，保持边对齐
-        float delta = targetAngle - boardAngle;
-        while (delta > 180f) {
-            delta -= 360f;
-        }
-        while (delta < -180f) {
-            delta += 360f;
-        }
-        float step = ROT_SPEED * dt;
-        if (Math.abs(delta) <= step) {
-            boardAngle = targetAngle;
-        } else {
-            boardAngle += delta > 0f ? step : -step;
-        }
-        boardAngle %= 360f;
-        if (boardAngle < 0f) {
-            boardAngle += 360f;
         }
 
         float speed = confirm ? FAST_FALL : FALL_SPEED;
@@ -159,16 +132,25 @@ final class GameCore {
             }
             b.radius -= speed * dt;
 
-            int slot = b.slotIndex;
-            float surfaceR = INNER_APOTHEM + slotCount[slot] * SLOT_THICK;
+            int slot = (b.baseSlot + trackOffset) % SLOT_COUNT;
+            float surface = INNER_APOTHEM + slotCount[slot] * LAYER_THICK;
 
-            // 块的径向中心碰到当前槽外表面即落地
-            if (b.radius - SLOT_THICK * 0.5f <= surfaceR) {
-                landBlock(i, slot);
-                if (state == STATE_GAME_OVER) {
+            // 块内沿碰到当前堆叠外表面就落槽
+            if (b.radius - LAYER_THICK * 0.5f <= surface) {
+                if (slotCount[slot] >= LAYERS) {
+                    // 9 层已满还落：填充会超出外圈，失败
+                    state = STATE_GAME_OVER;
+                    pendingSound = SOUND_GAME_OVER;
                     return;
                 }
-                i--;
+                slotColor[slot * LAYERS + slotCount[slot]] = b.color;
+                slotCount[slot]++;
+                b.active = false;
+                while (blockCount > 0 && !blocks[blockCount - 1].active) {
+                    blockCount--;
+                }
+                pendingSound = SOUND_LAND;
+                resolveMatches();
             }
         }
     }
@@ -208,14 +190,13 @@ final class GameCore {
             free = blockCount++;
         }
 
-        // 尽量避开已有下落块的槽位，避免完全重叠
-        int slotIndex = rng.nextInt(SLOT_COUNT);
+        int baseSlot = rng.nextInt(SLOT_COUNT);
         if (activeFallingCount() > 0) {
             for (int tries = 0; tries < SLOT_COUNT; tries++) {
                 boolean used = false;
                 for (int i = 0; i < blockCount; i++) {
                     Block b = blocks[i];
-                    if (b.active && b.slotIndex == slotIndex) {
+                    if (b.active && b.baseSlot == baseSlot) {
                         used = true;
                         break;
                     }
@@ -223,33 +204,16 @@ final class GameCore {
                 if (!used) {
                     break;
                 }
-                slotIndex = (slotIndex + 1) % SLOT_COUNT;
+                baseSlot = (baseSlot + 1) % SLOT_COUNT;
             }
         }
 
         Block b = blocks[free];
         b.active = true;
-        b.slotIndex = slotIndex;
+        b.baseSlot = baseSlot;
         b.radius = SPAWN_R;
         b.color = rng.nextInt(COLOR_COUNT);
         return true;
-    }
-
-    private void landBlock(int index, int slot) {
-        Block b = blocks[index];
-        if (slotCount[slot] >= SLOT_CAP) {
-            state = STATE_GAME_OVER;
-            pendingSound = SOUND_GAME_OVER;
-            return;
-        }
-        slotColor[slot * SLOT_CAP + slotCount[slot]] = b.color;
-        slotCount[slot]++;
-        b.active = false;
-        while (blockCount > 0 && !blocks[blockCount - 1].active) {
-            blockCount--;
-        }
-        pendingSound = SOUND_LAND;
-        resolveMatches();
     }
 
     private void resolveMatches() {
@@ -293,7 +257,7 @@ final class GameCore {
         if (n <= 0) {
             return -1;
         }
-        return slotColor[slot * SLOT_CAP + n - 1];
+        return slotColor[slot * LAYERS + n - 1];
     }
 
     int consumeSound() {
