@@ -5,9 +5,20 @@
   "proxy": "https://gh-proxy.org/",
   "input": {
     "turbo": {
-      "default": ["b"],
-      "core": ["b"]
+      "default": [
+        "b"
+      ],
+      "core": [
+        "b"
+      ]
     }
+  },
+  "source": "https://github.com/qizhuocai/FCEmulator_Qizhuo/tree/1.0.0/ROM/CN",
+  "note": "上游 ROM/CN 根目录全量单个 .nes 候选清单（不含 ziprom/已分类/无敌版本 子目录及 .gb）。curated=true 为现役 fc-rom.json 已收录的 92 款；其余为待挑选候选，类型/年份/按键说明待人工补全。",
+  "stats": {
+    "total": 856,
+    "curated": 92,
+    "candidates": 764
   },
   "items": [
     {
@@ -17,7 +28,8 @@
       "size": 131088,
       "type": "ACT",
       "year": 1988,
-      "controls": "方向移动 · A 射击 · B 跳跃"
+      "controls": "方向移动 · A 射击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.smb3",
@@ -26,7 +38,8 @@
       "size": 393232,
       "type": "ACT",
       "year": 1988,
-      "controls": "方向移动 · A 跳跃 · B 加速/攻击"
+      "controls": "方向移动 · A 跳跃 · B 加速/攻击",
+      "curated": true
     },
     {
       "id": "fc.battle-city",
@@ -36,7 +49,8 @@
       "type": "ACT",
       "year": 1985,
       "controls": "方向移动 · A 开火",
-      "remote": true
+      "remote": true,
+      "curated": true
     },
     {
       "id": "fc.bomberman",
@@ -46,7 +60,8 @@
       "type": "ACT",
       "year": 1985,
       "controls": "方向移动 · A 放炸弹",
-      "remote": true
+      "remote": true,
+      "curated": true
     },
     {
       "id": "fc.goonies",
@@ -55,7 +70,8 @@
       "size": 49296,
       "type": "ACT",
       "year": 1986,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.jackal",
@@ -64,7 +80,8 @@
       "size": 131088,
       "type": "STG",
       "year": 1988,
-      "controls": "方向移动 · A 机炮 · B 手雷"
+      "controls": "方向移动 · A 机炮 · B 手雷",
+      "curated": true
     },
     {
       "id": "fc.rush-n-attack",
@@ -73,7 +90,8 @@
       "size": 131088,
       "type": "ACT",
       "year": 1987,
-      "controls": "方向移动 · A 攻击 · B 跳"
+      "controls": "方向移动 · A 攻击 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.dd1",
@@ -82,7 +100,8 @@
       "size": 262288,
       "type": "ACT",
       "year": 1987,
-      "controls": "方向移动 · A 拳 · B 踢"
+      "controls": "方向移动 · A 拳 · B 踢",
+      "curated": true
     },
     {
       "id": "fc.tmnt1",
@@ -91,7 +110,8 @@
       "size": 1048608,
       "type": "ACT",
       "year": 1989,
-      "controls": "方向移动 · A 攻击 · B 跳"
+      "controls": "方向移动 · A 攻击 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.adventure-island",
@@ -100,7 +120,8 @@
       "size": 65552,
       "type": "ACT",
       "year": 1986,
-      "controls": "方向移动 · A 跳 · B 加速跑"
+      "controls": "方向移动 · A 跳 · B 加速跑",
+      "curated": true
     },
     {
       "id": "fc.salamander",
@@ -109,7 +130,8 @@
       "size": 131088,
       "type": "STG",
       "year": 1987,
-      "controls": "方向移动 · A 射击 · B 导弹"
+      "controls": "方向移动 · A 射击 · B 导弹",
+      "curated": true
     },
     {
       "id": "fc.sq1",
@@ -118,7 +140,8 @@
       "size": 262287,
       "type": "ACT",
       "year": 1990,
-      "controls": "方向移动 · A 攻击 · B 举起/扔"
+      "controls": "方向移动 · A 攻击 · B 举起/扔",
+      "curated": true
     },
     {
       "id": "fc.nekketsu",
@@ -127,7 +150,8 @@
       "size": 131088,
       "type": "ACT",
       "year": 1987,
-      "controls": "方向移动 · A 攻击 · B 跳"
+      "controls": "方向移动 · A 攻击 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.rockman1",
@@ -136,7 +160,8 @@
       "size": 131088,
       "type": "ACT",
       "year": 1987,
-      "controls": "方向移动 · A 跳 · B 射击"
+      "controls": "方向移动 · A 跳 · B 射击",
+      "curated": true
     },
     {
       "id": "fc.castlevania1",
@@ -145,7 +170,8 @@
       "size": 131088,
       "type": "ACT",
       "year": 1986,
-      "controls": "方向移动 · A 跳 · B 挥鞭"
+      "controls": "方向移动 · A 跳 · B 挥鞭",
+      "curated": true
     },
     {
       "id": "fc.circus",
@@ -154,7 +180,8 @@
       "size": 24592,
       "type": "ACT",
       "year": 1984,
-      "controls": "左右移动 · A 跳"
+      "controls": "左右移动 · A 跳",
+      "curated": true
     },
     {
       "id": "fc.pacman",
@@ -163,7 +190,8 @@
       "size": 24592,
       "type": "ACT",
       "year": 1984,
-      "controls": "方向键移动 · 无需其他键"
+      "controls": "方向键移动 · 无需其他键",
+      "curated": true
     },
     {
       "id": "fc.galaga",
@@ -172,7 +200,8 @@
       "size": 24592,
       "type": "STG",
       "year": 1985,
-      "controls": "方向移动 · A 射击"
+      "controls": "方向移动 · A 射击",
+      "curated": true
     },
     {
       "id": "fc.tetris",
@@ -181,7 +210,8 @@
       "size": 65552,
       "type": "PUZ",
       "year": 1989,
-      "controls": "左右移动 · A 旋转 · B 加速下落"
+      "controls": "左右移动 · A 旋转 · B 加速下落",
+      "curated": true
     },
     {
       "id": "fc.excitebike",
@@ -190,7 +220,8 @@
       "size": 24592,
       "type": "RAC",
       "year": 1984,
-      "controls": "左右移动 · A 加速"
+      "controls": "左右移动 · A 加速",
+      "curated": true
     },
     {
       "id": "fc.kage",
@@ -199,7 +230,8 @@
       "size": 49168,
       "type": "ACT",
       "year": 1985,
-      "controls": "方向移动 · A 攻击 · B 跳"
+      "controls": "方向移动 · A 攻击 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.hinotori",
@@ -208,7 +240,8 @@
       "size": 131088,
       "type": "ACT",
       "year": 1987,
-      "controls": "方向移动 · A 攻击 · B 跳"
+      "controls": "方向移动 · A 攻击 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.saiyuuki",
@@ -217,7 +250,8 @@
       "size": 131088,
       "type": "ACT",
       "year": 1988,
-      "controls": "方向移动 · A 攻击 · B 跳"
+      "controls": "方向移动 · A 攻击 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.dragonball",
@@ -226,7 +260,8 @@
       "size": 1048608,
       "type": "ACT",
       "year": 1986,
-      "controls": "方向移动 · A 拳 · B 跳"
+      "controls": "方向移动 · A 拳 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.seiya",
@@ -235,7 +270,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1987,
-      "controls": "方向移动 · A 攻击 · B 跳"
+      "controls": "方向移动 · A 攻击 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.ninja-gaiden1",
@@ -244,7 +280,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1988,
-      "controls": "方向移动 · A 攻击 · B 跳"
+      "controls": "方向移动 · A 攻击 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.tunshi1",
@@ -253,7 +290,8 @@
       "size": 524304,
       "type": "RPG",
       "year": 1989,
-      "controls": "方向移动 · A 确认 · B 取消"
+      "controls": "方向移动 · A 确认 · B 取消",
+      "curated": true
     },
     {
       "id": "fc.metal-max",
@@ -262,7 +300,8 @@
       "size": 786448,
       "type": "RPG",
       "year": 1991,
-      "controls": "方向移动 · A 确认 · B 取消"
+      "controls": "方向移动 · A 确认 · B 取消",
+      "curated": true
     },
     {
       "id": "fc.ff1",
@@ -271,7 +310,8 @@
       "size": 262160,
       "type": "RPG",
       "year": 1987,
-      "controls": "方向移动 · A 确认 · B 取消"
+      "controls": "方向移动 · A 确认 · B 取消",
+      "curated": true
     },
     {
       "id": "fc.dq1",
@@ -280,7 +320,8 @@
       "size": 262160,
       "type": "RPG",
       "year": 1986,
-      "controls": "方向移动 · A 确认 · B 取消"
+      "controls": "方向移动 · A 确认 · B 取消",
+      "curated": true
     },
     {
       "id": "fc.zelda1",
@@ -289,7 +330,8 @@
       "size": 131088,
       "type": "ARPG",
       "year": 1986,
-      "controls": "方向移动 · A 攻击 · B 道具"
+      "controls": "方向移动 · A 攻击 · B 道具",
+      "curated": true
     },
     {
       "id": "fc.kirby",
@@ -298,7 +340,8 @@
       "size": 786448,
       "type": "ACT",
       "year": 1992,
-      "controls": "方向移动 · A 跳 · B 吸收"
+      "controls": "方向移动 · A 跳 · B 吸收",
+      "curated": true
     },
     {
       "id": "fc.guerrilla",
@@ -307,7 +350,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1988,
-      "controls": "方向移动 · A 射击 · B 手雷"
+      "controls": "方向移动 · A 射击 · B 手雷",
+      "curated": true
     },
     {
       "id": "fc.ikari1",
@@ -316,7 +360,8 @@
       "size": 131088,
       "type": "ACT",
       "year": 1986,
-      "controls": "方向移动 · A 射击 · B 手雷"
+      "controls": "方向移动 · A 射击 · B 手雷",
+      "curated": true
     },
     {
       "id": "fc.xevious",
@@ -325,7 +370,8 @@
       "size": 40976,
       "type": "STG",
       "year": 1984,
-      "controls": "方向移动 · A 射击 · B 炸弹"
+      "controls": "方向移动 · A 射击 · B 炸弹",
+      "curated": true
     },
     {
       "id": "fc.arkanoid",
@@ -334,7 +380,8 @@
       "size": 40976,
       "type": "PUZ",
       "year": 1986,
-      "controls": "左右移动 · A 发球"
+      "controls": "左右移动 · A 发球",
+      "curated": true
     },
     {
       "id": "fc.twinbee",
@@ -343,7 +390,8 @@
       "size": 49168,
       "type": "STG",
       "year": 1986,
-      "controls": "方向移动 · A 对空 · B 对地"
+      "controls": "方向移动 · A 对空 · B 对地",
+      "curated": true
     },
     {
       "id": "fc.makaimura",
@@ -352,7 +400,8 @@
       "size": 131088,
       "type": "ACT",
       "year": 1986,
-      "controls": "方向移动 · A 攻击 · B 跳"
+      "controls": "方向移动 · A 攻击 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.final-fight",
@@ -361,7 +410,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1990,
-      "controls": "方向移动 · A 攻击 · B 跳"
+      "controls": "方向移动 · A 攻击 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.sf12",
@@ -370,7 +420,8 @@
       "size": 262160,
       "type": "FTG",
       "year": 1992,
-      "controls": "方向移动 · A 拳 · B 脚"
+      "controls": "方向移动 · A 拳 · B 脚",
+      "curated": true
     },
     {
       "id": "fc.gunsmoke",
@@ -379,7 +430,8 @@
       "size": 131088,
       "type": "ACT",
       "year": 1988,
-      "controls": "方向移动 · A 射击 · B 换枪"
+      "controls": "方向移动 · A 射击 · B 换枪",
+      "curated": true
     },
     {
       "id": "fc.kage2",
@@ -388,7 +440,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1990,
-      "controls": "方向移动 · A 射击 · B 跳"
+      "controls": "方向移动 · A 射击 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.choujin",
@@ -397,7 +450,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1991,
-      "controls": "方向移动 · A 攻击 · B 跳"
+      "controls": "方向移动 · A 攻击 · B 跳",
+      "curated": true
     },
     {
       "id": "fc.field-combat",
@@ -406,7 +460,8 @@
       "size": 49168,
       "type": "ACT",
       "year": 1985,
-      "controls": "方向移动 · A 射击 · B 上车"
+      "controls": "方向移动 · A 射击 · B 上车",
+      "curated": true
     },
     {
       "id": "fc.dr-mario",
@@ -415,7 +470,8 @@
       "size": 65552,
       "type": "PUZ",
       "year": 1990,
-      "controls": "方向移动 · A 换位/落下 · B 旋转"
+      "controls": "方向移动 · A 换位/落下 · B 旋转",
+      "curated": true
     },
     {
       "id": "fc.contra2",
@@ -424,7 +480,8 @@
       "size": 253968,
       "type": "ACT",
       "year": 1990,
-      "controls": "方向移动 · A 射击 · B 跳跃"
+      "controls": "方向移动 · A 射击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.ninja-gaiden2",
@@ -433,7 +490,8 @@
       "size": 335888,
       "type": "ACT",
       "year": 1990,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.ninja-gaiden3",
@@ -442,7 +500,8 @@
       "size": 348817,
       "type": "ACT",
       "year": 1991,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.dd2",
@@ -451,7 +510,8 @@
       "size": 786464,
       "type": "ACT",
       "year": 1988,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.dd3",
@@ -460,7 +520,8 @@
       "size": 262288,
       "type": "ACT",
       "year": 1990,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.tmnt2",
@@ -469,7 +530,8 @@
       "size": 524304,
       "type": "ACT",
       "year": 1990,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.tmnt3",
@@ -478,7 +540,8 @@
       "size": 524304,
       "type": "ACT",
       "year": 1991,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.rockman2",
@@ -487,7 +550,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1988,
-      "controls": "方向移动 · A 跳跃 · B 射击"
+      "controls": "方向移动 · A 跳跃 · B 射击",
+      "curated": true
     },
     {
       "id": "fc.rockman3",
@@ -496,7 +560,8 @@
       "size": 393232,
       "type": "ACT",
       "year": 1990,
-      "controls": "方向移动 · A 跳跃 · B 射击"
+      "controls": "方向移动 · A 跳跃 · B 射击",
+      "curated": true
     },
     {
       "id": "fc.castlevania2",
@@ -505,7 +570,8 @@
       "size": 196752,
       "type": "ACT",
       "year": 1988,
-      "controls": "方向移动 · A 跳跃 · B 攻击"
+      "controls": "方向移动 · A 跳跃 · B 攻击",
+      "curated": true
     },
     {
       "id": "fc.castlevania3",
@@ -514,7 +580,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1989,
-      "controls": "方向移动 · A 跳跃 · B 攻击"
+      "controls": "方向移动 · A 跳跃 · B 攻击",
+      "curated": true
     },
     {
       "id": "fc.adventure-island2",
@@ -523,7 +590,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1991,
-      "controls": "方向移动 · A 跳跃 · B 攻击"
+      "controls": "方向移动 · A 跳跃 · B 攻击",
+      "curated": true
     },
     {
       "id": "fc.adventure-island3",
@@ -532,7 +600,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1992,
-      "controls": "方向移动 · A 跳跃 · B 攻击"
+      "controls": "方向移动 · A 跳跃 · B 攻击",
+      "curated": true
     },
     {
       "id": "fc.adventure-island4",
@@ -541,7 +610,8 @@
       "size": 393232,
       "type": "ACT",
       "year": 1994,
-      "controls": "方向移动 · A 跳跃 · B 攻击"
+      "controls": "方向移动 · A 跳跃 · B 攻击",
+      "curated": true
     },
     {
       "id": "fc.sq2",
@@ -550,7 +620,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1993,
-      "controls": "方向移动 · A 跳跃 · B 举箱/攻击"
+      "controls": "方向移动 · A 跳跃 · B 举箱/攻击",
+      "curated": true
     },
     {
       "id": "fc.shadow-ninja",
@@ -559,7 +630,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1988,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.mitsume",
@@ -568,7 +640,8 @@
       "size": 786464,
       "type": "ACT",
       "year": 1992,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.rainbow-island",
@@ -577,7 +650,8 @@
       "size": 131088,
       "type": "ACT",
       "year": 1987,
-      "controls": "方向移动 · A 跳跃 · B 攻击"
+      "controls": "方向移动 · A 跳跃 · B 攻击",
+      "curated": true
     },
     {
       "id": "fc.jackie-chan",
@@ -586,7 +660,8 @@
       "size": 40976,
       "type": "ACT",
       "year": 1984,
-      "controls": "方向移动 · A 拳 · B 脚"
+      "controls": "方向移动 · A 拳 · B 脚",
+      "curated": true
     },
     {
       "id": "fc.bubble-bobble",
@@ -595,7 +670,8 @@
       "size": 163856,
       "type": "PUZ",
       "year": 1994,
-      "controls": "方向移动 · A 吐泡泡 · B 跳跃"
+      "controls": "方向移动 · A 吐泡泡 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.snow-bros",
@@ -604,7 +680,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1990,
-      "controls": "方向移动 · A 喷雪 · B 跳跃"
+      "controls": "方向移动 · A 喷雪 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.human-weapon",
@@ -613,7 +690,8 @@
       "size": 294944,
       "type": "ACT",
       "year": 1990,
-      "controls": "方向移动 · A 射击 · B 跳跃"
+      "controls": "方向移动 · A 射击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.batman",
@@ -622,7 +700,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1989,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.battletoads",
@@ -631,7 +710,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1991,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.shatterhand",
@@ -640,7 +720,8 @@
       "size": 262160,
       "type": "ACT",
       "year": 1991,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.gun-nac",
@@ -649,7 +730,8 @@
       "size": 262160,
       "type": "STG",
       "year": 1991,
-      "controls": "方向移动 · A 射击 · B 炸弹"
+      "controls": "方向移动 · A 射击 · B 炸弹",
+      "curated": true
     },
     {
       "id": "fc.gradius2",
@@ -658,7 +740,8 @@
       "size": 262160,
       "type": "STG",
       "year": 1988,
-      "controls": "方向移动 · A 射击"
+      "controls": "方向移动 · A 射击",
+      "curated": true
     },
     {
       "id": "fc.twinbee3",
@@ -667,7 +750,8 @@
       "size": 262160,
       "type": "STG",
       "year": 1989,
-      "controls": "方向移动 · A 射击 · B 炸弹"
+      "controls": "方向移动 · A 射击 · B 炸弹",
+      "curated": true
     },
     {
       "id": "fc.tiger-heli",
@@ -676,7 +760,8 @@
       "size": 262160,
       "type": "STG",
       "year": 1989,
-      "controls": "方向移动 · A 射击"
+      "controls": "方向移动 · A 射击",
+      "curated": true
     },
     {
       "id": "fc.samurai",
@@ -685,7 +770,8 @@
       "size": 393232,
       "type": "FTG",
       "year": 1994,
-      "controls": "方向移动 · A 轻斩 · B 重斩"
+      "controls": "方向移动 · A 轻斩 · B 重斩",
+      "curated": true
     },
     {
       "id": "fc.samurai2",
@@ -694,7 +780,8 @@
       "size": 655376,
       "type": "FTG",
       "year": 1995,
-      "controls": "方向移动 · A 轻斩 · B 中斩"
+      "controls": "方向移动 · A 轻斩 · B 中斩",
+      "curated": true
     },
     {
       "id": "fc.tmnt-tournament",
@@ -703,7 +790,8 @@
       "size": 262160,
       "type": "FTG",
       "year": 1993,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.nekketsu-soccer",
@@ -712,7 +800,8 @@
       "size": 786464,
       "type": "SPT",
       "year": 1990,
-      "controls": "方向移动 · A 射门 · B 传球"
+      "controls": "方向移动 · A 射门 · B 传球",
+      "curated": true
     },
     {
       "id": "fc.nekketsu-basket",
@@ -721,7 +810,8 @@
       "size": 786464,
       "type": "SPT",
       "year": 1993,
-      "controls": "方向移动 · A 投球 · B 跳跃"
+      "controls": "方向移动 · A 投球 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.nekketsu-parade",
@@ -730,7 +820,8 @@
       "size": 262160,
       "type": "SPT",
       "year": 1990,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.nekketsu-record",
@@ -739,7 +830,8 @@
       "size": 786464,
       "type": "SPT",
       "year": 1992,
-      "controls": "方向移动 · A 攻击 · B 跳跃"
+      "controls": "方向移动 · A 攻击 · B 跳跃",
+      "curated": true
     },
     {
       "id": "fc.captain-tsubasa",
@@ -748,7 +840,8 @@
       "size": 786464,
       "type": "SPT",
       "year": 1988,
-      "controls": "方向移动 · A 射门 · B 传球"
+      "controls": "方向移动 · A 射门 · B 传球",
+      "curated": true
     },
     {
       "id": "fc.tennis",
@@ -757,7 +850,8 @@
       "size": 24719,
       "type": "SPT",
       "year": 1984,
-      "controls": "方向移动 · A 挥拍 · B 吊球"
+      "controls": "方向移动 · A 挥拍 · B 吊球",
+      "curated": true
     },
     {
       "id": "fc.chinese-chess",
@@ -766,7 +860,8 @@
       "size": 40976,
       "type": "TAB",
       "year": 0,
-      "controls": "方向移动 · A 选子/落子"
+      "controls": "方向移动 · A 选子/落子",
+      "curated": true
     },
     {
       "id": "fc.gomoku",
@@ -775,7 +870,8 @@
       "size": 24592,
       "type": "TAB",
       "year": 0,
-      "controls": "方向移动 · A 落子"
+      "controls": "方向移动 · A 落子",
+      "curated": true
     },
     {
       "id": "fc.shanghai-tycoon",
@@ -784,7 +880,8 @@
       "size": 524304,
       "type": "TAB",
       "year": 1990,
-      "controls": "方向移动 · A 确认"
+      "controls": "方向移动 · A 确认",
+      "curated": true
     },
     {
       "id": "fc.tunshi2",
@@ -793,7 +890,8 @@
       "size": 655376,
       "type": "RPG",
       "year": 1991,
-      "controls": "方向移动 · A 确认 · B 取消"
+      "controls": "方向移动 · A 确认 · B 取消",
+      "curated": true
     },
     {
       "id": "fc.ff2",
@@ -802,7 +900,8 @@
       "size": 262160,
       "type": "RPG",
       "year": 1988,
-      "controls": "方向移动 · A 确认 · B 取消"
+      "controls": "方向移动 · A 确认 · B 取消",
+      "curated": true
     },
     {
       "id": "fc.ff3",
@@ -811,7 +910,8 @@
       "size": 524304,
       "type": "RPG",
       "year": 1990,
-      "controls": "方向移动 · A 确认 · B 取消"
+      "controls": "方向移动 · A 确认 · B 取消",
+      "curated": true
     },
     {
       "id": "fc.dq3",
@@ -820,7 +920,8 @@
       "size": 524304,
       "type": "RPG",
       "year": 1988,
-      "controls": "方向移动 · A 确认 · B 取消"
+      "controls": "方向移动 · A 确认 · B 取消",
+      "curated": true
     },
     {
       "id": "fc.fengshenbang",
@@ -829,7 +930,8 @@
       "size": 524304,
       "type": "RPG",
       "year": 1990,
-      "controls": "方向移动 · A 确认 · B 取消"
+      "controls": "方向移动 · A 确认 · B 取消",
+      "curated": true
     },
     {
       "id": "fc.road-racer",
@@ -838,7 +940,7648 @@
       "size": 24592,
       "type": "RAC",
       "year": 1985,
-      "controls": "方向移动 · A 加速"
+      "controls": "方向移动 · A 加速",
+      "curated": true
+    },
+    {
+      "id": "fc.u.0001",
+      "name": "七国大战",
+      "file": "七国大战.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0002",
+      "name": "七宝奇谋(CN)",
+      "file": "七宝奇谋(CN).nes",
+      "size": 49168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0003",
+      "name": "七宝奇谋2",
+      "file": "七宝奇谋2.NES",
+      "size": 655392,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0004",
+      "name": "七龙珠2",
+      "file": "七龙珠2.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0005",
+      "name": "七龙珠3",
+      "file": "七龙珠3.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0006",
+      "name": "七龙珠大冒险",
+      "file": "七龙珠大冒险.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0007",
+      "name": "三个枪手",
+      "file": "三个枪手.nes",
+      "size": 196624,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0008",
+      "name": "三只小猪",
+      "file": "三只小猪.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0009",
+      "name": "三国大乱斗_战国",
+      "file": "三国大乱斗_战国.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0010",
+      "name": "三国志-群雄争霸",
+      "file": "三国志-群雄争霸.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0011",
+      "name": "三国志1-中原之霸者",
+      "file": "三国志1-中原之霸者.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0012",
+      "name": "三国志2",
+      "file": "三国志2.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0013",
+      "name": "三国志4",
+      "file": "三国志4.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0014",
+      "name": "三国志4赤壁风云",
+      "file": "三国志4赤壁风云.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0015",
+      "name": "三国志_曹操传",
+      "file": "三国志_曹操传.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0016",
+      "name": "三国志Ⅱ--霸王的大陆_外星汉化版",
+      "file": "三国志Ⅱ--霸王的大陆_外星汉化版.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0017",
+      "name": "三国志中原霸者",
+      "file": "三国志中原霸者.NES",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0018",
+      "name": "三国志英杰传",
+      "file": "三国志英杰传.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0019",
+      "name": "三国志超级版",
+      "file": "三国志超级版.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0020",
+      "name": "三国无双_猛将传",
+      "file": "三国无双_猛将传.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0021",
+      "name": "三目童子(中文)",
+      "file": "三目童子(中文).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0022",
+      "name": "三目童子_",
+      "file": "三目童子_.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0023",
+      "name": "三目童子子弹增加版",
+      "file": "三目童子子弹增加版.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0024",
+      "name": "三目童子无敌",
+      "file": "三目童子无敌.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0025",
+      "name": "三眼童子",
+      "file": "三眼童子.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0026",
+      "name": "上尉命令",
+      "file": "上尉命令.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0027",
+      "name": "上尉密令",
+      "file": "上尉密令.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0028",
+      "name": "上海2(J)",
+      "file": "上海2(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0029",
+      "name": "上海_(J)",
+      "file": "上海_(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0030",
+      "name": "上海大亨(大富翁2)",
+      "file": "上海大亨(大富翁2).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0031",
+      "name": "世界杯足球赛",
+      "file": "世界杯足球赛.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0032",
+      "name": "世界英雄2",
+      "file": "世界英雄2.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0033",
+      "name": "世界超级网球赛",
+      "file": "世界超级网球赛.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0034",
+      "name": "世界锦标赛摔交",
+      "file": "世界锦标赛摔交.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0035",
+      "name": "东周列国志",
+      "file": "东周列国志.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0036",
+      "name": "两人麻将",
+      "file": "两人麻将.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0037",
+      "name": "中东战争",
+      "file": "中东战争.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0038",
+      "name": "中东战争联合大作战",
+      "file": "中东战争联合大作战.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0039",
+      "name": "中华大仙",
+      "file": "中华大仙.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0040",
+      "name": "亚特兰蒂斯之迷_(J)",
+      "file": "亚特兰蒂斯之迷_(J).nes",
+      "size": 66064,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0041",
+      "name": "仓鼠寻宝",
+      "file": "仓鼠寻宝.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0042",
+      "name": "企鹅先生(J)",
+      "file": "企鹅先生(J).nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0043",
+      "name": "企鹅梦物语",
+      "file": "企鹅梦物语.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0044",
+      "name": "侠客情-荆轲刺秦王",
+      "file": "侠客情-荆轲刺秦王.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0045",
+      "name": "保护Baby(U)",
+      "file": "保护Baby(U).nes",
+      "size": 81936,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0046",
+      "name": "假面忍者花丸",
+      "file": "假面忍者花丸.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0047",
+      "name": "偷看扑克",
+      "file": "偷看扑克.nes",
+      "size": 98320,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0048",
+      "name": "充气狗",
+      "file": "充气狗.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0049",
+      "name": "光之神话",
+      "file": "光之神话.NES",
+      "size": 131215,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0050",
+      "name": "克纳米宣传足球",
+      "file": "克纳米宣传足球.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0051",
+      "name": "兔子超级玛丽",
+      "file": "兔子超级玛丽.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0052",
+      "name": "兔宝宝冒险",
+      "file": "兔宝宝冒险.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0053",
+      "name": "兔宝宝冒险无敌版",
+      "file": "兔宝宝冒险无敌版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0054",
+      "name": "兔宝宝历险记2",
+      "file": "兔宝宝历险记2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0055",
+      "name": "兔宝宝历险记6",
+      "file": "兔宝宝历险记6.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0056",
+      "name": "兔宝宝大冒险1",
+      "file": "兔宝宝大冒险1.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0057",
+      "name": "兔宝宝大冒险2",
+      "file": "兔宝宝大冒险2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0058",
+      "name": "兔宝宝大冒险_",
+      "file": "兔宝宝大冒险_.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0059",
+      "name": "八只眼(J)",
+      "file": "八只眼(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0060",
+      "name": "公路追逐赛(J)",
+      "file": "公路追逐赛(J).nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0061",
+      "name": "六人街霸(中文)",
+      "file": "六人街霸(中文).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0062",
+      "name": "兵蜂(J)",
+      "file": "兵蜂(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0063",
+      "name": "兵蜂1",
+      "file": "兵蜂1.nes",
+      "size": 49168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0064",
+      "name": "兽王记",
+      "file": "兽王记.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0065",
+      "name": "冒险岛",
+      "file": "冒险岛.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0066",
+      "name": "冒险岛1(无敌)",
+      "file": "冒险岛1(无敌).nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0067",
+      "name": "冒险岛1",
+      "file": "冒险岛1.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0068",
+      "name": "冒险岛1无敌版",
+      "file": "冒险岛1无敌版.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0069",
+      "name": "冒险岛2-无限人版",
+      "file": "冒险岛2-无限人版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0070",
+      "name": "冒险岛2_",
+      "file": "冒险岛2_.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0071",
+      "name": "冒险岛2中文版",
+      "file": "冒险岛2中文版.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0072",
+      "name": "冒险岛2全部无限",
+      "file": "冒险岛2全部无限.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0073",
+      "name": "冒险岛2无限",
+      "file": "冒险岛2无限.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0074",
+      "name": "冒险岛2无限人",
+      "file": "冒险岛2无限人.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0075",
+      "name": "冒险岛3(无限人、血)",
+      "file": "冒险岛3(无限人、血).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0076",
+      "name": "冒险岛3-无敌版",
+      "file": "冒险岛3-无敌版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0077",
+      "name": "冒险岛3中文版",
+      "file": "冒险岛3中文版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0078",
+      "name": "冒险岛3无限人出来就有恐龙可以骑",
+      "file": "冒险岛3无限人出来就有恐龙可以骑.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0079",
+      "name": "冒险岛4(无敌)",
+      "file": "冒险岛4(无敌).nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0080",
+      "name": "冒险岛4隐形版",
+      "file": "冒险岛4隐形版.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0081",
+      "name": "冒险岛无敌版",
+      "file": "冒险岛无敌版.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0082",
+      "name": "冒险队(J)",
+      "file": "冒险队(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0083",
+      "name": "冰山登山者_",
+      "file": "冰山登山者_.NES",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0084",
+      "name": "列车寻宝",
+      "file": "列车寻宝.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0085",
+      "name": "前线",
+      "file": "前线.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0086",
+      "name": "功夫",
+      "file": "功夫.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0087",
+      "name": "加纳战机(无限命_无限雷)",
+      "file": "加纳战机(无限命_无限雷).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0088",
+      "name": "加纳战机无敌版",
+      "file": "加纳战机无敌版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0089",
+      "name": "加纳战机无限版",
+      "file": "加纳战机无限版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0090",
+      "name": "勇士们hack",
+      "file": "勇士们hack.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0091",
+      "name": "勇者斗恶龙(J)",
+      "file": "勇者斗恶龙(J).nes",
+      "size": 589856,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0092",
+      "name": "勇者斗恶龙2_(J)",
+      "file": "勇者斗恶龙2_(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0093",
+      "name": "勇者斗恶龙3_(J)",
+      "file": "勇者斗恶龙3_(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0094",
+      "name": "勇者斗恶龙4",
+      "file": "勇者斗恶龙4.NES",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0095",
+      "name": "勇者斗恶龙4_(J)",
+      "file": "勇者斗恶龙4_(J).nes",
+      "size": 1048608,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0096",
+      "name": "勇者斗恶龙5",
+      "file": "勇者斗恶龙5.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0097",
+      "name": "勇者斗恶龙6",
+      "file": "勇者斗恶龙6.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0098",
+      "name": "勇者斗恶龙7",
+      "file": "勇者斗恶龙7.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0099",
+      "name": "勇者斗恶龙8",
+      "file": "勇者斗恶龙8.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0100",
+      "name": "包青天",
+      "file": "包青天.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0101",
+      "name": "北斗神拳",
+      "file": "北斗神拳.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0102",
+      "name": "匹诺槽的复苏",
+      "file": "匹诺槽的复苏.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0103",
+      "name": "十项全能运动会",
+      "file": "十项全能运动会.nes",
+      "size": 196624,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0104",
+      "name": "半熟英雄(J)",
+      "file": "半熟英雄(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0105",
+      "name": "南京企鹅",
+      "file": "南京企鹅.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0106",
+      "name": "南北战争",
+      "file": "南北战争.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0107",
+      "name": "南极大冒险(J)",
+      "file": "南极大冒险(J).nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0108",
+      "name": "南极大冒险",
+      "file": "南极大冒险.nes",
+      "size": 32784,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0109",
+      "name": "双截龙2终极无敌版(by czy000)",
+      "file": "双截龙2终极无敌版(by czy000).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0110",
+      "name": "双截龙3中文版",
+      "file": "双截龙3中文版.nes",
+      "size": 262288,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0111",
+      "name": "双截龙3跳关版",
+      "file": "双截龙3跳关版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0112",
+      "name": "双截龙4",
+      "file": "双截龙4.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0113",
+      "name": "双截龙III(全人物版,血值为255)BY HT",
+      "file": "双截龙III(全人物版,血值为255)BY HT.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0114",
+      "name": "双截龙_",
+      "file": "双截龙_.NES",
+      "size": 262288,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0115",
+      "name": "双蛇城",
+      "file": "双蛇城.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0116",
+      "name": "双鹰",
+      "file": "双鹰.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0117",
+      "name": "双鹰无敌",
+      "file": "双鹰无敌.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0118",
+      "name": "变形金刚",
+      "file": "变形金刚.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0119",
+      "name": "口袋妖怪",
+      "file": "口袋妖怪.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0120",
+      "name": "口袋妖怪4合1",
+      "file": "口袋妖怪4合1.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0121",
+      "name": "口袋妖怪金",
+      "file": "口袋妖怪金.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0122",
+      "name": "口袋妖怪金简体中文版",
+      "file": "口袋妖怪金简体中文版.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0123",
+      "name": "口袋宝石银",
+      "file": "口袋宝石银.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0124",
+      "name": "口袋精灵水晶",
+      "file": "口袋精灵水晶.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0125",
+      "name": "口袋精灵红(宠物红)",
+      "file": "口袋精灵红(宠物红).nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0126",
+      "name": "口袋精灵金",
+      "file": "口袋精灵金.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0127",
+      "name": "古墓丽影",
+      "file": "古墓丽影.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0128",
+      "name": "古巴战争",
+      "file": "古巴战争.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0129",
+      "name": "古巴战士(完整汉化版)",
+      "file": "古巴战士(完整汉化版).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0130",
+      "name": "古巴战士_(CN)",
+      "file": "古巴战士_(CN).NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0131",
+      "name": "古巴革命",
+      "file": "古巴革命.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0132",
+      "name": "台湾16张麻将(中文)",
+      "file": "台湾16张麻将(中文).nes",
+      "size": 49168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0133",
+      "name": "台球锦标赛",
+      "file": "台球锦标赛.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0134",
+      "name": "史奴比",
+      "file": "史奴比.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0135",
+      "name": "合金装备2",
+      "file": "合金装备2.NES",
+      "size": 262287,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0136",
+      "name": "合金装备美版燃烧战车美版(U)",
+      "file": "合金装备美版燃烧战车美版(U).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0137",
+      "name": "吉米克",
+      "file": "吉米克.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0138",
+      "name": "吞食天地(j)",
+      "file": "吞食天地(j).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0139",
+      "name": "吞食天地2(j)",
+      "file": "吞食天地2(j).nes",
+      "size": 1048608,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0140",
+      "name": "吞食天地2简体中文名字版",
+      "file": "吞食天地2简体中文名字版.nes",
+      "size": 655376,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0141",
+      "name": "吞食天地一代",
+      "file": "吞食天地一代.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0142",
+      "name": "呑食天地Ⅰ曹魏英豪传（原版音乐）",
+      "file": "呑食天地Ⅰ曹魏英豪传（原版音乐）.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0143",
+      "name": "咸蛋超人",
+      "file": "咸蛋超人.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0144",
+      "name": "哈利传奇(中文)",
+      "file": "哈利传奇(中文).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0145",
+      "name": "哈林篮球",
+      "file": "哈林篮球.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0146",
+      "name": "哥伦布传",
+      "file": "哥伦布传.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0147",
+      "name": "哪吒传奇",
+      "file": "哪吒传奇.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0148",
+      "name": "唐老鸭",
+      "file": "唐老鸭.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0149",
+      "name": "唐老鸭2",
+      "file": "唐老鸭2.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0150",
+      "name": "唐老鸭梦冒险",
+      "file": "唐老鸭梦冒险.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0151",
+      "name": "唐老鸭梦冒险2(J)",
+      "file": "唐老鸭梦冒险2(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0152",
+      "name": "唐老鸭梦冒险2",
+      "file": "唐老鸭梦冒险2.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0153",
+      "name": "嘉蒂外传",
+      "file": "嘉蒂外传.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0154",
+      "name": "回到未来2&3",
+      "file": "回到未来2&3.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0155",
+      "name": "围棋大战g",
+      "file": "围棋大战g.nes",
+      "size": 589856,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0156",
+      "name": "国王骑士(J)",
+      "file": "国王骑士(J).nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0157",
+      "name": "圣斗士星矢2(中文)",
+      "file": "圣斗士星矢2(中文).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0158",
+      "name": "圣斗士星矢2",
+      "file": "圣斗士星矢2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0159",
+      "name": "圣斗士星矢_北欧突击篇",
+      "file": "圣斗士星矢_北欧突击篇.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0160",
+      "name": "圣斗士星矢_天马之幻想",
+      "file": "圣斗士星矢_天马之幻想.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0161",
+      "name": "圣火列传(中文)(C)",
+      "file": "圣火列传(中文)(C).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0162",
+      "name": "圣火列传",
+      "file": "圣火列传.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0163",
+      "name": "圣火徽章2",
+      "file": "圣火徽章2.nes",
+      "size": 655376,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0164",
+      "name": "圣火徽章_索菲亚复苏(圣火徽章外传)",
+      "file": "圣火徽章_索菲亚复苏(圣火徽章外传).nes",
+      "size": 655376,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0165",
+      "name": "圣经传说",
+      "file": "圣经传说.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0166",
+      "name": "圣铃传说(美版)(U)",
+      "file": "圣铃传说(美版)(U).nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0167",
+      "name": "圣铃传说",
+      "file": "圣铃传说.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0168",
+      "name": "地底探险",
+      "file": "地底探险.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0169",
+      "name": "地狱极乐丸",
+      "file": "地狱极乐丸.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0170",
+      "name": "地球战士",
+      "file": "地球战士.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0171",
+      "name": "地道战",
+      "file": "地道战.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0172",
+      "name": "坦克",
+      "file": "坦克.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0173",
+      "name": "坦克1990",
+      "file": "坦克1990.nes",
+      "size": 41104,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0174",
+      "name": "坦克仔",
+      "file": "坦克仔.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0175",
+      "name": "坦克大战-导弹坦克",
+      "file": "坦克大战-导弹坦克.nes",
+      "size": 49168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0176",
+      "name": "坦克大战加速版",
+      "file": "坦克大战加速版.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0177",
+      "name": "基督山恩仇记",
+      "file": "基督山恩仇记.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0178",
+      "name": "塞外奇侠传",
+      "file": "塞外奇侠传.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0179",
+      "name": "塞尔达传说 简体中文版 无敌 ",
+      "file": "塞尔达传说 简体中文版 无敌 .nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0180",
+      "name": "外星战士",
+      "file": "外星战士.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0181",
+      "name": "外星战士2",
+      "file": "外星战士2.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0182",
+      "name": "外星战将(J)",
+      "file": "外星战将(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0183",
+      "name": "外星战将",
+      "file": "外星战将.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0184",
+      "name": "多变神童",
+      "file": "多变神童.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0185",
+      "name": "大力水手",
+      "file": "大力水手.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0186",
+      "name": "大力水手_",
+      "file": "大力水手_.NES",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0187",
+      "name": "大嘴蛙對雙截龍",
+      "file": "大嘴蛙對雙截龍.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0188",
+      "name": "大坦克",
+      "file": "大坦克.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0189",
+      "name": "大拳头猫",
+      "file": "大拳头猫.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0190",
+      "name": "大拳猫",
+      "file": "大拳猫.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0191",
+      "name": "大航海7",
+      "file": "大航海7.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0192",
+      "name": "大话西游",
+      "file": "大话西游.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0193",
+      "name": "大赛车",
+      "file": "大赛车.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0194",
+      "name": "大锤子2",
+      "file": "大锤子2.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0195",
+      "name": "天使之翼(足球小将2)汉化中文",
+      "file": "天使之翼(足球小将2)汉化中文.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0196",
+      "name": "天使之翼2代",
+      "file": "天使之翼2代.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0197",
+      "name": "天才厨师",
+      "file": "天才厨师.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0198",
+      "name": "太空堡垒战",
+      "file": "太空堡垒战.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0199",
+      "name": "太空幻想",
+      "file": "太空幻想.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0200",
+      "name": "太空战士",
+      "file": "太空战士.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0201",
+      "name": "太阳系战机",
+      "file": "太阳系战机.nes",
+      "size": 180240,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0202",
+      "name": "夺宝小英豪",
+      "file": "夺宝小英豪.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0203",
+      "name": "奥运会(美版)(U)",
+      "file": "奥运会(美版)(U).nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0204",
+      "name": "奥运会2(美版)(U)",
+      "file": "奥运会2(美版)(U).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0205",
+      "name": "妖怪道中记(J)",
+      "file": "妖怪道中记(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0206",
+      "name": "威兹超人",
+      "file": "威兹超人.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0207",
+      "name": "威利熊_(U)",
+      "file": "威利熊_(U).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0208",
+      "name": "实战麻雀",
+      "file": "实战麻雀.nes",
+      "size": 196624,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0209",
+      "name": "宠物大家族",
+      "file": "宠物大家族.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0210",
+      "name": "宠物翡翠",
+      "file": "宠物翡翠.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0211",
+      "name": "宠物进化史",
+      "file": "宠物进化史.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0212",
+      "name": "宠物高达战记",
+      "file": "宠物高达战记.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0213",
+      "name": "富甲三国(王子复仇记)",
+      "file": "富甲三国(王子复仇记).nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0214",
+      "name": "寻秦记",
+      "file": "寻秦记.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0215",
+      "name": "封印岛",
+      "file": "封印岛.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0216",
+      "name": "封神榜_伏魔三太子",
+      "file": "封神榜_伏魔三太子.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0217",
+      "name": "射击",
+      "file": "射击.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0218",
+      "name": "射击范围(U)",
+      "file": "射击范围(U).nes",
+      "size": 49168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0219",
+      "name": "小叮当冒险2",
+      "file": "小叮当冒险2.NES",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0220",
+      "name": "小宠物POP_(J)",
+      "file": "小宠物POP_(J).nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0221",
+      "name": "小美人鱼",
+      "file": "小美人鱼.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0222",
+      "name": "小美人鱼中",
+      "file": "小美人鱼中.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0223",
+      "name": "小蛋大冒险(U)",
+      "file": "小蛋大冒险(U).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0224",
+      "name": "小魔女皮皮",
+      "file": "小魔女皮皮.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0225",
+      "name": "小鸭运蛋",
+      "file": "小鸭运蛋.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0226",
+      "name": "少年印地安那琼斯(U)",
+      "file": "少年印地安那琼斯(U).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0227",
+      "name": "少年游侠",
+      "file": "少年游侠.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0228",
+      "name": "少年街霸'97",
+      "file": "少年街霸'97.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0229",
+      "name": "少年街霸",
+      "file": "少年街霸.nes",
+      "size": 655376,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0230",
+      "name": "少年街霸2",
+      "file": "少年街霸2.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0231",
+      "name": "少年街霸97",
+      "file": "少年街霸97.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0232",
+      "name": "岳飞传",
+      "file": "岳飞传.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0233",
+      "name": "工人战记(咚咚)(J)",
+      "file": "工人战记(咚咚)(J).nes",
+      "size": 917536,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0234",
+      "name": "工人战记2(咚咚2)(J)",
+      "file": "工人战记2(咚咚2)(J).nes",
+      "size": 917536,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0235",
+      "name": "巴塞罗纳奥运会_'92_(J)",
+      "file": "巴塞罗纳奥运会_'92_(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0236",
+      "name": "巴比伦塔(J)",
+      "file": "巴比伦塔(J).nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0237",
+      "name": "希特勒复活",
+      "file": "希特勒复活.nes",
+      "size": 294928,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0238",
+      "name": "帝国战机",
+      "file": "帝国战机.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0239",
+      "name": "帝国风暴",
+      "file": "帝国风暴.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0240",
+      "name": "幻世录",
+      "file": "幻世录.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0241",
+      "name": "幻想传说(魔幻世界)",
+      "file": "幻想传说(魔幻世界).nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0242",
+      "name": "幽游白书-魔界最强列传",
+      "file": "幽游白书-魔界最强列传.nes",
+      "size": 655376,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0243",
+      "name": "幽灵列车(荣誉勋章)",
+      "file": "幽灵列车(荣誉勋章).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0244",
+      "name": "异形之太空探险者",
+      "file": "异形之太空探险者.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0245",
+      "name": "彩虹岛_(J)",
+      "file": "彩虹岛_(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0246",
+      "name": "影子传说 [中伟汉化 MS修正]",
+      "file": "影子传说 [中伟汉化 MS修正].nes",
+      "size": 49168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0247",
+      "name": "影子传说无敌版",
+      "file": "影子传说无敌版.nes",
+      "size": 49168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0248",
+      "name": "影子战士",
+      "file": "影子战士.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0249",
+      "name": "忍者猫",
+      "file": "忍者猫.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0250",
+      "name": "忍者猫9合1",
+      "file": "忍者猫9合1.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0251",
+      "name": "忍者神龟1-无敌版",
+      "file": "忍者神龟1-无敌版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0252",
+      "name": "忍者神龟2(无限命)",
+      "file": "忍者神龟2(无限命).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0253",
+      "name": "忍者神龟2_(CN)",
+      "file": "忍者神龟2_(CN).NES",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0254",
+      "name": "忍者神龟3(无限人)",
+      "file": "忍者神龟3(无限人).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0255",
+      "name": "忍者神龟3_",
+      "file": "忍者神龟3_.NES",
+      "size": 524320,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0256",
+      "name": "忍者神龟3必杀不费血命无限",
+      "file": "忍者神龟3必杀不费血命无限.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0257",
+      "name": "忍者神龟3无限人",
+      "file": "忍者神龟3无限人.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0258",
+      "name": "忍者神龟4",
+      "file": "忍者神龟4.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0259",
+      "name": "忍者神龟格斗无限弹珠版",
+      "file": "忍者神龟格斗无限弹珠版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0260",
+      "name": "忍者蛙 Battletoads(J)(无限命HACK by 小粽子)",
+      "file": "忍者蛙 Battletoads(J)(无限命HACK by 小粽子).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0261",
+      "name": "忍者龙剑传",
+      "file": "忍者龙剑传.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0262",
+      "name": "忍者龙剑传1代无敌版",
+      "file": "忍者龙剑传1代无敌版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0263",
+      "name": "忍者龙剑传2 无敌版",
+      "file": "忍者龙剑传2 无敌版.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0264",
+      "name": "忍者龙剑传3-无敌版",
+      "file": "忍者龙剑传3-无敌版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0265",
+      "name": "忍者龟",
+      "file": "忍者龟.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0266",
+      "name": "忍者龟2",
+      "file": "忍者龟2.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0267",
+      "name": "忍者龟3",
+      "file": "忍者龟3.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0268",
+      "name": "忍者龟格斗",
+      "file": "忍者龟格斗.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0269",
+      "name": "快乐猫",
+      "file": "快乐猫.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0270",
+      "name": "快打旋风3",
+      "file": "快打旋风3.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0271",
+      "name": "快打旋风中文无敌版",
+      "file": "快打旋风中文无敌版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0272",
+      "name": "快打旋风中文版",
+      "file": "快打旋风中文版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0273",
+      "name": "快打旋风修正",
+      "file": "快打旋风修正.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0274",
+      "name": "快打旋风扩展HACK版",
+      "file": "快打旋风扩展HACK版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0275",
+      "name": "快打魂斗罗",
+      "file": "快打魂斗罗.nes",
+      "size": 393317,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0276",
+      "name": "快攻篮球",
+      "file": "快攻篮球.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0277",
+      "name": "怒2",
+      "file": "怒2.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0278",
+      "name": "怒3",
+      "file": "怒3.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0279",
+      "name": "怪物制造者1",
+      "file": "怪物制造者1.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0280",
+      "name": "怪物制造者2",
+      "file": "怪物制造者2.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0281",
+      "name": "怪鸭历险",
+      "file": "怪鸭历险.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0282",
+      "name": "怪鸭历险记",
+      "file": "怪鸭历险记.nes",
+      "size": 262287,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0283",
+      "name": "恐龙战队2(金刚战士2)",
+      "file": "恐龙战队2(金刚战士2).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0284",
+      "name": "恕1",
+      "file": "恕1.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0285",
+      "name": "恕2",
+      "file": "恕2.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0286",
+      "name": "恕3",
+      "file": "恕3.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0287",
+      "name": "恶魔之剑",
+      "file": "恶魔之剑.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0288",
+      "name": "恶魔城1",
+      "file": "恶魔城1.NES",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0289",
+      "name": "恶魔城传说",
+      "file": "恶魔城传说.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0290",
+      "name": "成龙之龙",
+      "file": "成龙之龙.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0291",
+      "name": "我王—火鸟",
+      "file": "我王—火鸟.nes",
+      "size": 655392,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0292",
+      "name": "战国群雄传(战国无双)",
+      "file": "战国群雄传(战国无双).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0293",
+      "name": "战国群雄传",
+      "file": "战国群雄传.NES",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0294",
+      "name": "战斗原始人",
+      "file": "战斗原始人.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0295",
+      "name": "战斗原始人（无敌版）by_nianxu",
+      "file": "战斗原始人（无敌版）by_nianxu.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0296",
+      "name": "战斗坦克",
+      "file": "战斗坦克.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0297",
+      "name": "战斗蛙",
+      "file": "战斗蛙.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0298",
+      "name": "战斧",
+      "file": "战斧.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0299",
+      "name": "扑克5合1(C)",
+      "file": "扑克5合1(C).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0300",
+      "name": "扑克精灵",
+      "file": "扑克精灵.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0301",
+      "name": "打气球",
+      "file": "打气球.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0302",
+      "name": "打氣球",
+      "file": "打氣球.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0303",
+      "name": "打空气2",
+      "file": "打空气2.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0304",
+      "name": "拆屋工",
+      "file": "拆屋工.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0305",
+      "name": "拉德赛车_2",
+      "file": "拉德赛车_2.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0306",
+      "name": "拯救世纪(光明之神)",
+      "file": "拯救世纪(光明之神).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0307",
+      "name": "拳皇76",
+      "file": "拳皇76.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0308",
+      "name": "拳皇97",
+      "file": "拳皇97.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0309",
+      "name": "挖金",
+      "file": "挖金.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0310",
+      "name": "推土球(J)",
+      "file": "推土球(J).nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0311",
+      "name": "摔交",
+      "file": "摔交.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0312",
+      "name": "摩托车",
+      "file": "摩托车.nes",
+      "size": 41104,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0313",
+      "name": "摩托车大赛",
+      "file": "摩托车大赛.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0314",
+      "name": "摩登原始人II加强版",
+      "file": "摩登原始人II加强版.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0315",
+      "name": "摩艾君",
+      "file": "摩艾君.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0316",
+      "name": "攻击动物学园(J)",
+      "file": "攻击动物学园(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0317",
+      "name": "救火英雄(J)",
+      "file": "救火英雄(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0318",
+      "name": "救难直升机",
+      "file": "救难直升机.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0319",
+      "name": "数码战队2",
+      "file": "数码战队2.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0320",
+      "name": "数码暴龙水晶版",
+      "file": "数码暴龙水晶版.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0321",
+      "name": "敲冰块",
+      "file": "敲冰块.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0322",
+      "name": "敲糖块2_(J)",
+      "file": "敲糖块2_(J).nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0323",
+      "name": "斧王",
+      "file": "斧王.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0324",
+      "name": "新人类",
+      "file": "新人类.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0325",
+      "name": "新人类无数命 (J)",
+      "file": "新人类无数命 (J).nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0326",
+      "name": "新无敌炸弹超人2",
+      "file": "新无敌炸弹超人2.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0327",
+      "name": "无尽的任务",
+      "file": "无尽的任务.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0328",
+      "name": "无尽的任务中文版",
+      "file": "无尽的任务中文版.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0329",
+      "name": "无赖战士",
+      "file": "无赖战士.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0330",
+      "name": "时空之轮",
+      "file": "时空之轮.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0331",
+      "name": "时空小子(J)",
+      "file": "时空小子(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0332",
+      "name": "星球大战-帝国反击战_(J)",
+      "file": "星球大战-帝国反击战_(J).nes",
+      "size": 1048608,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0333",
+      "name": "星际坦克",
+      "file": "星际坦克.nes",
+      "size": 98320,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0334",
+      "name": "星际战士",
+      "file": "星际战士.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0335",
+      "name": "星际战士无敌版",
+      "file": "星际战士无敌版.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0336",
+      "name": "星际战机",
+      "file": "星际战机.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0337",
+      "name": "星际武士",
+      "file": "星际武士.NES",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0338",
+      "name": "星际魂斗罗",
+      "file": "星际魂斗罗.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0339",
+      "name": "暗黑破坏神",
+      "file": "暗黑破坏神.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0340",
+      "name": "最游记之唐三藏",
+      "file": "最游记之唐三藏.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0341",
+      "name": "最终任务",
+      "file": "最终任务.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0342",
+      "name": "最终幻想(银河时代)",
+      "file": "最终幻想(银河时代).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0343",
+      "name": "最终幻想(龙魂)",
+      "file": "最终幻想(龙魂).NES",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0344",
+      "name": "最终幻想",
+      "file": "最终幻想.NES",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0345",
+      "name": "最终幻想2(宇宙战将)",
+      "file": "最终幻想2(宇宙战将).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0346",
+      "name": "最终幻想3(英雄传奇)",
+      "file": "最终幻想3(英雄传奇).nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0347",
+      "name": "最终幻想4_光与暗_水晶纷争",
+      "file": "最终幻想4_光与暗_水晶纷争.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0348",
+      "name": "最终幻想7",
+      "file": "最终幻想7.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0349",
+      "name": "月宫桌球",
+      "file": "月宫桌球.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0350",
+      "name": "未来小子(中文)",
+      "file": "未来小子(中文).nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0351",
+      "name": "未来小子",
+      "file": "未来小子.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0352",
+      "name": "未来战士(美版)(2)",
+      "file": "未来战士(美版)(2).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0353",
+      "name": "未来战士",
+      "file": "未来战士.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0354",
+      "name": "未来战士_(J)",
+      "file": "未来战士_(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0355",
+      "name": "机器人格斗",
+      "file": "机器人格斗.nes",
+      "size": 1048608,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0356",
+      "name": "机器战警4",
+      "file": "机器战警4.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0357",
+      "name": "机器猫小叮当",
+      "file": "机器猫小叮当.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0358",
+      "name": "机械战警(J)",
+      "file": "机械战警(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0359",
+      "name": "机械战警2",
+      "file": "机械战警2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0360",
+      "name": "机械战警3(U)",
+      "file": "机械战警3(U).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0361",
+      "name": "机械战警对魔鬼终结者(U)",
+      "file": "机械战警对魔鬼终结者(U).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0362",
+      "name": "杀虫大战",
+      "file": "杀虫大战.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0363",
+      "name": "李小龙(中文)",
+      "file": "李小龙(中文).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0364",
+      "name": "杨家将",
+      "file": "杨家将.NES",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0365",
+      "name": "松鼠1",
+      "file": "松鼠1.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0366",
+      "name": "松鼠2",
+      "file": "松鼠2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0367",
+      "name": "松鼠大作战1",
+      "file": "松鼠大作战1.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0368",
+      "name": "松鼠大作战2",
+      "file": "松鼠大作战2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0369",
+      "name": "松鼠大作戰",
+      "file": "松鼠大作戰.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0370",
+      "name": "松鼠大战2(体力不减版)",
+      "file": "松鼠大战2(体力不减版).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0371",
+      "name": "松鼠大战3",
+      "file": "松鼠大战3.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0372",
+      "name": "林克的冒险",
+      "file": "林克的冒险.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0373",
+      "name": "柯拉米世界2",
+      "file": "柯拉米世界2.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0374",
+      "name": "格兰蒂亚(反恐精英)",
+      "file": "格兰蒂亚(反恐精英).nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0375",
+      "name": "格斗之王_97",
+      "file": "格斗之王_97.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0376",
+      "name": "格斗美少女战士",
+      "file": "格斗美少女战士.nes",
+      "size": 655376,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0377",
+      "name": "桌球",
+      "file": "桌球.nes",
+      "size": 163856,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0378",
+      "name": "梦之勇士",
+      "file": "梦之勇士.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0379",
+      "name": "梦幻地带2(幻想空间2)(J)",
+      "file": "梦幻地带2(幻想空间2)(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0380",
+      "name": "梦的探险者",
+      "file": "梦的探险者.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0381",
+      "name": "棒球之星_(J)",
+      "file": "棒球之星_(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0382",
+      "name": "棒球锦标赛(J)",
+      "file": "棒球锦标赛(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0383",
+      "name": "楚汉争霸",
+      "file": "楚汉争霸.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0384",
+      "name": "楚留香(梦幻)",
+      "file": "楚留香(梦幻).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0385",
+      "name": "欢乐屋(U)",
+      "file": "欢乐屋(U).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0386",
+      "name": "欧陆之战(争霸世纪)",
+      "file": "欧陆之战(争霸世纪).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0387",
+      "name": "欧陆之战",
+      "file": "欧陆之战.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0388",
+      "name": "武装危机",
+      "file": "武装危机.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0389",
+      "name": "气球大战(JU)",
+      "file": "气球大战(JU).nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0390",
+      "name": "气球大战",
+      "file": "气球大战.NES",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0391",
+      "name": "气球大战_(CN)",
+      "file": "气球大战_(CN).nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0392",
+      "name": "水上魂斗罗无敌",
+      "file": "水上魂斗罗无敌.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0393",
+      "name": "水浒传-天命之誓",
+      "file": "水浒传-天命之誓.NES",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0394",
+      "name": "水管工马里奥",
+      "file": "水管工马里奥.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0395",
+      "name": "汉刘邦",
+      "file": "汉刘邦.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0396",
+      "name": "沙罗曼蛇(无敌版)",
+      "file": "沙罗曼蛇(无敌版).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0397",
+      "name": "沙罗曼蛇1",
+      "file": "沙罗曼蛇1.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0398",
+      "name": "沙罗曼蛇2",
+      "file": "沙罗曼蛇2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0399",
+      "name": "沙罗曼蛇3",
+      "file": "沙罗曼蛇3.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0400",
+      "name": "沙罗曼蛇_(J)",
+      "file": "沙罗曼蛇_(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0401",
+      "name": "沼泽怪物 无敌模式",
+      "file": "沼泽怪物 无敌模式.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0402",
+      "name": "法拉利赛车",
+      "file": "法拉利赛车.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0403",
+      "name": "泡泡龙2",
+      "file": "泡泡龙2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0404",
+      "name": "泰坦尼克号",
+      "file": "泰坦尼克号.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0405",
+      "name": "洛克人1",
+      "file": "洛克人1.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0406",
+      "name": "洛克人4",
+      "file": "洛克人4.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0407",
+      "name": "洛克人5",
+      "file": "洛克人5.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0408",
+      "name": "洛克人6",
+      "file": "洛克人6.nes",
+      "size": 1048608,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0409",
+      "name": "洛克人6_",
+      "file": "洛克人6_.NES",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0410",
+      "name": "洛克人7(J)",
+      "file": "洛克人7(J).nes",
+      "size": 1048608,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0411",
+      "name": "洛克人X",
+      "file": "洛克人X.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0412",
+      "name": "流氓兔",
+      "file": "流氓兔.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0413",
+      "name": "流氓兔对决",
+      "file": "流氓兔对决.nes",
+      "size": 98320,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0414",
+      "name": "海盗头(U)",
+      "file": "海盗头(U).nes",
+      "size": 196624,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0415",
+      "name": "淘金者(J)",
+      "file": "淘金者(J).nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0416",
+      "name": "混沌世界",
+      "file": "混沌世界.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0417",
+      "name": "混沌博士(U)",
+      "file": "混沌博士(U).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0418",
+      "name": "漂浮枪手(J)",
+      "file": "漂浮枪手(J).nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0419",
+      "name": "潜艇大战",
+      "file": "潜艇大战.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0420",
+      "name": "激斗四驱车",
+      "file": "激斗四驱车.NES",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0421",
+      "name": "激龟忍者传",
+      "file": "激龟忍者传.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0422",
+      "name": "激龟忍者传2",
+      "file": "激龟忍者传2.nes",
+      "size": 1048608,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0423",
+      "name": "激龟快打",
+      "file": "激龟快打.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0424",
+      "name": "火影忍者",
+      "file": "火影忍者.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0425",
+      "name": "火炮",
+      "file": "火炮.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0426",
+      "name": "火爆篮球NBA",
+      "file": "火爆篮球NBA.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0427",
+      "name": "火箭赛车",
+      "file": "火箭赛车.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0428",
+      "name": "火箭车",
+      "file": "火箭车.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0429",
+      "name": "灵界护法",
+      "file": "灵界护法.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0430",
+      "name": "炸弹之王",
+      "file": "炸弹之王.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0431",
+      "name": "炸弹之王全道具无敌",
+      "file": "炸弹之王全道具无敌.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0432",
+      "name": "炸弹人1",
+      "file": "炸弹人1.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0433",
+      "name": "炸弹人2",
+      "file": "炸弹人2.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0434",
+      "name": "炸药双翼人",
+      "file": "炸药双翼人.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0435",
+      "name": "烈火",
+      "file": "烈火.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0436",
+      "name": "热血4合1",
+      "file": "热血4合1.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0437",
+      "name": "热血战士3",
+      "file": "热血战士3.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0438",
+      "name": "热血新纪录_",
+      "file": "热血新纪录_.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0439",
+      "name": "热血新记录",
+      "file": "热血新记录.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0440",
+      "name": "热血新记录_",
+      "file": "热血新记录_.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0441",
+      "name": "热血新记录美版",
+      "file": "热血新记录美版.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0442",
+      "name": "热血时代剧",
+      "file": "热血时代剧.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0443",
+      "name": "热血时代剧中文版",
+      "file": "热血时代剧中文版.nes",
+      "size": 327696,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0444",
+      "name": "热血时代剧美版_(J)",
+      "file": "热血时代剧美版_(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0445",
+      "name": "热血曲棍球(J)",
+      "file": "热血曲棍球(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0446",
+      "name": "热血曲棍球",
+      "file": "热血曲棍球.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0447",
+      "name": "热血曲棍球美版(J)",
+      "file": "热血曲棍球美版(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0448",
+      "name": "热血格斗",
+      "file": "热血格斗.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0449",
+      "name": "热血格斗中文",
+      "file": "热血格斗中文.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0450",
+      "name": "热血格斗中文版",
+      "file": "热血格斗中文版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0451",
+      "name": "热血格斗传说",
+      "file": "热血格斗传说.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0452",
+      "name": "热血格斗传说_",
+      "file": "热血格斗传说_.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0453",
+      "name": "热血格斗传说美版(J)",
+      "file": "热血格斗传说美版(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0454",
+      "name": "热血物语",
+      "file": "热血物语.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0455",
+      "name": "热血物语_(J)",
+      "file": "热血物语_(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0456",
+      "name": "热血物语_",
+      "file": "热血物语_.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0457",
+      "name": "热血物语中文版",
+      "file": "热血物语中文版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0458",
+      "name": "热血物语中文版by空气",
+      "file": "热血物语中文版by空气.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0459",
+      "name": "热血硬派美版",
+      "file": "热血硬派美版.nes",
+      "size": 131215,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0460",
+      "name": "热血篮球_",
+      "file": "热血篮球_.NES",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0461",
+      "name": "热血篮球中文版",
+      "file": "热血篮球中文版.nes",
+      "size": 376848,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0462",
+      "name": "热血篮球选队HACK版",
+      "file": "热血篮球选队HACK版.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0463",
+      "name": "热血街头篮球",
+      "file": "热血街头篮球.NES",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0464",
+      "name": "热血足球2(J)",
+      "file": "热血足球2(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0465",
+      "name": "热血足球2美版",
+      "file": "热血足球2美版.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0466",
+      "name": "热血足球3",
+      "file": "热血足球3.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0467",
+      "name": "热血足球3_",
+      "file": "热血足球3_.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0468",
+      "name": "热血足球cn",
+      "file": "热血足球cn.nes",
+      "size": 917536,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0469",
+      "name": "热血足球无限跳跃版",
+      "file": "热血足球无限跳跃版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0470",
+      "name": "热血足球联盟cn",
+      "file": "热血足球联盟cn.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0471",
+      "name": "热血躲避球",
+      "file": "热血躲避球.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0472",
+      "name": "热血进行曲_(J)",
+      "file": "热血进行曲_(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0473",
+      "name": "热血进行曲_",
+      "file": "热血进行曲_.NES",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0474",
+      "name": "热血进行曲中文版",
+      "file": "热血进行曲中文版.nes",
+      "size": 483344,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0475",
+      "name": "热血高校",
+      "file": "热血高校.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0476",
+      "name": "热血高校中文版",
+      "file": "热血高校中文版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0477",
+      "name": "热血高校足球(J)",
+      "file": "热血高校足球(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0478",
+      "name": "热血高校躲避球(J)",
+      "file": "热血高校躲避球(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0479",
+      "name": "热血高校运动会",
+      "file": "热血高校运动会.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0480",
+      "name": "燃烧战车2",
+      "file": "燃烧战车2.NES",
+      "size": 262287,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0481",
+      "name": "爆笑三国(上古神剑)",
+      "file": "爆笑三国(上古神剑).nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0482",
+      "name": "爆笑三国",
+      "file": "爆笑三国.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0483",
+      "name": "牛奶与花生(J)",
+      "file": "牛奶与花生(J).nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0484",
+      "name": "牧场物语",
+      "file": "牧场物语.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0485",
+      "name": "特库摩世界杯足球赛",
+      "file": "特库摩世界杯足球赛.NES",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0486",
+      "name": "特救指令汉化版0.8",
+      "file": "特救指令汉化版0.8.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0487",
+      "name": "特救指令汉化版1.0",
+      "file": "特救指令汉化版1.0.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0488",
+      "name": "狂热的F1赛车",
+      "file": "狂热的F1赛车.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0489",
+      "name": "狮子王",
+      "file": "狮子王.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0490",
+      "name": "狮子王3",
+      "file": "狮子王3.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0491",
+      "name": "狼人(U)",
+      "file": "狼人(U).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0492",
+      "name": "猫和老鼠",
+      "file": "猫和老鼠.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0493",
+      "name": "猫和老鼠3",
+      "file": "猫和老鼠3.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0494",
+      "name": "猫捉老鼠(MAPPY)",
+      "file": "猫捉老鼠(MAPPY).nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0495",
+      "name": "猫捉老鼠",
+      "file": "猫捉老鼠.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0496",
+      "name": "王子外传",
+      "file": "王子外传.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0497",
+      "name": "王记",
+      "file": "王记.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0498",
+      "name": "玛丽水果机",
+      "file": "玛丽水果机.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0499",
+      "name": "瑪理奧2",
+      "file": "瑪理奧2.nes",
+      "size": 262288,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0500",
+      "name": "瓦根陆地2",
+      "file": "瓦根陆地2.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0501",
+      "name": "生化危机",
+      "file": "生化危机.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0502",
+      "name": "电梯迷宫",
+      "file": "电梯迷宫.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0503",
+      "name": "男孩阿Q",
+      "file": "男孩阿Q.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0504",
+      "name": "疯狂鸡蛋仔",
+      "file": "疯狂鸡蛋仔.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0505",
+      "name": "皮卡丘",
+      "file": "皮卡丘.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0506",
+      "name": "皮诺曹的复苏",
+      "file": "皮诺曹的复苏.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0507",
+      "name": "盟军敢死队(破釜沉舟)",
+      "file": "盟军敢死队(破釜沉舟).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0508",
+      "name": "真人快打3特别版",
+      "file": "真人快打3特别版.nes",
+      "size": 655376,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0509",
+      "name": "眼镜蛇",
+      "file": "眼镜蛇.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0510",
+      "name": "眼镜蛇任务",
+      "file": "眼镜蛇任务.nes",
+      "size": 49168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0511",
+      "name": "眼镜蛇指挥官(J)",
+      "file": "眼镜蛇指挥官(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0512",
+      "name": "眼镜蛇部队",
+      "file": "眼镜蛇部队.NES",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0513",
+      "name": "碰碰车(CN)",
+      "file": "碰碰车(CN).nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0514",
+      "name": "神探柯南",
+      "file": "神探柯南.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0515",
+      "name": "神腿",
+      "file": "神腿.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0516",
+      "name": "秘密风暴(U)",
+      "file": "秘密风暴(U).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0517",
+      "name": "空中魂斗罗",
+      "file": "空中魂斗罗.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0518",
+      "name": "空中魂斗罗6命版",
+      "file": "空中魂斗罗6命版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0519",
+      "name": "空中魂斗罗l",
+      "file": "空中魂斗罗l.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0520",
+      "name": "空中魂斗罗无敌版",
+      "file": "空中魂斗罗无敌版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0521",
+      "name": "空魂",
+      "file": "空魂.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0522",
+      "name": "突然君",
+      "file": "突然君.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0523",
+      "name": "笑傲江湖",
+      "file": "笑傲江湖.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0524",
+      "name": "第2次超级机器人大战",
+      "file": "第2次超级机器人大战.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0525",
+      "name": "第四次机器人大战",
+      "file": "第四次机器人大战.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0526",
+      "name": "筋肉人摔跤",
+      "file": "筋肉人摔跤.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0527",
+      "name": "篮球NBA",
+      "file": "篮球NBA.NES",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0528",
+      "name": "米老鼠",
+      "file": "米老鼠.NES",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0529",
+      "name": "米老鼠7",
+      "file": "米老鼠7.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0530",
+      "name": "紫禁城",
+      "file": "紫禁城.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0531",
+      "name": "红巾特攻队",
+      "file": "红巾特攻队.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0532",
+      "name": "红猪",
+      "file": "红猪.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0533",
+      "name": "终极幻想",
+      "file": "终极幻想.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0534",
+      "name": "绝代英雄",
+      "file": "绝代英雄.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0535",
+      "name": "绿色兵团无限人",
+      "file": "绿色兵团无限人.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0536",
+      "name": "绿野仙踪",
+      "file": "绿野仙踪.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0537",
+      "name": "罗宾汉",
+      "file": "罗宾汉.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0538",
+      "name": "罗罗大冒险(J)",
+      "file": "罗罗大冒险(J).nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0539",
+      "name": "罗罗大冒险2",
+      "file": "罗罗大冒险2.NES",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0540",
+      "name": "美人鱼",
+      "file": "美人鱼.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0541",
+      "name": "美国大兵",
+      "file": "美国大兵.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0542",
+      "name": "美国大兵_(J)",
+      "file": "美国大兵_(J).nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0543",
+      "name": "美国格斗者",
+      "file": "美国格斗者.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0544",
+      "name": "美女与野兽",
+      "file": "美女与野兽.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0545",
+      "name": "老虎直升机",
+      "file": "老虎直升机.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0546",
+      "name": "老鼠偷东西",
+      "file": "老鼠偷东西.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0547",
+      "name": "胜利的进球",
+      "file": "胜利的进球.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0548",
+      "name": "能源战士1",
+      "file": "能源战士1.nes",
+      "size": 270352,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0549",
+      "name": "能源战士2",
+      "file": "能源战士2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0550",
+      "name": "能源战士2无限血",
+      "file": "能源战士2无限血.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0551",
+      "name": "脱狱-_战俘",
+      "file": "脱狱-_战俘.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0552",
+      "name": "脱狱",
+      "file": "脱狱.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0553",
+      "name": "脱狱1",
+      "file": "脱狱1.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0554",
+      "name": "脱狱1换枪版",
+      "file": "脱狱1换枪版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0555",
+      "name": "脱狱2 (无敌)",
+      "file": "脱狱2 (无敌).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0556",
+      "name": "脱狱2(血火纵横)(J)",
+      "file": "脱狱2(血火纵横)(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0557",
+      "name": "脱狱2",
+      "file": "脱狱2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0558",
+      "name": "花式撞球",
+      "file": "花式撞球.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0559",
+      "name": "花式撞球u",
+      "file": "花式撞球u.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0560",
+      "name": "英烈群英传",
+      "file": "英烈群英传.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0561",
+      "name": "英雄传",
+      "file": "英雄传.nes",
+      "size": 655376,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0562",
+      "name": "英雄格斗3",
+      "file": "英雄格斗3.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0563",
+      "name": "荆轲新传(中文)",
+      "file": "荆轲新传(中文).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0564",
+      "name": "荆轲新传",
+      "file": "荆轲新传.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0565",
+      "name": "荒野大镖客完全汉化版",
+      "file": "荒野大镖客完全汉化版.NES",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0566",
+      "name": "荒野大镖客无敌版",
+      "file": "荒野大镖客无敌版.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0567",
+      "name": "菲力克丝猫",
+      "file": "菲力克丝猫.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0568",
+      "name": "菲力猫",
+      "file": "菲力猫.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0569",
+      "name": "萨达尔传说",
+      "file": "萨达尔传说.NES",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0570",
+      "name": "葫芦金刚",
+      "file": "葫芦金刚.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0571",
+      "name": "蓝色兄弟(U)",
+      "file": "蓝色兄弟(U).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0572",
+      "name": "虎穴行动",
+      "file": "虎穴行动.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0573",
+      "name": "蝙蝠侠归来",
+      "file": "蝙蝠侠归来.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0574",
+      "name": "街头篮球",
+      "file": "街头篮球.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0575",
+      "name": "街头篮球二对二挑战赛",
+      "file": "街头篮球二对二挑战赛.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0576",
+      "name": "街头霸王",
+      "file": "街头霸王.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0577",
+      "name": "街头霸王II",
+      "file": "街头霸王II.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0578",
+      "name": "街头霸王III",
+      "file": "街头霸王III.nes",
+      "size": 655376,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0579",
+      "name": "装甲射击",
+      "file": "装甲射击.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0580",
+      "name": "西天取经(中文)",
+      "file": "西天取经(中文).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0581",
+      "name": "西天取经",
+      "file": "西天取经.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0582",
+      "name": "西游记1",
+      "file": "西游记1.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0583",
+      "name": "西游记2",
+      "file": "西游记2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0584",
+      "name": "西游记世界一代",
+      "file": "西游记世界一代.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0585",
+      "name": "西游记世界二代",
+      "file": "西游记世界二代.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0586",
+      "name": "西游记后传",
+      "file": "西游记后传.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0587",
+      "name": "赌神(洛克人X)",
+      "file": "赌神(洛克人X).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0588",
+      "name": "赌神",
+      "file": "赌神.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0589",
+      "name": "赤影战士_",
+      "file": "赤影战士_.NES",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0590",
+      "name": "赤影战士龙珠版",
+      "file": "赤影战士龙珠版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0591",
+      "name": "超惑星战记",
+      "file": "超惑星战记.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0592",
+      "name": "超时空要塞",
+      "file": "超时空要塞.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0593",
+      "name": "超级2合1",
+      "file": "超级2合1.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0594",
+      "name": "超级厨师",
+      "file": "超级厨师.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0595",
+      "name": "超级坦克",
+      "file": "超级坦克.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0596",
+      "name": "超级大富翁(百万富翁)",
+      "file": "超级大富翁(百万富翁).nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0597",
+      "name": "超级大战略",
+      "file": "超级大战略.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0598",
+      "name": "超级宝宝(J)",
+      "file": "超级宝宝(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0599",
+      "name": "超级战魂（魂斗罗7）",
+      "file": "超级战魂（魂斗罗7）.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0600",
+      "name": "超级机器人大战A",
+      "file": "超级机器人大战A.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0601",
+      "name": "超级玛丽",
+      "file": "超级玛丽.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0602",
+      "name": "超级玛丽1",
+      "file": "超级玛丽1.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0603",
+      "name": "超级玛丽2",
+      "file": "超级玛丽2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0604",
+      "name": "超级玛丽2升级",
+      "file": "超级玛丽2升级.nes",
+      "size": 41488,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0605",
+      "name": "超级玛丽2无敌版",
+      "file": "超级玛丽2无敌版.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0606",
+      "name": "超级玛丽2无限血版",
+      "file": "超级玛丽2无限血版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0607",
+      "name": "超级玛丽2隐身版",
+      "file": "超级玛丽2隐身版.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0608",
+      "name": "超级玛丽3",
+      "file": "超级玛丽3.NES",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0609",
+      "name": "超级玛丽3无敌狐狸尾巴",
+      "file": "超级玛丽3无敌狐狸尾巴.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0610",
+      "name": "超级玛丽与麦当劳",
+      "file": "超级玛丽与麦当劳.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0611",
+      "name": "超级玛丽变态版",
+      "file": "超级玛丽变态版.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0612",
+      "name": "超级玛丽奥世界",
+      "file": "超级玛丽奥世界.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0613",
+      "name": "超级玛丽的使命",
+      "file": "超级玛丽的使命.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0614",
+      "name": "超级玛利水管工人",
+      "file": "超级玛利水管工人.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0615",
+      "name": "超级玛莉",
+      "file": "超级玛莉.NES",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0616",
+      "name": "超级赛车",
+      "file": "超级赛车.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0617",
+      "name": "超级路易寻宝记",
+      "file": "超级路易寻宝记.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0618",
+      "name": "超级间谍猎人",
+      "file": "超级间谍猎人.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0619",
+      "name": "超级间谍赛车",
+      "file": "超级间谍赛车.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0620",
+      "name": "超级阿拉丁",
+      "file": "超级阿拉丁.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0621",
+      "name": "超级马里奥3",
+      "file": "超级马里奥3.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0622",
+      "name": "超级马里奥3超级版",
+      "file": "超级马里奥3超级版.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0623",
+      "name": "超级马里奥兄弟1命数不减",
+      "file": "超级马里奥兄弟1命数不减.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0624",
+      "name": "超级魂2",
+      "file": "超级魂2.NES",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0625",
+      "name": "越野摩托_",
+      "file": "越野摩托_.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0626",
+      "name": "越野机车",
+      "file": "越野机车.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0627",
+      "name": "越野赛车2",
+      "file": "越野赛车2.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0628",
+      "name": "趣味方块",
+      "file": "趣味方块.NES",
+      "size": 589856,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0629",
+      "name": "趣味方块完美汉化版",
+      "file": "趣味方块完美汉化版.NES",
+      "size": 589856,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0630",
+      "name": "跑跑卡丁车",
+      "file": "跑跑卡丁车.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0631",
+      "name": "跳跳车",
+      "file": "跳跳车.nes",
+      "size": 65679,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0632",
+      "name": "踢王",
+      "file": "踢王.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0633",
+      "name": "轰天至尊中文",
+      "file": "轰天至尊中文.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0634",
+      "name": "进球（goal）",
+      "file": "进球（goal）.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0635",
+      "name": "迷宫组曲",
+      "file": "迷宫组曲.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0636",
+      "name": "迷宫龙(U)",
+      "file": "迷宫龙(U).nes",
+      "size": 49168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0637",
+      "name": "迷魂车",
+      "file": "迷魂车.nes",
+      "size": 98320,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0638",
+      "name": "通道卡车",
+      "file": "通道卡车.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0639",
+      "name": "遥不可及",
+      "file": "遥不可及.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0640",
+      "name": "重机作战",
+      "file": "重机作战.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0641",
+      "name": "重级作战",
+      "file": "重级作战.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0642",
+      "name": "重装机兵(机甲战士)",
+      "file": "重装机兵(机甲战士).nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0643",
+      "name": "重装机兵plus6.0大车版",
+      "file": "重装机兵plus6.0大车版.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0644",
+      "name": "重裝機兵",
+      "file": "重裝機兵.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0645",
+      "name": "金庸群侠传",
+      "file": "金庸群侠传.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0646",
+      "name": "金牌掏金者",
+      "file": "金牌掏金者.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0647",
+      "name": "铁坦克",
+      "file": "铁坦克.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0648",
+      "name": "铁拳2",
+      "file": "铁拳2.nes",
+      "size": 655376,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0649",
+      "name": "铁拳3",
+      "file": "铁拳3.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0650",
+      "name": "银河号",
+      "file": "银河号.nes",
+      "size": 131216,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0651",
+      "name": "银色上尉_(J)",
+      "file": "银色上尉_(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0652",
+      "name": "镜花缘",
+      "file": "镜花缘.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0653",
+      "name": "闪电小组_(J)",
+      "file": "闪电小组_(J).nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0654",
+      "name": "阿拉丁",
+      "file": "阿拉丁.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0655",
+      "name": "阿拉丁2",
+      "file": "阿拉丁2.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0656",
+      "name": "阿拉丁3",
+      "file": "阿拉丁3.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0657",
+      "name": "阿贝道X中文(J)",
+      "file": "阿贝道X中文(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0658",
+      "name": "隋唐演义",
+      "file": "隋唐演义.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0659",
+      "name": "隋唐英雄",
+      "file": "隋唐英雄.nes",
+      "size": 1048592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0660",
+      "name": "雅典娜(J)",
+      "file": "雅典娜(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0661",
+      "name": "雪兄弟",
+      "file": "雪兄弟.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0662",
+      "name": "雪山兄弟",
+      "file": "雪山兄弟.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0663",
+      "name": "雷电皇_比卡丘传说",
+      "file": "雷电皇_比卡丘传说.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0664",
+      "name": "雷鸟2",
+      "file": "雷鸟2.nes",
+      "size": 49168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0665",
+      "name": "雷鸟号",
+      "file": "雷鸟号.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0666",
+      "name": "青蛙大冒险",
+      "file": "青蛙大冒险.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0667",
+      "name": "面粉袋子",
+      "file": "面粉袋子.nes",
+      "size": 172048,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0668",
+      "name": "顽皮狗(美版)(U)",
+      "file": "顽皮狗(美版)(U).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0669",
+      "name": "顽皮狗",
+      "file": "顽皮狗.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0670",
+      "name": "风云",
+      "file": "风云.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0671",
+      "name": "风月魔传(J)",
+      "file": "风月魔传(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0672",
+      "name": "飞人战士(汉化版)",
+      "file": "飞人战士(汉化版).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0673",
+      "name": "飞碟大战",
+      "file": "飞碟大战.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0674",
+      "name": "飞龙之拳",
+      "file": "飞龙之拳.nes",
+      "size": 655392,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0675",
+      "name": "飞龙之拳2",
+      "file": "飞龙之拳2.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0676",
+      "name": "飞龙之拳3(J)",
+      "file": "飞龙之拳3(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0677",
+      "name": "香蕉王子",
+      "file": "香蕉王子.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0678",
+      "name": "馬里奧1",
+      "file": "馬里奧1.nes",
+      "size": 40976,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0679",
+      "name": "馬里奧醫生",
+      "file": "馬里奧醫生.nes",
+      "size": 589856,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0680",
+      "name": "马戏团_(CN)",
+      "file": "马戏团_(CN).NES",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0681",
+      "name": "马路英雄",
+      "file": "马路英雄.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0682",
+      "name": "马路英雄中文",
+      "file": "马路英雄中文.nes",
+      "size": 65552,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0683",
+      "name": "马里奥16代(中文)",
+      "file": "马里奥16代(中文).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0684",
+      "name": "马里奥16代",
+      "file": "马里奥16代.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0685",
+      "name": "马里奥2-无敌版",
+      "file": "马里奥2-无敌版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0686",
+      "name": "马里奥街霸2",
+      "file": "马里奥街霸2.nes",
+      "size": 655376,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0687",
+      "name": "骇客",
+      "file": "骇客.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0688",
+      "name": "高尔夫",
+      "file": "高尔夫.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0689",
+      "name": "高桥名人冒险岛（比卡丘版）",
+      "file": "高桥名人冒险岛（比卡丘版）.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0690",
+      "name": "高桥名人的冒险岛2中文",
+      "file": "高桥名人的冒险岛2中文.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0691",
+      "name": "高速公路赛车(J)",
+      "file": "高速公路赛车(J).nes",
+      "size": 655392,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0692",
+      "name": "鬼屋冒险美版",
+      "file": "鬼屋冒险美版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0693",
+      "name": "魁男塾_(J)",
+      "file": "魁男塾_(J).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0694",
+      "name": "魂斗罗1",
+      "file": "魂斗罗1.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0695",
+      "name": "魂斗罗1中文无限命",
+      "file": "魂斗罗1中文无限命.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0696",
+      "name": "魂斗罗1代无限人散弹枪",
+      "file": "魂斗罗1代无限人散弹枪.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0697",
+      "name": "魂斗罗1改版地形",
+      "file": "魂斗罗1改版地形.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0698",
+      "name": "魂斗罗1散弹版",
+      "file": "魂斗罗1散弹版.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0699",
+      "name": "魂斗罗2代_3合1(命不减)可选3种子弹和选关",
+      "file": "魂斗罗2代_3合1(命不减)可选3种子弹和选关.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0700",
+      "name": "魂斗罗2初始散弹版",
+      "file": "魂斗罗2初始散弹版.nes",
+      "size": 253968,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0701",
+      "name": "魂斗罗2无敌中文版",
+      "file": "魂斗罗2无敌中文版.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0702",
+      "name": "魂斗罗2机器人版",
+      "file": "魂斗罗2机器人版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0703",
+      "name": "魂斗罗2永远隐身版",
+      "file": "魂斗罗2永远隐身版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0704",
+      "name": "魂斗罗2（怪鸭历险记改版）",
+      "file": "魂斗罗2（怪鸭历险记改版）.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0705",
+      "name": "魂斗罗3",
+      "file": "魂斗罗3.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0706",
+      "name": "魂斗罗3无敌",
+      "file": "魂斗罗3无敌.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0707",
+      "name": "魂斗罗5",
+      "file": "魂斗罗5.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0708",
+      "name": "魂斗罗6代高跳无限命",
+      "file": "魂斗罗6代高跳无限命.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0709",
+      "name": "魂斗罗6无限生命大跳版",
+      "file": "魂斗罗6无限生命大跳版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0710",
+      "name": "魂斗罗7",
+      "file": "魂斗罗7.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0711",
+      "name": "魂斗罗7_超级战魂-无限生命版",
+      "file": "魂斗罗7_超级战魂-无限生命版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0712",
+      "name": "魂斗罗S枪30条命版",
+      "file": "魂斗罗S枪30条命版.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0713",
+      "name": "魂斗罗X",
+      "file": "魂斗罗X.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0714",
+      "name": "魂斗罗一代30命S枪散弹版",
+      "file": "魂斗罗一代30命S枪散弹版.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0715",
+      "name": "魂斗罗力量版_",
+      "file": "魂斗罗力量版_.nes",
+      "size": 262288,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0716",
+      "name": "魂斗罗枪林弹雨版",
+      "file": "魂斗罗枪林弹雨版.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0717",
+      "name": "魂斗罗隐身散弹",
+      "file": "魂斗罗隐身散弹.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0718",
+      "name": "魂斗罗（四种枪)",
+      "file": "魂斗罗（四种枪).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0719",
+      "name": "魔域英雄传",
+      "file": "魔域英雄传.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0720",
+      "name": "魔境铁人(J)",
+      "file": "魔境铁人(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0721",
+      "name": "魔女小红帽(美版)(U)",
+      "file": "魔女小红帽(美版)(U).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0722",
+      "name": "魔导士阴谋",
+      "file": "魔导士阴谋.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0723",
+      "name": "魔导士阴谋（修正版）",
+      "file": "魔导士阴谋（修正版）.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0724",
+      "name": "魔法气泡(J)",
+      "file": "魔法气泡(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0725",
+      "name": "魔法门",
+      "file": "魔法门.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0726",
+      "name": "魔法门之英雄无敌",
+      "file": "魔法门之英雄无敌.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0727",
+      "name": "魔界塔士(魔界霸主)",
+      "file": "魔界塔士(魔界霸主).nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0728",
+      "name": "魔界村(GNG)",
+      "file": "魔界村(GNG).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0729",
+      "name": "魔界村(J)",
+      "file": "魔界村(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0730",
+      "name": "魔神法师",
+      "file": "魔神法师.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0731",
+      "name": "魔神英雄传",
+      "file": "魔神英雄传.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0732",
+      "name": "魔神英雄传外传(创世纪英雄)",
+      "file": "魔神英雄传外传(创世纪英雄).nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0733",
+      "name": "魔神英雄传外传",
+      "file": "魔神英雄传外传.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0734",
+      "name": "魔神英雄外传",
+      "file": "魔神英雄外传.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0735",
+      "name": "魔道士阴谋",
+      "file": "魔道士阴谋.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0736",
+      "name": "魔鬼总动员",
+      "file": "魔鬼总动员.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0737",
+      "name": "魔鬼终结者_(U)",
+      "file": "魔鬼终结者_(U).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0738",
+      "name": "鳄鱼先生",
+      "file": "鳄鱼先生.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0739",
+      "name": "鸟人战队(CN)",
+      "file": "鸟人战队(CN).nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0740",
+      "name": "鸟的故事(J)",
+      "file": "鸟的故事(J).nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0741",
+      "name": "鸭爵士",
+      "file": "鸭爵士.nes",
+      "size": 262287,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0742",
+      "name": "麻将",
+      "file": "麻将.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0743",
+      "name": "麻将大会(J)",
+      "file": "麻将大会(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0744",
+      "name": "麻雀",
+      "file": "麻雀.nes",
+      "size": 24592,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0745",
+      "name": "黄金之太阳",
+      "file": "黄金之太阳.nes",
+      "size": 2097168,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0746",
+      "name": "黑暗之蛊",
+      "file": "黑暗之蛊.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0747",
+      "name": "默示录",
+      "file": "默示录.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0748",
+      "name": "鼻涕超人",
+      "file": "鼻涕超人.nes",
+      "size": 524304,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0749",
+      "name": "龙之军团(龙之城堡)_(J)",
+      "file": "龙之军团(龙之城堡)_(J).nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0750",
+      "name": "龙之忍者(J)",
+      "file": "龙之忍者(J).nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0751",
+      "name": "龙战士",
+      "file": "龙战士.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0752",
+      "name": "龙牙",
+      "file": "龙牙.nes",
+      "size": 131088,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0753",
+      "name": "龙珠1-神龙之迷",
+      "file": "龙珠1-神龙之迷.nes",
+      "size": 688160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0754",
+      "name": "龙珠2-大魔王复活",
+      "file": "龙珠2-大魔王复活.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0755",
+      "name": "龙珠3-悟空传",
+      "file": "龙珠3-悟空传.nes",
+      "size": 393232,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0756",
+      "name": "龙珠Z2-激斗弗利撒",
+      "file": "龙珠Z2-激斗弗利撒.nes",
+      "size": 1048608,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0757",
+      "name": "龙珠Z2_激神弗利萨",
+      "file": "龙珠Z2_激神弗利萨.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0758",
+      "name": "龙珠Z3-烈战人造人",
+      "file": "龙珠Z3-烈战人造人.nes",
+      "size": 1048608,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0759",
+      "name": "龙珠Z3_烈战人造人间",
+      "file": "龙珠Z3_烈战人造人间.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0760",
+      "name": "龙珠Z_强袭赛亚人",
+      "file": "龙珠Z_强袭赛亚人.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0761",
+      "name": "龙珠Z外传-塞亚人灭绝计划",
+      "file": "龙珠Z外传-塞亚人灭绝计划.nes",
+      "size": 1048608,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0762",
+      "name": "龙珠Z外传_赛亚人绝灭计划",
+      "file": "龙珠Z外传_赛亚人绝灭计划.nes",
+      "size": 786448,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0763",
+      "name": "龙珠英雄",
+      "file": "龙珠英雄.nes",
+      "size": 262160,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
+    },
+    {
+      "id": "fc.u.0764",
+      "name": "龙魂2",
+      "file": "龙魂2.nes",
+      "size": 786464,
+      "type": "",
+      "year": 0,
+      "controls": "",
+      "curated": false
     }
   ]
 }
