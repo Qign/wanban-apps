@@ -182,19 +182,21 @@
     {
       "id": "tv.wanban.kitchenclash",
       "name": "厨房大乱斗",
-      "desc": "遥控器回合制厨房炮击验证版",
+      "desc": "单人挑战五发打靶与双人热座炮击，随机地形、武器与风向",
       "type": "game",
       "tags": [
         "休闲",
         "射击"
       ],
       "kind": "DEX",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.kitchenclash.KitchenClashApp",
       "capabilities": [
         "input.dpad",
-        "pause"
+        "bestscore",
+        "pause",
+        "toast"
       ],
       "input": {
         "actions": [
@@ -221,9 +223,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.kitchenclash/0.1.1.wba",
-      "size": 8735,
-      "sha256": "f7a81df8a633e4990b434f556ce6d4eef3ab6212fe5ccc559329c6950a549cd2"
+      "file": "tv.wanban.kitchenclash/0.1.2.wba",
+      "size": 12365,
+      "sha256": "3db636ea86cb3e0f730ab4a8ea078b3c881755dd35d0b06fb2bf3613caee6ca4"
     },
     {
       "id": "tv.wanban.maze",
