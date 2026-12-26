@@ -21,12 +21,13 @@ public final class TroopGame {
         public int lane;
         public float x;
         public boolean general;
+        public boolean sweep;
     }
 
     public static final class Bush {
         public int lane;
         public float x;
-        public int type;   // 0 粮草 1 荆棘 2 迷雾
+        public int type;
         public boolean used;
     }
 
@@ -63,18 +64,29 @@ public final class TroopGame {
     public String scoreText = "";
     public String timeText = "";
     public String bestText = "";
+    public String statusText = "";
 
     private final Random rnd = new Random(20261226L);
     private final int[] tempLanes = new int[GameConfig.MAX_SQUADS];
+    private final int[] sweepCounts = new int[GameConfig.LANES];
 
     private float nextEnemyAt;
     private float nextBushAt;
     private float nextGeneralAt;
+    private float nextSweepAt;
+
+    private int sweepIndex;
+    private int sweepLeakThisWave;
+
+    private float mergeLockUntil;
+    private float mergeCooldownUntil;
 
     private int lastTotal = -1;
     private int lastScore = -1;
     private int lastSec = -1;
     private int lastBest = -1;
+    private int lastStatusMode = -1;
+    private int lastStatusSec = -1;
 
     public TroopGame() {
         for (int i = 0; i < squads.length; i++) squads[i] = new Squad();
@@ -110,13 +122,25 @@ public final class TroopGame {
 
         nextEnemyAt = 1.0f;
         nextBushAt = 0.5f;
-        nextGeneralAt = 60f;
+        nextGeneralAt = 90f;   // 与 60/120 清扫波错峰
+        nextSweepAt = 60f;
+
+        sweepIndex = 0;
+        sweepLeakThisWave = 0;
+        mergeLockUntil = 0f;
+        mergeCooldownUntil = 0f;
 
         lastTotal = -1;
         lastScore = -1;
         lastSec = -1;
         lastBest = -1;
+        lastStatusMode = -1;
+        lastStatusSec = -1;
         updateTexts();
+    }
+
+    public void restart() {
+        reset(best);
     }
 
     public void update(float dt, long now) {
@@ -137,18 +161,30 @@ public final class TroopGame {
             }
         }
 
+        if (elapsed >= nextSweepAt) {
+            spawnSweep();
+            nextSweepAt += GameConfig.SWEEP_INTERVAL;
+            nextEnemyAt = Math.max(nextEnemyAt, elapsed + 3f);
+        }
+
         if (elapsed >= nextBushAt) {
             spawnBush();
             nextBushAt = elapsed + GameConfig.BUSH_INTERVAL[GameConfig.tier(elapsed)];
         }
 
-        // 敌队移动与碰撞
+        // 敌队移动与碰撞/漏怪
         int i = 0;
         while (i < enemyCount) {
             Enemy e = enemies[i];
             e.x -= GameConfig.ENEMY_SPEED * dt;
 
             if (e.x < 250f || e.count <= 0) {
+                if (e.x < 250f && e.count > 0 && e.sweep) {
+                    sweepLeakThisWave++;
+                    if (sweepLeakThisWave >= 3) {
+                        penalizeLeak(e.lane);
+                    }
+                }
                 removeEnemy(i);
                 continue;
             }
@@ -168,7 +204,7 @@ public final class TroopGame {
             i++;
         }
 
-        // 树林移动与触发
+        // 树林
         i = 0;
         while (i < bushCount) {
             Bush b = bushes[i];
@@ -191,7 +227,7 @@ public final class TroopGame {
             i++;
         }
 
-        // 飘字衰减
+        // 飘字
         i = 0;
         while (i < textCount) {
             FloatText t = texts[i];
@@ -248,6 +284,20 @@ public final class TroopGame {
         for (int i = 0; i < squadCount; i++) {
             squads[i].lane = tempLanes[(i + 1) % squadCount];
         }
+    }
+
+    public void manualMerge() {
+        if (over || squadCount <= 1) return;
+        if (elapsed < mergeCooldownUntil) return;
+
+        recalcTotal();
+        int min = minSquads(total);
+        if (min >= squadCount) return;
+
+        compactToSquads(min);
+        mergeLockUntil = elapsed + 15f;
+        mergeCooldownUntil = mergeLockUntil + 60f;
+        addText(640f, 110f, KIND_MERGE, 0);
     }
 
     private Squad squadAtLane(int lane) {
@@ -317,11 +367,11 @@ public final class TroopGame {
     private void applyBush(Squad s, Bush b) {
         int delta;
         if (b.type == 0) {
-            delta = 2 + rnd.nextInt(3);          // +2 ~ +4
+            delta = 2 + rnd.nextInt(3);
         } else if (b.type == 1) {
-            delta = -(1 + rnd.nextInt(2));       // -1 ~ -2
+            delta = -(1 + rnd.nextInt(2));
         } else {
-            delta = rnd.nextBoolean() ? 3 : -2;  // 迷雾 +3 / -2
+            delta = rnd.nextBoolean() ? 3 : -2;
         }
         addTroops(s, delta);
     }
@@ -329,8 +379,9 @@ public final class TroopGame {
     private void addTroops(Squad s, int delta) {
         if (delta > 0) {
             recalcTotal();
-            int room = GameConfig.TOTAL_CAP - total;
-            int add = Math.min(delta, room);
+            int roomTotal = GameConfig.TOTAL_CAP - total;
+            int roomSquad = GameConfig.SQUAD_CAP - s.count;
+            int add = Math.min(delta, Math.min(roomTotal, roomSquad));
             if (add > 0) {
                 s.count += add;
                 collected += add;
@@ -346,8 +397,29 @@ public final class TroopGame {
         }
     }
 
+    private void penalizeLeak(int lane) {
+        int idx = findLargestSquadIndex();
+        if (idx < 0) return;
+        Squad s = squads[idx];
+        if (s.count > 0) {
+            s.count--;
+            addText(300f, GameConfig.LANE_Y[lane] - 50f, KIND_MINUS, 1);
+        }
+    }
+
+    private int findLargestSquadIndex() {
+        int idx = -1;
+        int max = -1;
+        for (int i = 0; i < squadCount; i++) {
+            if (squads[i].count > max) {
+                max = squads[i].count;
+                idx = i;
+            }
+        }
+        return idx;
+    }
+
     private void cleanupAndMerge() {
-        // 移除归零队伍
         int i = 0;
         while (i < squadCount) {
             if (squads[i].count <= 0) {
@@ -359,29 +431,24 @@ public final class TroopGame {
 
         if (squadCount == 0) return;
 
-        // 低人数队自动并入相邻/较多队
-        boolean merged = true;
+        // 低人数队尝试并入，但只在队数仍 >= 容量所需最少队数时执行
         int guard = 0;
-        while (merged && squadCount > 1 && guard < 4) {
-            merged = false;
+        while (guard < 3) {
             guard++;
+            recalcTotal();
+            int minS = minSquads(total);
+            if (squadCount <= minS) break;
 
-            for (int a = 0; a < squadCount; a++) {
-                Squad s = squads[a];
-                if (s.count <= 2) {
-                    int targetIdx = findMergeTarget(a);
-                    if (targetIdx >= 0) {
-                        Squad t = squads[targetIdx];
-                        t.count += s.count;
-                        t.commander = t.commander || s.commander;
-
-                        addText(GameConfig.SQUAD_X, GameConfig.LANE_Y[t.lane] - 50f, KIND_MERGE, 0);
-                        removeSquad(a);
-                        merged = true;
-                        break;
-                    }
+            boolean hasLow = false;
+            for (int j = 0; j < squadCount; j++) {
+                if (squads[j].count <= 2) {
+                    hasLow = true;
+                    break;
                 }
             }
+            if (!hasLow) break;
+
+            compactToSquads(squadCount - 1);
         }
 
         // 主将转移
@@ -394,120 +461,153 @@ public final class TroopGame {
         }
 
         if (!hasCommander && squadCount > 0) {
-            int idx = 0;
-            int max = -1;
-            for (int j = 0; j < squadCount; j++) {
-                if (squads[j].count > max) {
-                    max = squads[j].count;
-                    idx = j;
-                }
+            int idx = findLargestSquadIndex();
+            if (idx >= 0) {
+                squads[idx].commander = true;
+                addText(GameConfig.SQUAD_X, GameConfig.LANE_Y[squads[idx].lane] - 50f, KIND_COMMANDER, 0);
             }
-            squads[idx].commander = true;
-            addText(GameConfig.SQUAD_X, GameConfig.LANE_Y[squads[idx].lane] - 50f, KIND_COMMANDER, 0);
         }
 
         recalcTotal();
     }
 
-    private int findMergeTarget(int idx) {
-        int bestIdx = -1;
-        int bestScore = -100000;
-        int lane = squads[idx].lane;
+    private int minSquads(int totalTroops) {
+        if (totalTroops <= 0) return 0;
+        int n = (totalTroops + GameConfig.SQUAD_CAP - 1) / GameConfig.SQUAD_CAP;
+        if (n < 1) n = 1;
+        if (n > GameConfig.MAX_SQUADS) n = GameConfig.MAX_SQUADS;
+        return n;
+    }
 
-        for (int j = 0; j < squadCount; j++) {
-            if (j == idx) continue;
+    private void compactToSquads(int target) {
+        if (target <= 0) return;
+        if (target >= squadCount) return;
 
-            int d = Math.abs(squads[j].lane - lane);
-            int score = (d <= 1 ? 100 : 0) - d * 10 + squads[j].count;
-            if (score > bestScore) {
-                bestScore = score;
-                bestIdx = j;
+        recalcTotal();
+        int sum = total;
+        int minLane = 99;
+        int maxLane = -1;
+        int cmdLane = -1;
+
+        for (int i = 0; i < squadCount; i++) {
+            Squad s = squads[i];
+            if (s.lane < minLane) minLane = s.lane;
+            if (s.lane > maxLane) maxLane = s.lane;
+            if (s.commander) cmdLane = s.lane;
+        }
+        if (cmdLane < 0) cmdLane = minLane;
+
+        int bestStart = minLane;
+        int bestDist = 999;
+        for (int st = minLane; st <= maxLane - target + 1; st++) {
+            if (cmdLane < st || cmdLane > st + target - 1) continue;
+            int center2 = st * 2 + target - 1;
+            int dist = Math.abs(center2 - 4); // 5 道中心是 2
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestStart = st;
             }
         }
-        return bestIdx;
+
+        if (bestDist == 999) {
+            bestStart = cmdLane - target / 2;
+            if (bestStart < 0) bestStart = 0;
+            if (bestStart > GameConfig.LANES - target) bestStart = GameConfig.LANES - target;
+        }
+
+        int base = sum / target;
+        int rem = sum % target;
+
+        for (int i = 0; i < target; i++) {
+            Squad s = squads[i];
+            s.count = base + (i < rem ? 1 : 0);
+            s.lane = bestStart + i;
+            s.commander = (s.lane == cmdLane);
+            s.invulnUntil = 0L;
+        }
+
+        squadCount = target;
+
+        boolean hasCommander = false;
+        for (int i = 0; i < squadCount; i++) {
+            if (squads[i].commander) {
+                hasCommander = true;
+                break;
+            }
+        }
+        if (!hasCommander && squadCount > 0) {
+            int idx = 0;
+            int best = 999;
+            for (int i = 0; i < squadCount; i++) {
+                int d = Math.abs(squads[i].lane - cmdLane);
+                if (d < best) {
+                    best = d;
+                    idx = i;
+                }
+            }
+            squads[idx].commander = true;
+        }
+
+        addText(640f, 110f, KIND_MERGE, 0);
     }
 
     private void trySplit() {
         recalcTotal();
+        if (elapsed < mergeLockUntil) return;
 
-        int target = total >= 15 ? 3 : (total >= 6 ? 2 : 1);
+        int tier = GameConfig.tier(elapsed);
+        int target = total >= GameConfig.SPLIT_THREE[tier] ? 3
+                : (total >= GameConfig.SPLIT_TWO[tier] ? 2 : 1);
+
         int guard = 0;
-
         while (squadCount < target && guard < 2) {
             guard++;
 
-            int donor = -1;
-            int max = -1;
+            int minLane = 99;
+            int maxLane = -1;
             for (int i = 0; i < squadCount; i++) {
-                if (squads[i].count > max) {
-                    max = squads[i].count;
-                    donor = i;
+                int lane = squads[i].lane;
+                if (lane < minLane) minLane = lane;
+                if (lane > maxLane) maxLane = lane;
+            }
+
+            Squad bestDonor = null;
+            int bestNewLane = -1;
+            int bestCount = -1;
+
+            if (minLane > 0) {
+                Squad s = squadAtLane(minLane);
+                if (s != null && s.count >= 6 && s.count > bestCount) {
+                    bestCount = s.count;
+                    bestDonor = s;
+                    bestNewLane = minLane - 1;
                 }
             }
-            if (donor < 0) return;
 
-            int newCount = Math.max(3, total / target);
-            if (squads[donor].count - newCount < 3) {
-                newCount = squads[donor].count - 3;
-                if (newCount < 3) return;
+            if (maxLane < GameConfig.LANES - 1) {
+                Squad s = squadAtLane(maxLane);
+                if (s != null && s.count >= 6 && s.count > bestCount) {
+                    bestCount = s.count;
+                    bestDonor = s;
+                    bestNewLane = maxLane + 1;
+                }
             }
 
-            int lane = findEmptyLaneNear(squads[donor].lane);
-            if (lane < 0) return;
+            if (bestDonor == null) break;
 
-            Squad ns = squads[squadCount];
+            int desired = total / target;
+            int newCount = Math.max(3, Math.min(desired, bestDonor.count - 3));
+            if (newCount < 3) break;
+
+            Squad ns = squads[squadCount++];
             ns.count = newCount;
-            ns.lane = lane;
+            ns.lane = bestNewLane;
             ns.commander = false;
             ns.invulnUntil = 0L;
 
-            squads[donor].count -= newCount;
-            squadCount++;
-
-            addText(GameConfig.SQUAD_X, GameConfig.LANE_Y[lane] - 50f, KIND_SPLIT, 0);
+            bestDonor.count -= newCount;
+            addText(GameConfig.SQUAD_X, GameConfig.LANE_Y[bestNewLane] - 50f, KIND_SPLIT, 0);
             recalcTotal();
-        }
-    }
-
-    private int findEmptyLaneNear(int lane) {
-        int l = lane - 1;
-        if (l >= 0 && !laneOccupied(l)) return l;
-
-        l = lane + 1;
-        if (l < GameConfig.LANES && !laneOccupied(l)) return l;
-
-        for (int i = 0; i < GameConfig.LANES; i++) {
-            if (!laneOccupied(i)) return i;
-        }
-        return -1;
-    }
-
-    private boolean laneOccupied(int lane) {
-        for (int i = 0; i < squadCount; i++) {
-            if (squads[i].lane == lane) return true;
-        }
-        return false;
-    }
-
-    private void recalcTotal() {
-        int sum = 0;
-        for (int i = 0; i < squadCount; i++) {
-            sum += squads[i].count;
-        }
-        total = sum;
-
-        while (total > GameConfig.TOTAL_CAP) {
-            int idx = 0;
-            int max = -1;
-            for (int i = 0; i < squadCount; i++) {
-                if (squads[i].count > max) {
-                    max = squads[i].count;
-                    idx = i;
-                }
-            }
-            if (max <= 0) break;
-            squads[idx].count--;
-            total--;
         }
     }
 
@@ -542,7 +642,60 @@ public final class TroopGame {
         e.lane = lane;
         e.x = GameConfig.ENEMY_SPAWN_X;
         e.general = general;
+        e.sweep = false;
         return true;
+    }
+
+    private void spawnSweep() {
+        int totalSweep = Math.min(GameConfig.MAX_SWEEP_TOTAL, 5 + sweepIndex * 5);
+        sweepIndex++;
+        sweepLeakThisWave = 0;
+
+        ensureEnemyCapacity(GameConfig.LANES);
+
+        for (int i = 0; i < GameConfig.LANES; i++) {
+            sweepCounts[i] = 1;
+        }
+
+        int remaining = totalSweep - GameConfig.LANES;
+        for (int r = 0; r < remaining; r++) {
+            sweepCounts[rnd.nextInt(GameConfig.LANES)]++;
+        }
+
+        for (int lane = 0; lane < GameConfig.LANES; lane++) {
+            Enemy e = enemies[enemyCount++];
+            e.count = sweepCounts[lane];
+            e.lane = lane;
+            e.x = GameConfig.ENEMY_SPAWN_X;
+            e.general = false;
+            e.sweep = true;
+        }
+    }
+
+    private void ensureEnemyCapacity(int need) {
+        while (enemyCount + need > GameConfig.MAX_ENEMIES) {
+            int idx = -1;
+            float minX = 1e9f;
+
+            for (int i = 0; i < enemyCount; i++) {
+                if (!enemies[i].sweep && enemies[i].x < minX) {
+                    minX = enemies[i].x;
+                    idx = i;
+                }
+            }
+
+            if (idx < 0) {
+                for (int i = 0; i < enemyCount; i++) {
+                    if (enemies[i].x < minX) {
+                        minX = enemies[i].x;
+                        idx = i;
+                    }
+                }
+            }
+
+            if (idx < 0) return;
+            removeEnemy(idx);
+        }
     }
 
     private void spawnBush() {
@@ -637,6 +790,22 @@ public final class TroopGame {
         t.life = t.maxLife;
     }
 
+    private void recalcTotal() {
+        int sum = 0;
+        for (int i = 0; i < squadCount; i++) {
+            sum += squads[i].count;
+        }
+        total = sum;
+
+        while (total > GameConfig.TOTAL_CAP) {
+            int idx = findLargestSquadIndex();
+            if (idx < 0) break;
+            if (squads[idx].count <= 0) break;
+            squads[idx].count--;
+            total--;
+        }
+    }
+
     private void updateTexts() {
         int sc = getScore();
 
@@ -656,6 +825,36 @@ public final class TroopGame {
         if (best != lastBest) {
             bestText = "最高 " + best;
             lastBest = best;
+        }
+
+        int mode = 0;
+        int statusSec = 0;
+
+        if (elapsed < mergeLockUntil) {
+            mode = 1;
+            statusSec = (int) Math.ceil(mergeLockUntil - elapsed);
+        } else if (nextSweepAt - elapsed > 0f
+                && nextSweepAt - elapsed <= GameConfig.SWEEP_WARNING) {
+            mode = 3;
+            statusSec = (int) Math.ceil(nextSweepAt - elapsed);
+        } else if (elapsed < mergeCooldownUntil) {
+            mode = 2;
+            statusSec = (int) Math.ceil(mergeCooldownUntil - elapsed);
+        }
+
+        if (mode != lastStatusMode || statusSec != lastStatusSec) {
+            lastStatusMode = mode;
+            lastStatusSec = statusSec;
+
+            if (mode == 1) {
+                statusText = "集结中 " + statusSec + "s";
+            } else if (mode == 2) {
+                statusText = "集结冷却 " + statusSec + "s";
+            } else if (mode == 3) {
+                statusText = "合围预警 " + statusSec + "s";
+            } else {
+                statusText = "";
+            }
         }
     }
 }

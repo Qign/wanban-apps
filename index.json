@@ -7,34 +7,33 @@
     {
       "id": "tv.wanban.dianbing",
       "name": "点兵三国",
-      "desc": "五路点兵御敌：上下换道、轮换阵型，收粮草斩敌将",
+      "desc": "五路点兵御敌：换道、轮换阵型、手动集结，抵御合围清扫",
       "type": "game",
       "tags": [
         "策略",
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.dianbing.DianBingApp",
       "cover": "covers/tv.wanban.dianbing.jpg",
       "capabilities": [
         "input.dpad",
-        "bestscore",
-        "pause"
+        "bestscore"
       ],
       "input": {
         "actions": [
           "move.up",
           "move.down",
           "confirm",
-          "pause"
+          "menu"
         ],
         "labels": {
           "move.up": "全军上移一道",
           "move.down": "全军下移一道",
           "confirm": "轮换阵型 / 重开",
-          "pause": "暂停"
+          "menu": "手动集结"
         },
         "repeat": [],
         "pointer": {
@@ -43,9 +42,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.dianbing/0.1.0.wba",
-      "size": 11725,
-      "sha256": "95a11ea19d8d5dae4079f0ca4022a89dbf43517089cafb5bcee3e9947c22a196"
+      "file": "tv.wanban.dianbing/0.1.1.wba",
+      "size": 12385,
+      "sha256": "9a124515fec8714f5b82b2e0fa3f1b02b320bf5746106f7716837a342c2b8981"
     },
     {
       "id": "tv.wanban.embertrain",
