@@ -27,9 +27,9 @@ final class Renderer {
 
     static final String[] PANEL_BUTTONS = {"继续游戏", "最高分", "操作说明", "重新开始"};
     static final String[] HELP_LINES = {
-            "左右方向：切换下落轨道",
+            "左右方向：旋转蛛网与已落色块",
             "OK：加速下落 / 开始",
-            "成批相邻掉落，最多 4 颗",
+            "10 次单块 → 2 块 → 3 块",
             "横向/纵向/2+1 同色消除",
             "每条边 9 层，堆满再落失败",
             "返回：打开面板 / 暂停"
@@ -48,10 +48,8 @@ final class Renderer {
 
     final StringBuilder sb = new StringBuilder();
     String scoreText = "0";
-    String bestText = "HIGH SCORE  0";
     String stateText = "";
     int lastScore = -1;
-    int lastBest = -1;
     int lastState = -1;
 
     Renderer() {
@@ -73,9 +71,15 @@ final class Renderer {
 
     void render(Canvas c, GameCore core, boolean panelOpen, int panelPage, int panelIndex) {
         c.drawColor(AppPalette.BACKGROUND);
+        // 蛛网连同已落色块一起旋转；下落色块与 HUD 保持屏幕坐标不动
+        c.save();
+        c.translate(CX, CY);
+        c.rotate(core.webRotation * 60f);
+        c.translate(-CX, -CY);
         drawCenter(c);
         drawFilledCells(c, core);
         drawWebLines(c);
+        c.restore();
         drawFalling(c, core);
         drawHud(c, core);
         if (panelOpen) {
@@ -180,7 +184,7 @@ final class Renderer {
                 if (!b.active || b.color != color) {
                     continue;
                 }
-                int slot = (b.baseSlot + core.trackOffset) % GameCore.SLOT_COUNT;
+                int slot = b.baseSlot;
                 double normal = Math.toRadians(-90 + slot * 60);
                 float nx = (float) Math.cos(normal);
                 float ny = (float) Math.sin(normal);
@@ -198,12 +202,6 @@ final class Renderer {
             sb.append(core.score);
             scoreText = sb.toString();
         }
-        if (core.bestScore != lastBest) {
-            lastBest = core.bestScore;
-            sb.setLength(0);
-            sb.append("HIGH SCORE  ").append(core.bestScore);
-            bestText = sb.toString();
-        }
         if (core.state != lastState) {
             lastState = core.state;
             if (core.state == GameCore.STATE_READY) {
@@ -219,10 +217,6 @@ final class Renderer {
         textPaint.setTextSize(32f);
         textPaint.setColor(AppPalette.TEXT_PRIMARY);
         c.drawText(scoreText, CX, CY + 11f, textPaint);
-
-        textPaint.setTextSize(24f);
-        textPaint.setColor(AppPalette.TEXT_SECONDARY);
-        c.drawText(bestText, CX, 52f, textPaint);
 
         if (stateText.length() > 0) {
             textPaint.setTextSize(40f);
