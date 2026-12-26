@@ -47,14 +47,14 @@
     {
       "id": "tv.wanban.hextris",
       "name": "六边消消",
-      "desc": "旋转六边形，边对齐矩形三色消除",
+      "desc": "左右切换下落轨道，相邻三格同色消除",
       "type": "game",
       "tags": [
         "益智",
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.hextris.HextrisApp",
       "capabilities": [
@@ -92,9 +92,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.hextris/0.1.4.wba",
-      "size": 8544,
-      "sha256": "64c220fe02813ad87c76d96fc78219336a4512239c233c695e1630208390506e"
+      "file": "tv.wanban.hextris/0.1.5.wba",
+      "size": 8808,
+      "sha256": "a6459627d4754b53db8681509b39f5b20708c38bd9aa0f5c720451b4d4fc0aca"
     },
     {
       "id": "tv.wanban.hexwar",

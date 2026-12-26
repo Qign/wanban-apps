@@ -33,6 +33,9 @@ final class GameCore {
     static final float SPAWN_R = OUTER_APOTHEM + 70f;
     static final float COS30 = 0.8660254f;
 
+    private static final int[] DIR_S = {1, 0, 1, 1};
+    private static final int[] DIR_K = {0, 1, 1, -1};
+
     static final class Block {
         int baseSlot;   // 随机基准轨道 0..5
         float radius;   // apothem 距离，沿轨道向内减
@@ -40,7 +43,7 @@ final class GameCore {
         boolean active;
     }
 
-    final int[] slotColor = new int[SLOT_COUNT * LAYERS];
+    final int[] grid = new int[SLOT_COUNT * LAYERS]; // -1 空，0..5 颜色
     final int[] slotCount = new int[SLOT_COUNT];
     final Block[] blocks = new Block[MAX_BLOCKS];
     int blockCount;
@@ -52,6 +55,10 @@ final class GameCore {
     int bestScore;
     int pendingSound;
     float gameOverTimer;
+
+    private int matchIdx1;
+    private int matchIdx2;
+    private int matchIdx3;
 
     final Random rng = new Random(20261226L);
 
@@ -71,9 +78,9 @@ final class GameCore {
         gameOverTimer = 0f;
         for (int s = 0; s < SLOT_COUNT; s++) {
             slotCount[s] = 0;
-            for (int k = 0; k < LAYERS; k++) {
-                slotColor[s * LAYERS + k] = 0;
-            }
+        }
+        for (int i = 0; i < grid.length; i++) {
+            grid[i] = -1;
         }
         for (int i = 0; i < MAX_BLOCKS; i++) {
             blocks[i].active = false;
@@ -137,20 +144,10 @@ final class GameCore {
 
             // 块内沿碰到当前堆叠外表面就落槽
             if (b.radius - LAYER_THICK * 0.5f <= surface) {
-                if (slotCount[slot] >= LAYERS) {
-                    // 9 层已满还落：填充会超出外圈，失败
-                    state = STATE_GAME_OVER;
-                    pendingSound = SOUND_GAME_OVER;
+                landBlock(i, slot);
+                if (state == STATE_GAME_OVER) {
                     return;
                 }
-                slotColor[slot * LAYERS + slotCount[slot]] = b.color;
-                slotCount[slot]++;
-                b.active = false;
-                while (blockCount > 0 && !blocks[blockCount - 1].active) {
-                    blockCount--;
-                }
-                pendingSound = SOUND_LAND;
-                resolveMatches();
             }
         }
     }
@@ -216,19 +213,33 @@ final class GameCore {
         return true;
     }
 
+    private void landBlock(int index, int slot) {
+        Block b = blocks[index];
+        if (slotCount[slot] >= LAYERS) {
+            state = STATE_GAME_OVER;
+            pendingSound = SOUND_GAME_OVER;
+            return;
+        }
+        grid[slot * LAYERS + slotCount[slot]] = b.color;
+        slotCount[slot]++;
+        b.active = false;
+        while (blockCount > 0 && !blocks[blockCount - 1].active) {
+            blockCount--;
+        }
+        pendingSound = SOUND_LAND;
+        resolveMatches();
+    }
+
     private void resolveMatches() {
         int chain = 0;
         while (chain < MAX_CHAIN) {
-            int found = findMatch();
-            if (found < 0) {
+            if (!findMatch()) {
                 break;
             }
-            for (int k = 0; k < 3; k++) {
-                int s = (found + k) % SLOT_COUNT;
-                if (slotCount[s] > 0) {
-                    slotCount[s]--;
-                }
-            }
+            grid[matchIdx1] = -1;
+            grid[matchIdx2] = -1;
+            grid[matchIdx3] = -1;
+            compressAll();
             chain++;
             score += 10 * chain;
             pendingSound = (chain >= 2) ? SOUND_CHAIN : SOUND_CLEAR;
@@ -238,26 +249,53 @@ final class GameCore {
         }
     }
 
-    private int findMatch() {
-        for (int start = 0; start < SLOT_COUNT; start++) {
-            int c = topColor(start);
-            if (c < 0) {
-                continue;
-            }
-            if (topColor((start + 1) % SLOT_COUNT) == c
-                    && topColor((start + 2) % SLOT_COUNT) == c) {
-                return start;
+    /** 任意相邻三格同色：同层环向、同边径向、跨层斜向。 */
+    private boolean findMatch() {
+        for (int s = 0; s < SLOT_COUNT; s++) {
+            for (int k = 0; k < LAYERS; k++) {
+                int idx = s * LAYERS + k;
+                int c = grid[idx];
+                if (c < 0) {
+                    continue;
+                }
+                for (int d = 0; d < 4; d++) {
+                    int s2 = (s + DIR_S[d]) % SLOT_COUNT;
+                    int k2 = k + DIR_K[d];
+                    int s3 = (s + 2 * DIR_S[d]) % SLOT_COUNT;
+                    int k3 = k + 2 * DIR_K[d];
+                    if (k2 < 0 || k2 >= LAYERS || k3 < 0 || k3 >= LAYERS) {
+                        continue;
+                    }
+                    if (grid[s2 * LAYERS + k2] == c
+                            && grid[s3 * LAYERS + k3] == c) {
+                        matchIdx1 = idx;
+                        matchIdx2 = s2 * LAYERS + k2;
+                        matchIdx3 = s3 * LAYERS + k3;
+                        return true;
+                    }
+                }
             }
         }
-        return -1;
+        return false;
     }
 
-    private int topColor(int slot) {
-        int n = slotCount[slot];
-        if (n <= 0) {
-            return -1;
+    /** 每条边消除后向内压缩，保持从内向外连续堆叠。 */
+    private void compressAll() {
+        for (int s = 0; s < SLOT_COUNT; s++) {
+            int base = s * LAYERS;
+            int w = 0;
+            for (int k = 0; k < LAYERS; k++) {
+                int c = grid[base + k];
+                if (c >= 0) {
+                    if (w != k) {
+                        grid[base + w] = c;
+                        grid[base + k] = -1;
+                    }
+                    w++;
+                }
+            }
+            slotCount[s] = w;
         }
-        return slotColor[slot * LAYERS + n - 1];
     }
 
     int consumeSound() {
