@@ -5,7 +5,7 @@ import java.util.Random;
 final class GameCore {
     static final int SLOT_COUNT = 6;
     static final int SLOT_CAP = 3;
-    static final int MAX_BLOCKS = 16;
+    static final int MAX_BLOCKS = 12;
     static final int MAX_CHAIN = 3;
     static final int COLOR_COUNT = 6;
 
@@ -18,19 +18,25 @@ final class GameCore {
     static final int SOUND_CHAIN = 2;
     static final int SOUND_GAME_OVER = 3;
     static final int SOUND_START = 4;
+    static final int SOUND_LAND = 5;
 
-    static final float ROT_SPEED = 120f;
-    static final float BASE_FALL = 75f;
-    static final float FAST_FALL = 190f;
-    static final float SPAWN_BASE = 1.15f;
-    static final float SPAWN_MIN = 0.70f;
+    static final float ROT_SPEED = 130f;
+    static final float FALL_SPEED = 105f;     // 固定下落速度，不随分数增加
+    static final float FAST_FALL = 230f;      // 按住 OK 临时加速
+    static final float SPAWN_INTERVAL = 1.20f;
 
-    // 安全圈放大：六边形 230，槽位半径 265，落槽判定 290
-    static final float INNER_R = 290f;
-    static final float OUTER_R = 430f;
+    // 几何：中心 640,360；内部小六边形半径 110；外圈安全线半径 280
+    static final float CX = 640f;
+    static final float CY = 360f;
+    static final float INNER_R = 110f;
+    static final float OUTER_R = 280f;
+    static final float APOTHEM_FACTOR = 0.8660254f;
+    static final float INNER_APOTHEM = INNER_R * APOTHEM_FACTOR; // ≈95.26
+    static final float SLOT_THICK = 32f;
+    static final float SPAWN_R = OUTER_R + 40f;
 
     static final class Block {
-        int dirIndex;   // 0..5，世界方向
+        int dirIndex;   // 0..5，世界方向：-90 + i*60
         float radius;
         int color;
         boolean active;
@@ -82,7 +88,7 @@ final class GameCore {
         if (state == STATE_READY) {
             state = STATE_RUNNING;
             pendingSound = SOUND_START;
-            spawnTimer = 0f;   // 下一帧只生成第一个块
+            spawnTimer = 0f;
         }
     }
 
@@ -107,16 +113,19 @@ final class GameCore {
             }
         }
 
-        float speed = confirm ? FAST_FALL : baseFallSpeed();
+        // 落速恒定，不随分数增加；只通过并发条数增加难度
+        float speed = confirm ? FAST_FALL : FALL_SPEED;
 
         spawnTimer -= dt;
         if (spawnTimer <= 0f) {
             if (activeFallingCount() < maxActiveFalling()) {
-                spawnBlock();
-                spawnTimer = spawnInterval();
+                if (spawnBlock()) {
+                    spawnTimer = SPAWN_INTERVAL;
+                } else {
+                    spawnTimer = 0.15f;
+                }
             } else {
-                // 前一个没落完，不重复生成，稍后再检查
-                spawnTimer = 0.08f;
+                spawnTimer = 0.10f;
             }
         }
 
@@ -126,8 +135,13 @@ final class GameCore {
                 continue;
             }
             b.radius -= speed * dt;
-            if (b.radius <= INNER_R) {
-                landBlock(i);
+
+            int slot = computeSlot(b.dirIndex);
+            float surfaceR = INNER_APOTHEM + slotCount[slot] * SLOT_THICK;
+
+            // 块的径向中心碰到当前槽的外表面即判定落地
+            if (b.radius - SLOT_THICK * 0.5f <= surfaceR) {
+                landBlock(i, slot);
                 if (state == STATE_GAME_OVER) {
                     return;
                 }
@@ -136,17 +150,15 @@ final class GameCore {
         }
     }
 
-    private float baseFallSpeed() {
-        return BASE_FALL + Math.min(70f, score * 0.12f);
-    }
-
-    private float spawnInterval() {
-        return Math.max(SPAWN_MIN, SPAWN_BASE - score * 0.0015f);
-    }
-
     private int maxActiveFalling() {
-        // 前期一次只落一个，分数高了才允许两个
-        return score >= 200 ? 2 : 1;
+        // 开始 1 条；分数高了只加并发条数，不加落速
+        if (score >= 300) {
+            return 3;
+        }
+        if (score >= 100) {
+            return 2;
+        }
+        return 1;
     }
 
     private int activeFallingCount() {
@@ -159,30 +171,51 @@ final class GameCore {
         return n;
     }
 
-    private void spawnBlock() {
-        int slot = -1;
+    private boolean spawnBlock() {
+        int free = -1;
         for (int i = 0; i < blockCount; i++) {
             if (!blocks[i].active) {
-                slot = i;
+                free = i;
                 break;
             }
         }
-        if (slot < 0) {
+        if (free < 0) {
             if (blockCount >= MAX_BLOCKS) {
-                return;
+                return false;
             }
-            slot = blockCount++;
+            free = blockCount++;
         }
-        Block b = blocks[slot];
+
+        // 尽量避开当前已有下落块的方向，避免多条完全重叠
+        int dirIndex = rng.nextInt(SLOT_COUNT);
+        int active = activeFallingCount();
+        if (active > 0) {
+            for (int tries = 0; tries < SLOT_COUNT; tries++) {
+                boolean used = false;
+                for (int i = 0; i < blockCount; i++) {
+                    Block b = blocks[i];
+                    if (b.active && b.dirIndex == dirIndex) {
+                        used = true;
+                        break;
+                    }
+                }
+                if (!used) {
+                    break;
+                }
+                dirIndex = (dirIndex + 1) % SLOT_COUNT;
+            }
+        }
+
+        Block b = blocks[free];
         b.active = true;
-        b.dirIndex = rng.nextInt(SLOT_COUNT);
-        b.radius = OUTER_R;
+        b.dirIndex = dirIndex;
+        b.radius = SPAWN_R;
         b.color = rng.nextInt(COLOR_COUNT);
+        return true;
     }
 
-    private void landBlock(int index) {
+    private void landBlock(int index, int slot) {
         Block b = blocks[index];
-        int slot = computeSlot(b.dirIndex);
         if (slotCount[slot] >= SLOT_CAP) {
             state = STATE_GAME_OVER;
             pendingSound = SOUND_GAME_OVER;
@@ -194,11 +227,13 @@ final class GameCore {
         while (blockCount > 0 && !blocks[blockCount - 1].active) {
             blockCount--;
         }
+        pendingSound = SOUND_LAND;
         resolveMatches();
     }
 
     private int computeSlot(int dirIndex) {
-        float worldAngle = dirIndex * 60f;
+        // 世界方向：-90 + dirIndex*60；六边形边法线也以 -90 为 0 号边
+        float worldAngle = -90f + dirIndex * 60f;
         float rel = worldAngle - boardAngle;
         rel = ((rel % 360f) + 360f) % 360f;
         int slot = (int) Math.round(rel / 60f);

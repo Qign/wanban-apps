@@ -63,6 +63,8 @@ public final class HextrisApp implements GameApp {
         int sound = core.consumeSound();
         if (sound == GameCore.SOUND_START) {
             ctx.playAudio("start");
+        } else if (sound == GameCore.SOUND_LAND) {
+            ctx.playAudio("land");
         } else if (sound == GameCore.SOUND_CLEAR) {
             ctx.playAudio("clear");
         } else if (sound == GameCore.SOUND_CHAIN) {
@@ -94,10 +96,12 @@ public final class HextrisApp implements GameApp {
             return false;
         }
 
-        // 菜单键作为辅助入口：声明了 menu 才会收到；核心操作不依赖它
+        // 菜单键作为辅助入口：声明了 menu 才会收到
         if (InputActions.MENU.equals(action)) {
             if (!panelOpen) {
                 openPanel();
+            } else if (panelPage != PANEL_MAIN) {
+                panelPage = PANEL_MAIN;
             } else {
                 panelOpen = false;
                 input.clear();
@@ -141,7 +145,7 @@ public final class HextrisApp implements GameApp {
                 return true;
             }
             if (InputActions.MOVE_LEFT.equals(action) || InputActions.MOVE_RIGHT.equals(action)) {
-                return true; // 面板打开时消费玩法键
+                return true;
             }
             return false;
         }
@@ -157,7 +161,7 @@ public final class HextrisApp implements GameApp {
             return true;
         }
         if (InputActions.MOVE_UP.equals(action) || InputActions.MOVE_DOWN.equals(action)) {
-            return true; // 仅面板使用
+            return true;
         }
         if (InputActions.CONFIRM.equals(action)) {
             input.confirm = true;

@@ -64,7 +64,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.ironoutpost` | 铁甲据点 | 0.1.1 | `apps/tv.wanban.ironoutpost/0.1.1.wba` |
 | `tv.wanban.petrush` | 萌宠大暴走 | 0.1.4 | `apps/tv.wanban.petrush/0.1.4.wba` |
 | `tv.wanban.embertrain` | 余烬列车 | 0.1.1 | `apps/tv.wanban.embertrain/0.1.1.wba` |
-| `tv.wanban.hextris` | 六边消消 | 0.1.1 | `apps/tv.wanban.hextris/0.1.1.wba` |
+| `tv.wanban.hextris` | 六边消消 | 0.1.2 | `apps/tv.wanban.hextris/0.1.2.wba` |
 | `tv.wanban.hexwar` | 六角战棋 | 0.1.0 | `apps/tv.wanban.hexwar/0.1.0.wba` |
 | `tv.wanban.kitchenclash` | 厨房大乱斗 | 0.1.1 | `apps/tv.wanban.kitchenclash/0.1.1.wba` |
 
@@ -81,7 +81,7 @@ python tools/pack.py --app plane --version 0.1.1
 python tools/pack.py --app rhythmcatch --version 0.1.1
 python tools/pack.py --app ironoutpost --version 0.1.1
 python tools/pack.py --app petrush --version 0.1.4
-python tools/pack.py --app hextris --version 0.1.1
+python tools/pack.py --app hextris --version 0.1.2
 python tools/pack.py --app embertrain --version 0.1.1
 python tools/pack.py --app kitchenclash --version 0.1.1
 python tools/pack.py --app hexwar --version 0.1.0
@@ -111,6 +111,7 @@ https://raw.githubusercontent.com/Qign/wanban-apps/main/ + apps/ + tv.wanban.iro
 
 - 之后本仓库新增/升级小应用只改 `index.json`（`pack.py` 自动回写），宿主**不需要重新打包**，启动拉一次清单即可看到新条目。
 - 字段口径见知识库 `C-01-清单协议`；包内清单与渠道索引条目共用同一张字段表，只是渠道索引多了 `file/size/sha256` 与顶层 `repo/base/proxy`。
+- **可选展示图 `icon` / `cover`（宿主 `0.5.2.7+` 起支持）**：在 `apps/<module>/manifest.json` 条目里写 `"icon"`（图标图）/ `"cover"`（封面/背景图），`pack.py` 出包时会原样带进根 `index.json`（临时调图也可直接改 `index.json`）。字段值支持 `https://` 绝对地址，或相对 `repo` 根目录的安全相对路径（建议图片放仓库根 `icons/`、`covers/` 目录，如 `"icon": "icons/tv.wanban.maze.png"`、`"cover": "covers/tv.wanban.maze.png"`，建议 icon 正方形 256~512px、cover 16:9 如 640×360）。宿主按 `proxy` 加速拉取、失败回退直连，并缓存到本地磁盘。展示规则：网格页有 cover 只铺 cover，只有 icon 走 icon+色块，都没配走首字色块；详情页有 cover 优先铺 cover，只有 icon 走色块+icon，都没配保留原 2 色块。
 
 ## 约定（摘要）
 
