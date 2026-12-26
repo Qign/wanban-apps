@@ -20,23 +20,23 @@ final class GameCore {
     static final int SOUND_START = 4;
     static final int SOUND_LAND = 5;
 
-    static final float ROT_SPEED = 130f;
-    static final float FALL_SPEED = 105f;     // 固定下落速度，不随分数增加
-    static final float FAST_FALL = 230f;      // 按住 OK 临时加速
+    static final float ROT_SPEED = 150f;       // 追目标角度的速度
+    static final float FALL_SPEED = 95f;       // 固定落速，不随分数增加
+    static final float FAST_FALL = 210f;       // 按住 OK 临时加速
     static final float SPAWN_INTERVAL = 1.20f;
 
-    // 几何：中心 640,360；内部小六边形半径 110；外圈安全线半径 280
+    // 几何：中心 640,360；内六边形半径 80；外圈安全线 260
     static final float CX = 640f;
     static final float CY = 360f;
-    static final float INNER_R = 110f;
-    static final float OUTER_R = 280f;
+    static final float INNER_R = 80f;
+    static final float OUTER_R = 260f;
     static final float APOTHEM_FACTOR = 0.8660254f;
-    static final float INNER_APOTHEM = INNER_R * APOTHEM_FACTOR; // ≈95.26
-    static final float SLOT_THICK = 32f;
-    static final float SPAWN_R = OUTER_R + 40f;
+    static final float INNER_APOTHEM = INNER_R * APOTHEM_FACTOR; // ≈69.28
+    static final float SLOT_THICK = 26f;
+    static final float SPAWN_R = OUTER_R + 30f;
 
     static final class Block {
-        int dirIndex;   // 0..5，世界方向：-90 + i*60
+        int slotIndex;   // 0..5，相对六边形的槽位；块随六边形旋转，始终边对齐
         float radius;
         int color;
         boolean active;
@@ -48,6 +48,7 @@ final class GameCore {
     int blockCount;
 
     float boardAngle;
+    float targetAngle;
     float spawnTimer;
     int state;
     int score;
@@ -66,6 +67,7 @@ final class GameCore {
 
     void reset(long seed) {
         boardAngle = 0f;
+        targetAngle = 0f;
         spawnTimer = 0f;
         state = STATE_READY;
         score = 0;
@@ -92,7 +94,19 @@ final class GameCore {
         }
     }
 
-    void update(float dt, boolean left, boolean right, boolean confirm) {
+    /** 每次旋转一个边：目标角度 ±60°，update 里平滑追上。 */
+    void rotateStep(int dir) {
+        if (state != STATE_RUNNING) {
+            return;
+        }
+        targetAngle += dir * 60f;
+        targetAngle %= 360f;
+        if (targetAngle < 0f) {
+            targetAngle += 360f;
+        }
+    }
+
+    void update(float dt, boolean confirm) {
         if (state == STATE_READY) {
             if (confirm) {
                 startGame();
@@ -104,16 +118,25 @@ final class GameCore {
             return;
         }
 
-        int dir = (right ? 1 : 0) - (left ? 1 : 0);
-        if (dir != 0) {
-            boardAngle += dir * ROT_SPEED * dt;
-            boardAngle %= 360f;
-            if (boardAngle < 0f) {
-                boardAngle += 360f;
-            }
+        // 平滑追目标角度：每次按键目标 ±60°，块和槽位都随 boardAngle，保持边对齐
+        float delta = targetAngle - boardAngle;
+        while (delta > 180f) {
+            delta -= 360f;
+        }
+        while (delta < -180f) {
+            delta += 360f;
+        }
+        float step = ROT_SPEED * dt;
+        if (Math.abs(delta) <= step) {
+            boardAngle = targetAngle;
+        } else {
+            boardAngle += delta > 0f ? step : -step;
+        }
+        boardAngle %= 360f;
+        if (boardAngle < 0f) {
+            boardAngle += 360f;
         }
 
-        // 落速恒定，不随分数增加；只通过并发条数增加难度
         float speed = confirm ? FAST_FALL : FALL_SPEED;
 
         spawnTimer -= dt;
@@ -136,10 +159,10 @@ final class GameCore {
             }
             b.radius -= speed * dt;
 
-            int slot = computeSlot(b.dirIndex);
+            int slot = b.slotIndex;
             float surfaceR = INNER_APOTHEM + slotCount[slot] * SLOT_THICK;
 
-            // 块的径向中心碰到当前槽的外表面即判定落地
+            // 块的径向中心碰到当前槽外表面即落地
             if (b.radius - SLOT_THICK * 0.5f <= surfaceR) {
                 landBlock(i, slot);
                 if (state == STATE_GAME_OVER) {
@@ -151,7 +174,6 @@ final class GameCore {
     }
 
     private int maxActiveFalling() {
-        // 开始 1 条；分数高了只加并发条数，不加落速
         if (score >= 300) {
             return 3;
         }
@@ -186,15 +208,14 @@ final class GameCore {
             free = blockCount++;
         }
 
-        // 尽量避开当前已有下落块的方向，避免多条完全重叠
-        int dirIndex = rng.nextInt(SLOT_COUNT);
-        int active = activeFallingCount();
-        if (active > 0) {
+        // 尽量避开已有下落块的槽位，避免完全重叠
+        int slotIndex = rng.nextInt(SLOT_COUNT);
+        if (activeFallingCount() > 0) {
             for (int tries = 0; tries < SLOT_COUNT; tries++) {
                 boolean used = false;
                 for (int i = 0; i < blockCount; i++) {
                     Block b = blocks[i];
-                    if (b.active && b.dirIndex == dirIndex) {
+                    if (b.active && b.slotIndex == slotIndex) {
                         used = true;
                         break;
                     }
@@ -202,13 +223,13 @@ final class GameCore {
                 if (!used) {
                     break;
                 }
-                dirIndex = (dirIndex + 1) % SLOT_COUNT;
+                slotIndex = (slotIndex + 1) % SLOT_COUNT;
             }
         }
 
         Block b = blocks[free];
         b.active = true;
-        b.dirIndex = dirIndex;
+        b.slotIndex = slotIndex;
         b.radius = SPAWN_R;
         b.color = rng.nextInt(COLOR_COUNT);
         return true;
@@ -229,18 +250,6 @@ final class GameCore {
         }
         pendingSound = SOUND_LAND;
         resolveMatches();
-    }
-
-    private int computeSlot(int dirIndex) {
-        // 世界方向：-90 + dirIndex*60；六边形边法线也以 -90 为 0 号边
-        float worldAngle = -90f + dirIndex * 60f;
-        float rel = worldAngle - boardAngle;
-        rel = ((rel % 360f) + 360f) % 360f;
-        int slot = (int) Math.round(rel / 60f);
-        if (slot >= SLOT_COUNT) {
-            slot -= SLOT_COUNT;
-        }
-        return slot;
     }
 
     private void resolveMatches() {

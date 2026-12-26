@@ -64,7 +64,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.ironoutpost` | 铁甲据点 | 0.1.1 | `apps/tv.wanban.ironoutpost/0.1.1.wba` |
 | `tv.wanban.petrush` | 萌宠大暴走 | 0.1.4 | `apps/tv.wanban.petrush/0.1.4.wba` |
 | `tv.wanban.embertrain` | 余烬列车 | 0.1.1 | `apps/tv.wanban.embertrain/0.1.1.wba` |
-| `tv.wanban.hextris` | 六边消消 | 0.1.2 | `apps/tv.wanban.hextris/0.1.2.wba` |
+| `tv.wanban.hextris` | 六边消消 | 0.1.3 | `apps/tv.wanban.hextris/0.1.3.wba` |
 | `tv.wanban.hexwar` | 六角战棋 | 0.1.0 | `apps/tv.wanban.hexwar/0.1.0.wba` |
 | `tv.wanban.kitchenclash` | 厨房大乱斗 | 0.1.1 | `apps/tv.wanban.kitchenclash/0.1.1.wba` |
 
@@ -81,7 +81,7 @@ python tools/pack.py --app plane --version 0.1.1
 python tools/pack.py --app rhythmcatch --version 0.1.1
 python tools/pack.py --app ironoutpost --version 0.1.1
 python tools/pack.py --app petrush --version 0.1.4
-python tools/pack.py --app hextris --version 0.1.2
+python tools/pack.py --app hextris --version 0.1.3
 python tools/pack.py --app embertrain --version 0.1.1
 python tools/pack.py --app kitchenclash --version 0.1.1
 python tools/pack.py --app hexwar --version 0.1.0

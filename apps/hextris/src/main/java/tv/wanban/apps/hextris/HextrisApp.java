@@ -51,7 +51,7 @@ public final class HextrisApp implements GameApp {
         if (!panelOpen) {
             int steps = 0;
             while (acc >= STEP && steps < 3) {
-                core.update(STEP, input.left, input.right, input.confirm);
+                core.update(STEP, input.confirm);
                 acc -= STEP;
                 steps++;
             }
@@ -83,7 +83,6 @@ public final class HextrisApp implements GameApp {
 
     @Override
     public boolean onKeyDown(String action, long now) {
-        // 两段式返回：第一次开面板，主面板再按返回交宿主弹暂停
         if (InputActions.CANCEL.equals(action)) {
             if (!panelOpen) {
                 openPanel();
@@ -96,7 +95,6 @@ public final class HextrisApp implements GameApp {
             return false;
         }
 
-        // 菜单键作为辅助入口：声明了 menu 才会收到
         if (InputActions.MENU.equals(action)) {
             if (!panelOpen) {
                 openPanel();
@@ -150,13 +148,14 @@ public final class HextrisApp implements GameApp {
             return false;
         }
 
+        // 每次旋转一个边：由 core.rotateStep 平滑追 ±60°
         if (InputActions.MOVE_LEFT.equals(action)) {
-            input.left = true;
+            core.rotateStep(-1);
             ctx.playAudio("rotate");
             return true;
         }
         if (InputActions.MOVE_RIGHT.equals(action)) {
-            input.right = true;
+            core.rotateStep(1);
             ctx.playAudio("rotate");
             return true;
         }
@@ -188,19 +187,14 @@ public final class HextrisApp implements GameApp {
 
     @Override
     public boolean onKeyUp(String action, long now) {
-        if (InputActions.MOVE_LEFT.equals(action)) {
-            input.left = false;
-            return true;
-        }
-        if (InputActions.MOVE_RIGHT.equals(action)) {
-            input.right = false;
-            return true;
-        }
         if (InputActions.CONFIRM.equals(action)) {
             input.confirm = false;
             return true;
         }
-        if (InputActions.MOVE_UP.equals(action) || InputActions.MOVE_DOWN.equals(action)) {
+        if (InputActions.MOVE_LEFT.equals(action)
+                || InputActions.MOVE_RIGHT.equals(action)
+                || InputActions.MOVE_UP.equals(action)
+                || InputActions.MOVE_DOWN.equals(action)) {
             return true;
         }
         return false;
