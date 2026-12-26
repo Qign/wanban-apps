@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "com.example.embertrain",
+      "name": "余烬列车",
+      "desc": "永夜列车经营：添燃料、收乘员、探索站台求生",
+      "type": "game",
+      "tags": [
+        "策略",
+        "经营"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "com.example.embertrain.EmberTrainApp",
+      "capabilities": [
+        "input.dpad",
+        "bestscore",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm"
+        ],
+        "labels": {
+          "move.up": "上一设施",
+          "move.down": "下一设施",
+          "move.left": "切换选项",
+          "move.right": "切换选项",
+          "confirm": "确认/执行"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}

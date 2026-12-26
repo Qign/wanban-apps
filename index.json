@@ -5,6 +5,94 @@
   "proxy": "https://gh-proxy.org/",
   "items": [
     {
+      "id": "com.example.embertrain",
+      "name": "余烬列车",
+      "desc": "永夜列车经营：添燃料、收乘员、探索站台求生",
+      "type": "game",
+      "tags": [
+        "策略",
+        "经营"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "com.example.embertrain.EmberTrainApp",
+      "capabilities": [
+        "input.dpad",
+        "bestscore",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm"
+        ],
+        "labels": {
+          "move.up": "上一设施",
+          "move.down": "下一设施",
+          "move.left": "切换选项",
+          "move.right": "切换选项",
+          "confirm": "确认/执行"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "file": "com.example.embertrain/0.1.0.wba",
+      "size": 5671,
+      "sha256": "e2257616200687413a6b22d2438f42d919c91b59b15be82f53232e62280922aa"
+    },
+    {
+      "id": "com.example.hextris",
+      "name": "六边消消",
+      "desc": "旋转六边形，让同色块三连消除",
+      "type": "game",
+      "tags": [
+        "益智",
+        "休闲"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "com.example.hextris.HextrisApp",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "bestscore",
+        "audio"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "confirm"
+        ],
+        "labels": {
+          "move.left": "左旋",
+          "move.right": "右旋",
+          "confirm": "加速/开始"
+        },
+        "repeat": [
+          "move.left",
+          "move.right"
+        ],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "file": "com.example.hextris/0.1.0.wba",
+      "size": 6359,
+      "sha256": "04692a4d822f3c5305c2f4c3ee903a9dc23ebe39c9f83bdc1c14c3fb08e3ed6c"
+    },
+    {
       "id": "com.example.hexwar",
       "name": "六角战棋",
       "desc": "单屏六边形回合制战棋，方向键操作",
