@@ -67,6 +67,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.hextris` | 六边消消 | 0.1.5 | `apps/tv.wanban.hextris/0.1.5.wba` |
 | `tv.wanban.hexwar` | 六角战棋 | 0.1.0 | `apps/tv.wanban.hexwar/0.1.0.wba` |
 | `tv.wanban.kitchenclash` | 厨房大乱斗 | 0.1.1 | `apps/tv.wanban.kitchenclash/0.1.1.wba` |
+| `tv.wanban.dianbing` | 点兵三国 | 0.1.0 | `apps/tv.wanban.dianbing/0.1.0.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
 
@@ -85,6 +86,7 @@ python tools/pack.py --app hextris --version 0.1.5
 python tools/pack.py --app embertrain --version 0.1.1
 python tools/pack.py --app kitchenclash --version 0.1.1
 python tools/pack.py --app hexwar --version 0.1.0
+python tools/pack.py --app dianbing --version 0.1.0
 ```
 
 脚本会：`assembleRelease` → 从 AAR 取 `classes.jar` → `d8` 生成 `app.dex` → 校验（id 命名空间、entry 存在于 dex、dex 内不得含 `Ltv/wanban/sdk/` 类）→ 打包 `.wba` → 计算 `size`/`sha256` 并回写根 `index.json`。
