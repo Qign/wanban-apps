@@ -1,5 +1,5 @@
 {
   "version": 2,
-  "desc": "玩伴 TV 直播源配置：source 为 m3u 节目单地址（宿主在线拉取 m3u 并本地缓存，不内置任何播放流链接；支持 #EXTINF 与 #genre# 两种节目单，频道可为 http(s) m3u8 或 webview:// 网页源）",
-  "source": "https://raw.githubusercontent.com/Qign/wanban-apps/main/webview.m3u"
+  "desc": "玩伴 TV 直播源配置：source 为 m3u 节目单地址（宿主在线拉取 m3u 并本地缓存，不内置任何播放流链接）",
+  "source": "https://gh-proxy.com/raw.githubusercontent.com/vbskycn/iptv/refs/heads/master/tv/iptv4.m3u"
 }
