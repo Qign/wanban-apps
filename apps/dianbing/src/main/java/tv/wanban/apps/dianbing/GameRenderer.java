@@ -14,27 +14,37 @@ public final class GameRenderer {
     private final String[] numText = new String[46];
     private final String[] plusText = new String[46];
     private final String[] minusText = new String[46];
+    private final String[] remnantText = new String[46];
+    private final String[] cooldownText = new String[61];
 
     public GameRenderer() {
         for (int i = 0; i < 46; i++) {
             numText[i] = String.valueOf(i);
             plusText[i] = "+" + i;
             minusText[i] = "-" + i;
+            remnantText[i] = "残部 +" + i;
+        }
+        for (int i = 0; i < 61; i++) {
+            cooldownText[i] = "冷却 " + i + " 秒";
         }
     }
 
     public void render(Canvas c, TroopGame g, long now) {
         c.drawColor(GameConfig.BG);
 
+        // 合围预警 / 合围进行中：5 道亮红
+        boolean alert = g.sweepActive || g.sweepWarning();
+
         p.setStyle(Paint.Style.FILL);
-        p.setColor(GameConfig.LANE_BG);
+        p.setColor(alert ? GameConfig.LANE_ALERT : GameConfig.LANE_BG);
         for (int i = 0; i < GameConfig.LANES; i++) {
             float y = GameConfig.LANE_Y[i];
             c.drawRect(0f, y - 55f, 1280f, y + 55f, p);
         }
 
-        p.setColor(GameConfig.LINE);
-        p.setStrokeWidth(2f);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(alert ? 3f : 2f);
+        p.setColor(alert ? GameConfig.ENEMY : GameConfig.LINE);
         for (int i = 0; i < GameConfig.LANES; i++) {
             float y = GameConfig.LANE_Y[i] + 55f;
             c.drawLine(0f, y, 1280f, y, p);
@@ -55,7 +65,10 @@ public final class GameRenderer {
 
         tp.setTextSize(28f);
         c.drawText(g.timeText, 600f, 48f, tp);
-        c.drawText(g.bestText, 850f, 48f, tp);
+        c.drawText(g.bestText, 820f, 48f, tp);
+
+        tp.setColor(GameConfig.GOLD);
+        c.drawText(g.remnantText, 1030f, 48f, tp);
 
         // 状态提示：集结/冷却/合围预警
         if (g.statusText.length() > 0) {
@@ -269,6 +282,22 @@ public final class GameRenderer {
             case TroopGame.KIND_SPLIT:
                 s = "拆队";
                 color = GameConfig.SQUAD;
+                break;
+            case TroopGame.KIND_GATHER:
+                s = "集结 15s";
+                color = GameConfig.GOLD;
+                break;
+            case TroopGame.KIND_COOLDOWN:
+                s = cooldownText[Math.min(60, Math.max(0, t.value))];
+                color = GameConfig.TEXT_DIM;
+                break;
+            case TroopGame.KIND_MINIMUM:
+                s = "已是最少队数";
+                color = GameConfig.TEXT;
+                break;
+            case TroopGame.KIND_REMNANT:
+                s = remnantText[Math.min(45, Math.max(0, t.value))];
+                color = GameConfig.MINUS;
                 break;
             default:
                 s = "";
