@@ -11,13 +11,14 @@ import tv.wanban.sdk.AppPalette;
 import tv.wanban.sdk.InputActions;
 
 public final class HexTdGame {
-    // 地图
-    private static final int COLS = 9;
-    private static final int ROWS = 7;
+    // ===== 棋盘 =====
+    private static final int COLS = 14;
+    private static final int ROWS = 8;
     private static final int TILE_COUNT = COLS * ROWS;
-    private static final float HEX_R = 44f;
+    private static final float HEX_R = 48f;
+    private static final int TOTAL_WAVES = 15;
 
-    // 格子类型
+    // ===== 格子类型 =====
     private static final int NEUTRAL = 0;
     private static final int OWNED_EMPTY = 1;
     private static final int FARM = 2;
@@ -27,30 +28,97 @@ public final class HexTdGame {
     private static final int SHIELD = 6;
     private static final int BASE = 7;
 
-    private static final int MAX_MONSTERS = 64;
+    // ===== 地形 =====
+    private static final int TERRAIN_NORMAL = 0;
+    private static final int TERRAIN_MOUNTAIN = 1;   // 山：不可建、不可通行
+    private static final int TERRAIN_WATER = 2;      // 水：不可建、可通行
+    private static final int TERRAIN_FORBIDDEN = 3;  // 禁建：不可建、可通行
+
+    // ===== 九宫格 =====
+    private static final int PANEL_CELLS = 9;
+    private static final int PANEL_MINE = 0;
+    private static final int PANEL_ARCHER = 1;
+    private static final int PANEL_FARM = 2;
+    private static final int PANEL_SHIELD = 3;
+    private static final int PANEL_CENTER = 4;
+    private static final int PANEL_BLADE = 5;
+    private static final int PANEL_UPGRADE = 6;
+    private static final int PANEL_CANCEL = 7;
+    private static final int PANEL_DEMOLISH = 8;
+
+    private static final int PANEL_MODE_NONE = 0;
+    private static final int PANEL_MODE_BUILD = 1;
+    private static final int PANEL_MODE_BUILDING = 2;
+
+    private static final float PANEL_X = 310f;
+    private static final float PANEL_Y = 110f;
+    private static final float PANEL_W = 660f;
+    private static final float PANEL_H = 490f;
+    private static final float CELL_W = 190f;
+    private static final float CELL_H = 96f;
+    private static final float CELL_GAP = 10f;
+    private static final float GRID_X0 = PANEL_X + 35f;
+    private static final float GRID_Y0 = PANEL_Y + 115f;
+
+    // ===== 怪物/特效容量 =====
+    private static final int MAX_MONSTERS = 48;
     private static final int MAX_EFFECTS = 32;
     private static final float STEP = 1f / 60f;
+    private static final int INF = 9999;
 
-    private static final int[] BUILD_KIND = { FARM, MINE, ARCHER, BLADE, SHIELD };
-    private static final int[] BUILD_COST = { 60, 90, 70, 60, 50 };
-    private static final String[] MENU_LABELS = {
-            "田 60", "矿 90", "弓 70", "刀 60", "盾 50", "取消"
+    // ===== 颜色 =====
+    private static final int COLOR_HP_BACK = 0xFF461414;
+    private static final int COLOR_RANGE = 0x66FFC857;
+    private static final int COLOR_MOUNTAIN = 0xFF4C463E;
+    private static final int COLOR_WATER = 0xFF204C68;
+    private static final int COLOR_FORBIDDEN = 0xFF5C543C;
+    private static final int COLOR_PANEL_CELL = 0xFF2A3038;
+    private static final int COLOR_PANEL_DISABLED = 0xFF1F2329;
+    private static final int COLOR_ELITE = 0xFFFFA63D;
+    private static final int COLOR_BOSS = 0xFFB060FF;
+
+    private static final int[] MONSTER_RADIUS = { 9, 13, 18 };
+
+    // ===== 文案 =====
+    private static final String[] PANEL_LABELS = {
+            "矿", "弓", "田",
+            "盾", "", "刀",
+            "升级", "取消", "拆除"
     };
+    private static final String[] PANEL_SUBS = {
+            "80金", "70金", "60金",
+            "50金", "", "60金",
+            "升级", "关闭", "拆除"
+    };
+    private static final String[] LABELS_FARM = { "田1", "田2", "田3" };
+    private static final String[] LABELS_MINE = { "矿1", "矿2", "矿3" };
+    private static final String[] LABELS_ARCHER = { "弓1", "弓2", "弓3" };
+    private static final String[] LABELS_BLADE = { "刀1", "刀2", "刀3" };
+    private static final String[] LABELS_SHIELD = { "盾1", "盾2", "盾3" };
+
+    private static final String LABEL_BASE = "帅";
+    private static final String LABEL_MOUNTAIN = "山";
+    private static final String LABEL_WATER = "水";
+    private static final String LABEL_FORBIDDEN = "禁";
+    private static final String LABEL_ENTRY = "入";
+    private static final String LABEL_EXPAND = "扩";
+
+    private static final String HINT_NO_BUILD = "不可建造";
+    private static final String HINT_NEED_ADJ = "需相邻领地";
+    private static final String HINT_MONSTER = "怪物占据";
+    private static final String HINT_NO_GOLD = "金币不足";
+    private static final String HINT_NO_RES = "资源不足";
+    private static final String HINT_MAX_LV = "已满级";
+    private static final String HINT_EXPANDED = "已扩张";
+    private static final String HINT_BUILT = "已建造";
+    private static final String HINT_UPGRADED = "已升级";
+    private static final String HINT_DEMOLISHED = "已拆除";
+    private static final String HINT_BUILDING_LOST = "建筑被毁";
+    private static final String HINT_BASE = "基地";
 
     private static final int[] ND_R = { 0, 0, -1, -1, 1, 1 };
     private static final int[] ND_C_EVEN = { 1, -1, 0, -1, 0, -1 };
     private static final int[] ND_C_ODD = { 1, -1, 1, 0, 1, 0 };
-
-    private static final String L_EMPTY = "地";
-    private static final String L_FARM = "田";
-    private static final String L_MINE = "矿";
-    private static final String L_ARCHER = "弓";
-    private static final String L_BLADE = "刀";
-    private static final String L_SHIELD = "盾";
-    private static final String L_BASE = "帅";
-    private static final String L_EXPAND = "扩";
-
-    private static final int HP_BACK_COLOR = 0xFF461414;
 
     private final AppContext ctx;
 
@@ -64,16 +132,28 @@ public final class HexTdGame {
 
     private final int[] kindColors = new int[8];
 
-    // 地图数据
+    // ===== 地图数据 =====
+    private final int[] baseTerrain = new int[TILE_COUNT];
+    private final int[] tileTerrain = new int[TILE_COUNT];
     private final int[] tileKind = new int[TILE_COUNT];
+    private final int[] tileLevel = new int[TILE_COUNT];
+    private final float[] tileHp = new float[TILE_COUNT];
+    private final float[] tileMaxHp = new float[TILE_COUNT];
     private final float[] tileTimer = new float[TILE_COUNT];
     private final float[] tileCooldown = new float[TILE_COUNT];
+
+    private final boolean[] entryMask = new boolean[TILE_COUNT];
+    private final int[] entries = new int[3];
+
+    private final int[] distField = new int[TILE_COUNT];
+    private final int[] bfsQueue = new int[TILE_COUNT];
+
     private final float[] gridX = new float[TILE_COUNT];
     private final float[] gridY = new float[TILE_COUNT];
     private final float[] hexDx = new float[6];
     private final float[] hexDy = new float[6];
 
-    // 怪物池
+    // ===== 怪物池 =====
     private final boolean[] mAlive = new boolean[MAX_MONSTERS];
     private final float[] mx = new float[MAX_MONSTERS];
     private final float[] my = new float[MAX_MONSTERS];
@@ -81,9 +161,13 @@ public final class HexTdGame {
     private final float[] mMaxHp = new float[MAX_MONSTERS];
     private final float[] mSpeed = new float[MAX_MONSTERS];
     private final float[] mSlow = new float[MAX_MONSTERS];
+    private final float[] mSlowMul = new float[MAX_MONSTERS];
     private final int[] mReward = new int[MAX_MONSTERS];
+    private final int[] mTile = new int[MAX_MONSTERS];
+    private final int[] mNextTile = new int[MAX_MONSTERS];
+    private final int[] mKind = new int[MAX_MONSTERS];
 
-    // 攻击线特效
+    // ===== 特效 =====
     private final float[] eX1 = new float[MAX_EFFECTS];
     private final float[] eY1 = new float[MAX_EFFECTS];
     private final float[] eX2 = new float[MAX_EFFECTS];
@@ -93,24 +177,24 @@ public final class HexTdGame {
     private float hspace;
     private float originX;
     private float originY;
-    private float spawnMinX;
-    private float spawnMaxX;
     private int baseIndex;
     private float baseX;
     private float baseY;
 
-    // 游戏状态
+    // ===== 游戏状态 =====
     private int gold;
+    private int ore;
     private int ownedCount;
     private int baseHp;
     private int wave;
+    private int waveTotal;
     private int waveRemaining;
+    private int aliveMonsters;
     private int kills;
     private int bestScore;
     private int expandCost;
     private int cursorCol;
     private int cursorRow;
-    private int menuIndex;
 
     private float spawnTimer;
     private float waveBreak;
@@ -118,17 +202,32 @@ public final class HexTdGame {
     private float acc;
     private long lastFrame;
 
-    private boolean menuOpen;
     private boolean gameOver;
-    private boolean hudDirty;
+    private boolean victory;
     private boolean scoreSubmitted;
     private boolean resetRequested;
+    private boolean hudDirty;
 
+    // ===== 面板状态 =====
+    private boolean panelOpen;
+    private int panelMode = PANEL_MODE_NONE;
+    private int panelTargetIdx;
+    private int panelFocus;
+    private boolean panelDirty;
+    private final boolean[] cellEnabled = new boolean[PANEL_CELLS];
+    private String panelTitle = "建造";
+    private String panelDesc1 = "";
+    private String panelDesc2 = "";
+
+    // ===== 缓存字符串 =====
     private String goldText = "";
+    private String oreText = "";
     private String waveText = "";
     private String hpText = "";
-    private String bestText = "";
     private String expandText = "";
+    private String expandCostText = "";
+    private String scoreText = "";
+    private String bestText = "";
     private String hintText = "";
 
     public HexTdGame(AppContext ctx) {
@@ -139,6 +238,7 @@ public final class HexTdGame {
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setFakeBoldText(true);
         hudPaint.setTextAlign(Paint.Align.LEFT);
+        hudPaint.setFakeBoldText(true);
 
         kindColors[NEUTRAL] = Color.rgb(44, 50, 58);
         kindColors[OWNED_EMPTY] = Color.rgb(32, 84, 92);
@@ -150,8 +250,8 @@ public final class HexTdGame {
         kindColors[BASE] = Color.rgb(130, 96, 32);
 
         hspace = (float) (Math.sqrt(3.0) * HEX_R);
-        originX = (1280f - (COLS * hspace + hspace * 0.5f)) * 0.5f;
-        originY = 132f;
+        originX = (1280f - (COLS - 0.5f) * hspace) * 0.5f;
+        originY = 108f;
 
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLS; col++) {
@@ -170,8 +270,86 @@ public final class HexTdGame {
         baseIndex = (ROWS - 1) * COLS + COLS / 2;
         baseX = gridX[baseIndex];
         baseY = gridY[baseIndex];
-        spawnMinX = originX;
-        spawnMaxX = originX + (COLS - 1) * hspace + hspace * 0.5f;
+
+        initTerrain();
+        computeDistField();
+    }
+
+    private int idx(int row, int col) {
+        return row * COLS + col;
+    }
+
+    private void setTerrain(int row, int col, int terrain) {
+        if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return;
+        baseTerrain[idx(row, col)] = terrain;
+    }
+
+    private void initTerrain() {
+        for (int i = 0; i < TILE_COUNT; i++) {
+            baseTerrain[i] = TERRAIN_NORMAL;
+            entryMask[i] = false;
+        }
+
+        // 山：不可通行、不可建
+        setTerrain(2, 4, TERRAIN_MOUNTAIN);
+        setTerrain(2, 5, TERRAIN_MOUNTAIN);
+        setTerrain(3, 4, TERRAIN_MOUNTAIN);
+        setTerrain(4, 9, TERRAIN_MOUNTAIN);
+        setTerrain(4, 10, TERRAIN_MOUNTAIN);
+        setTerrain(5, 10, TERRAIN_MOUNTAIN);
+
+        // 水：不可建、可通行
+        setTerrain(3, 1, TERRAIN_WATER);
+        setTerrain(4, 1, TERRAIN_WATER);
+        setTerrain(3, 12, TERRAIN_WATER);
+        setTerrain(4, 12, TERRAIN_WATER);
+        setTerrain(5, 4, TERRAIN_WATER);
+        setTerrain(5, 5, TERRAIN_WATER);
+
+        // 三个入口 + 入口通道禁建
+        entries[0] = idx(0, 2);
+        entries[1] = idx(0, 7);
+        entries[2] = idx(0, 11);
+        for (int i = 0; i < 3; i++) {
+            int e = entries[i];
+            baseTerrain[e] = TERRAIN_FORBIDDEN;
+            entryMask[e] = true;
+        }
+        setTerrain(1, 2, TERRAIN_FORBIDDEN);
+        setTerrain(1, 7, TERRAIN_FORBIDDEN);
+        setTerrain(1, 11, TERRAIN_FORBIDDEN);
+    }
+
+    private void computeDistField() {
+        for (int i = 0; i < TILE_COUNT; i++) {
+            distField[i] = INF;
+        }
+        int head = 0;
+        int tail = 0;
+        distField[baseIndex] = 0;
+        bfsQueue[tail++] = baseIndex;
+
+        while (head < tail) {
+            int cur = bfsQueue[head++];
+            int row = cur / COLS;
+            int col = cur % COLS;
+            int curDist = distField[cur];
+
+            for (int d = 0; d < 6; d++) {
+                int nr = row + ND_R[d];
+                int nc = neighborCol(row, col, d);
+                if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+                int nb = nr * COLS + nc;
+                if (baseTerrain[nb] == TERRAIN_MOUNTAIN) continue;
+                if (distField[nb] != INF) continue;
+                distField[nb] = curDist + 1;
+                bfsQueue[tail++] = nb;
+            }
+        }
+    }
+
+    private int neighborCol(int row, int col, int dir) {
+        return col + ((row & 1) == 0 ? ND_C_EVEN[dir] : ND_C_ODD[dir]);
     }
 
     public void start(long now) {
@@ -180,54 +358,75 @@ public final class HexTdGame {
 
     private void reset(long now) {
         for (int i = 0; i < TILE_COUNT; i++) {
+            tileTerrain[i] = baseTerrain[i];
             tileKind[i] = NEUTRAL;
+            tileLevel[i] = 0;
+            tileHp[i] = 0f;
+            tileMaxHp[i] = 0f;
             tileTimer[i] = 0f;
             tileCooldown[i] = 0f;
         }
+        tileKind[baseIndex] = BASE;
+
         for (int i = 0; i < MAX_MONSTERS; i++) {
             mAlive[i] = false;
             mSlow[i] = 0f;
+            mSlowMul[i] = 0.55f;
         }
         for (int i = 0; i < MAX_EFFECTS; i++) {
             eTtl[i] = 0f;
         }
 
-        tileKind[baseIndex] = BASE;
+        gold = 320;
+        ore = 10;
         ownedCount = 1;
-        gold = 300;
+        expandCost = 80 + ownedCount * 12;
         baseHp = 100;
         wave = 1;
-        waveRemaining = 6;
+        waveTotal = waveTotalCount(1);
+        waveRemaining = waveTotal;
+        aliveMonsters = 0;
         kills = 0;
         spawnTimer = 1.0f;
         waveBreak = 0f;
+
+        cursorCol = COLS / 2;
+        cursorRow = ROWS - 2;
+
+        panelOpen = false;
+        panelMode = PANEL_MODE_NONE;
+        panelTargetIdx = 0;
+        panelFocus = 0;
+        panelDirty = false;
+
+        hintText = "";
         hintTimer = 0f;
         acc = 0f;
         lastFrame = now;
-        cursorCol = COLS / 2;
-        cursorRow = ROWS - 2;
-        menuIndex = 0;
-        menuOpen = false;
+
         gameOver = false;
-        hudDirty = false;
+        victory = false;
         scoreSubmitted = false;
         resetRequested = false;
-        hintText = "";
+        hudDirty = true;
+
         bestScore = ctx.bestScore();
         refreshHud();
     }
 
     private int currentScore() {
-        return kills * 10 + wave * 50;
+        return kills * 10 + wave * 50 + (victory ? 1000 : 0);
     }
 
     private void refreshHud() {
-        expandCost = 80 + ownedCount * 12;
         goldText = "金 " + gold;
-        waveText = "波 " + wave;
+        oreText = "铁 " + ore;
+        waveText = "波 " + wave + "/" + TOTAL_WAVES;
         hpText = "城 " + baseHp;
-        bestText = "最高 " + Math.max(bestScore, currentScore());
         expandText = "扩 " + expandCost;
+        expandCostText = String.valueOf(expandCost);
+        scoreText = "分 " + currentScore();
+        bestText = bestScore > 0 ? "最高 " + bestScore : "";
         hudDirty = false;
     }
 
@@ -240,10 +439,6 @@ public final class HexTdGame {
         return cursorRow * COLS + cursorCol;
     }
 
-    private int neighborCol(int row, int col, int dir) {
-        return col + ((row & 1) == 0 ? ND_C_EVEN[dir] : ND_C_ODD[dir]);
-    }
-
     private boolean hasOwnedNeighbor(int col, int row) {
         for (int d = 0; d < 6; d++) {
             int nr = row + ND_R[d];
@@ -254,32 +449,54 @@ public final class HexTdGame {
         return false;
     }
 
+    private boolean monsterOnTile(int tile) {
+        for (int i = 0; i < MAX_MONSTERS; i++) {
+            if (mAlive[i] && mTile[i] == tile) return true;
+        }
+        return false;
+    }
+
+    private boolean isBuildingKind(int kind) {
+        return kind == FARM || kind == MINE || kind == ARCHER || kind == BLADE || kind == SHIELD;
+    }
+
+    private boolean isTowerKind(int kind) {
+        return kind == ARCHER || kind == BLADE || kind == SHIELD;
+    }
+
+    private int cellToKind(int cell) {
+        switch (cell) {
+            case PANEL_MINE: return MINE;
+            case PANEL_ARCHER: return ARCHER;
+            case PANEL_FARM: return FARM;
+            case PANEL_SHIELD: return SHIELD;
+            case PANEL_BLADE: return BLADE;
+            default: return NEUTRAL;
+        }
+    }
+
+    // ===== 输入 =====
     public boolean onKeyDown(String action, long now) {
-        if (InputActions.CONFIRM.equals(action)) {
-            if (gameOver) {
+        if (gameOver) {
+            if (InputActions.CONFIRM.equals(action)) {
                 resetRequested = true;
-                return true;
             }
-            if (menuOpen) {
-                confirmBuild();
-                return true;
-            }
+            return true;
+        }
+
+        if (panelOpen) {
+            if (InputActions.MOVE_UP.equals(action)) { movePanelFocus(0, -1); return true; }
+            if (InputActions.MOVE_DOWN.equals(action)) { movePanelFocus(0, 1); return true; }
+            if (InputActions.MOVE_LEFT.equals(action)) { movePanelFocus(-1, 0); return true; }
+            if (InputActions.MOVE_RIGHT.equals(action)) { movePanelFocus(1, 0); return true; }
+            if (InputActions.CONFIRM.equals(action)) { activateCell(panelFocus); return true; }
+            return true;
+        }
+
+        if (InputActions.CONFIRM.equals(action)) {
             tryExpandOrOpen();
             return true;
         }
-
-        if (menuOpen) {
-            if (InputActions.MOVE_UP.equals(action)) {
-                menuIndex = (menuIndex + 5) % 6;
-                return true;
-            }
-            if (InputActions.MOVE_DOWN.equals(action)) {
-                menuIndex = (menuIndex + 1) % 6;
-                return true;
-            }
-            return true;
-        }
-
         if (InputActions.MOVE_LEFT.equals(action)) {
             if (cursorCol > 0) cursorCol--;
             return true;
@@ -299,77 +516,296 @@ public final class HexTdGame {
         return false;
     }
 
+    public boolean onKeyUp(String action, long now) {
+        return false;
+    }
+
     private void tryExpandOrOpen() {
         int idx = cursorIdx();
         int kind = tileKind[idx];
 
         if (kind == NEUTRAL) {
+            if (tileTerrain[idx] != TERRAIN_NORMAL) {
+                hint(HINT_NO_BUILD);
+                return;
+            }
             if (!hasOwnedNeighbor(cursorCol, cursorRow)) {
-                hint("需相邻领地");
+                hint(HINT_NEED_ADJ);
                 return;
             }
-            int cost = 80 + ownedCount * 12;
-            if (gold < cost) {
-                hint("金币不足");
+            if (monsterOnTile(idx)) {
+                hint(HINT_MONSTER);
                 return;
             }
-            gold -= cost;
+            if (gold < expandCost) {
+                hint(HINT_NO_GOLD);
+                return;
+            }
+            gold -= expandCost;
             tileKind[idx] = OWNED_EMPTY;
             ownedCount++;
+            expandCost = 80 + ownedCount * 12;
             hudDirty = true;
-            hint("已扩张");
+            hint(HINT_EXPANDED);
         } else if (kind == OWNED_EMPTY) {
-            menuOpen = true;
-            menuIndex = 0;
-        } else {
-            hint("已占用");
+            if (monsterOnTile(idx)) {
+                hint(HINT_MONSTER);
+                return;
+            }
+            openPanel(idx, PANEL_MODE_BUILD);
+        } else if (isBuildingKind(kind)) {
+            openPanel(idx, PANEL_MODE_BUILDING);
+        } else if (kind == BASE) {
+            hint(HINT_BASE);
         }
     }
 
-    private void confirmBuild() {
-        if (menuIndex == 5) {
-            menuOpen = false;
+    private void openPanel(int targetIdx, int mode) {
+        panelOpen = true;
+        panelMode = mode;
+        panelTargetIdx = targetIdx;
+        panelDirty = true;
+
+        for (int i = 0; i < PANEL_CELLS; i++) {
+            cellEnabled[i] = false;
+        }
+
+        if (mode == PANEL_MODE_BUILD) {
+            cellEnabled[PANEL_MINE] = true;
+            cellEnabled[PANEL_ARCHER] = true;
+            cellEnabled[PANEL_FARM] = true;
+            cellEnabled[PANEL_SHIELD] = true;
+            cellEnabled[PANEL_BLADE] = true;
+            cellEnabled[PANEL_CANCEL] = true;
+            panelFocus = PANEL_ARCHER;
+            panelTitle = "建造";
+        } else {
+            cellEnabled[PANEL_CANCEL] = true;
+            cellEnabled[PANEL_DEMOLISH] = true;
+            if (tileLevel[targetIdx] < 3) {
+                cellEnabled[PANEL_UPGRADE] = true;
+                panelFocus = PANEL_UPGRADE;
+            } else {
+                panelFocus = PANEL_CANCEL;
+            }
+            panelTitle = "建筑操作";
+        }
+    }
+
+    private void closePanel() {
+        panelOpen = false;
+        panelMode = PANEL_MODE_NONE;
+        panelDirty = false;
+        panelTargetIdx = 0;
+        panelFocus = 0;
+    }
+
+    private void movePanelFocus(int dx, int dy) {
+        if (!panelOpen) return;
+        int col = panelFocus % 3;
+        int row = panelFocus / 3;
+        while (true) {
+            col += dx;
+            row += dy;
+            if (col < 0 || col > 2 || row < 0 || row > 2) return;
+            int cell = row * 3 + col;
+            if (cellEnabled[cell]) {
+                panelFocus = cell;
+                panelDirty = true;
+                return;
+            }
+        }
+    }
+
+    private void activateCell(int cell) {
+        if (!panelOpen || !cellEnabled[cell]) return;
+
+        if (cell == PANEL_CANCEL) {
+            closePanel();
             return;
         }
-        int idx = cursorIdx();
-        if (tileKind[idx] != OWNED_EMPTY) {
-            menuOpen = false;
+
+        if (panelMode == PANEL_MODE_BUILD) {
+            int kind = cellToKind(cell);
+            if (kind == NEUTRAL) return;
+            if (buildAt(panelTargetIdx, kind)) {
+                closePanel();
+            }
             return;
         }
-        int cost = BUILD_COST[menuIndex];
+
+        if (panelMode == PANEL_MODE_BUILDING) {
+            if (cell == PANEL_UPGRADE) {
+                if (upgradeBuilding(panelTargetIdx)) {
+                    closePanel();
+                }
+            } else if (cell == PANEL_DEMOLISH) {
+                demolishBuilding(panelTargetIdx);
+                closePanel();
+            }
+        }
+    }
+
+    private int buildCost(int kind) {
+        switch (kind) {
+            case FARM: return 60;
+            case MINE: return 80;
+            case ARCHER: return 70;
+            case BLADE: return 60;
+            case SHIELD: return 50;
+            default: return 0;
+        }
+    }
+
+    private int upgradeGold(int level) {
+        if (level == 1) return 80;
+        if (level == 2) return 150;
+        return 0;
+    }
+
+    private int upgradeOre(int level) {
+        if (level == 1) return 5;
+        if (level == 2) return 12;
+        return 0;
+    }
+
+    private int demolishRefund(int kind, int level) {
+        int invested = buildCost(kind);
+        if (level >= 2) invested += 80;
+        if (level >= 3) invested += 150;
+        return invested / 2;
+    }
+
+    private boolean buildAt(int idx, int kind) {
+        if (tileKind[idx] != OWNED_EMPTY) return false;
+        if (monsterOnTile(idx)) {
+            hint(HINT_MONSTER);
+            return false;
+        }
+        int cost = buildCost(kind);
         if (gold < cost) {
-            hint("金币不足");
-            return;
+            hint(HINT_NO_GOLD);
+            return false;
         }
         gold -= cost;
-        tileKind[idx] = BUILD_KIND[menuIndex];
+        tileKind[idx] = kind;
+        tileLevel[idx] = 1;
+        tileMaxHp[idx] = tileMaxHpFor(kind, 1);
+        tileHp[idx] = tileMaxHp[idx];
         tileTimer[idx] = 0f;
         tileCooldown[idx] = 0f;
-        menuOpen = false;
         hudDirty = true;
-        hint("已建造");
+        hint(HINT_BUILT);
+        return true;
     }
 
-    public boolean onKeyUp(String action, long now) {
-        return false;
+    private boolean upgradeBuilding(int idx) {
+        int kind = tileKind[idx];
+        int level = tileLevel[idx];
+        if (!isBuildingKind(kind)) return false;
+        if (level >= 3) {
+            hint(HINT_MAX_LV);
+            return false;
+        }
+        int costG = upgradeGold(level);
+        int costO = upgradeOre(level);
+        if (gold < costG || ore < costO) {
+            hint(HINT_NO_RES);
+            return false;
+        }
+        gold -= costG;
+        ore -= costO;
+        tileLevel[idx] = level + 1;
+        tileMaxHp[idx] = tileMaxHpFor(kind, level + 1);
+        tileHp[idx] = tileMaxHp[idx];
+        hudDirty = true;
+        hint(HINT_UPGRADED);
+        return true;
     }
 
+    private void demolishBuilding(int idx) {
+        int kind = tileKind[idx];
+        int level = tileLevel[idx];
+        if (!isBuildingKind(kind)) return;
+        gold += demolishRefund(kind, level);
+        tileKind[idx] = OWNED_EMPTY;
+        tileLevel[idx] = 0;
+        tileHp[idx] = 0f;
+        tileMaxHp[idx] = 0f;
+        tileCooldown[idx] = 0f;
+        tileTimer[idx] = 0f;
+        hudDirty = true;
+        hint(HINT_DEMOLISHED);
+    }
+
+    // ===== 属性 =====
+    private float tileMaxHpFor(int kind, int level) {
+        switch (kind) {
+            case FARM: return 60f + (level - 1) * 25f;
+            case MINE: return 80f + (level - 1) * 30f;
+            case ARCHER: return 150f + (level - 1) * 60f;
+            case BLADE: return 180f + (level - 1) * 70f;
+            case SHIELD: return 150f + (level - 1) * 60f;
+            default: return 0f;
+        }
+    }
+
+    private int farmYield(int level) {
+        return 6 + (level - 1) * 3;
+    }
+
+    private int mineYield(int level) {
+        return 3 + (level - 1) * 2;
+    }
+
+    private float towerRangeTiles(int kind, int level) {
+        if (kind == ARCHER) return 2.0f + (level - 1) * 0.5f;
+        return 1.0f + (level - 1) * 0.2f;
+    }
+
+    private float towerDamage(int kind, int level) {
+        if (kind == ARCHER) return 16f + (level - 1) * 7f;
+        if (kind == BLADE) return 34f + (level - 1) * 15f;
+        return 10f + (level - 1) * 5f;
+    }
+
+    private float towerCooldown(int kind, int level) {
+        if (kind == ARCHER) return 0.75f - (level - 1) * 0.10f;
+        if (kind == BLADE) return 0.55f - (level - 1) * 0.05f;
+        return 0.90f - (level - 1) * 0.10f;
+    }
+
+    private float towerSlowMul(int kind, int level) {
+        return 0.55f - (level - 1) * 0.10f;
+    }
+
+    private float towerSlowDuration(int kind, int level) {
+        return 1.4f + (level - 1) * 0.4f;
+    }
+
+    // ===== 暂停/恢复 =====
     public void pause(long now) {
-        menuOpen = false;
+        panelOpen = false;
+        panelMode = PANEL_MODE_NONE;
+        panelDirty = false;
         hintTimer = 0f;
+        acc = 0f;
     }
 
     public void resume(long now) {
-        menuOpen = false;
+        panelOpen = false;
+        panelMode = PANEL_MODE_NONE;
+        panelDirty = false;
         hintTimer = 0f;
         lastFrame = now;
         acc = 0f;
     }
 
     public void stop() {
-        ctx.submitScore(currentScore());
+        // 最高分在 gameOver 时提交；中途退出不刷分
     }
 
+    // ===== 主循环 =====
     public void draw(Canvas canvas, long now) {
         if (resetRequested) {
             reset(now);
@@ -378,7 +814,9 @@ public final class HexTdGame {
         float dt = Math.min(0.05f, Math.max(0f, (now - lastFrame) / 1000f));
         lastFrame = now;
 
-        if (!gameOver) {
+        if (panelOpen) {
+            if (panelDirty) refreshPanelDesc();
+        } else if (!gameOver) {
             acc += dt;
             int steps = 0;
             while (acc >= STEP && steps < 3) {
@@ -390,6 +828,7 @@ public final class HexTdGame {
             if (steps == 3 || gameOver) acc = 0f;
         }
 
+        if (hudDirty) refreshHud();
         render(canvas);
     }
 
@@ -403,14 +842,14 @@ public final class HexTdGame {
                 tileTimer[i] += dt;
                 if (tileTimer[i] >= 1.2f) {
                     tileTimer[i] -= 1.2f;
-                    gold += 6;
+                    gold += farmYield(tileLevel[i]);
                     hudDirty = true;
                 }
             } else if (kind == MINE) {
                 tileTimer[i] += dt;
                 if (tileTimer[i] >= 2.0f) {
                     tileTimer[i] -= 2.0f;
-                    gold += 15;
+                    ore += mineYield(tileLevel[i]);
                     hudDirty = true;
                 }
             }
@@ -419,7 +858,7 @@ public final class HexTdGame {
         // 塔攻击
         for (int i = 0; i < TILE_COUNT; i++) {
             int kind = tileKind[i];
-            if (kind != ARCHER && kind != BLADE && kind != SHIELD) continue;
+            if (!isTowerKind(kind)) continue;
             if (tileCooldown[i] > 0f) {
                 tileCooldown[i] -= dt;
                 continue;
@@ -427,35 +866,17 @@ public final class HexTdGame {
             fireTower(i, kind);
         }
 
-        // 怪物移动 / 到达基地
+        // 怪物
         for (int i = 0; i < MAX_MONSTERS; i++) {
             if (!mAlive[i]) continue;
-            if (mSlow[i] > 0f) mSlow[i] -= dt;
-
-            float dx = baseX - mx[i];
-            float dy = baseY - my[i];
-            float dist2 = dx * dx + dy * dy;
-
-            if (dist2 < 26f * 26f) {
-                mAlive[i] = false;
-                baseHp -= 10;
-                hudDirty = true;
-                if (baseHp <= 0) {
-                    baseHp = 0;
-                    gameOver = true;
-                }
-            } else {
-                float dist = (float) Math.sqrt(dist2);
-                float sp = mSpeed[i];
-                if (mSlow[i] > 0f) sp *= 0.55f;
-                mx[i] += dx / dist * sp * dt;
-                my[i] += dy / dist * sp * dt;
-            }
+            updateMonster(i, dt);
+            if (gameOver) break;
         }
 
         if (!gameOver) {
             updateSpawns(dt);
         }
+
         updateEffects(dt);
 
         if (gameOver && !scoreSubmitted) {
@@ -465,34 +886,14 @@ public final class HexTdGame {
             scoreSubmitted = true;
             hudDirty = true;
         }
-
-        if (hudDirty) {
-            refreshHud();
-        }
     }
 
     private void fireTower(int idx, int kind) {
-        float range;
-        float damage;
-        float cooldown;
-        boolean slow = false;
+        int level = tileLevel[idx];
+        float rangeTiles = towerRangeTiles(kind, level);
+        float rangePx = rangeTiles * hspace;
+        float range2 = rangePx * rangePx;
 
-        if (kind == ARCHER) {
-            range = 170f;
-            damage = 16f;
-            cooldown = 0.75f;
-        } else if (kind == BLADE) {
-            range = 85f;
-            damage = 34f;
-            cooldown = 0.55f;
-        } else {
-            range = 105f;
-            damage = 10f;
-            cooldown = 0.90f;
-            slow = true;
-        }
-
-        float range2 = range * range;
         int target = -1;
         float best = Float.MAX_VALUE;
 
@@ -508,22 +909,28 @@ public final class HexTdGame {
         }
 
         if (target < 0) {
-            tileCooldown[idx] = 0f;
+            tileCooldown[idx] = 0.12f;
             return;
         }
 
-        tileCooldown[idx] = cooldown;
-        damageMonster(target, damage);
-        if (slow && mAlive[target]) {
-            mSlow[target] = 1.4f;
+        tileCooldown[idx] = towerCooldown(kind, level);
+        float dmg = towerDamage(kind, level);
+        damageMonster(target, dmg);
+
+        if (kind == SHIELD && mAlive[target]) {
+            mSlow[target] = towerSlowDuration(kind, level);
+            mSlowMul[target] = towerSlowMul(kind, level);
         }
+
         addEffect(gridX[idx], gridY[idx], mx[target], my[target]);
     }
 
     private void damageMonster(int idx, float dmg) {
+        if (!mAlive[idx]) return;
         mHp[idx] -= dmg;
-        if (mHp[idx] <= 0f && mAlive[idx]) {
+        if (mHp[idx] <= 0f) {
             mAlive[idx] = false;
+            aliveMonsters--;
             gold += mReward[idx];
             kills++;
             hudDirty = true;
@@ -549,33 +956,179 @@ public final class HexTdGame {
         }
     }
 
+    private void updateMonster(int i, float dt) {
+        if (mSlow[i] > 0f) {
+            mSlow[i] -= dt;
+            if (mSlow[i] < 0f) mSlow[i] = 0f;
+        }
+
+        int tile = mTile[i];
+        int kind = tileKind[tile];
+
+        // 建筑阻挡并承受攻击
+        if (isBuildingKind(kind)) {
+            float dps = monsterAttackDps(i);
+            tileHp[tile] -= dps * dt;
+            if (tileHp[tile] <= 0f) {
+                destroyBuilding(tile);
+            }
+            return;
+        }
+
+        if (tile == baseIndex) {
+            arriveBase(i);
+            return;
+        }
+
+        int next = mNextTile[i];
+        if (next < 0) {
+            next = baseIndex;
+        }
+
+        float tx = gridX[next];
+        float ty = gridY[next];
+        float dx = tx - mx[i];
+        float dy = ty - my[i];
+        float dist2 = dx * dx + dy * dy;
+
+        float speed = mSpeed[i];
+        if (mSlow[i] > 0f) speed *= mSlowMul[i];
+
+        float step = speed * dt;
+        float dist = (float) Math.sqrt(dist2);
+
+        if (dist <= step + 1f) {
+            mx[i] = tx;
+            my[i] = ty;
+            mTile[i] = next;
+
+            if (next == baseIndex) {
+                arriveBase(i);
+                return;
+            }
+
+            mNextTile[i] = chooseNextTile(next);
+        } else {
+            mx[i] += dx / dist * step;
+            my[i] += dy / dist * step;
+        }
+    }
+
+    private int chooseNextTile(int tile) {
+        if (tile == baseIndex) return -1;
+        int curDist = distField[tile];
+        int best = -1;
+        int bestDist = curDist;
+
+        int row = tile / COLS;
+        int col = tile % COLS;
+
+        for (int d = 0; d < 6; d++) {
+            int nr = row + ND_R[d];
+            int nc = neighborCol(row, col, d);
+            if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+            int nb = nr * COLS + nc;
+            if (baseTerrain[nb] == TERRAIN_MOUNTAIN) continue;
+            int nd = distField[nb];
+            if (nd < bestDist) {
+                bestDist = nd;
+                best = nb;
+            }
+        }
+        return best;
+    }
+
+    private float monsterAttackDps(int i) {
+        float dps = 10f + wave * 1.5f;
+        int kind = mKind[i];
+        if (kind == 1) dps *= 1.5f;
+        else if (kind == 2) dps *= 3.0f;
+        return dps;
+    }
+
+    private void destroyBuilding(int idx) {
+        if (!isBuildingKind(tileKind[idx])) return;
+        tileKind[idx] = OWNED_EMPTY;
+        tileLevel[idx] = 0;
+        tileHp[idx] = 0f;
+        tileMaxHp[idx] = 0f;
+        tileCooldown[idx] = 0f;
+        tileTimer[idx] = 0f;
+        hudDirty = true;
+        hint(HINT_BUILDING_LOST);
+    }
+
+    private void arriveBase(int i) {
+        int kind = mKind[i];
+        int dmg = 10;
+        if (kind == 1) dmg = 18;
+        else if (kind == 2) dmg = 30;
+
+        baseHp -= dmg;
+        hudDirty = true;
+
+        mAlive[i] = false;
+        aliveMonsters--;
+
+        if (baseHp <= 0) {
+            baseHp = 0;
+            gameOver = true;
+            victory = false;
+        }
+    }
+
+    private int waveTotalCount(int w) {
+        int c = 4 + w / 2;
+        if (c > 10) c = 10;
+        return c;
+    }
+
     private void updateSpawns(float dt) {
         if (waveRemaining > 0) {
             spawnTimer -= dt;
             if (spawnTimer <= 0f) {
-                if (spawnMonster()) {
+                int index = waveTotal - waveRemaining;
+                boolean bossWave = (wave % 10 == 0 || wave == TOTAL_WAVES);
+                int kind = 0;
+                if (bossWave && index == 0) {
+                    kind = 2;
+                } else if (wave % 5 == 0 && index == (bossWave ? 1 : 0)) {
+                    kind = 1;
+                }
+
+                if (spawnMonster(kind)) {
                     waveRemaining--;
-                    spawnTimer = Math.max(0.6f, 2.0f - wave * 0.12f);
-                    if (waveRemaining == 0) {
-                        waveBreak = 3.0f;
-                    }
+                    spawnTimer = Math.max(0.55f, 1.8f - wave * 0.08f);
                 } else {
-                    spawnTimer = 0.3f;
+                    spawnTimer = 0.4f;
                 }
             }
-        } else {
-            waveBreak -= dt;
-            if (waveBreak <= 0f) {
+            return;
+        }
+
+        if (aliveMonsters > 0) return;
+
+        if (waveBreak <= 0f) waveBreak = 2.2f;
+        waveBreak -= dt;
+
+        if (waveBreak <= 0f) {
+            if (wave >= TOTAL_WAVES) {
+                gameOver = true;
+                victory = true;
+                waveBreak = 0f;
+                hudDirty = true;
+            } else {
                 wave++;
-                waveRemaining = 4 + wave * 2;
-                waveBreak = 3.0f;
-                spawnTimer = 1.0f;
+                waveTotal = waveTotalCount(wave);
+                waveRemaining = waveTotal;
+                spawnTimer = 0.6f;
+                waveBreak = 0f;
                 hudDirty = true;
             }
         }
     }
 
-    private boolean spawnMonster() {
+    private boolean spawnMonster(int kind) {
         int slot = -1;
         for (int i = 0; i < MAX_MONSTERS; i++) {
             if (!mAlive[i]) {
@@ -585,40 +1138,165 @@ public final class HexTdGame {
         }
         if (slot < 0) return false;
 
-        mx[slot] = spawnMinX + random.nextFloat() * (spawnMaxX - spawnMinX);
-        my[slot] = originY - 70f;
-        float hp = 30f + wave * 14f;
+        int entryIdx;
+        if (kind == 2) entryIdx = entries[1];
+        else entryIdx = entries[random.nextInt(3)];
+
+        float hp = 35f + wave * 18f + wave * wave * 1.2f;
+        float speed = 26f + wave * 1.4f;
+        int reward = 8 + wave * 2;
+
+        if (kind == 1) {
+            hp *= 2.5f;
+            speed *= 0.9f;
+            reward *= 2;
+        } else if (kind == 2) {
+            hp *= 6.0f;
+            speed *= 0.65f;
+            reward *= 5;
+        }
+
+        if (speed < 16f) speed = 16f;
+        if (speed > 55f) speed = 55f;
+
         mHp[slot] = hp;
         mMaxHp[slot] = hp;
-        mSpeed[slot] = Math.min(70f, 26f + wave * 2.2f);
-        mReward[slot] = 8 + wave * 2;
+        mSpeed[slot] = speed;
+        mReward[slot] = reward;
+        mKind[slot] = kind;
         mSlow[slot] = 0f;
+        mSlowMul[slot] = 0.55f;
+
+        mTile[slot] = entryIdx;
+        mNextTile[slot] = chooseNextTile(entryIdx);
+        if (mNextTile[slot] < 0) mNextTile[slot] = baseIndex;
+        mx[slot] = gridX[entryIdx];
+        my[slot] = gridY[entryIdx];
         mAlive[slot] = true;
+        aliveMonsters++;
         return true;
     }
 
+    // ===== 面板文案 =====
+    private String rangeText(float v) {
+        int i = (int) v;
+        if (Math.abs(v - i) < 0.01f) return i + "格";
+        return v + "格";
+    }
+
+    private String buildingEffectDesc(int kind, int level) {
+        if (kind == FARM) {
+            return "田 Lv" + level + "  产金 +" + farmYield(level) + "/1.2秒";
+        }
+        if (kind == MINE) {
+            return "矿 Lv" + level + "  产铁 +" + mineYield(level) + "/2.0秒";
+        }
+        if (kind == ARCHER) {
+            return "弓塔 Lv" + level + "  射程" + rangeText(towerRangeTiles(kind, level))
+                    + "  伤" + (int) towerDamage(kind, level) + "/" + towerCooldown(kind, level) + "秒";
+        }
+        if (kind == BLADE) {
+            return "刀塔 Lv" + level + "  射程" + rangeText(towerRangeTiles(kind, level))
+                    + "  伤" + (int) towerDamage(kind, level) + "/" + towerCooldown(kind, level) + "秒";
+        }
+        if (kind == SHIELD) {
+            int slowPct = (int) ((1f - towerSlowMul(kind, level)) * 100f);
+            return "盾塔 Lv" + level + "  射程" + rangeText(towerRangeTiles(kind, level))
+                    + "  伤" + (int) towerDamage(kind, level) + "/" + towerCooldown(kind, level)
+                    + "秒  减速" + slowPct + "%";
+        }
+        return "";
+    }
+
+    private void refreshPanelDesc() {
+        panelDirty = false;
+
+        if (panelMode == PANEL_MODE_BUILD) {
+            int kind = cellToKind(panelFocus);
+            if (kind == NEUTRAL) {
+                panelDesc1 = "选择要建造的建筑";
+                panelDesc2 = "方向键选择，OK确认";
+                return;
+            }
+            panelDesc1 = buildingEffectDesc(kind, 1);
+            panelDesc2 = "建造 " + buildCost(kind) + " 金";
+            return;
+        }
+
+        if (panelMode == PANEL_MODE_BUILDING) {
+            int idx = panelTargetIdx;
+            int kind = tileKind[idx];
+            int level = tileLevel[idx];
+
+            if (panelFocus == PANEL_CANCEL) {
+                panelDesc1 = "取消";
+                panelDesc2 = "关闭面板，返回地图";
+                return;
+            }
+
+            panelDesc1 = buildingEffectDesc(kind, level);
+
+            if (panelFocus == PANEL_UPGRADE) {
+                if (level >= 3) {
+                    panelDesc2 = "已满级";
+                } else {
+                    panelDesc2 = "升级至 Lv" + (level + 1)
+                            + "：金" + upgradeGold(level) + " 铁" + upgradeOre(level)
+                            + "（提升效果与耐久）";
+                }
+            } else if (panelFocus == PANEL_DEMOLISH) {
+                panelDesc2 = "拆除返还 " + demolishRefund(kind, level) + " 金";
+            } else {
+                panelDesc2 = "";
+            }
+        }
+    }
+
+    // ===== 渲染 =====
     private void render(Canvas c) {
         c.drawColor(AppPalette.BACKGROUND);
 
         // 顶部 HUD
         fillPaint.setColor(AppPalette.SURFACE_ELEVATED);
-        c.drawRect(0f, 0f, 1280f, 86f, fillPaint);
+        c.drawRect(0f, 0f, 1280f, 56f, fillPaint);
 
-        hudPaint.setTextSize(28f);
-        hudPaint.setTextAlign(Paint.Align.LEFT);
+        hudPaint.setTextSize(24f);
         hudPaint.setColor(AppPalette.ACCENT);
-        c.drawText(goldText, 24f, 54f, hudPaint);
-        hudPaint.setColor(AppPalette.TEXT_PRIMARY);
-        c.drawText(waveText, 250f, 54f, hudPaint);
-        c.drawText(hpText, 470f, 54f, hudPaint);
-        c.drawText(bestText, 690f, 54f, hudPaint);
-        c.drawText(expandText, 930f, 54f, hudPaint);
+        c.drawText(goldText, 24f, 38f, hudPaint);
+        c.drawText(oreText, 180f, 38f, hudPaint);
 
-        // 六边形填充：按类型分组，减少 setColor
-        for (int k = 0; k <= BASE; k++) {
+        hudPaint.setColor(AppPalette.TEXT_PRIMARY);
+        c.drawText(waveText, 330f, 38f, hudPaint);
+        c.drawText(hpText, 500f, 38f, hudPaint);
+        c.drawText(expandText, 660f, 38f, hudPaint);
+
+        hudPaint.setColor(AppPalette.ACCENT);
+        c.drawText(scoreText, 830f, 38f, hudPaint);
+
+        if (bestText.length() > 0) {
+            hudPaint.setColor(AppPalette.TEXT_SECONDARY);
+            c.drawText(bestText, 1010f, 38f, hudPaint);
+        }
+
+        // 六边形填充：地形组
+        fillPaint.setColor(COLOR_MOUNTAIN);
+        for (int i = 0; i < TILE_COUNT; i++) {
+            if (tileTerrain[i] == TERRAIN_MOUNTAIN) drawHex(c, gridX[i], gridY[i], fillPaint);
+        }
+        fillPaint.setColor(COLOR_WATER);
+        for (int i = 0; i < TILE_COUNT; i++) {
+            if (tileTerrain[i] == TERRAIN_WATER) drawHex(c, gridX[i], gridY[i], fillPaint);
+        }
+        fillPaint.setColor(COLOR_FORBIDDEN);
+        for (int i = 0; i < TILE_COUNT; i++) {
+            if (tileTerrain[i] == TERRAIN_FORBIDDEN) drawHex(c, gridX[i], gridY[i], fillPaint);
+        }
+
+        // 六边形填充：归属/建筑组（仅普通地形）
+        for (int k = NEUTRAL; k <= BASE; k++) {
             fillPaint.setColor(kindColors[k]);
             for (int i = 0; i < TILE_COUNT; i++) {
-                if (tileKind[i] == k) {
+                if (tileTerrain[i] == TERRAIN_NORMAL && tileKind[i] == k) {
                     drawHex(c, gridX[i], gridY[i], fillPaint);
                 }
             }
@@ -637,23 +1315,56 @@ public final class HexTdGame {
         strokePaint.setStrokeWidth(4f);
         drawHex(c, gridX[cidx], gridY[cidx], strokePaint);
 
-        // 格子文字
-        textPaint.setTextAlign(Paint.Align.CENTER);
-        textPaint.setColor(AppPalette.TEXT_PRIMARY);
-        textPaint.setTextSize(30f);
+        // 选中塔时画射程圈
+        int cursorKind = tileKind[cidx];
+        if (isTowerKind(cursorKind)) {
+            float rangePx = towerRangeTiles(cursorKind, tileLevel[cidx]) * hspace;
+            strokePaint.setColor(COLOR_RANGE);
+            strokePaint.setStrokeWidth(2f);
+            c.drawCircle(gridX[cidx], gridY[cidx], rangePx, strokePaint);
+        }
+
+        // 地形文字
+        textPaint.setTextSize(24f);
+        textPaint.setColor(AppPalette.TEXT_SECONDARY);
         for (int i = 0; i < TILE_COUNT; i++) {
-            int kind = tileKind[i];
-            if (kind == NEUTRAL) continue;
-            String s = labelForKind(kind);
-            if (s != null) {
-                c.drawText(s, gridX[i], gridY[i] + 10f, textPaint);
+            int t = tileTerrain[i];
+            if (t == TERRAIN_MOUNTAIN) {
+                c.drawText(LABEL_MOUNTAIN, gridX[i], gridY[i] + 9f, textPaint);
+            } else if (t == TERRAIN_WATER) {
+                c.drawText(LABEL_WATER, gridX[i], gridY[i] + 9f, textPaint);
+            } else if (t == TERRAIN_FORBIDDEN && !entryMask[i]) {
+                c.drawText(LABEL_FORBIDDEN, gridX[i], gridY[i] + 9f, textPaint);
             }
         }
 
-        if (tileKind[cidx] == NEUTRAL) {
+        // 入口文字
+        textPaint.setColor(AppPalette.ACCENT);
+        for (int i = 0; i < TILE_COUNT; i++) {
+            if (entryMask[i]) {
+                c.drawText(LABEL_ENTRY, gridX[i], gridY[i] + 9f, textPaint);
+            }
+        }
+
+        // 建筑文字
+        textPaint.setTextSize(30f);
+        textPaint.setColor(AppPalette.TEXT_PRIMARY);
+        for (int i = 0; i < TILE_COUNT; i++) {
+            int k = tileKind[i];
+            if (k == BASE) {
+                c.drawText(LABEL_BASE, gridX[i], gridY[i] + 10f, textPaint);
+            } else if (isBuildingKind(k)) {
+                c.drawText(levelLabel(k, tileLevel[i]), gridX[i], gridY[i] + 10f, textPaint);
+            }
+        }
+
+        // 光标在可扩张格上显示“扩”和价格
+        if (cursorKind == NEUTRAL && tileTerrain[cidx] == TERRAIN_NORMAL) {
             textPaint.setColor(AppPalette.ACCENT);
-            textPaint.setTextSize(26f);
-            c.drawText(L_EXPAND, gridX[cidx], gridY[cidx] + 9f, textPaint);
+            textPaint.setTextSize(28f);
+            c.drawText(LABEL_EXPAND, gridX[cidx], gridY[cidx] + 8f, textPaint);
+            textPaint.setTextSize(16f);
+            c.drawText(expandCostText, gridX[cidx], gridY[cidx] + 32f, textPaint);
         }
 
         // 攻击线
@@ -666,80 +1377,197 @@ public final class HexTdGame {
         }
 
         // 怪物
-        fillPaint.setColor(AppPalette.ERROR);
-        for (int i = 0; i < MAX_MONSTERS; i++) {
-            if (mAlive[i]) c.drawCircle(mx[i], my[i], 10f, fillPaint);
+        for (int kind = 0; kind <= 2; kind++) {
+            if (kind == 0) fillPaint.setColor(AppPalette.ERROR);
+            else if (kind == 1) fillPaint.setColor(COLOR_ELITE);
+            else fillPaint.setColor(COLOR_BOSS);
+
+            float r = MONSTER_RADIUS[kind];
+            for (int i = 0; i < MAX_MONSTERS; i++) {
+                if (mAlive[i] && mKind[i] == kind) {
+                    c.drawCircle(mx[i], my[i], r, fillPaint);
+                }
+            }
         }
 
         // 血条背景
-        fillPaint.setColor(HP_BACK_COLOR);
+        fillPaint.setColor(COLOR_HP_BACK);
         for (int i = 0; i < MAX_MONSTERS; i++) {
             if (!mAlive[i]) continue;
-            tmpRect.set(mx[i] - 12f, my[i] - 18f, mx[i] + 12f, my[i] - 14f);
+            tmpRect.set(mx[i] - 12f, my[i] - 20f, mx[i] + 12f, my[i] - 16f);
             c.drawRect(tmpRect, fillPaint);
         }
 
-        // 血条
+        // 血条前景
         fillPaint.setColor(AppPalette.SUCCESS);
         for (int i = 0; i < MAX_MONSTERS; i++) {
             if (!mAlive[i]) continue;
             float ratio = mMaxHp[i] > 0f ? mHp[i] / mMaxHp[i] : 0f;
             if (ratio < 0f) ratio = 0f;
+            if (ratio > 1f) ratio = 1f;
             float w = 24f * ratio;
-            tmpRect.set(mx[i] - 12f, my[i] - 18f, mx[i] - 12f + w, my[i] - 14f);
+            tmpRect.set(mx[i] - 12f, my[i] - 20f, mx[i] - 12f + w, my[i] - 16f);
             c.drawRect(tmpRect, fillPaint);
         }
 
-        // 建造菜单
-        if (menuOpen) drawMenu(c);
-
-        // 底部操作提示
-        hudPaint.setColor(AppPalette.TEXT_SECONDARY);
-        hudPaint.setTextSize(22f);
-        hudPaint.setTextAlign(Paint.Align.LEFT);
-        c.drawText("方向键移动  OK 扩张/建造  返回暂停", 24f, 700f, hudPaint);
-
-        if (hintTimer > 0f) {
-            textPaint.setColor(AppPalette.ACCENT);
-            textPaint.setTextSize(28f);
-            textPaint.setTextAlign(Paint.Align.CENTER);
-            c.drawText(hintText, 640f, 650f, textPaint);
+        // 九宫格面板
+        if (panelOpen) {
+            drawPanel(c);
         }
 
-        // 游戏结束
+        // 底部提示
+        if (!panelOpen && !gameOver) {
+            hudPaint.setTextSize(18f);
+            hudPaint.setColor(AppPalette.TEXT_SECONDARY);
+            c.drawText("方向键移动  OK 扩张/建造/升级  返回暂停", 24f, 704f, hudPaint);
+        }
+
+        if (hintTimer > 0f && !panelOpen && !gameOver) {
+            textPaint.setTextSize(24f);
+            textPaint.setColor(AppPalette.ACCENT);
+            c.drawText(hintText, 640f, 684f, textPaint);
+        }
+
+        // 结算
         if (gameOver) {
             fillPaint.setColor(AppPalette.SCRIM);
             c.drawRect(0f, 0f, 1280f, 720f, fillPaint);
-            textPaint.setColor(AppPalette.TEXT_PRIMARY);
-            textPaint.setTextAlign(Paint.Align.CENTER);
+
             textPaint.setTextSize(48f);
-            c.drawText("城破", 640f, 330f, textPaint);
+            textPaint.setColor(victory ? AppPalette.SUCCESS : AppPalette.ERROR);
+            c.drawText(victory ? "通关" : "城破", 640f, 320f, textPaint);
+
             textPaint.setTextSize(28f);
-            c.drawText("按 OK 重开", 640f, 390f, textPaint);
+            textPaint.setColor(AppPalette.TEXT_PRIMARY);
+            c.drawText(scoreText, 640f, 378f, textPaint);
+
+            textPaint.setTextSize(24f);
+            textPaint.setColor(AppPalette.TEXT_SECONDARY);
+            c.drawText("按 OK 重开", 640f, 430f, textPaint);
         }
     }
 
-    private void drawMenu(Canvas c) {
-        fillPaint.setColor(AppPalette.SURFACE_ELEVATED);
-        tmpRect.set(996f, 150f, 1244f, 150f + 50f + 6 * 48f);
-        c.drawRoundRect(tmpRect, 12f, 12f, fillPaint);
-
-        textPaint.setTextAlign(Paint.Align.LEFT);
-        textPaint.setColor(AppPalette.TEXT_SECONDARY);
-        textPaint.setTextSize(24f);
-        c.drawText("建造", 1016f, 182f, textPaint);
-
-        for (int i = 0; i < 6; i++) {
-            float y = 196f + i * 48f;
-            if (i == menuIndex) {
-                fillPaint.setColor(AppPalette.PRIMARY);
-                tmpRect.set(1006f, y, 1234f, y + 40f);
-                c.drawRoundRect(tmpRect, 8f, 8f, fillPaint);
-            }
-            textPaint.setColor(i == menuIndex ? AppPalette.BACKGROUND : AppPalette.TEXT_PRIMARY);
-            textPaint.setTextSize(26f);
-            c.drawText(MENU_LABELS[i], 1020f, y + 29f, textPaint);
+    private String levelLabel(int kind, int level) {
+        int i = level - 1;
+        if (i < 0) i = 0;
+        if (i > 2) i = 2;
+        switch (kind) {
+            case FARM: return LABELS_FARM[i];
+            case MINE: return LABELS_MINE[i];
+            case ARCHER: return LABELS_ARCHER[i];
+            case BLADE: return LABELS_BLADE[i];
+            case SHIELD: return LABELS_SHIELD[i];
+            default: return "";
         }
+    }
+
+    private void drawPanel(Canvas c) {
+        // 面板底
+        fillPaint.setColor(AppPalette.SURFACE_ELEVATED);
+        tmpRect.set(PANEL_X, PANEL_Y, PANEL_X + PANEL_W, PANEL_Y + PANEL_H);
+        c.drawRoundRect(tmpRect, 16f, 16f, fillPaint);
+
+        strokePaint.setColor(AppPalette.OUTLINE);
+        strokePaint.setStrokeWidth(2f);
+        c.drawRoundRect(tmpRect, 16f, 16f, strokePaint);
+
+        // 标题
+        textPaint.setTextSize(28f);
+        textPaint.setColor(AppPalette.ACCENT);
+        c.drawText(panelTitle, PANEL_X + PANEL_W * 0.5f, PANEL_Y + 38f, textPaint);
+
+        // 说明
+        hudPaint.setTextSize(18f);
+        hudPaint.setColor(AppPalette.TEXT_SECONDARY);
+        c.drawText(panelDesc1, PANEL_X + 28f, PANEL_Y + 70f, hudPaint);
+        c.drawText(panelDesc2, PANEL_X + 28f, PANEL_Y + 96f, hudPaint);
+
+        // 可用非焦点格背景
+        fillPaint.setColor(COLOR_PANEL_CELL);
+        for (int cell = 0; cell < PANEL_CELLS; cell++) {
+            if (cell == PANEL_CENTER) continue;
+            if (cellEnabled[cell] && cell != panelFocus) {
+                drawCellBg(c, cell);
+            }
+        }
+
+        // 禁用格背景
+        fillPaint.setColor(COLOR_PANEL_DISABLED);
+        for (int cell = 0; cell < PANEL_CELLS; cell++) {
+            if (cell == PANEL_CENTER) continue;
+            if (!cellEnabled[cell]) {
+                drawCellBg(c, cell);
+            }
+        }
+
+        // 焦点格背景
+        fillPaint.setColor(AppPalette.PRIMARY);
+        drawCellBg(c, panelFocus);
+
+        // 禁用格文字
+        textPaint.setColor(AppPalette.TEXT_MUTED);
+        textPaint.setTextSize(32f);
+        for (int cell = 0; cell < PANEL_CELLS; cell++) {
+            if (cell == PANEL_CENTER || cellEnabled[cell]) continue;
+            drawCellLabel(c, cell, PANEL_LABELS[cell]);
+        }
+        textPaint.setTextSize(16f);
+        for (int cell = 0; cell < PANEL_CELLS; cell++) {
+            if (cell == PANEL_CENTER || cellEnabled[cell]) continue;
+            drawCellSub(c, cell, PANEL_SUBS[cell]);
+        }
+
+        // 可用非焦点格文字
+        textPaint.setColor(AppPalette.TEXT_PRIMARY);
+        textPaint.setTextSize(32f);
+        for (int cell = 0; cell < PANEL_CELLS; cell++) {
+            if (cell == PANEL_CENTER || !cellEnabled[cell] || cell == panelFocus) continue;
+            drawCellLabel(c, cell, PANEL_LABELS[cell]);
+        }
+        textPaint.setTextSize(16f);
+        for (int cell = 0; cell < PANEL_CELLS; cell++) {
+            if (cell == PANEL_CENTER || !cellEnabled[cell] || cell == panelFocus) continue;
+            drawCellSub(c, cell, PANEL_SUBS[cell]);
+        }
+
+        // 焦点格文字
+        textPaint.setColor(AppPalette.BACKGROUND);
+        textPaint.setTextSize(32f);
+        drawCellLabel(c, panelFocus, PANEL_LABELS[panelFocus]);
+        textPaint.setTextSize(16f);
+        drawCellSub(c, panelFocus, PANEL_SUBS[panelFocus]);
+
+        // 底部提示
+        hudPaint.setTextSize(18f);
+        hudPaint.setColor(AppPalette.TEXT_SECONDARY);
+        c.drawText("方向键 选择 · OK 确认 · 选“取消”关闭", PANEL_X + 28f, PANEL_Y + 465f, hudPaint);
+    }
+
+    private void drawCellBg(Canvas c, int cell) {
+        int col = cell % 3;
+        int row = cell / 3;
+        float x = GRID_X0 + col * (CELL_W + CELL_GAP);
+        float y = GRID_Y0 + row * (CELL_H + CELL_GAP);
+        tmpRect.set(x, y, x + CELL_W, y + CELL_H);
+        c.drawRoundRect(tmpRect, 10f, 10f, fillPaint);
+    }
+
+    private void drawCellLabel(Canvas c, int cell, String label) {
+        if (label == null || label.length() == 0) return;
+        int col = cell % 3;
+        int row = cell / 3;
+        float cx = GRID_X0 + col * (CELL_W + CELL_GAP) + CELL_W * 0.5f;
+        float cy = GRID_Y0 + row * (CELL_H + CELL_GAP) + 52f;
+        c.drawText(label, cx, cy, textPaint);
+    }
+
+    private void drawCellSub(Canvas c, int cell, String sub) {
+        if (sub == null || sub.length() == 0) return;
+        int col = cell % 3;
+        int row = cell / 3;
+        float cx = GRID_X0 + col * (CELL_W + CELL_GAP) + CELL_W * 0.5f;
+        float cy = GRID_Y0 + row * (CELL_H + CELL_GAP) + 78f;
+        c.drawText(sub, cx, cy, textPaint);
     }
 
     private void drawHex(Canvas c, float cx, float cy, Paint p) {
@@ -750,18 +1578,5 @@ public final class HexTdGame {
         }
         hexPath.close();
         c.drawPath(hexPath, p);
-    }
-
-    private String labelForKind(int kind) {
-        switch (kind) {
-            case OWNED_EMPTY: return L_EMPTY;
-            case FARM: return L_FARM;
-            case MINE: return L_MINE;
-            case ARCHER: return L_ARCHER;
-            case BLADE: return L_BLADE;
-            case SHIELD: return L_SHIELD;
-            case BASE: return L_BASE;
-            default: return null;
-        }
     }
 }

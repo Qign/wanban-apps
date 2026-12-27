@@ -3,8 +3,8 @@
   "items": [
     {
       "id": "tv.wanban.hextd",
-      "name": "兵棋塔防",
-      "desc": "六边形扩张、造田矿弓刀盾，守帅杀贼",
+      "name": "文字兵棋塔防",
+      "desc": "六边形扩地造田矿弓刀盾，山水平原寻路守15波",
       "type": "game",
       "tags": [
         "策略",
@@ -12,7 +12,7 @@
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.hextd.HexTdApp",
       "capabilities": [
@@ -29,7 +29,7 @@
           "confirm"
         ],
         "labels": {
-          "confirm": "扩张/建造"
+          "confirm": "扩张/建造/升级"
         },
         "repeat": [
           "move.up",
