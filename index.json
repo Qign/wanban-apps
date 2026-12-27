@@ -87,6 +87,51 @@
       "sha256": "999e8d6034a4f7f3f5d34e998de1ceb278fa835c489407717e6aa4737f72debc"
     },
     {
+      "id": "tv.wanban.etching",
+      "name": "蚀刻：流失的形状",
+      "desc": "引导流失，把沙盘雕成目标剪影",
+      "type": "game",
+      "tags": [
+        "益智",
+        "休闲"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.etching.EtchingApp",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "bestscore"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down",
+          "confirm"
+        ],
+        "labels": {
+          "confirm": "放置/选择"
+        },
+        "repeat": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down"
+        ],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "file": "tv.wanban.etching/0.1.0.wba",
+      "size": 6441,
+      "sha256": "10d7ccdf24ea7a1caf0b717f5d8a6e02122b74df054036b30778b59044baca3d"
+    },
+    {
       "id": "tv.wanban.hextris",
       "name": "六边消消",
       "desc": "左右旋转蛛网接住相邻批次下落色块，横向/纵向/2+1 同色三消",
