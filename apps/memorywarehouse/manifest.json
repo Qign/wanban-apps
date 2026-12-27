@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.memorywarehouse",
+      "name": "记忆仓库",
+      "desc": "一边学习一边遗忘，守住记忆仓库75秒",
+      "type": "game",
+      "tags": [
+        "休闲",
+        "益智"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.memorywarehouse.MemoryWarehouseApp",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "bestscore"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down",
+          "confirm",
+          "menu"
+        ],
+        "labels": {
+          "confirm": "学习/复习",
+          "menu": "说明"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}
