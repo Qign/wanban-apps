@@ -10,7 +10,7 @@ import tv.wanban.sdk.InputActions;
 
 /**
  * 蚀刻：流失的形状 MVP。
- * 单入口类，所有玩法在本类内完成；纯 Canvas 几何绘制。
+ * 单入口类，纯 Canvas 几何绘制，热路径零分配。
  */
 public final class EtchingApp implements GameApp {
 
@@ -30,24 +30,100 @@ public final class EtchingApp implements GameApp {
     private static final int TOOL_SOLID = 0;
     private static final int TOOL_FLOW = 1;
 
-    private static final float ERODE_STEP = 0.2f;
+    private static final float ERODE_STEP = 0.35f;
     private static final float TIME_LIMIT = 60f;
-    private static final int ERODE_PER_STEP = 2;
+    private static final int ERODE_PER_STEP = 1;
     private static final int INIT_SOLID = 6;
     private static final int INIT_FLOW = 6;
 
     private static final int TARGET_OFFSET_X = 10;
     private static final int TARGET_OFFSET_Y = 4;
 
-    private static final String[] TARGET_SHAPE = {
-            "..####..",
-            "..#..#..",
-            "..#..#..",
-            "..#..#..",
-            "..####..",
-            "..#.....",
-            "..#.....",
-            "..####.."
+    private static final String[][] TARGET_TEMPLATES = {
+            {
+                    "..####..",
+                    "..#..#..",
+                    "..#..#..",
+                    "..#..#..",
+                    "..####..",
+                    "..#.....",
+                    "..#.....",
+                    "..####.."
+            },
+            {
+                    "...##...",
+                    "..####..",
+                    ".######.",
+                    "##.##.##",
+                    "...##...",
+                    "...##...",
+                    "..####..",
+                    ".######."
+            },
+            {
+                    "..####..",
+                    ".######.",
+                    "##.##.##",
+                    "##.##.##",
+                    ".######.",
+                    "..####..",
+                    "...##...",
+                    "..####.."
+            },
+            {
+                    "..####..",
+                    ".##..##.",
+                    "##....##",
+                    "##....##",
+                    ".##..##.",
+                    "..####..",
+                    "...##...",
+                    "...##..."
+            },
+            {
+                    "..####..",
+                    ".#....#.",
+                    ".#....#.",
+                    ".######.",
+                    ".#....#.",
+                    ".#....#.",
+                    ".#....#.",
+                    ".#....#."
+            },
+            {
+                    "...##...",
+                    "..####..",
+                    ".######.",
+                    "##.##.##",
+                    "...##...",
+                    "...##...",
+                    "...#....",
+                    "..###..."
+            },
+            {
+                    "..####..",
+                    ".#....#.",
+                    ".#....#.",
+                    "..####..",
+                    "...#....",
+                    "..###...",
+                    "...#....",
+                    "...#...."
+            },
+            {
+                    ".######.",
+                    ".#....#.",
+                    ".#....#.",
+                    ".######.",
+                    ".#..#...",
+                    ".#...#..",
+                    ".#....#.",
+                    ".######."
+            }
+    };
+
+    private static final String[] TEMPLATE_NAMES = {
+            "杯子", "树", "鱼", "心", "字母A", "箭头", "钥匙", "房子"
     };
 
     private final AppContext ctx;
@@ -96,7 +172,13 @@ public final class EtchingApp implements GameApp {
     private String statusText = "";
     private String scoreText = "";
     private String bestText = "";
+    private String templateName = "";
     private float lastHudUpdate = -1f;
+
+    private int currentTemplate;
+    private boolean currentFlip;
+    private int currentOffsetX;
+    private int currentOffsetY;
 
     public EtchingApp(AppContext ctx) {
         this.ctx = ctx;
@@ -171,10 +253,27 @@ public final class EtchingApp implements GameApp {
                 && y >= SANDBOX_Y && y < SANDBOX_Y + SANDBOX_H;
     }
 
+    private long nextRand() {
+        rng = rng * 1103515245L + 12345L;
+        return rng;
+    }
+
+    private int nextInt(int bound) {
+        return (int) ((nextRand() >>> 16) & 0x7fffffffL) % bound;
+    }
+
     private void resetGame(long now) {
         Arrays.fill(cells, CELL_EMPTY);
         Arrays.fill(flow, (byte) 0);
         Arrays.fill(target, false);
+
+        rng = now ^ 0x9E3779B97F4A7C15L;
+
+        currentTemplate = nextInt(TARGET_TEMPLATES.length);
+        currentFlip = nextInt(2) == 1;
+        currentOffsetX = 9 + nextInt(3);
+        currentOffsetY = 3 + nextInt(3);
+        templateName = TEMPLATE_NAMES[currentTemplate];
 
         for (int y = SANDBOX_Y; y < SANDBOX_Y + SANDBOX_H; y++) {
             for (int x = SANDBOX_X; x < SANDBOX_X + SANDBOX_W; x++) {
@@ -183,16 +282,22 @@ public final class EtchingApp implements GameApp {
         }
 
         targetTotal = 0;
-        for (int ty = 0; ty < TARGET_SHAPE.length; ty++) {
-            String row = TARGET_SHAPE[ty];
-            for (int tx = 0; tx < row.length(); tx++) {
-                if (row.charAt(tx) == '#') {
-                    int gx = TARGET_OFFSET_X + tx;
-                    int gy = TARGET_OFFSET_Y + ty;
-                    if (insideSandbox(gx, gy)) {
-                        target[idx(gx, gy)] = true;
-                        targetTotal++;
-                    }
+        String[] shape = TARGET_TEMPLATES[currentTemplate];
+        int w = shape[0].length();
+        int h = shape.length;
+
+        for (int ty = 0; ty < h; ty++) {
+            String row = shape[ty];
+            for (int tx = 0; tx < w; tx++) {
+                if (row.charAt(tx) != '#') {
+                    continue;
+                }
+                int sx = currentFlip ? (w - 1 - tx) : tx;
+                int gx = currentOffsetX + sx;
+                int gy = currentOffsetY + ty;
+                if (insideSandbox(gx, gy)) {
+                    target[idx(gx, gy)] = true;
+                    targetTotal++;
                 }
             }
         }
@@ -215,7 +320,6 @@ public final class EtchingApp implements GameApp {
         elapsed = 0f;
         acc = 0f;
         lastFrame = now;
-        rng = 0x1234567L;
         lastHudUpdate = -1f;
 
         best = ctx.bestScore();
@@ -236,7 +340,8 @@ public final class EtchingApp implements GameApp {
                 + (tool == TOOL_SOLID ? "固化钉" : "导流板")
                 + "  固化:" + solidLeft
                 + " 导流:" + flowLeft;
-        statusText = "目标 " + targetAlive + "/" + targetTotal
+        statusText = "图案 " + templateName
+                + "  目标 " + targetAlive + "/" + targetTotal
                 + "  清除 " + nonTargetLost + "/" + nonTargetTotal;
         scoreText = "分数 " + score;
         bestText = "最高 " + best;
@@ -262,7 +367,7 @@ public final class EtchingApp implements GameApp {
                 acc -= ERODE_STEP;
                 steps++;
 
-                if (targetLost * 100 > targetTotal * 20) {
+                if (targetTotal > 0 && targetLost * 100 > targetTotal * 20) {
                     finish(false);
                 } else if (elapsed >= TIME_LIMIT) {
                     finishByTime();
@@ -311,8 +416,7 @@ public final class EtchingApp implements GameApp {
             return false;
         }
 
-        rng = rng * 1103515245L + 12345L;
-        int r = (int) ((rng >>> 16) & 0x7fffffffL) % totalWeight;
+        int r = nextInt(totalWeight);
         int accW = 0;
 
         for (int y = SANDBOX_Y; y < SANDBOX_Y + SANDBOX_H; y++) {
@@ -395,8 +499,9 @@ public final class EtchingApp implements GameApp {
 
     private void finishByTime() {
         int targetAlive = targetTotal - targetLost;
-        boolean okTarget = targetAlive * 100 >= targetTotal * 90;
-        boolean okClear = nonTargetLost * 100 >= nonTargetTotal * 80;
+        boolean okTarget = targetTotal > 0 && targetAlive * 100 >= targetTotal * 90;
+        boolean okClear = nonTargetTotal > 0
+                && nonTargetLost * 100 >= nonTargetTotal * 80;
         finish(okTarget && okClear);
     }
 
@@ -425,7 +530,6 @@ public final class EtchingApp implements GameApp {
     private void render(Canvas c) {
         c.drawColor(AppPalette.BACKGROUND);
 
-        // 沙盘底
         fillPaint.setColor(AppPalette.SURFACE);
         c.drawRect(
                 SANDBOX_X * CELL,
@@ -435,14 +539,11 @@ public final class EtchingApp implements GameApp {
                 fillPaint
         );
 
-        // 网格线
         c.drawLines(gridLines, gridPaint);
 
-        // 顶部工具栏底
         fillPaint.setColor(AppPalette.SURFACE);
         c.drawRect(0f, 0f, 8f * CELL, 2f * CELL, fillPaint);
 
-        // 工具按钮
         fillPaint.setColor(tool == TOOL_SOLID
                 ? AppPalette.SURFACE_ELEVATED : AppPalette.SURFACE);
         c.drawRect(0f, 0f, 4f * CELL, 2f * CELL, fillPaint);
@@ -454,7 +555,6 @@ public final class EtchingApp implements GameApp {
         c.drawText("固化钉", 20f, 50f, hudPaint);
         c.drawText("导流板", 4f * CELL + 20f, 50f, hudPaint);
 
-        // 沙格
         for (int y = SANDBOX_Y; y < SANDBOX_Y + SANDBOX_H; y++) {
             for (int x = SANDBOX_X; x < SANDBOX_X + SANDBOX_W; x++) {
                 int i = idx(x, y);
@@ -472,7 +572,6 @@ public final class EtchingApp implements GameApp {
             }
         }
 
-        // 目标剪影
         for (int y = SANDBOX_Y; y < SANDBOX_Y + SANDBOX_H; y++) {
             for (int x = SANDBOX_X; x < SANDBOX_X + SANDBOX_W; x++) {
                 int i = idx(x, y);
@@ -488,7 +587,6 @@ public final class EtchingApp implements GameApp {
             }
         }
 
-        // 导流板标记
         for (int y = SANDBOX_Y; y < SANDBOX_Y + SANDBOX_H; y++) {
             for (int x = SANDBOX_X; x < SANDBOX_X + SANDBOX_W; x++) {
                 int i = idx(x, y);
@@ -504,7 +602,6 @@ public final class EtchingApp implements GameApp {
             }
         }
 
-        // 光标
         if (cursorY < 2) {
             c.drawRect(
                     cursorX * CELL,
@@ -523,20 +620,19 @@ public final class EtchingApp implements GameApp {
             );
         }
 
-        // HUD
         c.drawText(timeText, 900f, 30f, hudPaint);
         c.drawText(toolText, 900f, 60f, smallPaint);
         c.drawText(bestText, 1120f, 30f, smallPaint);
         c.drawText(statusText, 24f, 700f, smallPaint);
         c.drawText(scoreText, 1120f, 700f, smallPaint);
 
-        // 结算面板
         if (gameOver) {
             c.drawRect(0f, 0f, 1280f, 720f, panelPaint);
             c.drawText(win ? "雕刻完成" : "沙盘流失", 640f, 300f, titlePaint);
-            c.drawText(scoreText, 480f, 380f, hudPaint);
-            c.drawText(bestText, 480f, 420f, hudPaint);
-            c.drawText("按确认重开，按返回暂停", 480f, 480f, smallPaint);
+            c.drawText("图案：" + templateName, 640f, 350f, hudPaint);
+            c.drawText(scoreText, 480f, 400f, hudPaint);
+            c.drawText(bestText, 480f, 440f, hudPaint);
+            c.drawText("按确认重开，按返回暂停", 480f, 500f, smallPaint);
         }
     }
 
@@ -556,6 +652,12 @@ public final class EtchingApp implements GameApp {
         }
     }
 
+    private void switchTool() {
+        tool = (tool == TOOL_SOLID) ? TOOL_FLOW : TOOL_SOLID;
+        ctx.toast(tool == TOOL_SOLID ? "工具：固化钉" : "工具：导流板");
+        updateHudText(true);
+    }
+
     private void handleConfirm(long now) {
         if (gameOver) {
             resetGame(now);
@@ -568,6 +670,7 @@ public final class EtchingApp implements GameApp {
             } else {
                 tool = TOOL_FLOW;
             }
+            ctx.toast(tool == TOOL_SOLID ? "工具：固化钉" : "工具：导流板");
             updateHudText(true);
             return;
         }
@@ -618,6 +721,10 @@ public final class EtchingApp implements GameApp {
             handleConfirm(now);
             return true;
         }
+        if (InputActions.MENU.equals(action)) {
+            switchTool();
+            return true;
+        }
         return false;
     }
 
@@ -628,7 +735,7 @@ public final class EtchingApp implements GameApp {
 
     @Override
     public void pause(long now) {
-        // 本 MVP 不使用按住状态；无需清理。
+        // 本 MVP 不使用按住状态
     }
 
     @Override
@@ -639,6 +746,6 @@ public final class EtchingApp implements GameApp {
 
     @Override
     public void stop() {
-        // 最高分已在游戏结束时提交；中途退出不提交。
+        // 最高分已在结束时提交
     }
 }

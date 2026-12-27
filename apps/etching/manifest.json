@@ -4,20 +4,21 @@
     {
       "id": "tv.wanban.etching",
       "name": "蚀刻：流失的形状",
-      "desc": "引导流失，把沙盘雕成目标剪影",
+      "desc": "沙盘持续流失无法阻止：菜单键切换固化钉/导流板，钉住目标沙格、加速非目标流走，限时留下接近目标剪影的沙盘",
       "type": "game",
       "tags": [
         "益智",
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.etching.EtchingApp",
       "capabilities": [
         "input.dpad",
         "pause",
-        "bestscore"
+        "bestscore",
+        "toast"
       ],
       "input": {
         "actions": [
@@ -25,10 +26,12 @@
           "move.right",
           "move.up",
           "move.down",
-          "confirm"
+          "confirm",
+          "menu"
         ],
         "labels": {
-          "confirm": "放置/选择"
+          "confirm": "放置 / 选择",
+          "menu": "切换工具（固化钉/导流板）"
         },
         "repeat": [
           "move.left",
