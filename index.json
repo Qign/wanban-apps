@@ -145,7 +145,7 @@
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.hextd.HexTdApp",
       "cover": "covers/tv.wanban.hextd.jpg",
@@ -178,9 +178,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.hextd/0.1.2.wba",
-      "size": 16738,
-      "sha256": "046b8a8aea8a9aa0bee9831d929a30126b11bf1ca6cbe9601a53e0901abe6890"
+      "file": "tv.wanban.hextd/0.1.3.wba",
+      "size": 17370,
+      "sha256": "90eed6426035b90c55ce165b6ccbecd9e194943dbe3adf7912cdd56494babc55"
     },
     {
       "id": "tv.wanban.hextris",

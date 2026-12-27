@@ -35,7 +35,7 @@ public final class HexTdGame {
     private static final int TERRAIN_FORBIDDEN = 3;  // 禁建：不可建、可通行
 
     // ===== 九宫格 =====
-    // [田][弓][矿] / [盾][取消][刀] / [空][升级][拆除]
+    // [田][弓][矿] / [盾][取消][刀] / [修复][升级][拆除]
     private static final int PANEL_CELLS = 9;
     private static final int PANEL_FARM = 0;
     private static final int PANEL_ARCHER = 1;
@@ -43,9 +43,11 @@ public final class HexTdGame {
     private static final int PANEL_SHIELD = 3;
     private static final int PANEL_CANCEL = 4;
     private static final int PANEL_BLADE = 5;
-    private static final int PANEL_EMPTY = 6;
+    private static final int PANEL_REPAIR = 6;
     private static final int PANEL_UPGRADE = 7;
     private static final int PANEL_DEMOLISH = 8;
+    // 修复单价：按缺失耐久比例计费，满损时恰好等于建造总投入（建造+升级）的 80%
+    private static final float REPAIR_COST_RATE = 0.8f;
 
     private static final int PANEL_MODE_NONE = 0;
     private static final int PANEL_MODE_BUILD = 1;
@@ -86,12 +88,12 @@ public final class HexTdGame {
     private static final String[] PANEL_LABELS = {
             "田", "弓", "矿",
             "盾", "取消", "刀",
-            "", "升级", "拆除"
+            "修复", "升级", "拆除"
     };
     private static final String[] PANEL_SUBS = {
             "60金", "70金", "80金",
             "50金", "关闭", "60金",
-            "", "升级", "拆除"
+            "满耐久", "升级", "拆除"
     };
     private static final String[] LABELS_FARM = { "田1", "田2", "田3" };
     private static final String[] LABELS_MINE = { "矿1", "矿2", "矿3" };
@@ -116,6 +118,7 @@ public final class HexTdGame {
     private static final String HINT_BUILT = "已建造";
     private static final String HINT_UPGRADED = "已升级";
     private static final String HINT_DEMOLISHED = "已拆除";
+    private static final String HINT_REPAIRED = "已修复";
     private static final String HINT_BUILDING_LOST = "建筑被毁";
     private static final String HINT_BASE = "基地";
 
@@ -218,6 +221,7 @@ public final class HexTdGame {
     private int panelFocus;
     private boolean panelDirty;
     private final boolean[] cellEnabled = new boolean[PANEL_CELLS];
+    private final String[] panelSubs = new String[PANEL_CELLS];
     private String panelTitle = "建造";
     private String panelDesc1 = "";
     private String panelDesc2 = "";
@@ -667,7 +671,10 @@ public final class HexTdGame {
 
         for (int i = 0; i < PANEL_CELLS; i++) {
             cellEnabled[i] = false;
+            panelSubs[i] = PANEL_SUBS[i];
         }
+        // 默认落在正中「取消」，同时看得到当前建筑的功效属性
+        panelFocus = PANEL_CANCEL;
 
         if (mode == PANEL_MODE_BUILD) {
             cellEnabled[PANEL_FARM] = true;
@@ -676,16 +683,16 @@ public final class HexTdGame {
             cellEnabled[PANEL_SHIELD] = true;
             cellEnabled[PANEL_CANCEL] = true;
             cellEnabled[PANEL_BLADE] = true;
-            panelFocus = PANEL_ARCHER;
             panelTitle = "建造";
         } else {
             cellEnabled[PANEL_CANCEL] = true;
             cellEnabled[PANEL_DEMOLISH] = true;
             if (tileLevel[targetIdx] < 3) {
                 cellEnabled[PANEL_UPGRADE] = true;
-                panelFocus = PANEL_UPGRADE;
-            } else {
-                panelFocus = PANEL_CANCEL;
+            }
+            if (tileHp[targetIdx] < tileMaxHp[targetIdx] - 0.5f) {
+                cellEnabled[PANEL_REPAIR] = true;
+                panelSubs[PANEL_REPAIR] = repairCost(targetIdx) + "金";
             }
             panelTitle = "建筑操作";
         }
@@ -738,6 +745,10 @@ public final class HexTdGame {
                 if (upgradeBuilding(panelTargetIdx)) {
                     closePanel();
                 }
+            } else if (cell == PANEL_REPAIR) {
+                if (repairBuilding(panelTargetIdx)) {
+                    closePanel();
+                }
             } else if (cell == PANEL_DEMOLISH) {
                 demolishBuilding(panelTargetIdx);
                 closePanel();
@@ -768,11 +779,23 @@ public final class HexTdGame {
         return 0;
     }
 
-    private int demolishRefund(int kind, int level) {
+    private int investedGold(int kind, int level) {
         int invested = buildCost(kind);
         if (level >= 2) invested += 80;
         if (level >= 3) invested += 150;
-        return invested / 2;
+        return invested;
+    }
+
+    private int demolishRefund(int kind, int level) {
+        return investedGold(kind, level) / 2;
+    }
+
+    // 按缺失耐久比例计费，满损时 = 建造总投入 × 80%
+    private int repairCost(int idx) {
+        float maxHp = tileMaxHp[idx];
+        if (maxHp <= 0f) return 0;
+        float missingRatio = 1f - Math.max(0f, Math.min(maxHp, tileHp[idx])) / maxHp;
+        return (int) Math.ceil(investedGold(tileKind[idx], tileLevel[idx]) * REPAIR_COST_RATE * missingRatio);
     }
 
     private boolean buildAt(int idx, int kind) {
@@ -819,6 +842,21 @@ public final class HexTdGame {
         tileHp[idx] = tileMaxHp[idx];
         hudDirty = true;
         hint(HINT_UPGRADED);
+        return true;
+    }
+
+    private boolean repairBuilding(int idx) {
+        if (!isBuildingKind(tileKind[idx])) return false;
+        if (tileHp[idx] >= tileMaxHp[idx] - 0.5f) return false;
+        int cost = repairCost(idx);
+        if (gold < cost) {
+            hint(HINT_NO_GOLD);
+            return false;
+        }
+        gold -= cost;
+        tileHp[idx] = tileMaxHp[idx];
+        hudDirty = true;
+        hint(HINT_REPAIRED);
         return true;
     }
 
@@ -1277,10 +1315,19 @@ public final class HexTdGame {
     }
 
     // ===== 面板文案 =====
+    // 浮点最多保留 2 位小数并去掉尾随 0，避免 0.800000011920929 这类二进制误差
+    private String num2(float v) {
+        int scaled = Math.round(v * 100f);
+        int whole = scaled / 100;
+        int frac = scaled - whole * 100;
+        if (frac == 0) return String.valueOf(whole);
+        if (frac % 10 == 0) return whole + "." + (frac / 10);
+        if (frac < 10) return whole + ".0" + frac;
+        return whole + "." + frac;
+    }
+
     private String rangeText(float v) {
-        int i = (int) v;
-        if (Math.abs(v - i) < 0.01f) return i + "格";
-        return v + "格";
+        return num2(v) + "格";
     }
 
     private String buildingEffectDesc(int kind, int level) {
@@ -1292,16 +1339,16 @@ public final class HexTdGame {
         }
         if (kind == ARCHER) {
             return "弓塔 Lv" + level + "  射程" + rangeText(towerRangeTiles(kind, level))
-                    + "  伤" + (int) towerDamage(kind, level) + "/" + towerCooldown(kind, level) + "秒";
+                    + "  伤" + (int) towerDamage(kind, level) + "/" + num2(towerCooldown(kind, level)) + "秒";
         }
         if (kind == BLADE) {
             return "刀塔 Lv" + level + "  射程" + rangeText(towerRangeTiles(kind, level))
-                    + "  伤" + (int) towerDamage(kind, level) + "/" + towerCooldown(kind, level) + "秒";
+                    + "  伤" + (int) towerDamage(kind, level) + "/" + num2(towerCooldown(kind, level)) + "秒";
         }
         if (kind == SHIELD) {
             int slowPct = (int) ((1f - towerSlowMul(kind, level)) * 100f);
             return "盾塔 Lv" + level + "  射程" + rangeText(towerRangeTiles(kind, level))
-                    + "  伤" + (int) towerDamage(kind, level) + "/" + towerCooldown(kind, level)
+                    + "  伤" + (int) towerDamage(kind, level) + "/" + num2(towerCooldown(kind, level))
                     + "秒  减速" + slowPct + "%";
         }
         return "";
@@ -1332,21 +1379,25 @@ public final class HexTdGame {
             int kind = tileKind[idx];
             int level = tileLevel[idx];
 
-            if (panelFocus == PANEL_CANCEL) {
-                panelDesc1 = "取消";
-                panelDesc2 = "关闭面板，返回地图";
-                return;
-            }
-
+            // 默认焦点在「取消」：仍然展示该建筑的功效属性，满级后也能查看
             panelDesc1 = buildingEffectDesc(kind, level);
 
-            if (panelFocus == PANEL_UPGRADE) {
+            if (panelFocus == PANEL_CANCEL) {
+                panelDesc2 = "关闭面板，返回地图";
+            } else if (panelFocus == PANEL_UPGRADE) {
                 if (level >= 3) {
                     panelDesc2 = "已满级";
                 } else {
                     panelDesc2 = "升级至 Lv" + (level + 1)
                             + "：金" + upgradeGold(level) + " 铁" + upgradeOre(level)
                             + "（提升效果与耐久）";
+                }
+            } else if (panelFocus == PANEL_REPAIR) {
+                if (tileHp[idx] >= tileMaxHp[idx] - 0.5f) {
+                    panelDesc2 = "耐久已满，无需修复";
+                } else {
+                    panelDesc2 = "修复至满耐久 " + repairCost(idx)
+                            + " 金（总投入的 80% × 缺失耐久）";
                 }
             } else if (panelFocus == PANEL_DEMOLISH) {
                 panelDesc2 = "拆除返还 " + demolishRefund(kind, level) + " 金";
@@ -1615,7 +1666,7 @@ public final class HexTdGame {
         // 可用非焦点格背景
         fillPaint.setColor(COLOR_PANEL_CELL);
         for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_EMPTY) continue;
+            if (cell == PANEL_REPAIR) continue;
             if (cellEnabled[cell] && cell != panelFocus) {
                 drawCellBg(c, cell);
             }
@@ -1624,7 +1675,7 @@ public final class HexTdGame {
         // 禁用格背景
         fillPaint.setColor(COLOR_PANEL_DISABLED);
         for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_EMPTY) continue;
+            if (cell == PANEL_REPAIR) continue;
             if (!cellEnabled[cell]) {
                 drawCellBg(c, cell);
             }
@@ -1638,26 +1689,26 @@ public final class HexTdGame {
         textPaint.setColor(AppPalette.TEXT_MUTED);
         textPaint.setTextSize(32f);
         for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_EMPTY || cellEnabled[cell]) continue;
+            if (cell == PANEL_REPAIR || cellEnabled[cell]) continue;
             drawCellLabel(c, cell, PANEL_LABELS[cell]);
         }
         textPaint.setTextSize(16f);
         for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_EMPTY || cellEnabled[cell]) continue;
-            drawCellSub(c, cell, PANEL_SUBS[cell]);
+            if (cell == PANEL_REPAIR || cellEnabled[cell]) continue;
+            drawCellSub(c, cell, panelSubs[cell]);
         }
 
         // 可用非焦点格文字
         textPaint.setColor(AppPalette.TEXT_PRIMARY);
         textPaint.setTextSize(32f);
         for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_EMPTY || !cellEnabled[cell] || cell == panelFocus) continue;
+            if (cell == PANEL_REPAIR || !cellEnabled[cell] || cell == panelFocus) continue;
             drawCellLabel(c, cell, PANEL_LABELS[cell]);
         }
         textPaint.setTextSize(16f);
         for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_EMPTY || !cellEnabled[cell] || cell == panelFocus) continue;
-            drawCellSub(c, cell, PANEL_SUBS[cell]);
+            if (cell == PANEL_REPAIR || !cellEnabled[cell] || cell == panelFocus) continue;
+            drawCellSub(c, cell, panelSubs[cell]);
         }
 
         // 焦点格文字
@@ -1665,7 +1716,7 @@ public final class HexTdGame {
         textPaint.setTextSize(32f);
         drawCellLabel(c, panelFocus, PANEL_LABELS[panelFocus]);
         textPaint.setTextSize(16f);
-        drawCellSub(c, panelFocus, PANEL_SUBS[panelFocus]);
+        drawCellSub(c, panelFocus, panelSubs[panelFocus]);
     }
 
     private void drawCellBg(Canvas c, int cell) {
