@@ -35,15 +35,16 @@ public final class HexTdGame {
     private static final int TERRAIN_FORBIDDEN = 3;  // 禁建：不可建、可通行
 
     // ===== 九宫格 =====
+    // [田][弓][矿] / [盾][取消][刀] / [空][升级][拆除]
     private static final int PANEL_CELLS = 9;
-    private static final int PANEL_MINE = 0;
+    private static final int PANEL_FARM = 0;
     private static final int PANEL_ARCHER = 1;
-    private static final int PANEL_FARM = 2;
+    private static final int PANEL_MINE = 2;
     private static final int PANEL_SHIELD = 3;
-    private static final int PANEL_CENTER = 4;
+    private static final int PANEL_CANCEL = 4;
     private static final int PANEL_BLADE = 5;
-    private static final int PANEL_UPGRADE = 6;
-    private static final int PANEL_CANCEL = 7;
+    private static final int PANEL_EMPTY = 6;
+    private static final int PANEL_UPGRADE = 7;
     private static final int PANEL_DEMOLISH = 8;
 
     private static final int PANEL_MODE_NONE = 0;
@@ -53,7 +54,7 @@ public final class HexTdGame {
     private static final float PANEL_X = 310f;
     private static final float PANEL_Y = 110f;
     private static final float PANEL_W = 660f;
-    private static final float PANEL_H = 490f;
+    private static final float PANEL_H = 455f;
     private static final float CELL_W = 190f;
     private static final float CELL_H = 96f;
     private static final float CELL_GAP = 10f;
@@ -68,6 +69,8 @@ public final class HexTdGame {
 
     // ===== 颜色 =====
     private static final int COLOR_HP_BACK = 0xFF461414;
+    private static final int COLOR_BUILDING_HP_BACK = 0xFF101A20;
+    private static final int COLOR_HP_WARN = 0xFFFFC14D;
     private static final int COLOR_RANGE = 0x66FFC857;
     private static final int COLOR_MOUNTAIN = 0xFF4C463E;
     private static final int COLOR_WATER = 0xFF204C68;
@@ -81,14 +84,14 @@ public final class HexTdGame {
 
     // ===== 文案 =====
     private static final String[] PANEL_LABELS = {
-            "矿", "弓", "田",
-            "盾", "", "刀",
-            "升级", "取消", "拆除"
+            "田", "弓", "矿",
+            "盾", "取消", "刀",
+            "", "升级", "拆除"
     };
     private static final String[] PANEL_SUBS = {
-            "80金", "70金", "60金",
-            "50金", "", "60金",
-            "升级", "关闭", "拆除"
+            "60金", "70金", "80金",
+            "50金", "关闭", "60金",
+            "", "升级", "拆除"
     };
     private static final String[] LABELS_FARM = { "田1", "田2", "田3" };
     private static final String[] LABELS_MINE = { "矿1", "矿2", "矿3" };
@@ -128,7 +131,7 @@ public final class HexTdGame {
     private final Paint hudPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path hexPath = new Path();
     private final RectF tmpRect = new RectF();
-    private final Random random = new Random(20261227L);
+    private final Random random = new Random();
 
     private final int[] kindColors = new int[8];
 
@@ -270,9 +273,6 @@ public final class HexTdGame {
         baseIndex = (ROWS - 1) * COLS + COLS / 2;
         baseX = gridX[baseIndex];
         baseY = gridY[baseIndex];
-
-        initTerrain();
-        computeDistField();
     }
 
     private int idx(int row, int col) {
@@ -284,7 +284,103 @@ public final class HexTdGame {
         baseTerrain[idx(row, col)] = terrain;
     }
 
-    private void initTerrain() {
+    // 每局随机地形：入口、山水位置都会变，且保证三路可达与足够可建空地
+    private void generateTerrain() {
+        for (int attempt = 0; attempt < 32; attempt++) {
+            initRandomTerrain();
+            computeDistField();
+            if (isMapPlayable()) return;
+        }
+        initClassicTerrain();
+        computeDistField();
+    }
+
+    private void initRandomTerrain() {
+        for (int i = 0; i < TILE_COUNT; i++) {
+            baseTerrain[i] = TERRAIN_NORMAL;
+            entryMask[i] = false;
+        }
+
+        // 左 / 中 / 右三段各随机一个入口，保证彼此拉开距离
+        entries[0] = idx(0, 1 + random.nextInt(3));
+        entries[1] = idx(0, 5 + random.nextInt(4));
+        entries[2] = idx(0, 10 + random.nextInt(3));
+        for (int i = 0; i < 3; i++) {
+            int e = entries[i];
+            baseTerrain[e] = TERRAIN_FORBIDDEN;
+            entryMask[e] = true;
+            setTerrain(1, e % COLS, TERRAIN_FORBIDDEN);
+        }
+
+        placeObstacles(TERRAIN_MOUNTAIN, 6 + random.nextInt(4));
+        placeObstacles(TERRAIN_WATER, 4 + random.nextInt(4));
+    }
+
+    private boolean canPlaceObstacle(int i) {
+        if (baseTerrain[i] != TERRAIN_NORMAL || entryMask[i]) return false;
+        int row = i / COLS;
+        int col = i % COLS;
+        if (row == 0 || row == ROWS - 1) return false;
+        if (isBaseZone(i)) return false;
+        for (int e = 0; e < 3; e++) {
+            if (row == 1 && col == entries[e] % COLS) return false;
+        }
+        return true;
+    }
+
+    private boolean isBaseZone(int i) {
+        if (i == baseIndex) return true;
+        int row = i / COLS;
+        int col = i % COLS;
+        for (int d = 0; d < 6; d++) {
+            int nr = row + ND_R[d];
+            int nc = neighborCol(row, col, d);
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && idx(nr, nc) == baseIndex) return true;
+        }
+        return false;
+    }
+
+    private void placeObstacles(int terrain, int count) {
+        int placed = 0;
+        int guard = 0;
+        while (placed < count && guard < count * 20) {
+            guard++;
+            int row = 1 + random.nextInt(ROWS - 2);
+            int col = random.nextInt(COLS);
+            int i = idx(row, col);
+            if (!canPlaceObstacle(i)) continue;
+            baseTerrain[i] = terrain;
+            placed++;
+            // 偶尔连带一格形成小簇，贴近原版山水地貌
+            if (random.nextInt(3) == 0) {
+                int d = random.nextInt(6);
+                int nr = row + ND_R[d];
+                int nc = neighborCol(row, col, d);
+                if (nr >= 1 && nr <= ROWS - 2 && nc >= 0 && nc < COLS) {
+                    int ni = idx(nr, nc);
+                    if (canPlaceObstacle(ni)) {
+                        baseTerrain[ni] = terrain;
+                        placed++;
+                    }
+                }
+            }
+        }
+    }
+
+    private boolean isMapPlayable() {
+        int normalTiles = 0;
+        for (int i = 0; i < TILE_COUNT; i++) {
+            if (baseTerrain[i] != TERRAIN_MOUNTAIN && distField[i] == INF) return false;
+            if (baseTerrain[i] == TERRAIN_NORMAL) normalTiles++;
+        }
+        for (int i = 0; i < 3; i++) {
+            if (distField[entries[i]] == INF) return false;
+        }
+        return normalTiles >= TILE_COUNT - 32;
+    }
+
+    // 兜底地图：随机地形连续不合法时使用
+    private void initClassicTerrain() {
         for (int i = 0; i < TILE_COUNT; i++) {
             baseTerrain[i] = TERRAIN_NORMAL;
             entryMask[i] = false;
@@ -354,9 +450,12 @@ public final class HexTdGame {
 
     public void start(long now) {
         reset(now);
+        // 操作提示只在进入游戏时借宿主 toast 弹一次，不再常驻底部
+        ctx.toast("方向键移动 · OK 扩张/建造/升级 · 返回暂停");
     }
 
     private void reset(long now) {
+        generateTerrain();
         for (int i = 0; i < TILE_COUNT; i++) {
             tileTerrain[i] = baseTerrain[i];
             tileKind[i] = NEUTRAL;
@@ -466,9 +565,9 @@ public final class HexTdGame {
 
     private int cellToKind(int cell) {
         switch (cell) {
-            case PANEL_MINE: return MINE;
-            case PANEL_ARCHER: return ARCHER;
             case PANEL_FARM: return FARM;
+            case PANEL_ARCHER: return ARCHER;
+            case PANEL_MINE: return MINE;
             case PANEL_SHIELD: return SHIELD;
             case PANEL_BLADE: return BLADE;
             default: return NEUTRAL;
@@ -571,12 +670,12 @@ public final class HexTdGame {
         }
 
         if (mode == PANEL_MODE_BUILD) {
-            cellEnabled[PANEL_MINE] = true;
-            cellEnabled[PANEL_ARCHER] = true;
             cellEnabled[PANEL_FARM] = true;
+            cellEnabled[PANEL_ARCHER] = true;
+            cellEnabled[PANEL_MINE] = true;
             cellEnabled[PANEL_SHIELD] = true;
-            cellEnabled[PANEL_BLADE] = true;
             cellEnabled[PANEL_CANCEL] = true;
+            cellEnabled[PANEL_BLADE] = true;
             panelFocus = PANEL_ARCHER;
             panelTitle = "建造";
         } else {
@@ -1212,6 +1311,11 @@ public final class HexTdGame {
         panelDirty = false;
 
         if (panelMode == PANEL_MODE_BUILD) {
+            if (panelFocus == PANEL_CANCEL) {
+                panelDesc1 = "取消";
+                panelDesc2 = "关闭面板，返回地图";
+                return;
+            }
             int kind = cellToKind(panelFocus);
             if (kind == NEUTRAL) {
                 panelDesc1 = "选择要建造的建筑";
@@ -1358,6 +1462,25 @@ public final class HexTdGame {
             }
         }
 
+        // 建筑/防御塔血条（背景 + 按耐久比例着色）
+        for (int i = 0; i < TILE_COUNT; i++) {
+            if (!isBuildingKind(tileKind[i])) continue;
+            tmpRect.set(gridX[i] - 26f, gridY[i] + 20f, gridX[i] + 26f, gridY[i] + 27f);
+            fillPaint.setColor(COLOR_BUILDING_HP_BACK);
+            c.drawRect(tmpRect, fillPaint);
+
+            float ratio = tileMaxHp[i] > 0f ? tileHp[i] / tileMaxHp[i] : 0f;
+            if (ratio < 0f) ratio = 0f;
+            if (ratio > 1f) ratio = 1f;
+            if (ratio > 0f) {
+                fillPaint.setColor(ratio > 0.6f ? AppPalette.SUCCESS
+                        : (ratio > 0.3f ? COLOR_HP_WARN : AppPalette.ERROR));
+                tmpRect.set(gridX[i] - 26f, gridY[i] + 20f,
+                        gridX[i] - 26f + 52f * ratio, gridY[i] + 27f);
+                c.drawRect(tmpRect, fillPaint);
+            }
+        }
+
         // 光标在可扩张格上显示“扩”和价格
         if (cursorKind == NEUTRAL && tileTerrain[cidx] == TERRAIN_NORMAL) {
             textPaint.setColor(AppPalette.ACCENT);
@@ -1415,13 +1538,7 @@ public final class HexTdGame {
             drawPanel(c);
         }
 
-        // 底部提示
-        if (!panelOpen && !gameOver) {
-            hudPaint.setTextSize(18f);
-            hudPaint.setColor(AppPalette.TEXT_SECONDARY);
-            c.drawText("方向键移动  OK 扩张/建造/升级  返回暂停", 24f, 704f, hudPaint);
-        }
-
+        // 操作提示已改为进入游戏时宿主 toast 弹一次；这里只保留瞬时事件反馈
         if (hintTimer > 0f && !panelOpen && !gameOver) {
             textPaint.setTextSize(24f);
             textPaint.setColor(AppPalette.ACCENT);
@@ -1476,6 +1593,19 @@ public final class HexTdGame {
         textPaint.setColor(AppPalette.ACCENT);
         c.drawText(panelTitle, PANEL_X + PANEL_W * 0.5f, PANEL_Y + 38f, textPaint);
 
+        // 建筑模式在右上角显示当前耐久
+        if (panelMode == PANEL_MODE_BUILDING && tileMaxHp[panelTargetIdx] > 0f) {
+            textPaint.setTextSize(18f);
+            textPaint.setColor(AppPalette.SUCCESS);
+            textPaint.setTextAlign(Paint.Align.RIGHT);
+            c.drawText("耐久 " + Math.max(0, (int) tileHp[panelTargetIdx])
+                    + "/" + (int) tileMaxHp[panelTargetIdx],
+                    PANEL_X + PANEL_W - 28f, PANEL_Y + 38f, textPaint);
+            textPaint.setTextAlign(Paint.Align.CENTER);
+            textPaint.setTextSize(28f);
+            textPaint.setColor(AppPalette.ACCENT);
+        }
+
         // 说明
         hudPaint.setTextSize(18f);
         hudPaint.setColor(AppPalette.TEXT_SECONDARY);
@@ -1485,7 +1615,7 @@ public final class HexTdGame {
         // 可用非焦点格背景
         fillPaint.setColor(COLOR_PANEL_CELL);
         for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_CENTER) continue;
+            if (cell == PANEL_EMPTY) continue;
             if (cellEnabled[cell] && cell != panelFocus) {
                 drawCellBg(c, cell);
             }
@@ -1494,7 +1624,7 @@ public final class HexTdGame {
         // 禁用格背景
         fillPaint.setColor(COLOR_PANEL_DISABLED);
         for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_CENTER) continue;
+            if (cell == PANEL_EMPTY) continue;
             if (!cellEnabled[cell]) {
                 drawCellBg(c, cell);
             }
@@ -1508,12 +1638,12 @@ public final class HexTdGame {
         textPaint.setColor(AppPalette.TEXT_MUTED);
         textPaint.setTextSize(32f);
         for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_CENTER || cellEnabled[cell]) continue;
+            if (cell == PANEL_EMPTY || cellEnabled[cell]) continue;
             drawCellLabel(c, cell, PANEL_LABELS[cell]);
         }
         textPaint.setTextSize(16f);
         for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_CENTER || cellEnabled[cell]) continue;
+            if (cell == PANEL_EMPTY || cellEnabled[cell]) continue;
             drawCellSub(c, cell, PANEL_SUBS[cell]);
         }
 
@@ -1521,12 +1651,12 @@ public final class HexTdGame {
         textPaint.setColor(AppPalette.TEXT_PRIMARY);
         textPaint.setTextSize(32f);
         for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_CENTER || !cellEnabled[cell] || cell == panelFocus) continue;
+            if (cell == PANEL_EMPTY || !cellEnabled[cell] || cell == panelFocus) continue;
             drawCellLabel(c, cell, PANEL_LABELS[cell]);
         }
         textPaint.setTextSize(16f);
         for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_CENTER || !cellEnabled[cell] || cell == panelFocus) continue;
+            if (cell == PANEL_EMPTY || !cellEnabled[cell] || cell == panelFocus) continue;
             drawCellSub(c, cell, PANEL_SUBS[cell]);
         }
 
@@ -1536,11 +1666,6 @@ public final class HexTdGame {
         drawCellLabel(c, panelFocus, PANEL_LABELS[panelFocus]);
         textPaint.setTextSize(16f);
         drawCellSub(c, panelFocus, PANEL_SUBS[panelFocus]);
-
-        // 底部提示
-        hudPaint.setTextSize(18f);
-        hudPaint.setColor(AppPalette.TEXT_SECONDARY);
-        c.drawText("方向键 选择 · OK 确认 · 选“取消”关闭", PANEL_X + 28f, PANEL_Y + 465f, hudPaint);
     }
 
     private void drawCellBg(Canvas c, int cell) {

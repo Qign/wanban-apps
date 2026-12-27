@@ -137,7 +137,7 @@
     {
       "id": "tv.wanban.hextd",
       "name": "文字兵棋塔防",
-      "desc": "六边形扩地造田矿弓刀盾，山水平原寻路守15波",
+      "desc": "六边形扩地造田矿弓刀盾，随机山水寻路守15波",
       "type": "game",
       "tags": [
         "策略",
@@ -145,13 +145,15 @@
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.hextd.HexTdApp",
+      "cover": "covers/tv.wanban.hextd.jpg",
       "capabilities": [
         "input.dpad",
         "pause",
-        "bestscore"
+        "bestscore",
+        "toast"
       ],
       "input": {
         "actions": [
@@ -176,9 +178,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.hextd/0.1.1.wba",
-      "size": 15723,
-      "sha256": "8bb9f830c57e12e8a6f4fc35c58671ebd494e219dd0ff5fe6065df40aad88f72"
+      "file": "tv.wanban.hextd/0.1.2.wba",
+      "size": 16738,
+      "sha256": "046b8a8aea8a9aa0bee9831d929a30126b11bf1ca6cbe9601a53e0901abe6890"
     },
     {
       "id": "tv.wanban.hextris",
