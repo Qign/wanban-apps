@@ -4,24 +4,28 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 
-import java.util.Random;
-
 import tv.wanban.sdk.AppContext;
 import tv.wanban.sdk.GameApp;
 
 /**
- * 玩伴 TV · 余烬列车
- * 按 v2 UI 设计稿实现：顶部降温倒计时、左侧物资竖列（危险阈值常驻）、
- * 右上车厢日志、右下设备与作用同行；独立火光/废土配色，不沿用大厅配色。
- * 交互：上下选择，OK 确认；事件 A/B 上下排列；返回键由宿主弹暂停。
+ * 玩伴 TV · 余烬列车 V2（故事驱动生存冒险）
+ *
+ * <p>UI 沿用本地 v2 设计稿骨架：顶部状态条、左侧危险阈值物资竖列、
+ * 右上车厢日志、右下行动列表；独立火光/废土配色，不沿用大厅配色。
+ * 玩法按 V2 重构：行动驱动时段、五幕事件链、节点探索、乘员分工、
+ * 分部件修车、熄火抢救与多结局；中途存档经 save 能力落盘。
+ *
+ * <p>交互：上下选择、OK 确认；事件选项上下排列；返回键由宿主弹暂停。
+ * 热路径零分配：所有字符串与排版缓存只在状态变更时刷新。
  */
 public final class EmberTrainApp implements GameApp {
 
     private static final String ACT_UP = "move.up";
     private static final String ACT_DOWN = "move.down";
     private static final String ACT_CONFIRM = "confirm";
+    private static final String SAVE_KEY = "journey";
 
-    // 配色（与 FigCraft v2 设计稿一致）
+    // 配色（与本地 v2 设计稿一致）
     private static final int BG = 0xFF0B0A09;
     private static final int PANEL = 0xFF161310;
     private static final int CARD = 0xFF1F1A15;
@@ -50,143 +54,72 @@ public final class EmberTrainApp implements GameApp {
     private static final int RES_H = 69;
     private static final int MAIN_X = 368;
     private static final int MAIN_W = 848;
-    private static final int FAC_STEP = 77;
-    private static final int FAC_H = 69;
-    private static final float DAY_SECONDS = 5f;
-
-    private static final String[] FACILITY_NAMES = {
-            "火炉", "探索站台", "卧铺车厢", "修理台", "信号塔"
-    };
-    private static final String[] FACILITY_ACTIONS = {
-            "添燃料", "探索", "收留（每 2 天多耗 1 食物）", "修理", "修复信号 · 发车"
-    };
-    private static final String[] FACILITY_EFFECTS = {
-            "燃料 -1  ·  温度 +2  ·  分数 +1",
-            "燃料 -1 食物 -1  ·  触发 A/B 事件",
-            "食物 -2  ·  乘员 +1  ·  分数 +2",
-            "零件 -1 燃料 -1  ·  分数 +5",
-            "零件 -2  ·  定位下一站  ·  胜利结算"
-    };
+    private static final int ROW_STEP = 65;
+    private static final int ROW_H = 59;
+    private static final int SUB_STEP = 68;
+    private static final int SUB_H = 61;
 
     private static final String[] RESOURCE_NAMES = {
-            "燃料", "食物", "零件", "乘员", "温度", "分数"
+            "燃料", "食物", "零件", "温度", "乘员", "士气"
     };
     private static final String[] RESOURCE_LIMITS = {
-            "危险 ≤ 2", "危险 ≤ 2", "危险 ≤ 1", "每2天耗 2 食物", "危险 ≤ 3", ""
+            "危险 ≤ 2", "危险 ≤ 2", "危险 ≤ 1", "危险 ≤ 3", "每时段耗 1 食物", "线索 0 · 车况 0/3"
     };
-    private static final int[] DANGER_THRESHOLDS = {2, 2, 1, -1, 3, -1};
-
-    private static final String START_LOG = "你在黑暗中醒来。火炉快熄了。";
-
-    private static final class EventSpec {
-        final String title;
-        final String story;
-        final String aLabel;
-        final String aEffect;
-        final String bLabel;
-        final String bEffect;
-        // 顺序：燃料、食物、零件、乘员、温度、分数
-        final int[] aDelta;
-        final int[] bDelta;
-
-        EventSpec(String title, String story,
-                  String aLabel, String aEffect, int[] aDelta,
-                  String bLabel, String bEffect, int[] bDelta) {
-            this.title = title;
-            this.story = story;
-            this.aLabel = aLabel;
-            this.aEffect = aEffect;
-            this.aDelta = aDelta;
-            this.bLabel = bLabel;
-            this.bEffect = bEffect;
-            this.bDelta = bDelta;
-        }
-    }
-
-    private static final EventSpec[] EVENTS = new EventSpec[]{
-            new EventSpec("废弃站台", "废弃站台传来金属摩擦声。\n风雪深处，似乎还有未熄的灯。",
-                    "搜刮零件", "零件 +2 · 燃料 -1 · 分数 +3", new int[]{ -1, 0, 2, 0, 0, 3 },
-                    "翻找食物", "食物 +3 · 温度 -1 · 分数 +2", new int[]{ 0, 3, 0, 0, -1, 2 }),
-            new EventSpec("信号应答", "信号塔捕捉到微弱应答。\n电波里夹着断续的求救声。",
-                    "补充燃料", "燃料 +2 · 食物 -1 · 分数 +2", new int[]{ 2, -1, 0, 0, 0, 2 },
-                    "检修火炉", "温度 +2 · 零件 -1 · 分数 +1", new int[]{ 0, 0, -1, 0, 2, 1 }),
-            new EventSpec("雪地人影", "雪地里有人影靠近。\n他怀里抱着一个空水壶。",
-                    "收留乘员", "乘员 +1 · 食物 -2 · 分数 +4", new int[]{ 0, -2, 0, 1, 0, 4 },
-                    "交换物资", "分数 +6 · 温度 -2", new int[]{ 0, 0, 0, 0, -2, 6 }),
-            new EventSpec("塌方隧道", "隧道口塌了一半，铁轨还在冒烟。\n绕行要多烧一份燃料。",
-                    "强行清障", "零件 +2 · 温度 -1 · 分数 +3", new int[]{ 0, 0, 2, 0, -1, 3 },
-                    "绕行旧道", "燃料 -1 · 分数 +2", new int[]{ -1, 0, 0, 0, 0, 2 }),
-            new EventSpec("旧货车厢", "翻倒的货车厢半埋在雪里。\n车门被冻得死紧。",
-                    "拆取部件", "零件 +2 · 食物 -1 · 分数 +3", new int[]{ 0, -1, 2, 0, 0, 3 },
-                    "搜寻补给", "食物 +3 · 燃料 -1 · 分数 +2", new int[]{ -1, 3, 0, 0, 0, 2 }),
-            new EventSpec("冰封水箱", "站台水箱结了厚冰。\n凿开能取水，引火要烧燃料。",
-                    "凿冰取水", "食物 +2 · 温度 -1 · 分数 +2", new int[]{ 0, 2, 0, 0, -1, 2 },
-                    "引火融冰", "燃料 -1 · 温度 +1 · 分数 +2", new int[]{ -1, 0, 0, 0, 1, 2 }),
-            new EventSpec("流浪乐手", "有人抱着旧手风琴站在风里。\n他说能帮列车修好线路。",
-                    "邀请上车", "乘员 +1 · 食物 -2 · 分数 +4", new int[]{ 0, -2, 0, 1, 0, 4 },
-                    "换取情报", "分数 +6 · 燃料 -1", new int[]{ -1, 0, 0, 0, 0, 6 }),
-            new EventSpec("铁轨分岔", "前方铁轨分成两条。\n旧线有零件，主线更省时间。",
-                    "走旧线", "零件 +1 · 温度 -1 · 分数 +4", new int[]{ 0, 0, 1, 0, -1, 4 },
-                    "走主线", "燃料 -1 食物 -1 · 分数 +5", new int[]{ -1, -1, 0, 0, 0, 5 }),
-            new EventSpec("电台残片", "雪堆里露出半截电台。\n拆了能换零件，修好能暖车厢。",
-                    "拆解零件", "零件 +3 · 分数 +2", new int[]{ 0, 0, 3, 0, 0, 2 },
-                    "修复电台", "燃料 -1 · 温度 +2 · 分数 +3", new int[]{ -1, 0, 0, 0, 2, 3 })
-    };
+    private static final int[] DANGER_THRESHOLDS = {2, 2, 1, 3, -1, 3};
 
     private final AppContext ctx;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF tmpRect = new RectF();
-    private final Random rng = new Random();
-    private final int[] recentEvents = { -1, -1, -1 };
+    private final EmberTrainState state = new EmberTrainState();
 
-    // 游戏状态
-    private int fuel;
-    private int food;
-    private int parts;
-    private int crew;
-    private int warmth;
-    private int score;
-    private int day;
+    private int lastVersion = -1;
     private int best;
-
-    private int focus;
-    private int phase; // 0 点火 1 探索 2 收留 3 修车 4 信号 → 胜利
-    private int eventType;
-    private int eventChoice;
-    private boolean eventActive;
-    private boolean gameOver;
-    private boolean victory;
     private boolean pendingConfirm;
-    private boolean exploredOnce;
-    private boolean repairedOnce;
-    private int victoryBonus;
 
-    private float tick;
-    private long lastFrame;
-    private int lastTimerSecond = -1;
-
-    // 缓存文本，避免 draw 内拼接
+    // 缓存文本，draw 内只读取，不拼接、不分配
     private final String[] resValues = new String[6];
     private final String[] resLimits = new String[6];
     private final boolean[] resDanger = new boolean[6];
-    private final String[] facilityStates = new String[5];
-    private final boolean[] facilityDanger = new boolean[5];
+    private final String[] rowNames = new String[7];
+    private final String[] rowActions = new String[7];
+    private final String[] rowEffects = new String[7];
+    private final String[] rowStates = new String[7];
+    private final boolean[] rowFocused = new boolean[7];
+    private final boolean[] rowLocked = new boolean[7];
+    private final boolean[] rowBad = new boolean[7];
+    private final String[] eventLines = new String[3];
+    private final String[] eventOptCache = new String[4];
+    private final String[] eventEffCache = new String[4];
+    private final boolean[] eventEnabledCache = new boolean[4];
+    private final boolean[] eventFocused = new boolean[4];
+
     private String dayText = "";
-    private String timerText = "00:05";
+    private String actText = "";
+    private String barNote = "";
     private String bestText = "";
-    private String scoreText = "";
-    private String logText = START_LOG;
+    private String logText = "";
+    private String logCompact = "";
     private String hintText = "";
-    private String eventStory = "";
-    private String eventTitle = "";
+    private String sectionTitle = "";
+    private String sectionHint = "";
+    private String eventHead = "";
     private String eventCost = "";
-    private String optionALabel = "";
-    private String optionAEffect = "";
-    private String optionBLabel = "";
-    private String optionBEffect = "";
+    private String endLabel = "";
+    private String endTitle = "";
+    private String endLine1 = "";
+    private String endLine2 = "";
     private String endReason = "";
+    private String endScore = "";
+    private String endBest = "";
+    private String endTurn = "";
+    private String endClues = "";
+    private String saveTitle = "";
+    private String saveHint = "";
+    private int rowCount;
+    private int eventCount;
+    private float actRatio;
 
     public EmberTrainApp(AppContext ctx) {
         this.ctx = ctx;
@@ -198,372 +131,259 @@ public final class EmberTrainApp implements GameApp {
     @Override
     public void start(long now) {
         best = ctx.bestScore();
-        resetGame();
-        lastFrame = now;
-    }
-
-    private void resetGame() {
-        fuel = 8;
-        food = 10;
-        parts = 3;
-        crew = 1;
-        warmth = 6;
-        score = 0;
-        day = 1;
-
-        focus = 0;
-        phase = 0;
-        eventType = 0;
-        eventChoice = 0;
-        eventActive = false;
-        gameOver = false;
-        victory = false;
-        pendingConfirm = false;
-        exploredOnce = false;
-        repairedOnce = false;
-        victoryBonus = 0;
-        recentEvents[0] = -1;
-        recentEvents[1] = -1;
-        recentEvents[2] = -1;
-
-        tick = 0f;
-        lastTimerSecond = -1;
-        logText = START_LOG;
-        hintText = "火炉快熄了：焦点已在火炉，按 OK 添燃料。";
-        refreshText();
+        String saved = ctx.saveGet(SAVE_KEY);
+        state.savedData = saved;
+        if (saved != null && saved.length() >= 30) {
+            state.screen = EmberTrainState.SCREEN_SAVE;
+            state.focus = 0;
+            state.log = "上次旅程停在炉边，火光还在。";
+            state.version++;
+        } else {
+            state.newGame();
+        }
+        syncCache();
     }
 
     @Override
     public void draw(Canvas c, long now) {
-        float dt = Math.min(0.05f, Math.max(0f, (now - lastFrame) / 1000f));
-        lastFrame = now;
-
-        update(dt);
-        render(c);
-    }
-
-    private void update(float dt) {
         if (pendingConfirm) {
             pendingConfirm = false;
             handleConfirm();
         }
-        if (gameOver) {
-            updateTimer();
-            return;
+        if (state.version != lastVersion) {
+            syncCache();
         }
-
-        tick += dt;
-        if (tick >= DAY_SECONDS) {
-            tick -= DAY_SECONDS;
-            day++;
-            warmth--;
-            consumeFood();
-            checkGameOver();
-            refreshText();
-        }
-        updateTimer();
-    }
-
-    private void updateTimer() {
-        int sec = gameOver ? 0 : (int) Math.ceil(DAY_SECONDS - tick);
-        if (sec != lastTimerSecond) {
-            lastTimerSecond = sec;
-            timerText = "00:0" + Math.max(0, Math.min(9, sec));
-        }
-    }
-
-    private void consumeFood() {
-        if (day % 2 != 0) {
-            return;
-        }
-        int need = Math.max(1, crew / 2);
-        if (food >= need) {
-            food -= need;
-            logText = "第 " + day + " 天：乘员消耗食物 " + need + "。";
-        } else {
-            food = 0;
-            warmth--;
-            logText = "食物耗尽，乘员挨饿，温度 -1。";
-        }
+        render(c);
     }
 
     private void handleConfirm() {
-        if (gameOver) {
-            resetGame();
-            return;
-        }
-        if (eventActive) {
-            resolveEvent();
-            return;
-        }
-
-        String reason = facilityIssue(focus);
-        if (reason != null) {
-            logText = reason + "，无法执行。";
-            refreshText();
-            return;
-        }
-
-        switch (focus) {
-            case 0:
-                fuel--;
-                warmth = Math.min(10, warmth + 2);
-                score += 1;
-                logText = "你添了燃料，火炉更旺。";
-                checkPhase();
-                break;
-
-            case 1:
-                fuel--;
-                food--;
-                triggerExplore();
-                return;
-
-            case 2:
-                food -= 2;
-                crew = Math.min(6, crew + 1);
-                score += 2;
-                logText = "新的乘员加入，车厢多了一盏灯。";
-                checkPhase();
-                break;
-
-            case 3:
-                parts--;
-                fuel--;
-                score += 5;
-                repairedOnce = true;
-                logText = "修理台完成检修，列车稳了下来。";
-                checkPhase();
-                break;
-
-            case 4:
-                parts -= 2;
-                score += 10;
-                victoryBonus = warmth * 3 + crew * 3;
-                score += victoryBonus;
-                logText = "信号塔亮起，余烬列车驶向下一站。";
-                endReason = "胜利加成 +" + victoryBonus + "（剩余温度 " + warmth + " · 乘员 " + crew + "）";
-                gameOver = true;
-                victory = true;
-                ctx.submitScore(score);
-                best = ctx.bestScore();
-                break;
-
-            default:
-                break;
-        }
-
-        checkGameOver();
-        refreshText();
-    }
-
-    private void triggerExplore() {
-        eventActive = true;
-        eventType = pickEvent();
-        eventChoice = 0;
-        EventSpec e = EVENTS[eventType];
-        eventTitle = e.title;
-        eventStory = e.story;
-        optionALabel = e.aLabel;
-        optionAEffect = e.aEffect;
-        optionBLabel = e.bLabel;
-        optionBEffect = e.bEffect;
-        eventCost = "已消耗 燃料 1 · 食物 1";
-        logText = "探索队出发，走入风雪。";
-        refreshText();
-    }
-
-    private int pickEvent() {
-        int candidate = rng.nextInt(EVENTS.length);
-        for (int tries = 0; tries < 12; tries++) {
-            boolean recent = false;
-            for (int r : recentEvents) {
-                if (r == candidate) {
-                    recent = true;
-                    break;
-                }
+        int before = state.version;
+        if (state.screen == EmberTrainState.SCREEN_SAVE) {
+            int pick = state.focus;
+            if (pick == 0) {
+                if (!state.deserialize(state.savedData)) state.newGame();
+            } else {
+                state.newGame();
             }
-            if (!recent) {
-                break;
-            }
-            candidate = rng.nextInt(EVENTS.length);
+        } else {
+            state.confirm();
         }
-        recentEvents[2] = recentEvents[1];
-        recentEvents[1] = recentEvents[0];
-        recentEvents[0] = candidate;
-        return candidate;
-    }
+        if (state.version == before) return;
 
-    private void resolveEvent() {
-        EventSpec e = EVENTS[eventType];
-        int[] delta = eventChoice == 0 ? e.aDelta : e.bDelta;
-        applyDelta(delta);
-        logText = "探索结束：" + (eventChoice == 0 ? e.aLabel : e.bLabel) + "。";
-        exploredOnce = true;
-        eventActive = false;
-        checkPhase();
-        checkGameOver();
-        refreshText();
-    }
-
-    private void applyDelta(int[] d) {
-        fuel = clamp(fuel + d[0], 0, 99);
-        food = clamp(food + d[1], 0, 99);
-        parts = clamp(parts + d[2], 0, 99);
-        crew = clamp(crew + d[3], 1, 6);
-        warmth = clamp(warmth + d[4], 0, 10);
-        score = Math.max(0, score + d[5]);
-    }
-
-    private static int clamp(int v, int lo, int hi) {
-        return v < lo ? lo : (v > hi ? hi : v);
-    }
-
-    private void checkPhase() {
-        if (phase == 0 && warmth >= 8) {
-            phase = 1;
-            focus = 1;
-            hintText = "火炉稳住了。站台外传来风声，去探索一次。";
-        } else if (phase == 1 && exploredOnce) {
-            phase = 2;
-            focus = 2;
-            hintText = "幸存者在等一位守夜人。收留乘员到 4 人。";
-        } else if (phase == 2 && crew >= 4) {
-            phase = 3;
-            focus = 3;
-            hintText = "乘员多了，修理台解锁。留意温度与零件。";
-        } else if (phase == 3 && repairedOnce) {
-            phase = 4;
-            focus = 4;
-            hintText = "列车修好了。修复信号塔，就能发车。";
-        }
-    }
-
-    private void checkGameOver() {
-        if (warmth <= 0 && !gameOver) {
-            warmth = 0;
-            gameOver = true;
-            victory = false;
-            endReason = "温度归零，未能等到发车";
-            ctx.submitScore(score);
+        // 存档只在主场景 / 非结局时写，状态变化才落盘
+        if (state.gameOver) {
+            ctx.saveRemove(SAVE_KEY);
+            ctx.submitScore(state.score);
             best = ctx.bestScore();
+        } else if (state.screen != EmberTrainState.SCREEN_EVENT
+                && state.screen != EmberTrainState.SCREEN_SAVE) {
+            ctx.savePut(SAVE_KEY, state.serialize());
         }
+        syncCache();
     }
 
-    private boolean isFacilityUnlocked(int index) {
-        return index == 0
-                || (index == 1 && phase >= 1)
-                || (index == 2 && phase >= 2)
-                || (index == 3 && phase >= 3)
-                || (index == 4 && phase >= 4);
-    }
+    // ---- 缓存刷新（仅状态变化时执行，允许字符串拼接） ----
 
-    /** 返回不可执行原因；可执行返回 null。 */
-    private String facilityIssue(int index) {
-        if (!isFacilityUnlocked(index)) {
-            return "未解锁";
+    private void syncCache() {
+        lastVersion = state.version;
+        dayText = "第 " + state.turn + " 时段 · 无名站台";
+        actText = state.actName();
+        actRatio = state.gameOver ? 1f : (state.act + 1) / 6f;
+        barNote = "每行动一次推进一时段 · 线索 " + state.clues
+                + " · 车况 " + state.repairedCount + "/3";
+        bestText = "最高 " + Math.max(best, state.score);
+
+        resValues[0] = String.valueOf(state.fuel);
+        resValues[1] = String.valueOf(state.food);
+        resValues[2] = String.valueOf(state.parts);
+        resValues[3] = state.crewCount() + " / 3";
+        resValues[4] = state.warmth + " / 10";
+        resValues[5] = state.morale + " / 10";
+        for (int i = 0; i < 6; i++) {
+            resLimits[i] = RESOURCE_LIMITS[i];
+            int threshold = DANGER_THRESHOLDS[i];
+            resDanger[i] = threshold >= 0 && valueAt(i) <= threshold;
         }
-        switch (index) {
-            case 0:
-                return fuel < 1 ? "燃料不足" : null;
-            case 1:
-                if (fuel < 1) return "燃料不足";
-                return food < 1 ? "食物不足" : null;
-            case 2:
-                if (food < 2) return "食物不足";
-                return crew >= 6 ? "乘员已满" : null;
-            case 3:
-                if (parts < 1) return "零件不足";
-                return fuel < 1 ? "燃料不足" : null;
-            case 4:
-                return parts < 2 ? "零件不足" : null;
+        resLimits[4] = "每时段耗 " + state.foodNeed() + " 食物";
+        resLimits[5] = "线索 " + state.clues + " · 车况 " + state.repairedCount + "/3";
+        resDanger[0] = state.fuel <= 2;
+        resDanger[1] = state.food <= 2;
+        resDanger[2] = state.parts <= 1;
+        resDanger[3] = state.warmth <= 3;
+        resDanger[4] = false;
+        resDanger[5] = state.morale <= 3;
+
+        logText = fit(state.log, MAIN_W - 38, 24);
+        logCompact = fit(state.log, MAIN_W - 38, 22);
+        hintText = fit(state.hint, MAIN_W - 38, 19);
+        sectionHint = "上下选择   ·   OK 确认   ·   返回暂停";
+
+        switch (state.screen) {
+            case EmberTrainState.SCREEN_MAIN:
+                sectionTitle = "行动";
+                rowCount = EmberTrainState.MAIN_COUNT;
+                for (int i = 0; i < rowCount; i++) {
+                    rowNames[i] = fit(state.mainNames[i], 210, 24);
+                    rowActions[i] = fit(state.mainActions[i], 400, 19);
+                    rowEffects[i] = fit(state.mainEffects[i], 580, 18);
+                    rowStates[i] = state.mainStates[i];
+                    rowFocused[i] = i == state.focus;
+                    rowLocked[i] = state.mainLocked[i];
+                    rowBad[i] = state.mainDanger[i];
+                }
+                break;
+
+            case EmberTrainState.SCREEN_NODE:
+                sectionTitle = "探索节点";
+                rowCount = EmberTrainState.NODE_COUNT + 1;
+                for (int i = 0; i < EmberTrainState.NODE_COUNT; i++) {
+                    rowNames[i] = fit(EmberTrainState.NODE_NAMES[i], 210, 24);
+                    rowActions[i] = fit(state.nodeCost[i], 400, 19);
+                    rowEffects[i] = fit(state.nodeYield[i], 580, 18);
+                    rowStates[i] = state.nodeState[i];
+                    rowFocused[i] = i == state.focus;
+                    rowLocked[i] = state.nodeLocked[i];
+                    rowBad[i] = false;
+                }
+                rowNames[5] = "返回";
+                rowActions[5] = "回到主场景";
+                rowEffects[5] = "不消耗时段";
+                rowStates[5] = "";
+                rowFocused[5] = state.focus == 5;
+                rowLocked[5] = false;
+                rowBad[5] = false;
+                break;
+
+            case EmberTrainState.SCREEN_CREW:
+                sectionTitle = "乘员分工";
+                rowCount = EmberTrainState.CREW_COUNT + 1;
+                for (int i = 0; i < EmberTrainState.CREW_COUNT; i++) {
+                    rowNames[i] = fit(EmTrainName(i), 210, 24);
+                    rowActions[i] = fit(state.crewLine[i], 400, 19);
+                    rowEffects[i] = fit(state.crewState[i], 580, 18);
+                    rowStates[i] = state.crewJoined[i] ? "OK 切换派遣" : "未加入";
+                    rowFocused[i] = i == state.focus;
+                    rowLocked[i] = !state.crewJoined[i];
+                    rowBad[i] = false;
+                }
+                rowNames[3] = "返回";
+                rowActions[3] = "回到主场景";
+                rowEffects[3] = "不消耗时段";
+                rowStates[3] = "";
+                rowFocused[3] = state.focus == 3;
+                rowLocked[3] = false;
+                rowBad[3] = false;
+                break;
+
+            case EmberTrainState.SCREEN_REPAIR:
+                sectionTitle = "修车进度";
+                rowCount = EmberTrainState.REPAIR_COUNT + 1;
+                for (int i = 0; i < EmberTrainState.REPAIR_COUNT; i++) {
+                    rowNames[i] = fit(EmberTrainState.REPAIR_NAMES[i], 210, 24);
+                    rowActions[i] = fit(state.repairCost[i], 400, 19);
+                    rowEffects[i] = fit("OK 执行修复 · 车况 +1", 580, 18);
+                    rowStates[i] = state.repairState[i];
+                    rowFocused[i] = i == state.focus;
+                    rowLocked[i] = state.repairLocked[i];
+                    rowBad[i] = "物资不足".equals(state.repairState[i]);
+                }
+                rowNames[3] = "返回";
+                rowActions[3] = "回到主场景";
+                rowEffects[3] = "不消耗时段";
+                rowStates[3] = "";
+                rowFocused[3] = state.focus == 3;
+                rowLocked[3] = false;
+                rowBad[3] = false;
+                break;
+
+            case EmberTrainState.SCREEN_EVENT:
+                eventHead = fit("故事事件 · " + state.eventTitle, MAIN_W - 38, 22);
+                eventCost = state.eventCost;
+                String story = state.eventStory;
+                for (int i = 0; i < 3; i++) eventLines[i] = "";
+                if (story != null) {
+                    int line = 0;
+                    int from = 0;
+                    while (line < 3 && from <= story.length()) {
+                        int nl = story.indexOf('\n', from);
+                        String part = nl < 0 ? story.substring(from) : story.substring(from, nl);
+                        eventLines[line] = fit(part, MAIN_W - 38, 22);
+                        line++;
+                        if (nl < 0) break;
+                        from = nl + 1;
+                    }
+                }
+                eventCount = state.eventOptionCount;
+                for (int i = 0; i < 4; i++) {
+                    eventOptCache[i] = fit(state.eventOpt[i], MAIN_W - 160, 23);
+                    eventEffCache[i] = fit(state.eventEff[i], MAIN_W - 160, 18);
+                    eventEnabledCache[i] = state.eventEnabled[i];
+                    eventFocused[i] = i == state.eventChoice;
+                }
+                break;
+
+            case EmberTrainState.SCREEN_ENDING:
+                endLabel = state.endingVictory ? "故事结局" : "旅程结束";
+                endTitle = fit(state.endingTitle, 760, 40);
+                int br = state.endingText.indexOf('\n');
+                endLine1 = fit(br < 0 ? state.endingText : state.endingText.substring(0, br), 760, 21);
+                endLine2 = fit(br < 0 ? "" : state.endingText.substring(br + 1), 760, 21);
+                endReason = fit(state.endingReason, 760, 19);
+                endScore = String.valueOf(state.score);
+                endBest = String.valueOf(Math.max(best, state.score));
+                endTurn = state.turn + " 时段";
+                endClues = state.clues + " 碎片";
+                break;
+
+            case EmberTrainState.SCREEN_SAVE:
+                sectionTitle = "行动";
+                rowCount = 0;
+                saveTitle = "发现上次旅程";
+                saveHint = "火炉还留着余温，要从哪里继续？";
+                break;
+
             default:
-                return "未解锁";
+                break;
         }
     }
 
-    private void moveFocus(int dir) {
-        int len = FACILITY_NAMES.length;
-        for (int i = 0; i < len; i++) {
-            focus = (focus + dir + len) % len;
-            if (isFacilityUnlocked(focus)) {
-                return;
-            }
+    private String EmTrainName(int i) {
+        return EmberTrainState.CREW_NAMES[i];
+    }
+
+    private int valueAt(int i) {
+        switch (i) {
+            case 0: return state.fuel;
+            case 1: return state.food;
+            case 2: return state.parts;
+            case 3: return state.warmth;
+            case 4: return state.crewCount();
+            default: return state.morale;
         }
     }
 
-    private void refreshText() {
-        dayText = "第 " + day + " 天 · " + (victory ? "发车" : "永夜");
-        scoreText = String.valueOf(score);
-        bestText = "最高 " + Math.max(best, score);
-
-        resValues[0] = String.valueOf(fuel);
-        resValues[1] = String.valueOf(food);
-        resValues[2] = String.valueOf(parts);
-        resValues[3] = crew + " / 6";
-        resValues[4] = warmth + " / 10";
-        resValues[5] = String.valueOf(score);
-
-        resLimits[0] = RESOURCE_LIMITS[0];
-        resLimits[1] = RESOURCE_LIMITS[1];
-        resLimits[2] = RESOURCE_LIMITS[2];
-        resLimits[3] = "每2天耗 " + Math.max(1, crew / 2) + " 食物";
-        resLimits[4] = RESOURCE_LIMITS[4];
-        resLimits[5] = "最高 " + Math.max(best, score);
-
-        resDanger[0] = fuel <= DANGER_THRESHOLDS[0];
-        resDanger[1] = food <= DANGER_THRESHOLDS[1];
-        resDanger[2] = parts <= DANGER_THRESHOLDS[2];
-        resDanger[3] = false;
-        resDanger[4] = warmth <= DANGER_THRESHOLDS[4];
-        resDanger[5] = false;
-
-        for (int i = 0; i < facilityStates.length; i++) {
-            String issue = facilityIssue(i);
-            facilityStates[i] = issue == null ? "可执行" : issue;
-            facilityDanger[i] = issue != null && !"未解锁".equals(issue);
-        }
-
-        if (gameOver) {
-            return;
-        }
-        if (eventActive) {
-            hintText = "事件不可取消 · 焦点只在 A/B 之间，设施列表暂时退出";
-            return;
-        }
-        // 情境提示：不锁死路线，只在危险时点出取舍
-        if (warmth <= 3) {
-            hintText = "温度告急：先添柴，还是趁零件够先修车？";
-        } else if (fuel <= 2) {
-            hintText = "燃料告急：添柴保温度，还是探索找补给？";
-        } else if (food <= 2) {
-            hintText = "食物告急：先补粮，再决定要不要收留乘员。";
-        } else if (phase == 2 && crew < 4) {
-            hintText = "还差 " + (4 - crew) + " 名乘员解锁修理台，收留会多耗食物。";
-        } else if (phase == 4) {
-            hintText = "零件够就修复信号塔，发车即可结算。";
-        } else if (hintText.isEmpty()) {
-            hintText = "上下选择设施，按 OK 执行。";
-        }
-    }
-
-    // ---------------- 绘制 ----------------
+    // ---- 绘制 ----
 
     private void render(Canvas c) {
         c.drawColor(BG);
-        if (gameOver) {
+        if (state.screen == EmberTrainState.SCREEN_ENDING) {
             drawTimeBar(c, true);
             c.drawColor(SCRIM);
             drawEndModal(c);
             return;
         }
-
         drawTimeBar(c, false);
         drawResources(c);
-        if (eventActive) {
-            drawEventMain(c);
-        } else {
-            drawNormalMain(c);
+        switch (state.screen) {
+            case EmberTrainState.SCREEN_EVENT:
+                drawEventMain(c);
+                break;
+            case EmberTrainState.SCREEN_SAVE:
+                drawSaveModal(c);
+                break;
+            default:
+                drawNormalMain(c);
+                break;
         }
     }
 
@@ -578,27 +398,22 @@ public final class EmberTrainApp implements GameApp {
 
         fillRect(c, SAFE_X + 373, BAR_Y + 16, 1, 48, DIVIDER);
 
-        if (dimmed) {
-            drawText(c, "倒计时已停止", SAFE_X + 403, BAR_Y + 48, 19, subText);
-        } else {
-            drawText(c, "距下次降温", SAFE_X + 403, BAR_Y + 27, 16, subText);
-            drawText(c, timerText, SAFE_X + 403, BAR_Y + 63, 32, warmth <= 3 ? DANGER : FLARE);
+        drawText(c, "当前幕", SAFE_X + 403, BAR_Y + 27, 16, subText);
+        drawText(c, actText, SAFE_X + 403, BAR_Y + 65, 30,
+                dimmed ? subText : (state.warmth <= 3 ? DANGER : FLARE));
 
-            float barX = SAFE_X + 560;
-            float barW = 373f;
-            fillRound(c, barX, BAR_Y + 29, barW, 13, 7, 0xFF2A221A);
-            float ratio = Math.max(0f, Math.min(1f, (DAY_SECONDS - tick) / DAY_SECONDS));
-            if (ratio > 0.01f) {
-                fillRound(c, barX, BAR_Y + 29, barW * ratio, 13, 7, warmth <= 3 ? DANGER : FLARE);
-            }
-            drawText(c, "每过一天 温度 -1 · 归零则列车沉寂", barX, BAR_Y + 59, 16, subText);
+        float barX = SAFE_X + 560;
+        float barW = 373f;
+        fillRound(c, barX, BAR_Y + 29, barW, 13, 7, 0xFF2A221A);
+        if (actRatio > 0.01f) {
+            fillRound(c, barX, BAR_Y + 29, barW * actRatio, 13, 7, dimmed ? MARK : FLARE);
         }
+        drawText(c, barNote, barX, BAR_Y + 59, 16, subText);
         drawTextRight(c, bestText, SAFE_X + 1120, BAR_Y + 43, 16, subText);
     }
 
     private void drawResources(Canvas c) {
         drawText(c, "物资", RES_X + 5, MAIN_Y + 16, 19, TEXT_SUB);
-
         for (int i = 0; i < RESOURCE_NAMES.length; i++) {
             float y = MAIN_Y + 35 + i * RES_STEP;
             boolean danger = resDanger[i];
@@ -617,88 +432,134 @@ public final class EmberTrainApp implements GameApp {
     }
 
     private void drawNormalMain(Canvas c) {
-        // 右上车厢日志
-        fillRound(c, MAIN_X, MAIN_Y, MAIN_W, 108, 12, CARD);
+        boolean compact = state.screen == EmberTrainState.SCREEN_NODE
+                || state.screen == EmberTrainState.SCREEN_CREW
+                || state.screen == EmberTrainState.SCREEN_REPAIR;
+        float logH = compact ? 72 : 108;
+        fillRound(c, MAIN_X, MAIN_Y, MAIN_W, logH, 12, CARD);
         drawText(c, "车厢日志", MAIN_X + 19, MAIN_Y + 22, 16, TEXT_MUTED);
-        drawTextRight(c, "第 " + day + " 天 · 无名站台", MAIN_X + MAIN_W - 19, MAIN_Y + 22, 16, TEXT_MUTED);
-        drawText(c, fit(logText, MAIN_W - 38, 24), MAIN_X + 19, MAIN_Y + 56, 24, TEXT);
-        drawText(c, fit(hintText, MAIN_W - 38, 19), MAIN_X + 19, MAIN_Y + 90, 19, FLARE_LIGHT);
+        drawTextRight(c, dayText, MAIN_X + MAIN_W - 19, MAIN_Y + 22, 16, TEXT_MUTED);
+        drawText(c, compact ? logCompact : logText,
+                MAIN_X + 19, MAIN_Y + 56, compact ? 22 : 24, TEXT);
+        if (!compact) {
+            drawText(c, hintText, MAIN_X + 19, MAIN_Y + 90, 19, FLARE_LIGHT);
+        }
 
-        drawText(c, "设施与动作", MAIN_X, MAIN_Y + 130, 19, TEXT_SUB);
-        drawTextRight(c, "上下选择   ·   OK 执行   ·   返回暂停", MAIN_X + MAIN_W, MAIN_Y + 130, 16, TEXT_MUTED);
+        float headY = MAIN_Y + logH + 22;
+        drawText(c, sectionTitle, MAIN_X, headY, 19, TEXT_SUB);
+        drawTextRight(c, sectionHint, MAIN_X + MAIN_W, headY, 16, TEXT_MUTED);
 
-        for (int i = 0; i < FACILITY_NAMES.length; i++) {
-            float y = MAIN_Y + 144 + i * FAC_STEP;
-            boolean focused = i == focus;
-            boolean locked = !isFacilityUnlocked(i);
-            boolean bad = facilityDanger[i];
+        float startY = MAIN_Y + logH + 36;
+        boolean sub = state.screen == EmberTrainState.SCREEN_CREW
+                || state.screen == EmberTrainState.SCREEN_REPAIR;
+        float step = sub ? SUB_STEP : ROW_STEP;
+        float h = sub ? SUB_H : ROW_H;
+        for (int i = 0; i < rowCount; i++) {
+            float y = startY + i * step;
+            drawRow(c, y, h, i);
+        }
+        if (compact) {
+            drawText(c, hintText, MAIN_X, MAIN_Y + logH + 36 + rowCount * step + 10, 18, FLARE_LIGHT);
+        }
+    }
 
-            if (focused) {
-                strokeRound(c, MAIN_X - 2, y - 2, MAIN_W + 4, FAC_H + 4, 14, FLARE, 3);
-                fillRound(c, MAIN_X, y, MAIN_W, FAC_H, 12, FOCUS_BG);
-                fillRect(c, MAIN_X, y + 10, 5, 49, FLARE);
-            } else {
-                fillRound(c, MAIN_X, y, MAIN_W, FAC_H, 12, PANEL);
-            }
+    private void drawRow(Canvas c, float y, float h, int i) {
+        boolean focused = rowFocused[i];
+        boolean locked = rowLocked[i];
+        if (focused) {
+            strokeRound(c, MAIN_X - 2, y - 2, MAIN_W + 4, h + 4, 14, FLARE, 3);
+            fillRound(c, MAIN_X, y, MAIN_W, h, 12, FOCUS_BG);
+            fillRect(c, MAIN_X, y + 8, 5, h - 16, FLARE);
+        } else {
+            fillRound(c, MAIN_X, y, MAIN_W, h, 12, PANEL);
+        }
 
-            int nameColor = locked ? TEXT_DIM : (focused ? TEXT : (bad ? TEXT_MUTED : TEXT_SUB));
-            int actColor = locked ? TEXT_DIM : (focused ? FLARE_LIGHT : (bad ? TEXT_MUTED : TEXT_SUB));
-            int effColor = locked ? TEXT_DIM : (focused ? TEXT_SUB : TEXT_MUTED);
-            int stateColor = locked ? TEXT_DIM : (bad ? DANGER : (focused ? TEXT_SUB : TEXT_MUTED));
+        int nameColor = locked ? TEXT_DIM : (focused ? TEXT : TEXT_SUB);
+        int actColor = locked ? TEXT_DIM : (focused ? FLARE_LIGHT : TEXT_SUB);
+        int effColor = locked ? TEXT_DIM : (focused ? TEXT_SUB : TEXT_MUTED);
+        int stateColor = locked ? TEXT_DIM : (rowBad[i] ? DANGER : (focused ? TEXT_SUB : TEXT_MUTED));
 
-            drawText(c, FACILITY_NAMES[i], MAIN_X + 21, y + 38, 24, nameColor);
-            drawText(c, FACILITY_ACTIONS[i], MAIN_X + 253, y + 26, 19, actColor);
-            drawText(c, FACILITY_EFFECTS[i], MAIN_X + 253, y + 53, 19, effColor);
-            drawTextRight(c, facilityStates[i], MAIN_X + MAIN_W - 19, y + 38, 16, stateColor);
+        drawText(c, rowNames[i], MAIN_X + 21, y + 34, 24, nameColor);
+        drawText(c, rowActions[i], MAIN_X + 253, y + 23, 19, actColor);
+        drawText(c, rowEffects[i], MAIN_X + 253, y + 47, 18, effColor);
+        if (!rowStates[i].isEmpty()) {
+            drawTextRight(c, rowStates[i], MAIN_X + MAIN_W - 19, y + 34, 16, stateColor);
         }
     }
 
     private void drawEventMain(Canvas c) {
-        // 右上车厢日志（保持同一位置）
-        fillRound(c, MAIN_X, MAIN_Y, MAIN_W, 64, 12, CARD);
-        drawText(c, "车厢日志", MAIN_X + 19, MAIN_Y + 20, 16, TEXT_MUTED);
-        drawText(c, fit(logText, MAIN_W - 38, 20), MAIN_X + 19, MAIN_Y + 46, 20, TEXT);
-
-        // 事件卡
-        float evY = MAIN_Y + 78;
-        fillRound(c, MAIN_X, evY, MAIN_W, 141, 12, CARD);
-        drawText(c, "探索事件 · " + eventTitle, MAIN_X + 19, evY + 30, 19, FLARE_LIGHT);
+        float evY = MAIN_Y;
+        float evH = 152;
+        fillRound(c, MAIN_X, evY, MAIN_W, evH, 12, CARD);
+        drawText(c, eventHead, MAIN_X + 19, evY + 30, 22, FLARE_LIGHT);
         drawTextRight(c, eventCost, MAIN_X + MAIN_W - 19, evY + 30, 16, TEXT_MUTED);
-        int breakAt = eventStory.indexOf('\n');
-        drawText(c, breakAt >= 0 ? eventStory.substring(0, breakAt) : eventStory,
-                MAIN_X + 19, evY + 74, 24, TEXT);
-        if (breakAt >= 0) {
-            drawText(c, eventStory.substring(breakAt + 1), MAIN_X + 19, evY + 109, 24, TEXT);
+        drawText(c, eventLines[0], MAIN_X + 19, evY + 70, 22, TEXT);
+        drawText(c, eventLines[1], MAIN_X + 19, evY + 103, 22, TEXT);
+        drawText(c, eventLines[2], MAIN_X + 19, evY + 136, 22, TEXT);
+
+        float startY = MAIN_Y + 166;
+        float step = eventCount >= 4 ? 68 : 80;
+        float h = eventCount >= 4 ? 62 : 74;
+        for (int i = 0; i < eventCount; i++) {
+            drawEventOption(c, startY + i * step, h, i);
         }
-
-        // A / B 上下排列
-        drawEventOption(c, MAIN_Y + 232, 0, eventChoice == 0);
-        drawEventOption(c, MAIN_Y + 325, 1, eventChoice == 1);
-
-        fillRound(c, MAIN_X, MAIN_Y + 424, MAIN_W, 48, 8, PANEL);
-        drawText(c, "上下切换选项   ·   OK 结算   ·   返回暂停", MAIN_X + 19, MAIN_Y + 451, 19, TEXT_MUTED);
-        drawText(c, hintText, MAIN_X, MAIN_Y + 490, 16, TEXT_MUTED);
+        float footY = startY + eventCount * step + 12;
+        if (footY > 696f) footY = 696f;
+        fillRound(c, MAIN_X, footY, MAIN_W, 34, 8, PANEL);
+        drawText(c, "上下切换选项   ·   OK 结算   ·   返回暂停", MAIN_X + 19, footY + 24, 18, TEXT_MUTED);
     }
 
-    private void drawEventOption(Canvas c, float y, int index, boolean focused) {
-        String key = index == 0 ? "A" : "B";
-        String label = index == 0 ? optionALabel : optionBLabel;
-        String effect = index == 0 ? optionAEffect : optionBEffect;
-
+    private void drawEventOption(Canvas c, float y, float h, int i) {
+        String key = i == 0 ? "A" : (i == 1 ? "B" : (i == 2 ? "C" : "D"));
+        boolean focused = eventFocused[i];
+        boolean enabled = eventEnabledCache[i];
         if (focused) {
-            strokeRound(c, MAIN_X - 2, y - 2, MAIN_W + 4, 87, 14, FLARE, 3);
-            fillRound(c, MAIN_X, y, MAIN_W, 83, 12, FOCUS_BG);
-            fillRect(c, MAIN_X, y + 10, 5, 63, FLARE);
-            drawText(c, ">", MAIN_X + 19, y + 47, 27, FLARE_LIGHT);
+            strokeRound(c, MAIN_X - 2, y - 2, MAIN_W + 4, h + 4, 14, FLARE, 3);
+            fillRound(c, MAIN_X, y, MAIN_W, h, 12, FOCUS_BG);
+            fillRect(c, MAIN_X, y + 8, 5, h - 16, FLARE);
+            drawText(c, ">", MAIN_X + 19, y + h / 2 + 8, 25, FLARE_LIGHT);
         } else {
-            fillRound(c, MAIN_X, y, MAIN_W, 83, 12, PANEL);
+            fillRound(c, MAIN_X, y, MAIN_W, h, 12, PANEL);
         }
-        drawText(c, key, MAIN_X + 53, y + 45, 21, focused ? FLARE_LIGHT : TEXT_MUTED);
-        drawText(c, label, MAIN_X + 107, y + 29, 24, focused ? TEXT : TEXT_SUB);
-        drawText(c, effect, MAIN_X + 107, y + 60, 19, focused ? TEXT_SUB : TEXT_MUTED);
+        drawText(c, key, MAIN_X + 53, y + h / 2 + 6, 21, focused ? FLARE_LIGHT : TEXT_MUTED);
+        drawText(c, eventOptCache[i], MAIN_X + 107, y + h / 2 - 4, 23,
+                enabled ? (focused ? TEXT : TEXT_SUB) : TEXT_DIM);
+        drawText(c, eventEffCache[i], MAIN_X + 107, y + h / 2 + 22, 18,
+                enabled ? (focused ? TEXT_SUB : TEXT_MUTED) : TEXT_DIM);
         if (focused) {
-            drawTextRight(c, "已选中", MAIN_X + MAIN_W - 19, y + 45, 16, FLARE_LIGHT);
+            drawTextRight(c, enabled ? "已选中" : "不可选", MAIN_X + MAIN_W - 19, y + h / 2 + 6, 16,
+                    enabled ? FLARE_LIGHT : DANGER);
         }
+    }
+
+    private void drawSaveModal(Canvas c) {
+        drawNormalMain(c);
+        c.drawColor(SCRIM);
+        float x = 248f;
+        float y = 190f;
+        float w = 784f;
+        float h = 340f;
+        fillRound(c, x, y, w, h, 16, CARD);
+        strokeRound(c, x, y, w, h, 16, FLARE, 2);
+        drawText(c, saveTitle, x + 43, y + 56, 20, FLARE_LIGHT);
+        drawText(c, saveHint, x + 43, y + 100, 23, TEXT_SUB);
+        fillRect(c, x + 43, y + 126, w - 86, 1, DIVIDER);
+        drawSaveOption(c, x + 43, y + 150, w - 86, 0, "继续上次旅程", "恢复火炉与故事进度");
+        drawSaveOption(c, x + 43, y + 240, w - 86, 1, "重新点火", "从序幕开始新的一局");
+    }
+
+    private void drawSaveOption(Canvas c, float x, float y, float w, int i, String label, String effect) {
+        boolean focused = state.focus == i;
+        if (focused) {
+            strokeRound(c, x - 2, y - 2, w + 4, 78, 14, FLARE, 3);
+            fillRound(c, x, y, w, 74, 12, FOCUS_BG);
+            fillRect(c, x, y + 10, 5, 54, FLARE);
+        } else {
+            fillRound(c, x, y, w, 74, 12, PANEL);
+        }
+        drawText(c, label, x + 28, y + 33, 24, focused ? TEXT : TEXT_SUB);
+        drawText(c, effect, x + 28, y + 59, 18, focused ? TEXT_SUB : TEXT_MUTED);
+        if (focused) drawTextRight(c, "按 OK", x + w - 20, y + 43, 18, FLARE_LIGHT);
     }
 
     private void drawEndModal(Canvas c) {
@@ -707,27 +568,30 @@ public final class EmberTrainApp implements GameApp {
         float w = 848f;
         float h = 440f;
         fillRound(c, x, y, w, h, 16, CARD);
-        strokeRound(c, x, y, w, h, 16, victory ? FLARE : DANGER, 2);
+        strokeRound(c, x, y, w, h, 16, state.endingVictory ? FLARE : DANGER, 2);
 
-        drawText(c, victory ? "发车成功" : "火炉熄灭", x + 43, y + 54, 19, victory ? GOOD : DANGER);
-        drawText(c, victory ? "列车重新出发" : "列车沉寂", x + 43, y + 112, 43, victory ? FLARE_LIGHT : DANGER);
-        drawText(c, victory ? "信号塔亮起，余烬列车驶向下一站" : "永夜吞没了无名站台",
-                x + 43, y + 170, 21, TEXT_SUB);
-        fillRect(c, x + 43, y + 200, w - 86, 1, DIVIDER);
+        drawText(c, endLabel, x + 43, y + 50, 19, state.endingVictory ? GOOD : DANGER);
+        drawText(c, endTitle, x + 43, y + 106, 40, state.endingVictory ? FLARE_LIGHT : DANGER);
+        drawText(c, endLine1, x + 43, y + 156, 21, TEXT_SUB);
+        drawText(c, endLine2, x + 43, y + 186, 21, TEXT_SUB);
+        fillRect(c, x + 43, y + 206, w - 86, 1, DIVIDER);
 
         drawText(c, "本局分数", x + 43, y + 236, 16, TEXT_MUTED);
-        drawText(c, scoreText, x + 43, y + 281, 37, TEXT);
-        drawText(c, "最高分", x + 296, y + 236, 16, TEXT_MUTED);
-        drawText(c, String.valueOf(Math.max(best, score)), x + 296, y + 281, 37, TEXT_SUB);
-        drawText(c, "存活天数", x + 549, y + 236, 16, TEXT_MUTED);
-        drawText(c, day + " 天", x + 549, y + 281, 37, TEXT);
+        drawText(c, endScore, x + 43, y + 278, 37, TEXT);
+        drawText(c, "最高分", x + 250, y + 236, 16, TEXT_MUTED);
+        drawText(c, endBest, x + 250, y + 278, 37, TEXT_SUB);
+        drawText(c, "存活时长", x + 448, y + 236, 16, TEXT_MUTED);
+        drawText(c, endTurn, x + 448, y + 278, 33, TEXT);
+        drawText(c, "真相碎片", x + 650, y + 236, 16, TEXT_MUTED);
+        drawText(c, endClues, x + 650, y + 278, 30, TEXT);
 
-        fillRound(c, x + 43, y + 318, w - 86, 56, 12, victory ? PANEL : DANGER_BG);
-        drawText(c, fit(endReason, w - 134, 19), x + 67, y + 350, 19, victory ? GOOD : DANGER);
+        fillRound(c, x + 43, y + 302, w - 86, 48, 12,
+                state.endingVictory ? PANEL : DANGER_BG);
+        drawText(c, endReason, x + 67, y + 332, 19, state.endingVictory ? GOOD : DANGER);
 
-        fillRound(c, x + 312, y + 396, 224, 64, 8, FLARE);
-        strokeRound(c, x + 312, y + 396, 224, 64, 8, TEXT, 2);
-        drawTextCenter(c, victory ? "按 OK 再来一局" : "按 OK 重开", x + w / 2, y + 434, 21, BG);
+        fillRound(c, x + 312, y + 364, 224, 56, 8, FLARE);
+        strokeRound(c, x + 312, y + 364, 224, 56, 8, TEXT, 2);
+        drawTextCenter(c, "按 OK 再来一局", x + w / 2, y + 399, 21, BG);
     }
 
     private void fillRound(Canvas c, float x, float y, float w, float h, float r, int color) {
@@ -773,6 +637,7 @@ public final class EmberTrainApp implements GameApp {
     }
 
     private String fit(String s, float maxWidth, float size) {
+        if (s == null) return "";
         text.setTextSize(size);
         if (text.measureText(s) <= maxWidth) {
             return s;
@@ -790,22 +655,22 @@ public final class EmberTrainApp implements GameApp {
             pendingConfirm = true;
             return true;
         }
-        if (gameOver) {
+        if (state.screen == EmberTrainState.SCREEN_ENDING) {
             return false;
         }
-        if (eventActive) {
+        if (state.screen == EmberTrainState.SCREEN_SAVE) {
             if (ACT_UP.equals(action) || ACT_DOWN.equals(action)) {
-                eventChoice = 1 - eventChoice;
+                state.moveFocus(ACT_UP.equals(action) ? -1 : 1);
                 return true;
             }
             return false;
         }
         if (ACT_UP.equals(action)) {
-            moveFocus(-1);
+            state.moveFocus(-1);
             return true;
         }
         if (ACT_DOWN.equals(action)) {
-            moveFocus(1);
+            state.moveFocus(1);
             return true;
         }
         return false;
@@ -823,13 +688,14 @@ public final class EmberTrainApp implements GameApp {
 
     @Override
     public void resume(long now) {
-        lastFrame = now;
         pendingConfirm = false;
     }
 
     @Override
     public void stop() {
         pendingConfirm = false;
-        ctx.submitScore(score);
+        if (state.gameOver) {
+            ctx.submitScore(state.score);
+        }
     }
 }

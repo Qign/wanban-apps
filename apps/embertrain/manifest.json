@@ -4,19 +4,20 @@
     {
       "id": "tv.wanban.embertrain",
       "name": "余烬列车",
-      "desc": "永夜列车经营：添燃料、收乘员、探索站台求生",
+      "desc": "永夜故事生存：行动推进时段、收留乘员、探索节点、修车抉择",
       "type": "game",
       "tags": [
-        "策略",
-        "经营"
+        "剧情",
+        "生存"
       ],
       "kind": "DEX",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.embertrain.EmberTrainApp",
       "capabilities": [
         "input.dpad",
         "bestscore",
+        "save",
         "pause"
       ],
       "input": {
