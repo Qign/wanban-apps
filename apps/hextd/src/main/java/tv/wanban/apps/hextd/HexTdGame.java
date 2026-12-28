@@ -25,6 +25,27 @@ public final class HexTdGame {
     private static final float U = 2f / 3f;
     private static final float HEX_R = 68f * U;
 
+    // ===== 主将（每局随机一个强化主题） =====
+    private static final int GENERAL_BLADE = 0;
+    private static final int GENERAL_ARCHER = 1;
+    private static final int GENERAL_SHIELD = 2;
+    private static final float GENERAL_BLADE_DMG = 1.30f;
+    private static final float GENERAL_BLADE_COST = 0.85f;
+    private static final float GENERAL_ARCHER_RANGE = 0.5f;
+    private static final float GENERAL_SHIELD_HP = 1.50f;
+    private static final int GENERAL_SHIELD_GOLD = 20;
+    private static final String[] GENERAL_HUD = {
+            "将·刀 刀+30% 价-15%",
+            "将·弓 射程+0.5格",
+            "将·盾 耐久+50% 金+20"
+    };
+    private static final String[] GENERAL_RESULT = { "刀将", "弓将", "盾将" };
+    private static final String[] GENERAL_INTEL = {
+            "刀伤 +30% · 刀造价 -15%",
+            "弓射程 +0.5 格",
+            "盾耐久 +50% · 初始金 +20"
+    };
+
     // ===== 格子类型 =====
     private static final int NEUTRAL = 0;
     private static final int OWNED_EMPTY = 1;
@@ -38,7 +59,7 @@ public final class HexTdGame {
     // ===== 地形 =====
     private static final int TERRAIN_NORMAL = 0;
     private static final int TERRAIN_MOUNTAIN = 1;   // 山：不可建、不可通行
-    private static final int TERRAIN_WATER = 2;      // 水：不可建、可通行
+    private static final int TERRAIN_WATER = 2;      // 水：不可建、陆军不可渡、水军可渡
     private static final int TERRAIN_FORBIDDEN = 3;  // 禁建：不可建、可通行
 
     // ===== 九宫格 =====
@@ -105,6 +126,8 @@ public final class HexTdGame {
     private static final int AMBER = 0xFFE8A33C;
     private static final int VIOLET = 0xFF9A63C9;
     private static final int VIOLET_HI = 0xFFD5B4F2;
+    private static final int WATER_UNIT = 0xFF5CA8DC;
+    private static final int WATER_UNIT_HI = 0xFFB8E4FF;
     private static final int HP_LOW = 0xFFD9584A;
 
     private static final int T_NEUTRAL_FILL = 0xFF1D1A15, T_NEUTRAL_ST = 0xFF2A2419;
@@ -160,6 +183,7 @@ public final class HexTdGame {
     private static final String HINT_REPAIRED = "已修复";
     private static final String HINT_BUILDING_LOST = "建筑被毁";
     private static final String HINT_BASE = "基地";
+    private static final String HINT_WATER_INCOMING = "水军来袭 · 可渡水";
 
     private static final int[] ND_R = { 0, 0, -1, -1, 1, 1 };
     private static final int[] ND_C_EVEN = { 1, -1, 0, -1, 0, -1 };
@@ -204,7 +228,8 @@ public final class HexTdGame {
     private final boolean[] entryMask = new boolean[TILE_COUNT];
     private final int[] entries = new int[3];
 
-    private final int[] distField = new int[TILE_COUNT];
+    private final int[] distLand = new int[TILE_COUNT];
+    private final int[] distWater = new int[TILE_COUNT];
     private final int[] bfsQueue = new int[TILE_COUNT];
 
     private final float[] gridX = new float[TILE_COUNT];
@@ -225,6 +250,7 @@ public final class HexTdGame {
     private final int[] mTile = new int[MAX_MONSTERS];
     private final int[] mNextTile = new int[MAX_MONSTERS];
     private final int[] mKind = new int[MAX_MONSTERS];
+    private final boolean[] mIsWater = new boolean[MAX_MONSTERS];
 
     // ===== 特效 =====
     private final float[] eX1 = new float[MAX_EFFECTS];
@@ -240,12 +266,9 @@ public final class HexTdGame {
     private float baseX;
     private float baseY;
 
-    // 面板打开时棋盘缩放到左侧可用区
-    private float fitScale = 1f;
-    private float fitTx;
-    private float fitTy;
-
     // ===== 游戏状态 =====
+    private int general;
+    private boolean waveWaterAnnounced;
     private int gold;
     private int ore;
     private int ownedCount;
@@ -299,6 +322,8 @@ public final class HexTdGame {
     private String scoreText = "";
     private String bestText = "";
     private String stageText = "";
+    private String generalText = "";
+    private String generalResultText = "";
     private String hintText = "";
     private String rangeTagText = "";
     private int rangeCacheIdx = -1;
@@ -348,19 +373,6 @@ public final class HexTdGame {
             uy[i] = (float) Math.sin(angle);
         }
 
-        // 面板打开时：棋盘整体缩放到左侧区域，不遮挡目标格与射程圈
-        float boardLeft = gridX[0] - hspace * 0.5f;
-        float boardRight = originX + COLS * hspace;
-        float boardTop = gridY[0] - HEX_R;
-        float boardBottom = gridY[(ROWS - 1) * COLS] + HEX_R;
-        float availW = PANEL_X - 16f;
-        float availH = 720f - HUD_H - 8f;
-        fitScale = Math.min(availW / (boardRight - boardLeft), availH / (boardBottom - boardTop));
-        float targetCx = PANEL_X * 0.5f;
-        float targetCy = HUD_H + availH * 0.5f;
-        fitTx = targetCx - (boardLeft + boardRight) * 0.5f * fitScale;
-        fitTy = targetCy - (boardTop + boardBottom) * 0.5f * fitScale;
-
         baseIndex = (ROWS - 1) * COLS + COLS / 2;
         baseX = gridX[baseIndex];
         baseY = gridY[baseIndex];
@@ -375,15 +387,15 @@ public final class HexTdGame {
         baseTerrain[idx(row, col)] = terrain;
     }
 
-    // 每局随机地形：入口、山水位置都会变，且保证三路可达与足够可建空地
+    // 每局随机地形：入口、山水位置都会变，且保证陆路/水路可达、入口邻水与足够可建空地
     private void generateTerrain() {
-        for (int attempt = 0; attempt < 32; attempt++) {
+        for (int attempt = 0; attempt < 48; attempt++) {
             initRandomTerrain();
-            computeDistField();
+            computeDistFields();
             if (isMapPlayable()) return;
         }
         initClassicTerrain();
-        computeDistField();
+        computeDistFields();
     }
 
     private void initRandomTerrain() {
@@ -403,8 +415,41 @@ public final class HexTdGame {
             setTerrain(1, e % COLS, TERRAIN_FORBIDDEN);
         }
 
+        seedWaterChannel();
         placeObstacles(TERRAIN_MOUNTAIN, 6 + random.nextInt(4));
-        placeObstacles(TERRAIN_WATER, 4 + random.nextInt(4));
+        placeObstacles(TERRAIN_WATER, 5 + random.nextInt(4));
+    }
+
+    /** 从随机入口附近朝基地方向种一条连贯水带，确保水军有真实分路而非换皮。 */
+    private void seedWaterChannel() {
+        int entry = entries[random.nextInt(3)];
+        int nc = neighborCol(1, entry % COLS, random.nextInt(6));
+        if (nc < 0 || nc >= COLS) return;
+        int cur = idx(1, nc);
+        if (!canPlaceObstacle(cur)) return;
+        baseTerrain[cur] = TERRAIN_WATER;
+
+        for (int step = 0; step < 4; step++) {
+            int row = cur / COLS;
+            int col = cur % COLS;
+            int best = -1;
+            int bestScore = -999;
+            for (int d = 0; d < 6; d++) {
+                int nr = row + ND_R[d];
+                int ncc = neighborCol(row, col, d);
+                if (nr < 1 || nr >= ROWS - 1 || ncc < 0 || ncc >= COLS) continue;
+                int ni = idx(nr, ncc);
+                if (!canPlaceObstacle(ni)) continue;
+                int score = nr * 3 - Math.abs(ncc - COLS / 2) + random.nextInt(2);
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = ni;
+                }
+            }
+            if (best < 0) break;
+            baseTerrain[best] = TERRAIN_WATER;
+            cur = best;
+        }
     }
 
     private boolean canPlaceObstacle(int i) {
@@ -442,16 +487,20 @@ public final class HexTdGame {
             if (!canPlaceObstacle(i)) continue;
             baseTerrain[i] = terrain;
             placed++;
-            // 偶尔连带一格形成小簇，贴近原版山水地貌
-            if (random.nextInt(3) == 0) {
-                int d = random.nextInt(6);
-                int nr = row + ND_R[d];
-                int nc = neighborCol(row, col, d);
-                if (nr >= 1 && nr <= ROWS - 2 && nc >= 0 && nc < COLS) {
-                    int ni = idx(nr, nc);
-                    if (canPlaceObstacle(ni)) {
-                        baseTerrain[ni] = terrain;
-                        placed++;
+            // 水优先成簇形成连贯水带，山保持偶发小簇
+            boolean cluster = terrain == TERRAIN_WATER ? random.nextInt(3) != 0 : random.nextInt(3) == 0;
+            if (cluster) {
+                int tries = terrain == TERRAIN_WATER ? 2 : 1;
+                for (int t = 0; t < tries; t++) {
+                    int d = random.nextInt(6);
+                    int nr = row + ND_R[d];
+                    int nc = neighborCol(row, col, d);
+                    if (nr >= 1 && nr <= ROWS - 2 && nc >= 0 && nc < COLS) {
+                        int ni = idx(nr, nc);
+                        if (canPlaceObstacle(ni)) {
+                            baseTerrain[ni] = terrain;
+                            placed++;
+                        }
                     }
                 }
             }
@@ -460,14 +509,54 @@ public final class HexTdGame {
 
     private boolean isMapPlayable() {
         int normalTiles = 0;
+        boolean entryNearWater = false;
+        boolean waterShortcut = false;
+        boolean realWaterRoute = false;
         for (int i = 0; i < TILE_COUNT; i++) {
-            if (baseTerrain[i] != TERRAIN_MOUNTAIN && distField[i] == INF) return false;
-            if (baseTerrain[i] == TERRAIN_NORMAL) normalTiles++;
+            int t = baseTerrain[i];
+            if (t == TERRAIN_MOUNTAIN) continue;
+            if (distWater[i] == INF) return false;
+            if (t != TERRAIN_WATER) {
+                if (distLand[i] == INF) return false;
+                if (t == TERRAIN_NORMAL) normalTiles++;
+            } else if (distWater[i] < distLand[i]) {
+                waterShortcut = true;
+            }
         }
-        for (int i = 0; i < 3; i++) {
-            if (distField[entries[i]] == INF) return false;
+        for (int e = 0; e < 3; e++) {
+            int entry = entries[e];
+            if (distLand[entry] == INF || distWater[entry] == INF) return false;
+            if (hasWaterNear(entry, 2)) entryNearWater = true;
+            if (waterTilesOnRoute(entry) >= 3) realWaterRoute = true;
         }
-        return normalTiles >= TILE_COUNT - 32;
+        return normalTiles >= TILE_COUNT - 32 && entryNearWater && waterShortcut && realWaterRoute;
+    }
+
+    /** 追踪入口沿 distWater 的实际最短路径，统计经过的水格数。 */
+    private int waterTilesOnRoute(int entry) {
+        int cur = entry;
+        int water = 0;
+        for (int step = 0; step < TILE_COUNT && cur != baseIndex; step++) {
+            if (baseTerrain[cur] == TERRAIN_WATER) water++;
+            int next = chooseNextTile(cur, true);
+            if (next < 0) break;
+            cur = next;
+        }
+        return water;
+    }
+
+    private boolean hasWaterNear(int tile, int radius) {
+        int row = tile / COLS;
+        int col = tile % COLS;
+        for (int dr = -radius; dr <= radius; dr++) {
+            for (int dc = -radius; dc <= radius; dc++) {
+                int nr = row + dr;
+                int nc = col + dc;
+                if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+                if (baseTerrain[idx(nr, nc)] == TERRAIN_WATER) return true;
+            }
+        }
+        return false;
     }
 
     // 兜底地图：随机地形连续不合法时使用
@@ -478,20 +567,24 @@ public final class HexTdGame {
         }
 
         // 山：不可通行、不可建
-        setTerrain(2, 4, TERRAIN_MOUNTAIN);
         setTerrain(2, 5, TERRAIN_MOUNTAIN);
-        setTerrain(3, 4, TERRAIN_MOUNTAIN);
+        setTerrain(2, 6, TERRAIN_MOUNTAIN);
+        setTerrain(3, 5, TERRAIN_MOUNTAIN);
         setTerrain(4, 9, TERRAIN_MOUNTAIN);
         setTerrain(4, 10, TERRAIN_MOUNTAIN);
         setTerrain(5, 10, TERRAIN_MOUNTAIN);
 
-        // 水：不可建、可通行
-        setTerrain(3, 1, TERRAIN_WATER);
-        setTerrain(4, 1, TERRAIN_WATER);
-        setTerrain(3, 12, TERRAIN_WATER);
-        setTerrain(4, 12, TERRAIN_WATER);
+        // 水：不可建、陆军不可渡、水军可渡；左入口方向形成连贯水带作为捷径
+        setTerrain(2, 2, TERRAIN_WATER);
+        setTerrain(2, 3, TERRAIN_WATER);
+        setTerrain(2, 4, TERRAIN_WATER);
+        setTerrain(3, 4, TERRAIN_WATER);
+        setTerrain(4, 4, TERRAIN_WATER);
         setTerrain(5, 4, TERRAIN_WATER);
         setTerrain(5, 5, TERRAIN_WATER);
+        setTerrain(5, 6, TERRAIN_WATER);
+        setTerrain(3, 12, TERRAIN_WATER);
+        setTerrain(4, 12, TERRAIN_WATER);
 
         // 三个入口 + 入口通道禁建
         entries[0] = idx(0, 2);
@@ -507,29 +600,37 @@ public final class HexTdGame {
         setTerrain(1, 11, TERRAIN_FORBIDDEN);
     }
 
-    private void computeDistField() {
+    private void computeDistFields() {
+        computeDistField(distLand, false);
+        computeDistField(distWater, true);
+    }
+
+    /** 从帅旗反向 BFS：水军可渡水，陆军不可渡水；两者都不可穿山。 */
+    private void computeDistField(int[] dist, boolean waterPassable) {
         for (int i = 0; i < TILE_COUNT; i++) {
-            distField[i] = INF;
+            dist[i] = INF;
         }
         int head = 0;
         int tail = 0;
-        distField[baseIndex] = 0;
+        dist[baseIndex] = 0;
         bfsQueue[tail++] = baseIndex;
 
         while (head < tail) {
             int cur = bfsQueue[head++];
             int row = cur / COLS;
             int col = cur % COLS;
-            int curDist = distField[cur];
+            int curDist = dist[cur];
 
             for (int d = 0; d < 6; d++) {
                 int nr = row + ND_R[d];
                 int nc = neighborCol(row, col, d);
                 if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
                 int nb = nr * COLS + nc;
-                if (baseTerrain[nb] == TERRAIN_MOUNTAIN) continue;
-                if (distField[nb] != INF) continue;
-                distField[nb] = curDist + 1;
+                int t = baseTerrain[nb];
+                if (t == TERRAIN_MOUNTAIN) continue;
+                if (!waterPassable && t == TERRAIN_WATER) continue;
+                if (dist[nb] != INF) continue;
+                dist[nb] = curDist + 1;
                 bfsQueue[tail++] = nb;
             }
         }
@@ -546,6 +647,9 @@ public final class HexTdGame {
     }
 
     private void reset(long now) {
+        // 仅每局开始/重开时定种子，地形与主将完全由 now 决定，热路径零分配
+        random.setSeed(now);
+        general = random.nextInt(3);
         generateTerrain();
         for (int i = 0; i < TILE_COUNT; i++) {
             tileTerrain[i] = baseTerrain[i];
@@ -560,6 +664,7 @@ public final class HexTdGame {
 
         for (int i = 0; i < MAX_MONSTERS; i++) {
             mAlive[i] = false;
+            mIsWater[i] = false;
             mSlow[i] = 0f;
             mSlowMul[i] = 0.55f;
         }
@@ -567,7 +672,7 @@ public final class HexTdGame {
             eTtl[i] = 0f;
         }
 
-        gold = START_GOLD;
+        gold = START_GOLD + (general == GENERAL_SHIELD ? GENERAL_SHIELD_GOLD : 0);
         ore = START_ORE;
         ownedCount = 1;
         expandCost = 80 + ownedCount * 12;
@@ -579,6 +684,7 @@ public final class HexTdGame {
         kills = 0;
         spawnTimer = 1.0f;
         waveBreak = 0f;
+        waveWaterAnnounced = false;
 
         cursorCol = COLS / 2;
         cursorRow = ROWS - 2;
@@ -648,6 +754,8 @@ public final class HexTdGame {
         scoreText = formatNum(currentScore());
         bestText = bestScore > 0 ? formatNum(bestScore) : "—";
         stageText = "北境沙盘 · 第" + chineseNum(wave) + "阵";
+        generalText = GENERAL_HUD[general];
+        generalResultText = GENERAL_RESULT[general];
         expandCostText = String.valueOf(expandCost);
         hudDirty = false;
     }
@@ -657,7 +765,7 @@ public final class HexTdGame {
         hintTimer = 1.6f;
         hintDanger = s == HINT_NO_GOLD || s == HINT_NO_RES || s == HINT_NO_BUILD
                 || s == HINT_NEED_ADJ || s == HINT_MONSTER || s == HINT_MAX_LV
-                || s == HINT_BUILDING_LOST;
+                || s == HINT_BUILDING_LOST || s == HINT_WATER_INCOMING;
     }
 
     private int cursorIdx() {
@@ -687,6 +795,12 @@ public final class HexTdGame {
 
     private boolean isTowerKind(int kind) {
         return kind == ARCHER || kind == BLADE || kind == SHIELD;
+    }
+
+    private boolean isGeneralTower(int kind) {
+        return (general == GENERAL_BLADE && kind == BLADE)
+                || (general == GENERAL_ARCHER && kind == ARCHER)
+                || (general == GENERAL_SHIELD && kind == SHIELD);
     }
 
     private int cellToKind(int cell) {
@@ -796,10 +910,10 @@ public final class HexTdGame {
             panelSubs[i] = "—";
         }
         panelSubs[PANEL_FARM] = buildCost(FARM) + " 金";
-        panelSubs[PANEL_ARCHER] = buildCost(ARCHER) + " 金";
         panelSubs[PANEL_MINE] = buildCost(MINE) + " 金";
-        panelSubs[PANEL_SHIELD] = buildCost(SHIELD) + " 金";
-        panelSubs[PANEL_BLADE] = buildCost(BLADE) + " 金";
+        panelSubs[PANEL_SHIELD] = buildCost(SHIELD) + " 金" + (general == GENERAL_SHIELD ? "·将" : "");
+        panelSubs[PANEL_BLADE] = buildCost(BLADE) + " 金" + (general == GENERAL_BLADE ? "·将" : "");
+        panelSubs[PANEL_ARCHER] = buildCost(ARCHER) + " 金" + (general == GENERAL_ARCHER ? "·将" : "");
         panelSubs[PANEL_CANCEL] = "关闭";
 
         // 默认落在正中「取消」，同时看得到当前建筑的功效属性
@@ -911,7 +1025,7 @@ public final class HexTdGame {
             case FARM: return 60;
             case MINE: return 80;
             case ARCHER: return 70;
-            case BLADE: return 60;
+            case BLADE: return general == GENERAL_BLADE ? Math.round(60 * GENERAL_BLADE_COST) : 60;
             case SHIELD: return 50;
             default: return 0;
         }
@@ -1032,7 +1146,8 @@ public final class HexTdGame {
             case MINE: return 80f + (level - 1) * 30f;
             case ARCHER: return 150f + (level - 1) * 60f;
             case BLADE: return 180f + (level - 1) * 70f;
-            case SHIELD: return 150f + (level - 1) * 60f;
+            case SHIELD: return (150f + (level - 1) * 60f)
+                    * (general == GENERAL_SHIELD ? GENERAL_SHIELD_HP : 1f);
             default: return 0f;
         }
     }
@@ -1046,13 +1161,15 @@ public final class HexTdGame {
     }
 
     private float towerRangeTiles(int kind, int level) {
-        if (kind == ARCHER) return 2.0f + (level - 1) * 0.5f;
+        if (kind == ARCHER) return 2.0f + (level - 1) * 0.5f
+                + (general == GENERAL_ARCHER ? GENERAL_ARCHER_RANGE : 0f);
         return 1.0f + (level - 1) * 0.2f;
     }
 
     private float towerDamage(int kind, int level) {
         if (kind == ARCHER) return 16f + (level - 1) * 7f;
-        if (kind == BLADE) return 34f + (level - 1) * 15f;
+        if (kind == BLADE) return (34f + (level - 1) * 15f)
+                * (general == GENERAL_BLADE ? GENERAL_BLADE_DMG : 1f);
         return 10f + (level - 1) * 5f;
     }
 
@@ -1284,6 +1401,9 @@ public final class HexTdGame {
         float dist2 = dx * dx + dy * dy;
 
         float speed = mSpeed[i];
+        if (mIsWater[i]) {
+            speed *= (tileTerrain[tile] == TERRAIN_WATER) ? 1.15f : 0.85f;
+        }
         if (mSlow[i] > 0f) speed *= mSlowMul[i];
 
         float step = speed * dt;
@@ -1299,16 +1419,17 @@ public final class HexTdGame {
                 return;
             }
 
-            mNextTile[i] = chooseNextTile(next);
+            mNextTile[i] = chooseNextTile(next, mIsWater[i]);
         } else {
             mx[i] += dx / dist * step;
             my[i] += dy / dist * step;
         }
     }
 
-    private int chooseNextTile(int tile) {
+    private int chooseNextTile(int tile, boolean isWater) {
         if (tile == baseIndex) return -1;
-        int curDist = distField[tile];
+        int[] dist = isWater ? distWater : distLand;
+        int curDist = dist[tile];
         int best = -1;
         int bestDist = curDist;
 
@@ -1320,8 +1441,10 @@ public final class HexTdGame {
             int nc = neighborCol(row, col, d);
             if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
             int nb = nr * COLS + nc;
-            if (baseTerrain[nb] == TERRAIN_MOUNTAIN) continue;
-            int nd = distField[nb];
+            int t = baseTerrain[nb];
+            if (t == TERRAIN_MOUNTAIN) continue;
+            if (!isWater && t == TERRAIN_WATER) continue;
+            int nd = dist[nb];
             if (nd < bestDist) {
                 bestDist = nd;
                 best = nb;
@@ -1390,9 +1513,16 @@ public final class HexTdGame {
                     kind = 1;
                 }
 
-                if (spawnMonster(kind)) {
+                // 第 3 波起混入水军，Boss 固定走陆路；水军约占 25%~35%
+                boolean isWater = wave >= 3 && kind != 2
+                        && (index % 4 == 2 || (wave >= 7 && index % 5 == 4));
+                if (spawnMonster(kind, isWater)) {
                     waveRemaining--;
                     spawnTimer = Math.max(0.5f, 1.7f - wave * 0.08f);
+                    if (isWater && !waveWaterAnnounced) {
+                        waveWaterAnnounced = true;
+                        hint(HINT_WATER_INCOMING);
+                    }
                 } else {
                     spawnTimer = 0.4f;
                 }
@@ -1417,12 +1547,13 @@ public final class HexTdGame {
                 waveRemaining = waveTotal;
                 spawnTimer = 0.6f;
                 waveBreak = 0f;
+                waveWaterAnnounced = false;
                 hudDirty = true;
             }
         }
     }
 
-    private boolean spawnMonster(int kind) {
+    private boolean spawnMonster(int kind, boolean isWater) {
         int slot = -1;
         for (int i = 0; i < MAX_MONSTERS; i++) {
             if (!mAlive[i]) {
@@ -1449,6 +1580,10 @@ public final class HexTdGame {
             speed *= 0.65f;
             reward *= 5;
         }
+        if (isWater) {
+            hp *= 0.82f;
+            reward = Math.max(6, reward - 1);
+        }
 
         if (speed < 16f) speed = 16f;
         if (speed > 55f) speed = 55f;
@@ -1458,11 +1593,12 @@ public final class HexTdGame {
         mSpeed[slot] = speed;
         mReward[slot] = reward;
         mKind[slot] = kind;
+        mIsWater[slot] = isWater;
         mSlow[slot] = 0f;
         mSlowMul[slot] = 0.55f;
 
         mTile[slot] = entryIdx;
-        mNextTile[slot] = chooseNextTile(entryIdx);
+        mNextTile[slot] = chooseNextTile(entryIdx, isWater);
         if (mNextTile[slot] < 0) mNextTile[slot] = baseIndex;
         mx[slot] = gridX[entryIdx];
         my[slot] = gridY[entryIdx];
@@ -1539,9 +1675,11 @@ public final class HexTdGame {
                 panelDesc3 = "";
                 return;
             }
-            panelDesc1 = buildingName(kind) + " · Lv1";
+            panelDesc1 = buildingName(kind) + " · Lv1"
+                    + (isGeneralTower(kind) ? " · " + GENERAL_RESULT[general] + "强化" : "");
             panelDesc2 = buildingStatsDesc(kind, 1);
-            panelDesc3 = "建造 " + buildCost(kind) + " 金";
+            panelDesc3 = "建造 " + buildCost(kind) + " 金"
+                    + (isGeneralTower(kind) ? " · " + GENERAL_INTEL[general] : "");
             return;
         }
 
@@ -1550,7 +1688,8 @@ public final class HexTdGame {
         panelHeaderVal = Math.max(0, (int) tileHp[idx]) + " / " + (int) tileMaxHp[idx];
         panelHpRatio = tileMaxHp[idx] > 0f
                 ? Math.max(0f, Math.min(1f, tileHp[idx] / tileMaxHp[idx])) : 0f;
-        panelDesc1 = buildingName(kind) + " · Lv" + level;
+        panelDesc1 = buildingName(kind) + " · Lv" + level
+                + (isGeneralTower(kind) ? " · " + GENERAL_RESULT[general] + "强化" : "");
         panelDesc2 = buildingStatsDesc(kind, level);
 
         if (panelFocus == PANEL_CANCEL) {
@@ -1579,14 +1718,14 @@ public final class HexTdGame {
 
     private void refreshResult() {
         if (victory) {
-            resultEyebrow = "战报 · 第" + chineseNum(TOTAL_WAVES) + "阵";
+            resultEyebrow = "战报 · " + generalResultText + " · 第" + chineseNum(TOTAL_WAVES) + "阵";
             resultSub = "守满" + chineseNum(TOTAL_WAVES) + "阵 · 疆土无恙";
             resultStat1 = String.valueOf(kills);
             resultStat2 = TOTAL_WAVES + " / " + TOTAL_WAVES;
             resultStat3 = formatNum(currentScore());
             resultBtnLabel = "再战一局";
         } else {
-            resultEyebrow = "战报 · 第" + chineseNum(wave) + "阵";
+            resultEyebrow = "战报 · " + generalResultText + " · 第" + chineseNum(wave) + "阵";
             resultSub = "止步第" + chineseNum(wave) + "阵 · 帅旗已倒";
             resultStat1 = String.valueOf(kills);
             resultStat2 = String.valueOf(wave);
@@ -1606,15 +1745,9 @@ public final class HexTdGame {
 
         drawHud(c);
         drawFooter(c);
-
-        c.save();
-        if (panelOpen) {
-            c.translate(fitTx, fitTy);
-            c.scale(fitScale, fitScale);
-        }
         drawBoard(c);
-        c.restore();
 
+        // 面板直接覆盖棋盘右侧，棋盘保持原尺寸、不做缩放
         if (panelOpen) {
             drawPanel(c);
         }
@@ -1648,7 +1781,9 @@ public final class HexTdGame {
 
         // 标题
         drawTextLs(c, "兵棋塔防", 126f * U, 39f * U, 34f * U, TEXT, tfSerif, Paint.Align.LEFT, 0.03f);
-        drawTextLs(c, "北境守土 · 十五阵", 128f * U, 71f * U, 15f * U, 0xFF8C7F66, tfSans, Paint.Align.LEFT, 0.13f);
+        int generalColor = general == GENERAL_BLADE ? T_BLADE_TXT
+                : (general == GENERAL_ARCHER ? T_ARCHER_TXT : T_SHIELD_TXT);
+        drawTextLs(c, generalText, 128f * U, 71f * U, 15f * U, generalColor, tfSansBold, Paint.Align.LEFT, 0.10f);
 
         // 军饷 / 铁矿
         drawTextLs(c, "军饷", 380f * U, 24f * U, 16f * U, BRASS_DIM, tfSans, Paint.Align.LEFT, 0.06f);
@@ -1834,20 +1969,16 @@ public final class HexTdGame {
         // 5) 怪物
         for (int kind = 0; kind <= 2; kind++) {
             float mr = MONSTER_RADIUS[kind];
-            int body;
-            int hi;
-            if (kind == 0) {
-                body = 0xFFC9483B; hi = 0xFFF08A6E;
-            } else if (kind == 1) {
-                body = AMBER; hi = 0xFFFFD08A;
-            } else {
-                body = VIOLET; hi = VIOLET_HI;
-            }
-            int hiCol = withAlpha(hi, 0.75f);
             for (int i = 0; i < MAX_MONSTERS; i++) {
                 if (!mAlive[i] || mKind[i] != kind) continue;
                 float x = mx[i];
                 float y = my[i];
+                boolean water = mIsWater[i];
+                int body = water ? WATER_UNIT
+                        : (kind == 0 ? 0xFFC9483B : kind == 1 ? AMBER : VIOLET);
+                int hi = water ? WATER_UNIT_HI
+                        : (kind == 0 ? 0xFFF08A6E : kind == 1 ? 0xFFFFD08A : VIOLET_HI);
+                int hiCol = withAlpha(hi, 0.75f);
                 if (kind != 0) {
                     strokePaint.setColor(kind == 1 ? 0xD9E8A33C : 0xE6C79AE8);
                     strokePaint.setStrokeWidth((kind == 1 ? 2f : 2.5f) * U);
@@ -1860,6 +1991,14 @@ public final class HexTdGame {
                 c.drawCircle(x, y, mr, fillPaint);
                 fillPaint.setColor(hiCol);
                 c.drawCircle(x - mr * 0.34f, y - mr * 0.34f, mr * 0.36f, fillPaint);
+                if (water) {
+                    // 小舟弧底与水纹，和红色陆军区分
+                    strokePaint.setColor(0xE6B8E4FF);
+                    strokePaint.setStrokeWidth(1.8f * U);
+                    strokePaint.setPathEffect(null);
+                    c.drawArc(x - mr * 1.2f, y + mr * 0.45f, mr * 2.4f, mr * 0.95f, 0f, 180f, false, strokePaint);
+                    c.drawLine(x - mr * 1.35f, y + mr * 1.45f, x + mr * 1.35f, y + mr * 1.45f, strokePaint);
+                }
 
                 float ratio = mMaxHp[i] > 0f ? mHp[i] / mMaxHp[i] : 0f;
                 if (ratio < 0f) ratio = 0f;
@@ -2028,6 +2167,8 @@ public final class HexTdGame {
 
         drawTextLs(c, "方向键 选择 · OK 确认", px + 32f * U, py + 658f * U, 16f * U,
                 TEXT_MUTED, tfSans, Paint.Align.LEFT, 0.06f);
+        drawTextLs(c, "陆军绕水 · 水军穿水", px + pw - 32f * U, py + 658f * U, 15f * U,
+                T_WATER_TXT, tfSans, Paint.Align.RIGHT, 0.04f);
     }
 
     private void drawStat(Canvas c, float x0, float y0, int i, String value, String label, boolean brass) {

@@ -138,7 +138,7 @@
     {
       "id": "tv.wanban.hextd",
       "name": "文字兵棋塔防",
-      "desc": "六边形扩地造田矿弓刀盾，随机山水寻路守15波",
+      "desc": "每局随机刀弓盾主将，陆军绕水水军穿水，扩地造塔守15波",
       "type": "game",
       "tags": [
         "策略",
@@ -146,7 +146,7 @@
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.hextd.HexTdApp",
       "cover": "covers/tv.wanban.hextd.jpg",
@@ -179,9 +179,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.hextd/0.1.4.wba",
-      "size": 25010,
-      "sha256": "c2c03af0dc154bf24c909d95876d7aab6b878cd758e4440b62fcbb1c03e1c46d"
+      "file": "tv.wanban.hextd/0.1.5.wba",
+      "size": 25668,
+      "sha256": "9d21eb7a846d670b452e1b63f0e948aa1afca3383d58f580ff69b0311cd615e6"
     },
     {
       "id": "tv.wanban.hextris",
