@@ -12,7 +12,8 @@ import tv.wanban.sdk.InputActions;
  *
  * <p>清单 id {@code tv.wanban.ironoutpost}，入口类即本类。玩法本体在 {@link IronOutpostGame}，
  * 本类只做 SDK v1 生命周期 / 语义动作 token 到游戏内部状态与按键码的适配：
- * 方向键原样转发（游戏内单方向保持），确认键开火与结算重开，暂停动作切换游戏内暂停，
+ * 方向键原样转发（游戏内单方向保持），确认键开火/菜单选择与结算重开，
+ * 菜单键（InputActions.MENU）释放炸弹；暂停由宿主框架统一消费，返回键留给宿主返回栈。
  * 游戏结束那一帧把得分写入 bestscore 能力。
  */
 public final class IronOutpostApp implements GameApp {
@@ -45,7 +46,7 @@ public final class IronOutpostApp implements GameApp {
         if (InputActions.MOVE_LEFT.equals(action)) return game.onKeyDown(KeyEvent.KEYCODE_DPAD_LEFT);
         if (InputActions.MOVE_RIGHT.equals(action)) return game.onKeyDown(KeyEvent.KEYCODE_DPAD_RIGHT);
         if (InputActions.CONFIRM.equals(action)) return game.onKeyDown(KeyEvent.KEYCODE_DPAD_CENTER);
-        if (InputActions.PAUSE.equals(action)) return game.onKeyDown(KeyEvent.KEYCODE_BACK);
+        if (InputActions.MENU.equals(action)) return game.onKeyDown(KeyEvent.KEYCODE_MENU);
         return false;
     }
 

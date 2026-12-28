@@ -61,7 +61,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.maze` | 迷宫追逐 | 0.1.1 | `apps/tv.wanban.maze/0.1.1.wba` |
 | `tv.wanban.plane` | 飞机大战 | 0.1.1 | `apps/tv.wanban.plane/0.1.1.wba` |
 | `tv.wanban.rhythmcatch` | 节奏接物 | 0.1.1 | `apps/tv.wanban.rhythmcatch/0.1.1.wba` |
-| `tv.wanban.ironoutpost` | 铁甲据点 | 0.1.1 | `apps/tv.wanban.ironoutpost/0.1.1.wba` |
+| `tv.wanban.ironoutpost` | 铁甲据点 | 0.1.2 | `apps/tv.wanban.ironoutpost/0.1.2.wba` |
 | `tv.wanban.petrush` | 萌宠大暴走 | 0.1.4 | `apps/tv.wanban.petrush/0.1.4.wba` |
 | `tv.wanban.embertrain` | 余烬列车 | 0.1.3 | `apps/tv.wanban.embertrain/0.1.3.wba` |
 | `tv.wanban.hextris` | 六边消消 | 0.1.5 | `apps/tv.wanban.hextris/0.1.5.wba` |
@@ -83,7 +83,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 python tools/pack.py --app maze --version 0.1.1
 python tools/pack.py --app plane --version 0.1.1
 python tools/pack.py --app rhythmcatch --version 0.1.1
-python tools/pack.py --app ironoutpost --version 0.1.1
+python tools/pack.py --app ironoutpost --version 0.1.2
 python tools/pack.py --app petrush --version 0.1.4
 python tools/pack.py --app hextris --version 0.1.5
 python tools/pack.py --app embertrain --version 0.1.3
