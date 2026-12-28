@@ -6,11 +6,14 @@ import tv.wanban.sdk.AppContext;
 import tv.wanban.sdk.GameApp;
 import tv.wanban.sdk.InputActions;
 
+import java.util.Random;
+
 import static tv.wanban.sdk.AppPalette.*;
 
 /**
- * 记忆仓库 v0.3。
- * 首页：方向记忆库（方向序列闪卡）/ 成语记忆库（答题模式）。
+ * 记忆仓库 v0.4。
+ * 首页横向卡片：方向记忆库 / 成语记忆库。
+ * 成语答题：50 题库、3 种题型、每局洗牌、选项乱序、每题 30 秒。
  * 返回键不声明 cancel，由宿主弹统一暂停面板。
  */
 public final class MemoryWarehouseApp implements GameApp {
@@ -20,8 +23,8 @@ public final class MemoryWarehouseApp implements GameApp {
     private static final int PAGE_PLAY = 1;
 
     // ---------- 玩法模式 ----------
-    private static final int MODE_SEQ = 0;         // 方向序列闪卡
-    private static final int MODE_IDIOM_QUIZ = 1;  // 成语答题
+    private static final int MODE_SEQ = 0;
+    private static final int MODE_IDIOM_QUIZ = 1;
 
     // ---------- 局内状态 ----------
     private static final int STATE_PLAY = 0;
@@ -33,10 +36,23 @@ public final class MemoryWarehouseApp implements GameApp {
     private static final int PHASE_FLASH = 1;
     private static final int PHASE_INPUT = 2;
 
+    // ---------- 题型 ----------
+    private static final int QTYPE_MEANING_TO_WORD = 0; // 释义选成语
+    private static final int QTYPE_BLANK = 1;           // 补字
+    private static final int QTYPE_WORD_TO_MEANING = 2; // 成语选释义
+
     // ---------- 常量 ----------
     private static final int WAREHOUSE = 4;
     private static final int SLOTS = 5;
     private static final int NEW_SLOT = 4;
+
+    private static final int CARD_COUNT = 2;
+    private static final float CARD_W = 440f;
+    private static final float CARD_H = 460f;
+    private static final float CARD_GAP = 80f;
+    private static final float CARD_Y = 170f;
+    private static final float CARD_X0 =
+            (1280f - (CARD_COUNT * CARD_W + (CARD_COUNT - 1) * CARD_GAP)) / 2f;
 
     private static final float GAME_TIME = 75f;
     private static final float STEP = 1f / 60f;
@@ -73,44 +89,21 @@ public final class MemoryWarehouseApp implements GameApp {
             1.1f, 1.7f, 1.5f, 1.8f
     };
 
-    // ---------- 成语记忆库内容 ----------
-    private static final int IDIOM_COUNT = 16;
-    private static final String[] IDIOM_WORD = {
-            "守株待兔", "刻舟求剑", "掩耳盗铃", "拔苗助长",
-            "亡羊补牢", "画蛇添足", "井底之蛙", "对牛弹琴",
-            "狐假虎威", "盲人摸象", "自相矛盾", "望梅止渴",
-            "破釜沉舟", "卧薪尝胆", "三顾茅庐", "闻鸡起舞"
-    };
-    private static final String[] IDIOM_MEANING = {
-            "死守经验，不知变通",
-            "拘泥旧法，不看变化",
-            "自己欺骗自己",
-            "急于求成，反而坏事",
-            "出错后及时补救",
-            "多此一举，弄巧成拙",
-            "眼界狭窄，见识短浅",
-            "对不懂的人讲道理",
-            "借别人威势吓唬人",
-            "只凭局部乱猜整体",
-            "前后说法互相冲突",
-            "用空想安慰自己",
-            "下定决心，不留退路",
-            "忍辱负重，发愤图强",
-            "诚心再三邀请人才",
-            "抓紧时间，勤奋自励"
-    };
-
-    // 答题模式
+    // ---------- 答题模式 ----------
     private static final int QUIZ_PER_ROUND = 4;
     private static final int QUIZ_ROUNDS = 3;
     private static final int QUIZ_TOTAL = QUIZ_PER_ROUND * QUIZ_ROUNDS;
     private static final int QUIZ_OPTIONS = 4;
     private static final float QUIZ_TIME_PER_Q = 30f;
 
-    // 答题临时（固定数组，零分配）
+    // 抽题池（洗牌后使用）
+    private final int[] quizPool = new int[IdiomBank.COUNT];
+    private int quizPoolCursor = 0;
+
     private final String[] quizOptionText = new String[QUIZ_OPTIONS];
-    private final int[] quizOptionValue = new int[QUIZ_OPTIONS];
-    private int quizOptionCount = 0;
+    private final char[] quizOptionChar = new char[QUIZ_OPTIONS];
+    private final int[] distractorIdx = new int[QUIZ_OPTIONS];
+    private int quizQuestionType = QTYPE_MEANING_TO_WORD;
     private int quizAnswer = -1;
     private int quizFocus = 0;
     private int quizRound = 1;
@@ -123,6 +116,10 @@ public final class MemoryWarehouseApp implements GameApp {
     private int lastQuizSec = 30;
     private String quizTimerText = "本题 30";
     private String quizStem = "";
+
+    // ---------- 随机 ----------
+    private final Random rng = new Random(1L);
+    private long roundSeed = 0L;
 
     // ---------- SDK ----------
     private final AppContext ctx;
@@ -141,10 +138,10 @@ public final class MemoryWarehouseApp implements GameApp {
 
     // ---------- 页面状态 ----------
     private int page = PAGE_HOME;
-    private int homeFocus = 0;   // 0 方向记忆库, 1 成语记忆库
+    private int homeFocus = 0;
     private int playMode = MODE_SEQ;
 
-    // ---------- 局内状态（闪卡） ----------
+    // ---------- 闪卡局内状态 ----------
     private final int[] slotNode = new int[WAREHOUSE];
     private final float[] slotStability = new float[WAREHOUSE];
 
@@ -263,18 +260,18 @@ public final class MemoryWarehouseApp implements GameApp {
             if (value >= 1500) return 2;
             if (value >= 500) return 1;
         } else {
-            // 答题模式：答对 80/题，满分约 960 + 核心加成 500 ≈ 1460
-            if (value >= 1000) return 3;
-            if (value >= 700) return 2;
-            if (value >= 400) return 1;
+            if (value >= 1100) return 3;
+            if (value >= 800) return 2;
+            if (value >= 500) return 1;
         }
         return 0;
     }
 
-    private void drawStars(Canvas canvas, float x, float y, int stars) {
-        textMedium.setColor(ACCENT);
+    private void drawStars(Canvas canvas, float x, float y, int stars, int sizePx) {
+        Paint p = sizePx >= 28 ? textMedium : textSmall;
+        p.setColor(ACCENT);
         int s = stars < 0 ? 0 : (Math.min(stars, 3));
-        canvas.drawText(STAR_TEXT[s], x, y, textMedium);
+        canvas.drawText(STAR_TEXT[s], x, y, p);
     }
 
     // ================= draw =================
@@ -317,37 +314,43 @@ public final class MemoryWarehouseApp implements GameApp {
         textSmall.setColor(TEXT_SECONDARY);
         canvas.drawText(SUBTITLE, 48f, 100f, textSmall);
 
-        drawHomeCard(canvas, 0, 200f, "方向记忆库", "方向序列闪卡", bestDir, MODE_SEQ);
-        drawHomeCard(canvas, 1, 470f, "成语记忆库", "答题模式", bestIdiomQuiz, MODE_IDIOM_QUIZ);
+        drawHomeCard(canvas, 0, CARD_X0, CARD_Y,
+                "方向记忆库", "方向序列闪卡", bestDir, MODE_SEQ);
+        drawHomeCard(canvas, 1, CARD_X0 + CARD_W + CARD_GAP, CARD_Y,
+                "成语记忆库", "答题模式", bestIdiomQuiz, MODE_IDIOM_QUIZ);
 
         textCenterSmall.setColor(TEXT_MUTED);
-        canvas.drawText("上下选择 · OK 进入 · 菜单键说明 · 返回暂停", 640f, 680f, textCenterSmall);
+        canvas.drawText("左右选择 · OK 进入 · 菜单键说明 · 返回暂停",
+                640f, 680f, textCenterSmall);
     }
 
-    private void drawHomeCard(Canvas canvas, int index, float y,
+    private void drawHomeCard(Canvas canvas, int index, float x, float y,
                               String name, String sub, int best, int mode) {
-        float x = 340f;
-        float w = 600f;
-        float h = 220f;
-
         fill.setColor(SURFACE);
-        canvas.drawRoundRect(x, y, x + w, y + h, 18f, 18f, fill);
+        canvas.drawRoundRect(x, y, x + CARD_W, y + CARD_H, 20f, 20f, fill);
 
         if (homeFocus == index) {
             stroke.setColor(PRIMARY);
-            canvas.drawRoundRect(x - 2f, y - 2f, x + w + 2f, y + h + 2f, 20f, 20f, stroke);
+            canvas.drawRoundRect(x - 3f, y - 3f, x + CARD_W + 3f, y + CARD_H + 3f,
+                    22f, 22f, stroke);
         }
 
         textMedium.setColor(TEXT_PRIMARY);
-        canvas.drawText(name, x + 32f, y + 70f, textMedium);
+        canvas.drawText(name, x + 32f, y + 72f, textMedium);
 
         textSmall.setColor(TEXT_SECONDARY);
-        canvas.drawText(sub, x + 32f, y + 112f, textSmall);
+        canvas.drawText(sub, x + 32f, y + 118f, textSmall);
 
-        drawStars(canvas, x + 32f, y + 170f, starsOf(best, mode));
+        fill.setColor(OUTLINE);
+        canvas.drawRect(x + 32f, y + 150f, x + CARD_W - 32f, y + 152f, fill);
+
+        drawStars(canvas, x + 32f, y + 260f, starsOf(best, mode), 40);
 
         textSmall.setColor(TEXT_MUTED);
-        canvas.drawText("最高分 " + best, x + 220f, y + 170f, textSmall);
+        canvas.drawText("最高分 " + best, x + 32f, y + 320f, textSmall);
+
+        textCenterSmall.setColor(homeFocus == index ? PRIMARY : TEXT_MUTED);
+        canvas.drawText("OK 进入", x + CARD_W / 2f, y + CARD_H - 40f, textCenterSmall);
     }
 
     private void renderPlay(Canvas canvas) {
@@ -410,10 +413,12 @@ public final class MemoryWarehouseApp implements GameApp {
 
             if (state == STATE_PLAY && phase == PHASE_SELECT && focus == i) {
                 stroke.setColor(PRIMARY);
-                canvas.drawRoundRect(x - 2f, y - 2f, x + SLOT_W + 2f, y + SLOT_H + 2f, 18f, 18f, stroke);
+                canvas.drawRoundRect(x - 2f, y - 2f, x + SLOT_W + 2f, y + SLOT_H + 2f,
+                        18f, 18f, stroke);
             } else if (phase != PHASE_SELECT && activeSlot == i) {
                 stroke.setColor(ACCENT);
-                canvas.drawRoundRect(x - 2f, y - 2f, x + SLOT_W + 2f, y + SLOT_H + 2f, 18f, 18f, stroke);
+                canvas.drawRoundRect(x - 2f, y - 2f, x + SLOT_W + 2f, y + SLOT_H + 2f,
+                        18f, 18f, stroke);
             }
 
             textSmall.setColor(TEXT_MUTED);
@@ -438,14 +443,16 @@ public final class MemoryWarehouseApp implements GameApp {
                 canvas.drawText(DIR_NAMES[node], x + 20f, y + 95f, textMedium);
 
                 fill.setColor(OUTLINE);
-                canvas.drawRoundRect(x + 20f, y + 210f, x + SLOT_W - 20f, y + 226f, 6f, 6f, fill);
+                canvas.drawRoundRect(x + 20f, y + 210f, x + SLOT_W - 20f, y + 226f,
+                        6f, 6f, fill);
 
                 float w = (SLOT_W - 40f) * slotStability[i] / 100f;
                 if (w > 0f) {
                     if (slotStability[i] > 60f) fill.setColor(SUCCESS);
                     else if (slotStability[i] > 30f) fill.setColor(ACCENT);
                     else fill.setColor(ERROR);
-                    canvas.drawRoundRect(x + 20f, y + 210f, x + 20f + w, y + 226f, 6f, 6f, fill);
+                    canvas.drawRoundRect(x + 20f, y + 210f, x + 20f + w, y + 226f,
+                            6f, 6f, fill);
                 }
 
                 if (phase == PHASE_SELECT) {
@@ -540,17 +547,21 @@ public final class MemoryWarehouseApp implements GameApp {
                 canvas.drawRoundRect(x - 2f, y - 2f, x + w + 2f, y + h + 2f, 16f, 16f, stroke);
             }
 
-            textCenter.setColor(i < quizOptionCount ? TEXT_PRIMARY : TEXT_MUTED);
-            String label = i < quizOptionCount ? quizOptionText[i] : "—";
-            canvas.drawText(label, x + w / 2f, y + 58f, textCenter);
+            if (quizQuestionType == QTYPE_BLANK) {
+                textCenterBig.setColor(i < QUIZ_OPTIONS ? TEXT_PRIMARY : TEXT_MUTED);
+                canvas.drawText(quizOptionChar, i, 1, x + w / 2f, y + 68f, textCenterBig);
+            } else {
+                textCenter.setColor(i < QUIZ_OPTIONS ? TEXT_PRIMARY : TEXT_MUTED);
+                String label = (i < QUIZ_OPTIONS && quizOptionText[i] != null)
+                        ? quizOptionText[i] : "—";
+                canvas.drawText(label, x + w / 2f, y + 58f, textCenter);
+            }
         }
 
         if (quizAnswered) {
             textCenterSmall.setColor(quizLastCorrect ? SUCCESS : ERROR);
-            String msg = quizLastCorrect ? "答对" : "答错或超时";
-            canvas.drawText(msg, 640f, 580f, textCenterSmall);
+            canvas.drawText(quizLastCorrect ? "答对" : "答错或超时", 640f, 580f, textCenterSmall);
         } else {
-            // 本题倒计时进度条
             float w2 = 520f * Math.max(0f, quizTimeLeft / QUIZ_TIME_PER_Q);
             fill.setColor(OUTLINE);
             canvas.drawRoundRect(380f, 560f, 900f, 576f, 8f, 8f, fill);
@@ -562,38 +573,122 @@ public final class MemoryWarehouseApp implements GameApp {
     }
 
     private void prepareQuizQuestion() {
-        int idx = (quizRound - 1) * QUIZ_PER_ROUND + quizIndex;
-        if (idx >= IDIOM_COUNT) idx = idx % IDIOM_COUNT;
+        if (quizPoolCursor >= quizPool.length || quizPoolCursor >= QUIZ_TOTAL) {
+            shufflePool();
+            quizPoolCursor = 0;
+        }
+        int idx = quizPool[quizPoolCursor++];
 
-        quizAnswer = idx;
-        quizStem = "哪句成语表示：" + IDIOM_MEANING[idx];
-        quizFocus = 0;
         quizAnswered = false;
         quizLastCorrect = false;
+        quizFocus = 0;
         quizTimeLeft = QUIZ_TIME_PER_Q;
         lastQuizSec = (int) QUIZ_TIME_PER_Q;
         quizTimerText = "本题 " + lastQuizSec;
 
-        int a = idx;
-        int b = (idx + 3) % IDIOM_COUNT;
-        int c = (idx + 7) % IDIOM_COUNT;
-        int d = (idx + 11) % IDIOM_COUNT;
+        // 三种题型随机
+        int type = rng.nextInt(3);
+        quizQuestionType = type;
 
-        int correctSlot = (idx + quizRound) % QUIZ_OPTIONS;
-        int other = 0;
-        for (int i = 0; i < QUIZ_OPTIONS; i++) {
-            if (i == correctSlot) {
-                quizOptionValue[i] = a;
-                quizOptionText[i] = IDIOM_WORD[a];
-            } else {
-                int v = (other == 0) ? b : (other == 1 ? c : d);
-                quizOptionValue[i] = v;
-                quizOptionText[i] = IDIOM_WORD[v];
-                other++;
+        // 干扰项索引池：正确项 + 3 个不同干扰项
+        distractorIdx[0] = idx;
+        int picked = 1;
+        int attempts = 0;
+        while (picked < 4 && attempts < 60) {
+            attempts++;
+            int cand = rng.nextInt(IdiomBank.COUNT);
+            if (cand == idx) continue;
+            boolean dup = false;
+            for (int i = 0; i < picked; i++) {
+                if (distractorIdx[i] == cand) {
+                    dup = true;
+                    break;
+                }
+            }
+            if (dup) continue;
+            distractorIdx[picked++] = cand;
+        }
+        // 兜底（几乎不可能触发）
+        while (picked < 4) {
+            int cand = (idx + picked) % IdiomBank.COUNT;
+            boolean dup = false;
+            for (int i = 0; i < picked; i++) {
+                if (distractorIdx[i] == cand) {
+                    dup = true;
+                    break;
+                }
+            }
+            if (!dup) distractorIdx[picked++] = cand;
+        }
+
+        int correctSlot = rng.nextInt(QUIZ_OPTIONS);
+        quizAnswer = correctSlot;
+
+        if (type == QTYPE_BLANK) {
+            // 补字题
+            int pos = IdiomBank.BLANK_POS[idx];
+            String word = IdiomBank.WORD[idx];
+            quizStem = word.substring(0, pos) + "_" + word.substring(pos + 1);
+            char correct = word.charAt(pos);
+
+            for (int i = 0; i < QUIZ_OPTIONS; i++) quizOptionChar[i] = 0;
+            quizOptionChar[correctSlot] = correct;
+
+            int placed = 0;
+            int tries = 0;
+            while (placed < 3 && tries < 100) {
+                tries++;
+                char c = IdiomBank.ALL_CHARS.charAt(
+                        rng.nextInt(IdiomBank.ALL_CHARS.length()));
+                if (c == correct) continue;
+                boolean used = false;
+                for (int i = 0; i < QUIZ_OPTIONS; i++) {
+                    if (quizOptionChar[i] == c) {
+                        used = true;
+                        break;
+                    }
+                }
+                if (used) continue;
+                for (int i = 0; i < QUIZ_OPTIONS; i++) {
+                    if (quizOptionChar[i] == 0) {
+                        quizOptionChar[i] = c;
+                        placed++;
+                        break;
+                    }
+                }
+            }
+        } else if (type == QTYPE_MEANING_TO_WORD) {
+            quizStem = "哪句成语表示：" + IdiomBank.MEANING[idx];
+            int cursor = 1;
+            for (int i = 0; i < QUIZ_OPTIONS; i++) {
+                if (i == correctSlot) {
+                    quizOptionText[i] = IdiomBank.WORD[idx];
+                } else {
+                    quizOptionText[i] = IdiomBank.WORD[distractorIdx[cursor++]];
+                }
+            }
+        } else {
+            quizStem = "「" + IdiomBank.WORD[idx] + "」的意思是？";
+            int cursor = 1;
+            for (int i = 0; i < QUIZ_OPTIONS; i++) {
+                if (i == correctSlot) {
+                    quizOptionText[i] = IdiomBank.MEANING[idx];
+                } else {
+                    quizOptionText[i] = IdiomBank.MEANING[distractorIdx[cursor++]];
+                }
             }
         }
-        quizOptionCount = QUIZ_OPTIONS;
-        quizAnswer = correctSlot;
+    }
+
+    private void shufflePool() {
+        for (int i = 0; i < IdiomBank.COUNT; i++) quizPool[i] = i;
+        for (int i = IdiomBank.COUNT - 1; i > 0; i--) {
+            int j = rng.nextInt(i + 1);
+            int tmp = quizPool[i];
+            quizPool[i] = quizPool[j];
+            quizPool[j] = tmp;
+        }
+        quizPoolCursor = 0;
     }
 
     private void answerQuiz(int option) {
@@ -687,13 +782,13 @@ public final class MemoryWarehouseApp implements GameApp {
         canvas.drawText("玩法说明", 640f, 150f, textCenterTitle);
 
         text.setColor(TEXT_PRIMARY);
-        canvas.drawText("首页选择记忆库：方向记忆库 / 成语记忆库。", 210f, 220f, text);
-        canvas.drawText("方向记忆库：闪记方向序列，再按相同方向复现；", 210f, 262f, text);
-        canvas.drawText("仓库节点持续遗忘，稳定度归零会丢失并扣核心。", 210f, 304f, text);
-        canvas.drawText("成语记忆库：每题 30 秒，方向选择选项，OK 确认。", 210f, 346f, text);
-        canvas.drawText("答对回补核心，答错或超时扣核心；共 3 轮 12 题。", 210f, 388f, text);
-        canvas.drawText("核心归零失败；方向模式撑到时间结束胜利，", 210f, 430f, text);
-        canvas.drawText("答题模式答完 12 题胜利，并统计答题总耗时。", 210f, 472f, text);
+        canvas.drawText("首页左右选择：方向记忆库 / 成语记忆库。", 210f, 220f, text);
+        canvas.drawText("方向记忆库：闪记方向序列再复现，节点持续遗忘，", 210f, 262f, text);
+        canvas.drawText("稳定度归零会丢失并扣核心，撑到75秒结束胜利。", 210f, 304f, text);
+        canvas.drawText("成语记忆库：共3轮12题，每题30秒，三种题型随机：", 210f, 346f, text);
+        canvas.drawText("释义选成语、成语补字、成语选释义。", 210f, 388f, text);
+        canvas.drawText("方向选择选项，OK 确认；答对回补核心，答错或超时扣核心。", 210f, 430f, text);
+        canvas.drawText("核心归零失败；答完12题胜利，结算显示答对数和总用时。", 210f, 472f, text);
         canvas.drawText("菜单键开关说明，返回键暂停。", 210f, 514f, text);
 
         textCenterSmall.setColor(TEXT_MUTED);
@@ -808,12 +903,12 @@ public final class MemoryWarehouseApp implements GameApp {
     }
 
     private boolean handleHomeKey(String action) {
-        if (InputActions.MOVE_UP.equals(action)) {
+        if (InputActions.MOVE_LEFT.equals(action)) {
             if (homeFocus > 0) homeFocus--;
             return true;
         }
-        if (InputActions.MOVE_DOWN.equals(action)) {
-            if (homeFocus < 1) homeFocus++;
+        if (InputActions.MOVE_RIGHT.equals(action)) {
+            if (homeFocus < CARD_COUNT - 1) homeFocus++;
             return true;
         }
         if (InputActions.CONFIRM.equals(action)) {
@@ -821,7 +916,7 @@ public final class MemoryWarehouseApp implements GameApp {
             startRound();
             return true;
         }
-        if (InputActions.MOVE_LEFT.equals(action) || InputActions.MOVE_RIGHT.equals(action)) {
+        if (InputActions.MOVE_UP.equals(action) || InputActions.MOVE_DOWN.equals(action)) {
             return true;
         }
         return false;
@@ -869,6 +964,9 @@ public final class MemoryWarehouseApp implements GameApp {
         quizTimerText = "本题 " + lastQuizSec;
 
         if (playMode == MODE_IDIOM_QUIZ) {
+            roundSeed++;
+            rng.setSeed(roundSeed * 2654435761L + 12345L);
+            shufflePool();
             prepareQuizQuestion();
         }
     }

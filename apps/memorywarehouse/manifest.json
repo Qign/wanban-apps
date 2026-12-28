@@ -4,17 +4,17 @@
     {
       "id": "tv.wanban.memorywarehouse",
       "name": "记忆仓库",
-      "desc": "双记忆库：方向序列闪卡复现、成语释义限时四选一，一边学习一边遗忘",
+      "desc": "双记忆库：方向序列闪卡复现、50 题成语三题型限时四选一，每局洗牌、选项乱序，一边学习一边遗忘",
       "type": "game",
       "tags": [
         "休闲",
         "益智"
       ],
       "kind": "DEX",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.memorywarehouse.MemoryWarehouseApp",
-      "cover": "covers/tv.wanban.memorywarehouse.jpg",
+      "cover": "covers/tv.wanban.memorywarehouse-v2.jpg",
       "capabilities": [
         "input.dpad",
         "pause",
