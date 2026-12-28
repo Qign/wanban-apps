@@ -67,6 +67,8 @@ final class GameCore {
     int bestScore;
     int pendingSound;
     float gameOverTimer;
+    int gainAmount;    // 最近一次消除得分，用于蛛网中心的 "+20 消除" 提示
+    float gainTimer;
 
     final int[] matchIdx = new int[3];
 
@@ -87,6 +89,8 @@ final class GameCore {
         score = 0;
         pendingSound = SOUND_NONE;
         gameOverTimer = 0f;
+        gainAmount = 0;
+        gainTimer = 0f;
         for (int s = 0; s < SLOT_COUNT; s++) {
             slotCount[s] = 0;
         }
@@ -123,6 +127,9 @@ final class GameCore {
     }
 
     void update(float dt, boolean confirm) {
+        if (gainTimer > 0f) {
+            gainTimer = Math.max(0f, gainTimer - dt);
+        }
         if (state == STATE_READY) {
             if (confirm) {
                 startGame();
@@ -259,6 +266,7 @@ final class GameCore {
     }
 
     private void resolveMatches() {
+        int before = score;
         int chain = 0;
         while (chain < MAX_CHAIN) {
             if (!findMatch()) {
@@ -271,6 +279,11 @@ final class GameCore {
             chain++;
             score += 10 * chain;
             pendingSound = (chain >= 2) ? SOUND_CHAIN : SOUND_CLEAR;
+        }
+        int gained = score - before;
+        if (gained > 0) {
+            gainAmount = gained;
+            gainTimer = 1.1f;
         }
         if (score > bestScore) {
             bestScore = score;
