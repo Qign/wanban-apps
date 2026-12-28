@@ -408,20 +408,21 @@
     {
       "id": "tv.wanban.memorywarehouse",
       "name": "记忆仓库",
-      "desc": "一边学习一边遗忘，守住记忆仓库75秒",
+      "desc": "方向序列与成语闪卡/答题双库，一边学习一边遗忘，守住记忆仓库75秒",
       "type": "game",
       "tags": [
         "休闲",
         "益智"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.memorywarehouse.MemoryWarehouseApp",
       "capabilities": [
         "input.dpad",
         "pause",
-        "bestscore"
+        "bestscore",
+        "save"
       ],
       "input": {
         "actions": [
@@ -433,7 +434,7 @@
           "menu"
         ],
         "labels": {
-          "confirm": "学习/复习",
+          "confirm": "选择/学习/复习",
           "menu": "说明"
         },
         "repeat": [],
@@ -443,9 +444,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.memorywarehouse/0.1.0.wba",
-      "size": 8154,
-      "sha256": "8608e3f24dc7a131f9f839860e04779f7f44913068331736810cd42ca2e1127b"
+      "file": "tv.wanban.memorywarehouse/0.1.1.wba",
+      "size": 12180,
+      "sha256": "63189848216caff562b5959344dffb1c04bd6b72b96b93fe78e3a59f6c140701"
     },
     {
       "id": "tv.wanban.petrush",
