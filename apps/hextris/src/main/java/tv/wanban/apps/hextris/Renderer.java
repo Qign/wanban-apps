@@ -16,24 +16,34 @@ final class Renderer {
     static final float TAN30 = 0.57735026f;
     static final float FALL_RADIUS = 13f;
 
+    /**
+     * 6 种高区分度颜色：红 / 蓝 / 黄 / 绿 / 紫 / 白，色相彼此拉开，避免原先青与绿、红与橙相近的问题。
+     */
     static final int[] COLORS = {
-            0xFFFF6B6B,
-            0xFF4ECDC4,
-            0xFFFFD166,
-            0xFF06D6A0,
-            0xFFA78BFA,
-            0xFFFF9F68,
+            0xFFFF3B30, // 红
+            0xFF2F7BFF, // 蓝
+            0xFFFFD60A, // 黄
+            0xFF2ED573, // 绿
+            0xFFC44DFF, // 紫
+            0xFFF5F7FA, // 白
     };
 
-    static final String[] PANEL_BUTTONS = {"继续游戏", "最高分", "操作说明", "重新开始"};
+    static final int PANEL_BUTTON_COUNT = 5;
+    static final String[] PANEL_BUTTONS = {"继续游戏", "难度", "最高分", "操作说明", "重新开始"};
     static final String[] HELP_LINES = {
             "左右方向：旋转蛛网与已落色块",
+            "开始前左右：切换难度（简单/一般/困难）",
+            "简单每批 1 颗；一般最多 2 颗",
+            "困难：1 颗 → 2 颗 → 3 颗",
             "OK：加速下落 / 开始",
-            "10 次单块 → 2 块 → 3 块",
-            "横向/纵向/2+1 同色消除",
-            "每条边 9 层，堆满再落失败",
+            "横向/纵向/2+1 同色消除，每条边 9 层",
             "返回：打开面板 / 暂停"
     };
+    static final float CHIP_LEFT = 28f;
+    static final float CHIP_RIGHT = 208f;
+    static final float CHIP_TOP = 78f;
+    static final float CHIP_H = 44f;
+    static final float CHIP_GAP = 10f;
 
     final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -82,6 +92,7 @@ final class Renderer {
         c.restore();
         drawFalling(c, core);
         drawHud(c, core);
+        drawDifficulty(c, core);
         if (panelOpen) {
             drawPanel(c, core, panelPage, panelIndex);
         }
@@ -205,9 +216,9 @@ final class Renderer {
         if (core.state != lastState) {
             lastState = core.state;
             if (core.state == GameCore.STATE_READY) {
-                stateText = "按 OK 开始";
+                stateText = "左右选难度  OK 开始";
             } else if (core.state == GameCore.STATE_GAME_OVER) {
-                stateText = "按 OK 重开";
+                stateText = "左右选难度  OK 重开";
             } else {
                 stateText = "";
             }
@@ -219,9 +230,43 @@ final class Renderer {
         c.drawText(scoreText, CX, CY + 11f, textPaint);
 
         if (stateText.length() > 0) {
-            textPaint.setTextSize(40f);
+            textPaint.setTextSize(36f);
             textPaint.setColor(AppPalette.ACCENT);
             c.drawText(stateText, CX, CY + OUTER_A + 44f, textPaint);
+        }
+    }
+
+    /** 左上角难度指示：开始前/结束后可左右切换，游戏中仅高亮当前难度。 */
+    private void drawDifficulty(Canvas c, GameCore core) {
+        boolean selectable = core.state != GameCore.STATE_RUNNING;
+        textPaint.setTextAlign(Paint.Align.LEFT);
+        textPaint.setTextSize(22f);
+        textPaint.setColor(AppPalette.TEXT_MUTED);
+        c.drawText(selectable ? "难度（左右切换）" : "当前难度", CHIP_LEFT, 58f, textPaint);
+        for (int i = 0; i < GameCore.DIFF_COUNT; i++) {
+            float top = CHIP_TOP + i * (CHIP_H + CHIP_GAP);
+            buttonRect.set(CHIP_LEFT, top, CHIP_RIGHT, top + CHIP_H);
+            boolean selected = i == core.difficulty;
+            if (selected) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(AppPalette.PRIMARY);
+                c.drawRoundRect(buttonRect, 14f, 14f, paint);
+            } else {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(AppPalette.SURFACE);
+                c.drawRoundRect(buttonRect, 14f, 14f, paint);
+                if (selectable) {
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setStrokeWidth(2f);
+                    paint.setColor(AppPalette.OUTLINE);
+                    c.drawRoundRect(buttonRect, 14f, 14f, paint);
+                    paint.setStyle(Paint.Style.FILL);
+                }
+            }
+            textPaint.setTextAlign(Paint.Align.CENTER);
+            textPaint.setTextSize(26f);
+            textPaint.setColor(selected ? 0xFF10202A : AppPalette.TEXT_SECONDARY);
+            c.drawText(GameCore.DIFF_NAMES[i], (CHIP_LEFT + CHIP_RIGHT) * 0.5f, top + 31f, textPaint);
         }
     }
 
@@ -246,9 +291,9 @@ final class Renderer {
         }
 
         if (page == 0) {
-            for (int i = 0; i < PANEL_BUTTONS.length; i++) {
-                float y = 230f + i * 78f;
-                buttonRect.set(430f, y, 850f, y + 56f);
+            for (int i = 0; i < PANEL_BUTTON_COUNT; i++) {
+                float y = 210f + i * 72f;
+                buttonRect.set(390f, y, 890f, y + 54f);
                 if (i == index) {
                     paint.setStyle(Paint.Style.STROKE);
                     paint.setStrokeWidth(4f);
@@ -261,7 +306,16 @@ final class Renderer {
                 }
                 textPaint.setTextSize(30f);
                 textPaint.setColor(i == index ? AppPalette.PRIMARY : AppPalette.TEXT_PRIMARY);
-                c.drawText(PANEL_BUTTONS[i], 640f, y + 38f, textPaint);
+                if (i == 1) {
+                    sb.setLength(0);
+                    sb.append(PANEL_BUTTONS[i]).append("：").append(GameCore.DIFF_NAMES[core.difficulty]);
+                    if (i == index) {
+                        sb.append("  (OK/左右 切换)");
+                    }
+                    c.drawText(sb.toString(), 640f, y + 37f, textPaint);
+                } else {
+                    c.drawText(PANEL_BUTTONS[i], 640f, y + 37f, textPaint);
+                }
             }
         } else if (page == 1) {
             textPaint.setTextSize(36f);
@@ -271,12 +325,12 @@ final class Renderer {
             textPaint.setColor(AppPalette.TEXT_SECONDARY);
             c.drawText("OK / 返回 回菜单", 640f, 520f, textPaint);
         } else {
-            textPaint.setTextSize(26f);
+            textPaint.setTextSize(24f);
             textPaint.setColor(AppPalette.TEXT_PRIMARY);
             for (int i = 0; i < HELP_LINES.length; i++) {
-                c.drawText(HELP_LINES[i], 640f, 240f + i * 44f, textPaint);
+                c.drawText(HELP_LINES[i], 640f, 235f + i * 40f, textPaint);
             }
-            textPaint.setTextSize(28f);
+            textPaint.setTextSize(26f);
             textPaint.setColor(AppPalette.TEXT_SECONDARY);
             c.drawText("OK / 返回 回菜单", 640f, 560f, textPaint);
         }

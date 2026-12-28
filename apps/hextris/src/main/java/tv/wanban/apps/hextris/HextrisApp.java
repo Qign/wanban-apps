@@ -10,6 +10,7 @@ public final class HextrisApp implements GameApp {
     private static final int PANEL_MAIN = 0;
     private static final int PANEL_BEST = 1;
     private static final int PANEL_HELP = 2;
+    private static final String SAVE_DIFFICULTY = "difficulty";
 
     private final AppContext ctx;
     private final GameCore core;
@@ -33,6 +34,7 @@ public final class HextrisApp implements GameApp {
     public void start(long now) {
         core.reset(now);
         core.bestScore = ctx.bestScore();
+        core.setDifficulty(loadDifficulty());
         input.clear();
         lastFrame = now;
         acc = 0f;
@@ -115,7 +117,7 @@ public final class HextrisApp implements GameApp {
                 return true;
             }
             if (InputActions.MOVE_DOWN.equals(action)) {
-                if (panelPage == PANEL_MAIN && panelIndex < Renderer.PANEL_BUTTONS.length - 1) {
+                if (panelPage == PANEL_MAIN && panelIndex < Renderer.PANEL_BUTTON_COUNT - 1) {
                     panelIndex++;
                 }
                 return true;
@@ -129,10 +131,12 @@ public final class HextrisApp implements GameApp {
                     panelOpen = false;
                     input.clear();
                 } else if (panelIndex == 1) {
-                    panelPage = PANEL_BEST;
+                    changeDifficulty(1);
                 } else if (panelIndex == 2) {
-                    panelPage = PANEL_HELP;
+                    panelPage = PANEL_BEST;
                 } else if (panelIndex == 3) {
+                    panelPage = PANEL_HELP;
+                } else if (panelIndex == 4) {
                     panelOpen = false;
                     core.reset(now);
                     core.bestScore = ctx.bestScore();
@@ -143,19 +147,30 @@ public final class HextrisApp implements GameApp {
                 return true;
             }
             if (InputActions.MOVE_LEFT.equals(action) || InputActions.MOVE_RIGHT.equals(action)) {
+                if (panelPage == PANEL_MAIN && panelIndex == 1) {
+                    changeDifficulty(InputActions.MOVE_RIGHT.equals(action) ? 1 : -1);
+                }
                 return true;
             }
             return false;
         }
 
-        // 左右键旋转蛛网与已落色块，下落色块保持屏幕轨道不动
+        // 开始前 / 结束后左右键切换难度；游戏中左右键旋转蛛网与已落色块，下落色块保持屏幕轨道不动
         if (InputActions.MOVE_LEFT.equals(action)) {
-            core.rotateStep(-1);
+            if (core.state == GameCore.STATE_RUNNING) {
+                core.rotateStep(-1);
+            } else {
+                changeDifficulty(-1);
+            }
             ctx.playAudio("rotate");
             return true;
         }
         if (InputActions.MOVE_RIGHT.equals(action)) {
-            core.rotateStep(1);
+            if (core.state == GameCore.STATE_RUNNING) {
+                core.rotateStep(1);
+            } else {
+                changeDifficulty(1);
+            }
             ctx.playAudio("rotate");
             return true;
         }
@@ -175,6 +190,27 @@ public final class HextrisApp implements GameApp {
             return true;
         }
         return false;
+    }
+
+    private void changeDifficulty(int dir) {
+        int next = (core.difficulty + dir + GameCore.DIFF_COUNT) % GameCore.DIFF_COUNT;
+        if (next != core.difficulty) {
+            core.setDifficulty(next);
+            ctx.savePut(SAVE_DIFFICULTY, String.valueOf(core.difficulty));
+        }
+    }
+
+    private int loadDifficulty() {
+        String v = ctx.saveGet(SAVE_DIFFICULTY);
+        if (v == null || v.length() == 0) {
+            return GameCore.DIFF_NORMAL;
+        }
+        try {
+            int parsed = Integer.parseInt(v);
+            return Math.max(GameCore.DIFF_EASY, Math.min(GameCore.DIFF_HARD, parsed));
+        } catch (NumberFormatException e) {
+            return GameCore.DIFF_NORMAL;
+        }
     }
 
     private void openPanel() {

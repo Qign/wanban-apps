@@ -12,6 +12,13 @@ final class GameCore {
     static final int SINGLE_BATCH_TURNS = 10;
     static final int DOUBLE_BATCH_TURNS = 20;
 
+    /** 难度：简单每批 1 颗；一般最多 2 颗；困难按批次数 1→2→3 颗。 */
+    static final int DIFF_EASY = 0;
+    static final int DIFF_NORMAL = 1;
+    static final int DIFF_HARD = 2;
+    static final int DIFF_COUNT = 3;
+    static final String[] DIFF_NAMES = {"简单", "一般", "困难"};
+
     static final int STATE_READY = 0;
     static final int STATE_RUNNING = 1;
     static final int STATE_GAME_OVER = 2;
@@ -51,6 +58,7 @@ final class GameCore {
     final int[] spawnFree = new int[MAX_BATCH];
     int blockCount;
 
+    int difficulty = DIFF_NORMAL;
     int webRotation;   // 左右键旋转整个蛛网与已落色块；相对屏幕转过的 60° 步数
     int batchIndex;
     float spawnTimer;
@@ -100,6 +108,10 @@ final class GameCore {
             spawnTimer = 0f;
             batchIndex = 0;
         }
+    }
+
+    void setDifficulty(int diff) {
+        difficulty = Math.max(DIFF_EASY, Math.min(DIFF_HARD, diff));
     }
 
     /** 左右键旋转整个蛛网与已落色块，下落色块保持屏幕轨道不动。 */
@@ -163,10 +175,17 @@ final class GameCore {
         }
     }
 
-    /** 前 10 批每批 1 颗，第 11~20 批 2 颗，第 21 批起 3 颗封顶；同批屏幕轨道相邻、同时下落。 */
+    /**
+     * 每批颗数由难度决定（同批屏幕轨道相邻、同时下落）：
+     * 简单恒为 1 颗；一般前 10 批 1 颗、之后 2 颗封顶；困难前 10 批 1 颗、11~20 批 2 颗、21 批起 3 颗。
+     */
     private boolean spawnBatch() {
         int batchSize;
-        if (batchIndex < SINGLE_BATCH_TURNS) {
+        if (difficulty == DIFF_EASY) {
+            batchSize = 1;
+        } else if (difficulty == DIFF_NORMAL) {
+            batchSize = batchIndex < SINGLE_BATCH_TURNS ? 1 : 2;
+        } else if (batchIndex < SINGLE_BATCH_TURNS) {
             batchSize = 1;
         } else if (batchIndex < DOUBLE_BATCH_TURNS) {
             batchSize = 2;

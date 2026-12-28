@@ -4,14 +4,14 @@
     {
       "id": "tv.wanban.hextris",
       "name": "六边消消",
-      "desc": "左右旋转蛛网接住相邻批次下落色块，横向/纵向/2+1 同色三消",
+      "desc": "三档难度（简单/一般/困难），左右旋转蛛网接住下落色块，横向/纵向/2+1 同色三消",
       "type": "game",
       "tags": [
         "益智",
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.hextris.HextrisApp",
       "cover": "covers/hextris-v2.jpg",
@@ -19,6 +19,7 @@
         "input.dpad",
         "pause",
         "bestscore",
+        "save",
         "audio"
       ],
       "input": {
@@ -32,8 +33,8 @@
           "menu"
         ],
         "labels": {
-        "move.left": "左转蛛网",
-        "move.right": "右转蛛网",
+          "move.left": "左转蛛网 / 切难度",
+          "move.right": "右转蛛网 / 切难度",
           "move.up": "上",
           "move.down": "下",
           "confirm": "加速/确认",
