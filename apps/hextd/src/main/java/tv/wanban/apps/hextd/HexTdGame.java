@@ -1,13 +1,16 @@
 package tv.wanban.apps.hextd;
 
 import android.graphics.Canvas;
-import android.graphics.Color;
+import android.graphics.DashPathEffect;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
 import java.util.Random;
 import tv.wanban.sdk.AppContext;
-import tv.wanban.sdk.AppPalette;
 import tv.wanban.sdk.InputActions;
 
 public final class HexTdGame {
@@ -15,8 +18,12 @@ public final class HexTdGame {
     private static final int COLS = 14;
     private static final int ROWS = 8;
     private static final int TILE_COUNT = COLS * ROWS;
-    private static final float HEX_R = 48f;
     private static final int TOTAL_WAVES = 15;
+    private static final int MAX_LEVEL = 3;
+
+    /** 设计稿 1920×1080 → 游戏画布 1280×720 的换算系数。 */
+    private static final float U = 2f / 3f;
+    private static final float HEX_R = 68f * U;
 
     // ===== 格子类型 =====
     private static final int NEUTRAL = 0;
@@ -53,36 +60,72 @@ public final class HexTdGame {
     private static final int PANEL_MODE_BUILD = 1;
     private static final int PANEL_MODE_BUILDING = 2;
 
-    private static final float PANEL_X = 310f;
-    private static final float PANEL_Y = 110f;
-    private static final float PANEL_W = 660f;
-    private static final float PANEL_H = 455f;
-    private static final float CELL_W = 190f;
-    private static final float CELL_H = 96f;
-    private static final float CELL_GAP = 10f;
-    private static final float GRID_X0 = PANEL_X + 35f;
-    private static final float GRID_Y0 = PANEL_Y + 115f;
+    // ===== 布局（画布坐标，按设计稿 ×2/3） =====
+    private static final float HUD_H = 96f * U;
+    private static final float PANEL_X = 1300f * U;
+    private static final float PANEL_Y = 176f * U;
+    private static final float PANEL_W = 580f * U;
+    private static final float PANEL_H = 696f * U;
+    private static final float CELL_W = 168f * U;
+    private static final float CELL_H = 112f * U;
+    private static final float CELL_GAP = 12f * U;
+    private static final float GRID_X0 = PANEL_X + 26f * U;
+    private static final float GRID_Y0 = PANEL_Y + 270f * U;
+
+    // ===== 数值（难度与节奏） =====
+    private static final int START_GOLD = 240;
+    private static final int START_ORE = 10;
+    private static final int START_BASE_HP = 100;
+    private static final float FARM_INTERVAL = 1.5f;
+    private static final float MINE_INTERVAL = 2.0f;
 
     // ===== 怪物/特效容量 =====
     private static final int MAX_MONSTERS = 48;
     private static final int MAX_EFFECTS = 32;
     private static final float STEP = 1f / 60f;
     private static final int INF = 9999;
+    private static final float[] MONSTER_RADIUS = { 12.8f, 15.2f, 18.6f };
 
-    // ===== 颜色 =====
-    private static final int COLOR_HP_BACK = 0xFF461414;
-    private static final int COLOR_BUILDING_HP_BACK = 0xFF101A20;
-    private static final int COLOR_HP_WARN = 0xFFFFC14D;
-    private static final int COLOR_RANGE = 0x66FFC857;
-    private static final int COLOR_MOUNTAIN = 0xFF4C463E;
-    private static final int COLOR_WATER = 0xFF204C68;
-    private static final int COLOR_FORBIDDEN = 0xFF5C543C;
-    private static final int COLOR_PANEL_CELL = 0xFF2A3038;
-    private static final int COLOR_PANEL_DISABLED = 0xFF1F2329;
-    private static final int COLOR_ELITE = 0xFFFFA63D;
-    private static final int COLOR_BOSS = 0xFFB060FF;
+    // ===== 调色板（玄铜沙盘） =====
+    private static final int BG_TOP = 0xFF191511;
+    private static final int BG_BOTTOM = 0xFF0B0A08;
+    private static final int HUD_BG = 0xFF17140F;
+    private static final int HUD_LINE = 0xFF3A2F1E;
+    private static final int BRASS = 0xFFC9A257;
+    private static final int BRASS_HI = 0xFFF2D08A;
+    private static final int BRASS_DIM = 0xFF8C774D;
+    private static final int BRASS_SOFT = 0xFFE8C173;
+    private static final int TEXT = 0xFFEFE6D2;
+    private static final int TEXT_SUB = 0xFFB3A88F;
+    private static final int TEXT_MUTED = 0xFF7A6F5B;
+    private static final int TEXT_FAINT = 0xFF6E6452;
+    private static final int CRIMSON = 0xFFC9483B;
+    private static final int CRIMSON_SOFT = 0xFFE0705F;
+    private static final int JADE = 0xFF5FA684;
+    private static final int AMBER = 0xFFE8A33C;
+    private static final int VIOLET = 0xFF9A63C9;
+    private static final int VIOLET_HI = 0xFFD5B4F2;
+    private static final int HP_LOW = 0xFFD9584A;
 
-    private static final int[] MONSTER_RADIUS = { 9, 13, 18 };
+    private static final int T_NEUTRAL_FILL = 0xFF1D1A15, T_NEUTRAL_ST = 0xFF2A2419;
+    private static final int T_OWNED_FILL = 0xFF1C2B28, T_OWNED_ST = 0xFF3D675C;
+    private static final int T_FARM_FILL = 0xFF36432A, T_FARM_ST = 0xFF74884A, T_FARM_TXT = 0xFFE6EDD0;
+    private static final int T_MINE_FILL = 0xFF44341F, T_MINE_ST = 0xFF9C7242, T_MINE_TXT = 0xFFF2DEC1;
+    private static final int T_ARCHER_FILL = 0xFF1F3748, T_ARCHER_ST = 0xFF5687A8, T_ARCHER_TXT = 0xFFDCEBF6;
+    private static final int T_BLADE_FILL = 0xFF4A2722, T_BLADE_ST = 0xFFA55247, T_BLADE_TXT = 0xFFF8DFD9;
+    private static final int T_SHIELD_FILL = 0xFF383D42, T_SHIELD_ST = 0xFF8B959D, T_SHIELD_TXT = 0xFFEEF1F3;
+    private static final int T_BASE_FILL = 0xFF5E481C, T_BASE_ST = 0xFFF2D08A, T_BASE_TXT = 0xFFFFF4DC;
+    private static final int T_MTN_FILL = 0xFF2B2720, T_MTN_ST = 0xFF3A3328, T_MTN_TXT = 0xFF8A806C;
+    private static final int T_WATER_FILL = 0xFF152E39, T_WATER_ST = 0xFF2A4E5E, T_WATER_TXT = 0xFF6FA3B8;
+    private static final int T_FORBID_FILL = 0xFF332D21, T_FORBID_ST = 0xFF4A3F2B, T_FORBID_TXT = 0xFF97885F;
+    private static final int T_ENTRY_FILL = 0xFF341E1A, T_ENTRY_ST = 0xFFC9483B, T_ENTRY_TXT = 0xFFF49A82;
+
+    private static final int CELL_FARM_FILL = 0xFF232A19, CELL_FARM_ST = 0xFF44532B;
+    private static final int CELL_MINE_FILL = 0xFF261E13, CELL_MINE_ST = 0xFF6B4D2A;
+    private static final int CELL_ARCHER_FILL = 0xFF17242F, CELL_ARCHER_ST = 0xFF3B6482;
+    private static final int CELL_SHIELD_FILL = 0xFF1D2125, CELL_SHIELD_ST = 0xFF48515B;
+    private static final int CELL_BLADE_FILL = 0xFF291715, CELL_BLADE_ST = 0xFF753A31;
+    private static final int CELL_ACTION_FILL = 0xFF221C14, CELL_ACTION_ST = 0xFF3A3021;
 
     // ===== 文案 =====
     private static final String[] PANEL_LABELS = {
@@ -90,16 +133,12 @@ public final class HexTdGame {
             "盾", "取消", "刀",
             "修复", "升级", "拆除"
     };
-    private static final String[] PANEL_SUBS = {
-            "60金", "70金", "80金",
-            "50金", "关闭", "60金",
-            "满耐久", "升级", "拆除"
-    };
     private static final String[] LABELS_FARM = { "田1", "田2", "田3" };
     private static final String[] LABELS_MINE = { "矿1", "矿2", "矿3" };
     private static final String[] LABELS_ARCHER = { "弓1", "弓2", "弓3" };
     private static final String[] LABELS_BLADE = { "刀1", "刀2", "刀3" };
     private static final String[] LABELS_SHIELD = { "盾1", "盾2", "盾3" };
+    private static final String[] CN_DIGITS = { "零", "一", "二", "三", "四", "五", "六", "七", "八", "九" };
 
     private static final String LABEL_BASE = "帅";
     private static final String LABEL_MOUNTAIN = "山";
@@ -128,15 +167,29 @@ public final class HexTdGame {
 
     private final AppContext ctx;
 
+    private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint gradPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint hudPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint.FontMetrics fm = new Paint.FontMetrics();
     private final Path hexPath = new Path();
+    private final Path diaPath = new Path();
     private final RectF tmpRect = new RectF();
     private final Random random = new Random();
 
-    private final int[] kindColors = new int[8];
+    private final Typeface tfSerif = Typeface.create("serif", Typeface.BOLD);
+    private final Typeface tfSansBold = Typeface.create("sans-serif", Typeface.BOLD);
+    private final Typeface tfSans = Typeface.create("sans-serif", Typeface.NORMAL);
+
+    private final LinearGradient bgShader;
+    private final RadialGradient glowShader;
+    private final LinearGradient focusShader;
+    private final LinearGradient btnShader;
+    private final DashPathEffect dashCursor;
+    private final DashPathEffect dashRange;
+    private final DashPathEffect dashEmpty;
 
     // ===== 地图数据 =====
     private final int[] baseTerrain = new int[TILE_COUNT];
@@ -156,8 +209,8 @@ public final class HexTdGame {
 
     private final float[] gridX = new float[TILE_COUNT];
     private final float[] gridY = new float[TILE_COUNT];
-    private final float[] hexDx = new float[6];
-    private final float[] hexDy = new float[6];
+    private final float[] ux = new float[6];
+    private final float[] uy = new float[6];
 
     // ===== 怪物池 =====
     private final boolean[] mAlive = new boolean[MAX_MONSTERS];
@@ -187,6 +240,11 @@ public final class HexTdGame {
     private float baseX;
     private float baseY;
 
+    // 面板打开时棋盘缩放到左侧可用区
+    private float fitScale = 1f;
+    private float fitTx;
+    private float fitTy;
+
     // ===== 游戏状态 =====
     private int gold;
     private int ore;
@@ -213,6 +271,8 @@ public final class HexTdGame {
     private boolean scoreSubmitted;
     private boolean resetRequested;
     private boolean hudDirty;
+    private boolean newRecord;
+    private boolean hintDanger;
 
     // ===== 面板状态 =====
     private boolean panelOpen;
@@ -223,42 +283,57 @@ public final class HexTdGame {
     private final boolean[] cellEnabled = new boolean[PANEL_CELLS];
     private final String[] panelSubs = new String[PANEL_CELLS];
     private String panelTitle = "建造";
+    private String panelTag = "军令 · 建造";
+    private String panelHeaderVal = "";
+    private float panelHpRatio;
     private String panelDesc1 = "";
     private String panelDesc2 = "";
+    private String panelDesc3 = "";
 
-    // ===== 缓存字符串 =====
+    // ===== 缓存字符串（只在数据变化时刷新，渲染循环内不拼接字符串） =====
     private String goldText = "";
     private String oreText = "";
     private String waveText = "";
     private String hpText = "";
-    private String expandText = "";
     private String expandCostText = "";
     private String scoreText = "";
     private String bestText = "";
+    private String stageText = "";
     private String hintText = "";
+    private String rangeTagText = "";
+    private int rangeCacheIdx = -1;
+    private int rangeCacheKind = -1;
+    private int rangeCacheLevel = -1;
+
+    private String resultEyebrow = "";
+    private String resultSub = "";
+    private String resultStat1 = "";
+    private String resultStat2 = "";
+    private String resultStat3 = "";
+    private String resultBestLine = "";
+    private String resultBtnLabel = "再战一局";
 
     public HexTdGame(AppContext ctx) {
         this.ctx = ctx;
 
         fillPaint.setStyle(Paint.Style.FILL);
         strokePaint.setStyle(Paint.Style.STROKE);
-        textPaint.setTextAlign(Paint.Align.CENTER);
-        textPaint.setFakeBoldText(true);
-        hudPaint.setTextAlign(Paint.Align.LEFT);
-        hudPaint.setFakeBoldText(true);
+        strokePaint.setStrokeCap(Paint.Cap.ROUND);
+        gradPaint.setStyle(Paint.Style.FILL);
+        textPaint.setStyle(Paint.Style.FILL);
+        textPaint.setAntiAlias(true);
 
-        kindColors[NEUTRAL] = Color.rgb(44, 50, 58);
-        kindColors[OWNED_EMPTY] = Color.rgb(32, 84, 92);
-        kindColors[FARM] = Color.rgb(70, 96, 44);
-        kindColors[MINE] = Color.rgb(96, 78, 48);
-        kindColors[ARCHER] = Color.rgb(42, 84, 124);
-        kindColors[BLADE] = Color.rgb(120, 60, 52);
-        kindColors[SHIELD] = Color.rgb(92, 96, 108);
-        kindColors[BASE] = Color.rgb(130, 96, 32);
+        bgShader = new LinearGradient(0f, 0f, 0f, 720f, BG_TOP, BG_BOTTOM, Shader.TileMode.CLAMP);
+        glowShader = new RadialGradient(640f, 560f * U, 780f * U, 0x8C241D12, 0x00241D12, Shader.TileMode.CLAMP);
+        focusShader = new LinearGradient(0f, 0f, 0f, CELL_H, 0xFFF9DF9C, 0xFFD6AB5F, Shader.TileMode.CLAMP);
+        btnShader = new LinearGradient(0f, 0f, 0f, 72f * U, 0xFFF9DE9A, 0xFFD6AB5F, Shader.TileMode.CLAMP);
+        dashCursor = new DashPathEffect(new float[] { 8f * U, 6f * U }, 0f);
+        dashRange = new DashPathEffect(new float[] { 14f * U, 10f * U }, 0f);
+        dashEmpty = new DashPathEffect(new float[] { 6f * U, 6f * U }, 0f);
 
         hspace = (float) (Math.sqrt(3.0) * HEX_R);
         originX = (1280f - (COLS - 0.5f) * hspace) * 0.5f;
-        originY = 108f;
+        originY = 200f * U;
 
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLS; col++) {
@@ -267,12 +342,24 @@ public final class HexTdGame {
                 gridY[idx] = originY + row * 1.5f * HEX_R;
             }
         }
-
         for (int i = 0; i < 6; i++) {
             double angle = Math.toRadians(-90.0 + i * 60.0);
-            hexDx[i] = (float) (Math.cos(angle) * HEX_R);
-            hexDy[i] = (float) (Math.sin(angle) * HEX_R);
+            ux[i] = (float) Math.cos(angle);
+            uy[i] = (float) Math.sin(angle);
         }
+
+        // 面板打开时：棋盘整体缩放到左侧区域，不遮挡目标格与射程圈
+        float boardLeft = gridX[0] - hspace * 0.5f;
+        float boardRight = originX + COLS * hspace;
+        float boardTop = gridY[0] - HEX_R;
+        float boardBottom = gridY[(ROWS - 1) * COLS] + HEX_R;
+        float availW = PANEL_X - 16f;
+        float availH = 720f - HUD_H - 8f;
+        fitScale = Math.min(availW / (boardRight - boardLeft), availH / (boardBottom - boardTop));
+        float targetCx = PANEL_X * 0.5f;
+        float targetCy = HUD_H + availH * 0.5f;
+        fitTx = targetCx - (boardLeft + boardRight) * 0.5f * fitScale;
+        fitTy = targetCy - (boardTop + boardBottom) * 0.5f * fitScale;
 
         baseIndex = (ROWS - 1) * COLS + COLS / 2;
         baseX = gridX[baseIndex];
@@ -480,11 +567,11 @@ public final class HexTdGame {
             eTtl[i] = 0f;
         }
 
-        gold = 320;
-        ore = 10;
+        gold = START_GOLD;
+        ore = START_ORE;
         ownedCount = 1;
         expandCost = 80 + ownedCount * 12;
-        baseHp = 100;
+        baseHp = START_BASE_HP;
         wave = 1;
         waveTotal = waveTotalCount(1);
         waveRemaining = waveTotal;
@@ -501,16 +588,25 @@ public final class HexTdGame {
         panelTargetIdx = 0;
         panelFocus = 0;
         panelDirty = false;
+        panelDesc1 = "";
+        panelDesc2 = "";
+        panelDesc3 = "";
 
         hintText = "";
         hintTimer = 0f;
+        hintDanger = false;
         acc = 0f;
         lastFrame = now;
+        rangeCacheIdx = -1;
+        rangeCacheKind = -1;
+        rangeCacheLevel = -1;
 
         gameOver = false;
         victory = false;
         scoreSubmitted = false;
         resetRequested = false;
+        newRecord = false;
+        resultBestLine = "";
         hudDirty = true;
 
         bestScore = ctx.bestScore();
@@ -521,21 +617,47 @@ public final class HexTdGame {
         return kills * 10 + wave * 50 + (victory ? 1000 : 0);
     }
 
+    private static String formatNum(int v) {
+        if (v < 0) return "-" + formatNum(-v);
+        if (v < 1000) return String.valueOf(v);
+        String s = String.valueOf(v);
+        StringBuilder sb = new StringBuilder(s.length() + 3);
+        int n = s.length();
+        for (int i = 0; i < n; i++) {
+            if (i > 0 && (n - i) % 3 == 0) sb.append(',');
+            sb.append(s.charAt(i));
+        }
+        return sb.toString();
+    }
+
+    private static String chineseNum(int n) {
+        if (n <= 0) return CN_DIGITS[0];
+        if (n < 10) return CN_DIGITS[n];
+        if (n == 10) return "十";
+        if (n < 20) return "十" + CN_DIGITS[n - 10];
+        int tens = n / 10;
+        int ones = n % 10;
+        return CN_DIGITS[tens] + "十" + (ones == 0 ? "" : CN_DIGITS[ones]);
+    }
+
     private void refreshHud() {
-        goldText = "金 " + gold;
-        oreText = "铁 " + ore;
-        waveText = "波 " + wave + "/" + TOTAL_WAVES;
-        hpText = "城 " + baseHp;
-        expandText = "扩 " + expandCost;
+        goldText = String.valueOf(gold);
+        oreText = String.valueOf(ore);
+        waveText = String.valueOf(wave);
+        hpText = baseHp + " / " + START_BASE_HP;
+        scoreText = formatNum(currentScore());
+        bestText = bestScore > 0 ? formatNum(bestScore) : "—";
+        stageText = "北境沙盘 · 第" + chineseNum(wave) + "阵";
         expandCostText = String.valueOf(expandCost);
-        scoreText = "分 " + currentScore();
-        bestText = bestScore > 0 ? "最高 " + bestScore : "";
         hudDirty = false;
     }
 
     private void hint(String s) {
         hintText = s;
         hintTimer = 1.6f;
+        hintDanger = s == HINT_NO_GOLD || s == HINT_NO_RES || s == HINT_NO_BUILD
+                || s == HINT_NEED_ADJ || s == HINT_MONSTER || s == HINT_MAX_LV
+                || s == HINT_BUILDING_LOST;
     }
 
     private int cursorIdx() {
@@ -671,8 +793,15 @@ public final class HexTdGame {
 
         for (int i = 0; i < PANEL_CELLS; i++) {
             cellEnabled[i] = false;
-            panelSubs[i] = PANEL_SUBS[i];
+            panelSubs[i] = "—";
         }
+        panelSubs[PANEL_FARM] = buildCost(FARM) + " 金";
+        panelSubs[PANEL_ARCHER] = buildCost(ARCHER) + " 金";
+        panelSubs[PANEL_MINE] = buildCost(MINE) + " 金";
+        panelSubs[PANEL_SHIELD] = buildCost(SHIELD) + " 金";
+        panelSubs[PANEL_BLADE] = buildCost(BLADE) + " 金";
+        panelSubs[PANEL_CANCEL] = "关闭";
+
         // 默认落在正中「取消」，同时看得到当前建筑的功效属性
         panelFocus = PANEL_CANCEL;
 
@@ -685,17 +814,22 @@ public final class HexTdGame {
             cellEnabled[PANEL_BLADE] = true;
             panelTitle = "建造";
         } else {
+            int kind = tileKind[targetIdx];
+            int level = tileLevel[targetIdx];
             cellEnabled[PANEL_CANCEL] = true;
             cellEnabled[PANEL_DEMOLISH] = true;
-            if (tileLevel[targetIdx] < 3) {
+            panelSubs[PANEL_DEMOLISH] = "返还 " + demolishRefund(kind, level) + " 金";
+            if (level < MAX_LEVEL) {
                 cellEnabled[PANEL_UPGRADE] = true;
+                panelSubs[PANEL_UPGRADE] = upgradeGold(level) + " 金 · " + upgradeOre(level) + " 铁";
             }
             if (tileHp[targetIdx] < tileMaxHp[targetIdx] - 0.5f) {
                 cellEnabled[PANEL_REPAIR] = true;
-                panelSubs[PANEL_REPAIR] = repairCost(targetIdx) + "金";
+                panelSubs[PANEL_REPAIR] = repairCost(targetIdx) + " 金";
             }
             panelTitle = "建筑操作";
         }
+        panelTag = "军令 · " + panelTitle;
     }
 
     private void closePanel() {
@@ -710,11 +844,27 @@ public final class HexTdGame {
         if (!panelOpen) return;
         int col = panelFocus % 3;
         int row = panelFocus / 3;
-        while (true) {
-            col += dx;
-            row += dy;
-            if (col < 0 || col > 2 || row < 0 || row > 2) return;
-            int cell = row * 3 + col;
+
+        // 先沿按键方向直线寻找下一个可用格
+        int c = col + dx;
+        int r = row + dy;
+        while (c >= 0 && c <= 2 && r >= 0 && r <= 2) {
+            int cell = r * 3 + c;
+            if (cellEnabled[cell]) {
+                panelFocus = cell;
+                panelDirty = true;
+                return;
+            }
+            c += dx;
+            r += dy;
+        }
+
+        // 该方向走到头仍没有可用项：按阅读顺序循环到下一个 / 上一个可用格，
+        // 保证面板里每个可用选项（例如满级时的「拆除」）都能用任意方向键切到。
+        int step = dx != 0 ? (dx > 0 ? 1 : -1) : (dy > 0 ? 1 : -1);
+        int cell = panelFocus;
+        for (int k = 1; k <= PANEL_CELLS; k++) {
+            cell = (cell + step + PANEL_CELLS) % PANEL_CELLS;
             if (cellEnabled[cell]) {
                 panelFocus = cell;
                 panelDirty = true;
@@ -825,7 +975,7 @@ public final class HexTdGame {
         int kind = tileKind[idx];
         int level = tileLevel[idx];
         if (!isBuildingKind(kind)) return false;
-        if (level >= 3) {
+        if (level >= MAX_LEVEL) {
             hint(HINT_MAX_LV);
             return false;
         }
@@ -888,7 +1038,7 @@ public final class HexTdGame {
     }
 
     private int farmYield(int level) {
-        return 6 + (level - 1) * 3;
+        return 5 + (level - 1) * 2;
     }
 
     private int mineYield(int level) {
@@ -953,6 +1103,7 @@ public final class HexTdGame {
 
         if (panelOpen) {
             if (panelDirty) refreshPanelDesc();
+            if (hintTimer > 0f) hintTimer = Math.max(0f, hintTimer - dt);
         } else if (!gameOver) {
             acc += dt;
             int steps = 0;
@@ -963,6 +1114,8 @@ public final class HexTdGame {
                 if (gameOver) break;
             }
             if (steps == 3 || gameOver) acc = 0f;
+        } else if (hintTimer > 0f) {
+            hintTimer = Math.max(0f, hintTimer - dt);
         }
 
         if (hudDirty) refreshHud();
@@ -977,15 +1130,15 @@ public final class HexTdGame {
             int kind = tileKind[i];
             if (kind == FARM) {
                 tileTimer[i] += dt;
-                if (tileTimer[i] >= 1.2f) {
-                    tileTimer[i] -= 1.2f;
+                if (tileTimer[i] >= FARM_INTERVAL) {
+                    tileTimer[i] -= FARM_INTERVAL;
                     gold += farmYield(tileLevel[i]);
                     hudDirty = true;
                 }
             } else if (kind == MINE) {
                 tileTimer[i] += dt;
-                if (tileTimer[i] >= 2.0f) {
-                    tileTimer[i] -= 2.0f;
+                if (tileTimer[i] >= MINE_INTERVAL) {
+                    tileTimer[i] -= MINE_INTERVAL;
                     ore += mineYield(tileLevel[i]);
                     hudDirty = true;
                 }
@@ -1018,9 +1171,11 @@ public final class HexTdGame {
 
         if (gameOver && !scoreSubmitted) {
             int sc = currentScore();
+            newRecord = sc > bestScore;
             ctx.submitScore(sc);
             if (sc > bestScore) bestScore = sc;
             scoreSubmitted = true;
+            refreshResult();
             hudDirty = true;
         }
     }
@@ -1176,7 +1331,7 @@ public final class HexTdGame {
     }
 
     private float monsterAttackDps(int i) {
-        float dps = 10f + wave * 1.5f;
+        float dps = 12f + wave * 1.8f;
         int kind = mKind[i];
         if (kind == 1) dps *= 1.5f;
         else if (kind == 2) dps *= 3.0f;
@@ -1215,8 +1370,8 @@ public final class HexTdGame {
     }
 
     private int waveTotalCount(int w) {
-        int c = 4 + w / 2;
-        if (c > 10) c = 10;
+        int c = 5 + w / 2;
+        if (c > 14) c = 14;
         return c;
     }
 
@@ -1231,11 +1386,13 @@ public final class HexTdGame {
                     kind = 2;
                 } else if (wave % 5 == 0 && index == (bossWave ? 1 : 0)) {
                     kind = 1;
+                } else if (wave >= 8 && index > 0 && index % 4 == 3) {
+                    kind = 1;
                 }
 
                 if (spawnMonster(kind)) {
                     waveRemaining--;
-                    spawnTimer = Math.max(0.55f, 1.8f - wave * 0.08f);
+                    spawnTimer = Math.max(0.5f, 1.7f - wave * 0.08f);
                 } else {
                     spawnTimer = 0.4f;
                 }
@@ -1279,7 +1436,7 @@ public final class HexTdGame {
         if (kind == 2) entryIdx = entries[1];
         else entryIdx = entries[random.nextInt(3)];
 
-        float hp = 35f + wave * 18f + wave * wave * 1.2f;
+        float hp = 40f + wave * 20f + wave * wave * 1.5f;
         float speed = 26f + wave * 1.4f;
         int reward = 8 + wave * 2;
 
@@ -1327,292 +1484,658 @@ public final class HexTdGame {
     }
 
     private String rangeText(float v) {
-        return num2(v) + "格";
+        return num2(v) + " 格";
     }
 
-    private String buildingEffectDesc(int kind, int level) {
+    private String buildingName(int kind) {
+        switch (kind) {
+            case FARM: return "农田";
+            case MINE: return "矿场";
+            case ARCHER: return "弓塔";
+            case BLADE: return "刀塔";
+            case SHIELD: return "盾塔";
+            default: return "";
+        }
+    }
+
+    private String buildingStatsDesc(int kind, int level) {
         if (kind == FARM) {
-            return "田 Lv" + level + "  产金 +" + farmYield(level) + "/1.2秒";
+            return "产金 +" + farmYield(level) + " / " + num2(FARM_INTERVAL) + " 秒";
         }
         if (kind == MINE) {
-            return "矿 Lv" + level + "  产铁 +" + mineYield(level) + "/2.0秒";
+            return "产铁 +" + mineYield(level) + " / 2.0 秒";
         }
-        if (kind == ARCHER) {
-            return "弓塔 Lv" + level + "  射程" + rangeText(towerRangeTiles(kind, level))
-                    + "  伤" + (int) towerDamage(kind, level) + "/" + num2(towerCooldown(kind, level)) + "秒";
-        }
-        if (kind == BLADE) {
-            return "刀塔 Lv" + level + "  射程" + rangeText(towerRangeTiles(kind, level))
-                    + "  伤" + (int) towerDamage(kind, level) + "/" + num2(towerCooldown(kind, level)) + "秒";
+        if (kind == ARCHER || kind == BLADE) {
+            return "射程 " + rangeText(towerRangeTiles(kind, level))
+                    + " · 伤害 " + (int) towerDamage(kind, level)
+                    + " · 间隔 " + num2(towerCooldown(kind, level)) + " 秒";
         }
         if (kind == SHIELD) {
             int slowPct = (int) ((1f - towerSlowMul(kind, level)) * 100f);
-            return "盾塔 Lv" + level + "  射程" + rangeText(towerRangeTiles(kind, level))
-                    + "  伤" + (int) towerDamage(kind, level) + "/" + num2(towerCooldown(kind, level))
-                    + "秒  减速" + slowPct + "%";
+            return "射程 " + rangeText(towerRangeTiles(kind, level))
+                    + " · 伤害 " + (int) towerDamage(kind, level)
+                    + " · 间隔 " + num2(towerCooldown(kind, level)) + " 秒 · 减速 " + slowPct + "%";
         }
         return "";
     }
 
     private void refreshPanelDesc() {
         panelDirty = false;
+        int idx = panelTargetIdx;
 
         if (panelMode == PANEL_MODE_BUILD) {
+            panelHeaderVal = "己方空地 · " + (char) ('A' + idx % COLS) + (idx / COLS + 1);
+            panelHpRatio = 0f;
             if (panelFocus == PANEL_CANCEL) {
                 panelDesc1 = "取消";
                 panelDesc2 = "关闭面板，返回地图";
+                panelDesc3 = "";
                 return;
             }
             int kind = cellToKind(panelFocus);
             if (kind == NEUTRAL) {
                 panelDesc1 = "选择要建造的建筑";
-                panelDesc2 = "方向键选择，OK确认";
+                panelDesc2 = "方向键选择，OK 确认";
+                panelDesc3 = "";
                 return;
             }
-            panelDesc1 = buildingEffectDesc(kind, 1);
-            panelDesc2 = "建造 " + buildCost(kind) + " 金";
+            panelDesc1 = buildingName(kind) + " · Lv1";
+            panelDesc2 = buildingStatsDesc(kind, 1);
+            panelDesc3 = "建造 " + buildCost(kind) + " 金";
             return;
         }
 
-        if (panelMode == PANEL_MODE_BUILDING) {
-            int idx = panelTargetIdx;
-            int kind = tileKind[idx];
-            int level = tileLevel[idx];
+        int kind = tileKind[idx];
+        int level = tileLevel[idx];
+        panelHeaderVal = Math.max(0, (int) tileHp[idx]) + " / " + (int) tileMaxHp[idx];
+        panelHpRatio = tileMaxHp[idx] > 0f
+                ? Math.max(0f, Math.min(1f, tileHp[idx] / tileMaxHp[idx])) : 0f;
+        panelDesc1 = buildingName(kind) + " · Lv" + level;
+        panelDesc2 = buildingStatsDesc(kind, level);
 
-            // 默认焦点在「取消」：仍然展示该建筑的功效属性，满级后也能查看
-            panelDesc1 = buildingEffectDesc(kind, level);
-
-            if (panelFocus == PANEL_CANCEL) {
-                panelDesc2 = "关闭面板，返回地图";
-            } else if (panelFocus == PANEL_UPGRADE) {
-                if (level >= 3) {
-                    panelDesc2 = "已满级";
-                } else {
-                    panelDesc2 = "升级至 Lv" + (level + 1)
-                            + "：金" + upgradeGold(level) + " 铁" + upgradeOre(level)
-                            + "（提升效果与耐久）";
-                }
-            } else if (panelFocus == PANEL_REPAIR) {
-                if (tileHp[idx] >= tileMaxHp[idx] - 0.5f) {
-                    panelDesc2 = "耐久已满，无需修复";
-                } else {
-                    panelDesc2 = "修复至满耐久 " + repairCost(idx)
-                            + " 金（总投入的 80% × 缺失耐久）";
-                }
-            } else if (panelFocus == PANEL_DEMOLISH) {
-                panelDesc2 = "拆除返还 " + demolishRefund(kind, level) + " 金";
+        if (panelFocus == PANEL_CANCEL) {
+            panelDesc3 = "关闭面板，返回地图";
+        } else if (panelFocus == PANEL_UPGRADE) {
+            if (level >= MAX_LEVEL) {
+                panelDesc3 = "已满级";
             } else {
-                panelDesc2 = "";
+                panelDesc3 = "升级至 Lv" + (level + 1)
+                        + "：金 " + upgradeGold(level) + " · 铁 " + upgradeOre(level)
+                        + "（提升效果与耐久）";
             }
+        } else if (panelFocus == PANEL_REPAIR) {
+            if (tileHp[idx] >= tileMaxHp[idx] - 0.5f) {
+                panelDesc3 = "耐久已满，无需修复";
+            } else {
+                panelDesc3 = "修复至满耐久 " + repairCost(idx)
+                        + " 金（总投入的 80% × 缺失耐久）";
+            }
+        } else if (panelFocus == PANEL_DEMOLISH) {
+            panelDesc3 = "拆除返还 " + demolishRefund(kind, level) + " 金";
+        } else {
+            panelDesc3 = "";
         }
+    }
+
+    private void refreshResult() {
+        if (victory) {
+            resultEyebrow = "战报 · 第" + chineseNum(TOTAL_WAVES) + "阵";
+            resultSub = "守满" + chineseNum(TOTAL_WAVES) + "阵 · 疆土无恙";
+            resultStat1 = String.valueOf(kills);
+            resultStat2 = TOTAL_WAVES + " / " + TOTAL_WAVES;
+            resultStat3 = formatNum(currentScore());
+            resultBtnLabel = "再战一局";
+        } else {
+            resultEyebrow = "战报 · 第" + chineseNum(wave) + "阵";
+            resultSub = "止步第" + chineseNum(wave) + "阵 · 帅旗已倒";
+            resultStat1 = String.valueOf(kills);
+            resultStat2 = String.valueOf(wave);
+            resultStat3 = formatNum(currentScore());
+            resultBtnLabel = "重整旗鼓";
+        }
+        resultBestLine = "最高战功 " + formatNum(bestScore);
     }
 
     // ===== 渲染 =====
     private void render(Canvas c) {
-        c.drawColor(AppPalette.BACKGROUND);
+        bgPaint.setShader(bgShader);
+        c.drawRect(0f, 0f, 1280f, 720f, bgPaint);
+        glowPaint.setShader(glowShader);
+        tmpRect.set(640f - 520f, 560f * U - 280f, 640f + 520f, 560f * U + 280f);
+        c.drawOval(tmpRect, glowPaint);
 
-        // 顶部 HUD
-        fillPaint.setColor(AppPalette.SURFACE_ELEVATED);
-        c.drawRect(0f, 0f, 1280f, 56f, fillPaint);
+        drawHud(c);
+        drawFooter(c);
 
-        hudPaint.setTextSize(24f);
-        hudPaint.setColor(AppPalette.ACCENT);
-        c.drawText(goldText, 24f, 38f, hudPaint);
-        c.drawText(oreText, 180f, 38f, hudPaint);
-
-        hudPaint.setColor(AppPalette.TEXT_PRIMARY);
-        c.drawText(waveText, 330f, 38f, hudPaint);
-        c.drawText(hpText, 500f, 38f, hudPaint);
-        c.drawText(expandText, 660f, 38f, hudPaint);
-
-        hudPaint.setColor(AppPalette.ACCENT);
-        c.drawText(scoreText, 830f, 38f, hudPaint);
-
-        if (bestText.length() > 0) {
-            hudPaint.setColor(AppPalette.TEXT_SECONDARY);
-            c.drawText(bestText, 1010f, 38f, hudPaint);
+        c.save();
+        if (panelOpen) {
+            c.translate(fitTx, fitTy);
+            c.scale(fitScale, fitScale);
         }
+        drawBoard(c);
+        c.restore();
 
-        // 六边形填充：地形组
-        fillPaint.setColor(COLOR_MOUNTAIN);
-        for (int i = 0; i < TILE_COUNT; i++) {
-            if (tileTerrain[i] == TERRAIN_MOUNTAIN) drawHex(c, gridX[i], gridY[i], fillPaint);
-        }
-        fillPaint.setColor(COLOR_WATER);
-        for (int i = 0; i < TILE_COUNT; i++) {
-            if (tileTerrain[i] == TERRAIN_WATER) drawHex(c, gridX[i], gridY[i], fillPaint);
-        }
-        fillPaint.setColor(COLOR_FORBIDDEN);
-        for (int i = 0; i < TILE_COUNT; i++) {
-            if (tileTerrain[i] == TERRAIN_FORBIDDEN) drawHex(c, gridX[i], gridY[i], fillPaint);
-        }
-
-        // 六边形填充：归属/建筑组（仅普通地形）
-        for (int k = NEUTRAL; k <= BASE; k++) {
-            fillPaint.setColor(kindColors[k]);
-            for (int i = 0; i < TILE_COUNT; i++) {
-                if (tileTerrain[i] == TERRAIN_NORMAL && tileKind[i] == k) {
-                    drawHex(c, gridX[i], gridY[i], fillPaint);
-                }
-            }
-        }
-
-        // 网格描边
-        strokePaint.setColor(AppPalette.OUTLINE);
-        strokePaint.setStrokeWidth(2f);
-        for (int i = 0; i < TILE_COUNT; i++) {
-            drawHex(c, gridX[i], gridY[i], strokePaint);
-        }
-
-        // 光标
-        int cidx = cursorIdx();
-        strokePaint.setColor(AppPalette.PRIMARY);
-        strokePaint.setStrokeWidth(4f);
-        drawHex(c, gridX[cidx], gridY[cidx], strokePaint);
-
-        // 选中塔时画射程圈
-        int cursorKind = tileKind[cidx];
-        if (isTowerKind(cursorKind)) {
-            float rangePx = towerRangeTiles(cursorKind, tileLevel[cidx]) * hspace;
-            strokePaint.setColor(COLOR_RANGE);
-            strokePaint.setStrokeWidth(2f);
-            c.drawCircle(gridX[cidx], gridY[cidx], rangePx, strokePaint);
-        }
-
-        // 地形文字
-        textPaint.setTextSize(24f);
-        textPaint.setColor(AppPalette.TEXT_SECONDARY);
-        for (int i = 0; i < TILE_COUNT; i++) {
-            int t = tileTerrain[i];
-            if (t == TERRAIN_MOUNTAIN) {
-                c.drawText(LABEL_MOUNTAIN, gridX[i], gridY[i] + 9f, textPaint);
-            } else if (t == TERRAIN_WATER) {
-                c.drawText(LABEL_WATER, gridX[i], gridY[i] + 9f, textPaint);
-            } else if (t == TERRAIN_FORBIDDEN && !entryMask[i]) {
-                c.drawText(LABEL_FORBIDDEN, gridX[i], gridY[i] + 9f, textPaint);
-            }
-        }
-
-        // 入口文字
-        textPaint.setColor(AppPalette.ACCENT);
-        for (int i = 0; i < TILE_COUNT; i++) {
-            if (entryMask[i]) {
-                c.drawText(LABEL_ENTRY, gridX[i], gridY[i] + 9f, textPaint);
-            }
-        }
-
-        // 建筑文字
-        textPaint.setTextSize(30f);
-        textPaint.setColor(AppPalette.TEXT_PRIMARY);
-        for (int i = 0; i < TILE_COUNT; i++) {
-            int k = tileKind[i];
-            if (k == BASE) {
-                c.drawText(LABEL_BASE, gridX[i], gridY[i] + 10f, textPaint);
-            } else if (isBuildingKind(k)) {
-                c.drawText(levelLabel(k, tileLevel[i]), gridX[i], gridY[i] + 10f, textPaint);
-            }
-        }
-
-        // 建筑/防御塔血条（背景 + 按耐久比例着色）
-        for (int i = 0; i < TILE_COUNT; i++) {
-            if (!isBuildingKind(tileKind[i])) continue;
-            tmpRect.set(gridX[i] - 26f, gridY[i] + 20f, gridX[i] + 26f, gridY[i] + 27f);
-            fillPaint.setColor(COLOR_BUILDING_HP_BACK);
-            c.drawRect(tmpRect, fillPaint);
-
-            float ratio = tileMaxHp[i] > 0f ? tileHp[i] / tileMaxHp[i] : 0f;
-            if (ratio < 0f) ratio = 0f;
-            if (ratio > 1f) ratio = 1f;
-            if (ratio > 0f) {
-                fillPaint.setColor(ratio > 0.6f ? AppPalette.SUCCESS
-                        : (ratio > 0.3f ? COLOR_HP_WARN : AppPalette.ERROR));
-                tmpRect.set(gridX[i] - 26f, gridY[i] + 20f,
-                        gridX[i] - 26f + 52f * ratio, gridY[i] + 27f);
-                c.drawRect(tmpRect, fillPaint);
-            }
-        }
-
-        // 光标在可扩张格上显示“扩”和价格
-        if (cursorKind == NEUTRAL && tileTerrain[cidx] == TERRAIN_NORMAL) {
-            textPaint.setColor(AppPalette.ACCENT);
-            textPaint.setTextSize(28f);
-            c.drawText(LABEL_EXPAND, gridX[cidx], gridY[cidx] + 8f, textPaint);
-            textPaint.setTextSize(16f);
-            c.drawText(expandCostText, gridX[cidx], gridY[cidx] + 32f, textPaint);
-        }
-
-        // 攻击线
-        strokePaint.setColor(AppPalette.ACCENT);
-        strokePaint.setStrokeWidth(3f);
-        for (int i = 0; i < MAX_EFFECTS; i++) {
-            if (eTtl[i] > 0f) {
-                c.drawLine(eX1[i], eY1[i], eX2[i], eY2[i], strokePaint);
-            }
-        }
-
-        // 怪物
-        for (int kind = 0; kind <= 2; kind++) {
-            if (kind == 0) fillPaint.setColor(AppPalette.ERROR);
-            else if (kind == 1) fillPaint.setColor(COLOR_ELITE);
-            else fillPaint.setColor(COLOR_BOSS);
-
-            float r = MONSTER_RADIUS[kind];
-            for (int i = 0; i < MAX_MONSTERS; i++) {
-                if (mAlive[i] && mKind[i] == kind) {
-                    c.drawCircle(mx[i], my[i], r, fillPaint);
-                }
-            }
-        }
-
-        // 血条背景
-        fillPaint.setColor(COLOR_HP_BACK);
-        for (int i = 0; i < MAX_MONSTERS; i++) {
-            if (!mAlive[i]) continue;
-            tmpRect.set(mx[i] - 12f, my[i] - 20f, mx[i] + 12f, my[i] - 16f);
-            c.drawRect(tmpRect, fillPaint);
-        }
-
-        // 血条前景
-        fillPaint.setColor(AppPalette.SUCCESS);
-        for (int i = 0; i < MAX_MONSTERS; i++) {
-            if (!mAlive[i]) continue;
-            float ratio = mMaxHp[i] > 0f ? mHp[i] / mMaxHp[i] : 0f;
-            if (ratio < 0f) ratio = 0f;
-            if (ratio > 1f) ratio = 1f;
-            float w = 24f * ratio;
-            tmpRect.set(mx[i] - 12f, my[i] - 20f, mx[i] - 12f + w, my[i] - 16f);
-            c.drawRect(tmpRect, fillPaint);
-        }
-
-        // 九宫格面板
         if (panelOpen) {
             drawPanel(c);
         }
 
-        // 操作提示已改为进入游戏时宿主 toast 弹一次；这里只保留瞬时事件反馈
-        if (hintTimer > 0f && !panelOpen && !gameOver) {
-            textPaint.setTextSize(24f);
-            textPaint.setColor(AppPalette.ACCENT);
-            c.drawText(hintText, 640f, 684f, textPaint);
+        if (hintTimer > 0f && !gameOver) {
+            drawHintPill(c);
         }
 
-        // 结算
         if (gameOver) {
-            fillPaint.setColor(AppPalette.SCRIM);
-            c.drawRect(0f, 0f, 1280f, 720f, fillPaint);
-
-            textPaint.setTextSize(48f);
-            textPaint.setColor(victory ? AppPalette.SUCCESS : AppPalette.ERROR);
-            c.drawText(victory ? "通关" : "城破", 640f, 320f, textPaint);
-
-            textPaint.setTextSize(28f);
-            textPaint.setColor(AppPalette.TEXT_PRIMARY);
-            c.drawText(scoreText, 640f, 378f, textPaint);
-
-            textPaint.setTextSize(24f);
-            textPaint.setColor(AppPalette.TEXT_SECONDARY);
-            c.drawText("按 OK 重开", 640f, 430f, textPaint);
+            drawResult(c);
         }
+    }
+
+    private void drawHud(Canvas c) {
+        fillPaint.setColor(HUD_BG);
+        c.drawRect(0f, 0f, 1280f, HUD_H, fillPaint);
+        fillPaint.setColor(HUD_LINE);
+        c.drawRect(0f, 94f * U, 1280f, HUD_H, fillPaint);
+
+        // 兵印
+        fillPaint.setColor(0xFF6A2A22);
+        rect(c, fillPaint, 42f * U, 16f * U, 106f * U, 80f * U, 6f * U);
+        strokePaint.setColor(CRIMSON_SOFT);
+        strokePaint.setStrokeWidth(1.5f * U);
+        strokePaint.setPathEffect(null);
+        rect(c, strokePaint, 42f * U, 16f * U, 106f * U, 80f * U, 6f * U);
+        strokePaint.setColor(0x73E0705F);
+        strokePaint.setStrokeWidth(1f * U);
+        rect(c, strokePaint, 46f * U, 20f * U, 102f * U, 76f * U, 3f * U);
+        drawText(c, "兵", 74f * U, 47f * U, 34f * U, 0xFFFFE7DF, tfSerif, Paint.Align.CENTER);
+
+        // 标题
+        drawTextLs(c, "兵棋塔防", 126f * U, 39f * U, 34f * U, TEXT, tfSerif, Paint.Align.LEFT, 0.03f);
+        drawTextLs(c, "北境守土 · 十五阵", 128f * U, 71f * U, 15f * U, 0xFF8C7F66, tfSans, Paint.Align.LEFT, 0.13f);
+
+        // 军饷 / 铁矿
+        drawTextLs(c, "军饷", 380f * U, 24f * U, 16f * U, BRASS_DIM, tfSans, Paint.Align.LEFT, 0.06f);
+        drawText(c, goldText, 380f * U, 55f * U, 34f * U, BRASS_HI, tfSansBold, Paint.Align.LEFT);
+        drawTextLs(c, "铁矿", 548f * U, 24f * U, 16f * U, BRASS_DIM, tfSans, Paint.Align.LEFT, 0.06f);
+        drawText(c, oreText, 548f * U, 55f * U, 34f * U, 0xFFE3D5BC, tfSansBold, Paint.Align.LEFT);
+
+        // 波次
+        drawTextLs(c, "波次", 706f * U, 24f * U, 16f * U, BRASS_DIM, tfSans, Paint.Align.LEFT, 0.06f);
+        drawText(c, waveText, 706f * U, 55f * U, 34f * U, TEXT, tfSansBold, Paint.Align.LEFT);
+        drawText(c, "/ " + TOTAL_WAVES, 744f * U, 61f * U, 22f * U, 0xFF8C7F66, tfSansBold, Paint.Align.LEFT);
+        for (int i = 0; i < TOTAL_WAVES; i++) {
+            fillPaint.setColor(i < wave ? BRASS_HI : 0xFF33291B);
+            float px = 706f * U + i * 12f * U;
+            float py = 82f * U;
+            rect(c, fillPaint, px, py, px + 8f * U, py + 5f * U, 2f * U);
+        }
+
+        // 帅旗耐久
+        drawTextLs(c, "帅旗耐久", 1000f * U, 24f * U, 16f * U, BRASS_DIM, tfSans, Paint.Align.LEFT, 0.06f);
+        drawText(c, hpText, 1000f * U, 55f * U, 32f * U, TEXT, tfSansBold, Paint.Align.LEFT);
+        float hpRatio = Math.max(0f, Math.min(1f, baseHp / (float) START_BASE_HP));
+        float hx = 1156f * U, hy = 49f * U, hw = 168f * U, hh = 12f * U;
+        fillPaint.setColor(0xFF2C2318);
+        rect(c, fillPaint, hx, hy, hx + hw, hy + hh, hh * 0.5f);
+        if (hpRatio > 0f) {
+            fillPaint.setColor(hpColor(hpRatio));
+            rect(c, fillPaint, hx, hy, hx + hw * hpRatio, hy + hh, hh * 0.5f);
+        }
+
+        // 战功 / 最高
+        drawTextLs(c, "战功", 1730f * U, 24f * U, 16f * U, BRASS_DIM, tfSansBold, Paint.Align.RIGHT, 0.06f);
+        drawText(c, scoreText, 1730f * U, 55f * U, 34f * U, BRASS_HI, tfSansBold, Paint.Align.RIGHT);
+        drawTextLs(c, "最高", 1878f * U, 24f * U, 16f * U, BRASS_DIM, tfSans, Paint.Align.RIGHT, 0.06f);
+        drawText(c, bestText, 1878f * U, 57f * U, 28f * U, TEXT_SUB, tfSansBold, Paint.Align.RIGHT);
+    }
+
+    private void drawFooter(Canvas c) {
+        fillPaint.setColor(0xCCC9A257);
+        rect(c, fillPaint, 136f * U, 1030f * U, 139f * U, 1046f * U, 1.5f * U);
+        drawTextLs(c, stageText, 148f * U, 1038f * U, 14f * U, TEXT_FAINT, tfSans, Paint.Align.LEFT, 0.14f);
+        drawText(c, "方向键 移动   ·   OK 确认   ·   返回 暂停", 1786f * U, 1037f * U, 16f * U, TEXT_MUTED, tfSans, Paint.Align.RIGHT);
+    }
+
+    private void drawBoard(Canvas c) {
+        int cidx = cursorIdx();
+        int cursorKind = tileKind[cidx];
+
+        // 1) 地块
+        for (int r = 0; r < ROWS; r++) {
+            for (int col = 0; col < COLS; col++) {
+                int i = r * COLS + col;
+                float x = gridX[i];
+                float y = gridY[i];
+                int fill;
+                int stroke;
+                float sw;
+                int terrain = tileTerrain[i];
+                if (terrain == TERRAIN_MOUNTAIN) {
+                    fill = T_MTN_FILL; stroke = T_MTN_ST; sw = 2f * U;
+                } else if (terrain == TERRAIN_WATER) {
+                    fill = T_WATER_FILL; stroke = T_WATER_ST; sw = 2f * U;
+                } else if (terrain == TERRAIN_FORBIDDEN) {
+                    if (entryMask[i]) {
+                        fill = T_ENTRY_FILL; stroke = T_ENTRY_ST; sw = 2.5f * U;
+                    } else {
+                        fill = T_FORBID_FILL; stroke = T_FORBID_ST; sw = 2f * U;
+                    }
+                } else {
+                    switch (tileKind[i]) {
+                        case OWNED_EMPTY: fill = T_OWNED_FILL; stroke = T_OWNED_ST; sw = 2f * U; break;
+                        case FARM: fill = T_FARM_FILL; stroke = T_FARM_ST; sw = 2f * U; break;
+                        case MINE: fill = T_MINE_FILL; stroke = T_MINE_ST; sw = 2f * U; break;
+                        case ARCHER: fill = T_ARCHER_FILL; stroke = T_ARCHER_ST; sw = 2f * U; break;
+                        case BLADE: fill = T_BLADE_FILL; stroke = T_BLADE_ST; sw = 2f * U; break;
+                        case SHIELD: fill = T_SHIELD_FILL; stroke = T_SHIELD_ST; sw = 2f * U; break;
+                        case BASE: fill = T_BASE_FILL; stroke = T_BASE_ST; sw = 3f * U; break;
+                        default: fill = T_NEUTRAL_FILL; stroke = T_NEUTRAL_ST; sw = 2f * U; break;
+                    }
+                }
+                fillPaint.setColor(fill);
+                drawHex(c, x, y, HEX_R, fillPaint);
+                strokePaint.setColor(stroke);
+                strokePaint.setStrokeWidth(sw);
+                strokePaint.setPathEffect(null);
+                drawHex(c, x, y, HEX_R, strokePaint);
+                if (tileKind[i] == BASE && terrain == TERRAIN_NORMAL) {
+                    strokePaint.setColor(0x66F2D08A);
+                    strokePaint.setStrokeWidth(1.2f * U);
+                    drawHex(c, x, y, HEX_R - 13f * U, strokePaint);
+                }
+            }
+        }
+
+        // 2) 射程圈（铺在地块之上、文字之下）
+        boolean showRange = isTowerKind(cursorKind) && (!panelOpen || panelMode == PANEL_MODE_BUILDING);
+        float rangeRad = 0f;
+        if (showRange) {
+            int rk = cursorKind;
+            int rl = tileLevel[cidx];
+            if (rangeCacheIdx != cidx || rangeCacheKind != rk || rangeCacheLevel != rl) {
+                rangeCacheIdx = cidx;
+                rangeCacheKind = rk;
+                rangeCacheLevel = rl;
+                rangeTagText = "射程 " + rangeText(towerRangeTiles(rk, rl));
+            }
+            rangeRad = towerRangeTiles(rk, rl) * hspace;
+            float cx = gridX[cidx];
+            float cy = gridY[cidx];
+            fillPaint.setColor(0x12C9A257);
+            c.drawCircle(cx, cy, rangeRad, fillPaint);
+            strokePaint.setColor(0xFFE8C173);
+            strokePaint.setStrokeWidth(2.5f * U);
+            strokePaint.setPathEffect(dashRange);
+            c.drawCircle(cx, cy, rangeRad, strokePaint);
+            strokePaint.setPathEffect(null);
+
+            // 射程标签
+            float tagCx = Math.max(60f, Math.min(1220f, cx));
+            float tagCy = Math.max(88f, cy - rangeRad - 32f * U);
+            float tw = 136f * U, th = 32f * U;
+            fillPaint.setColor(0xFF1B1712);
+            rect(c, fillPaint, tagCx - tw * 0.5f, tagCy - th * 0.5f, tagCx + tw * 0.5f, tagCy + th * 0.5f, th * 0.5f);
+            strokePaint.setColor(BRASS);
+            strokePaint.setStrokeWidth(1.2f * U);
+            rect(c, strokePaint, tagCx - tw * 0.5f, tagCy - th * 0.5f, tagCx + tw * 0.5f, tagCy + th * 0.5f, th * 0.5f);
+            drawText(c, rangeTagText, tagCx, tagCy, 16f * U, BRASS_HI, tfSansBold, Paint.Align.CENTER);
+        }
+
+        // 3) 地块文字、棋子、耐久条、己地标记
+        for (int i = 0; i < TILE_COUNT; i++) {
+            float x = gridX[i];
+            float y = gridY[i];
+            int terrain = tileTerrain[i];
+            int kind = tileKind[i];
+            if (entryMask[i]) {
+                drawText(c, LABEL_ENTRY, x, y, 30f * U, T_ENTRY_TXT, tfSerif, Paint.Align.CENTER);
+            } else if (terrain == TERRAIN_MOUNTAIN) {
+                drawText(c, LABEL_MOUNTAIN, x, y, 28f * U, T_MTN_TXT, tfSerif, Paint.Align.CENTER);
+            } else if (terrain == TERRAIN_WATER) {
+                drawText(c, LABEL_WATER, x, y, 28f * U, T_WATER_TXT, tfSerif, Paint.Align.CENTER);
+            } else if (terrain == TERRAIN_FORBIDDEN) {
+                drawText(c, LABEL_FORBIDDEN, x, y, 28f * U, T_FORBID_TXT, tfSerif, Paint.Align.CENTER);
+            } else if (kind == BASE) {
+                drawText(c, LABEL_BASE, x, y, 46f * U, T_BASE_TXT, tfSerif, Paint.Align.CENTER);
+            } else if (isBuildingKind(kind)) {
+                drawText(c, levelLabel(kind, tileLevel[i]), x, y - 18f * U, 36f * U,
+                        buildingLabelColor(kind), tfSerif, Paint.Align.CENTER);
+                float ratio = tileMaxHp[i] > 0f ? tileHp[i] / tileMaxHp[i] : 0f;
+                if (ratio < 0f) ratio = 0f;
+                if (ratio > 1f) ratio = 1f;
+                float bw = 64f * U, bh = 8f * U;
+                float bx = x - bw * 0.5f, by = y + 20f * U;
+                fillPaint.setColor(0xFF20140F);
+                rect(c, fillPaint, bx, by, bx + bw, by + bh, bh * 0.5f);
+                if (ratio > 0f) {
+                    fillPaint.setColor(hpColor(ratio));
+                    rect(c, fillPaint, bx, by, bx + bw * ratio, by + bh, bh * 0.5f);
+                }
+            } else if (kind == OWNED_EMPTY) {
+                strokePaint.setColor(0xE66FA893);
+                strokePaint.setStrokeWidth(2f * U);
+                strokePaint.setPathEffect(null);
+                diamondPath(x, y, 14f * 1.414f * U);
+                c.drawPath(diaPath, strokePaint);
+            }
+        }
+
+        // 4) 塔攻击线
+        for (int i = 0; i < MAX_EFFECTS; i++) {
+            if (eTtl[i] <= 0f) continue;
+            strokePaint.setColor(0xEBF7DDA0);
+            strokePaint.setStrokeWidth(3.5f * U);
+            strokePaint.setPathEffect(null);
+            c.drawLine(eX1[i], eY1[i], eX2[i], eY2[i], strokePaint);
+            strokePaint.setColor(0xBFF7DDA0);
+            strokePaint.setStrokeWidth(2f * U);
+            c.drawCircle(eX2[i], eY2[i], 18f * U, strokePaint);
+            fillPaint.setColor(0xFFFFF3D2);
+            c.drawCircle(eX2[i], eY2[i], 5f * U, fillPaint);
+        }
+
+        // 5) 怪物
+        for (int kind = 0; kind <= 2; kind++) {
+            float mr = MONSTER_RADIUS[kind];
+            int body;
+            int hi;
+            if (kind == 0) {
+                body = 0xFFC9483B; hi = 0xFFF08A6E;
+            } else if (kind == 1) {
+                body = AMBER; hi = 0xFFFFD08A;
+            } else {
+                body = VIOLET; hi = VIOLET_HI;
+            }
+            int hiCol = withAlpha(hi, 0.75f);
+            for (int i = 0; i < MAX_MONSTERS; i++) {
+                if (!mAlive[i] || mKind[i] != kind) continue;
+                float x = mx[i];
+                float y = my[i];
+                if (kind != 0) {
+                    strokePaint.setColor(kind == 1 ? 0xD9E8A33C : 0xE6C79AE8);
+                    strokePaint.setStrokeWidth((kind == 1 ? 2f : 2.5f) * U);
+                    strokePaint.setPathEffect(null);
+                    c.drawCircle(x, y, mr + 11f * U, strokePaint);
+                }
+                fillPaint.setColor(0xFF0F0D0B);
+                c.drawCircle(x, y, mr + 6f * U, fillPaint);
+                fillPaint.setColor(body);
+                c.drawCircle(x, y, mr, fillPaint);
+                fillPaint.setColor(hiCol);
+                c.drawCircle(x - mr * 0.34f, y - mr * 0.34f, mr * 0.36f, fillPaint);
+
+                float ratio = mMaxHp[i] > 0f ? mHp[i] / mMaxHp[i] : 0f;
+                if (ratio < 0f) ratio = 0f;
+                if (ratio > 1f) ratio = 1f;
+                float bw = 44f * U, bh = 6f * U;
+                float bx = x - bw * 0.5f, by = y - mr - 20f * U;
+                fillPaint.setColor(0xFF251310);
+                rect(c, fillPaint, bx, by, bx + bw, by + bh, bh * 0.5f);
+                if (ratio > 0f) {
+                    fillPaint.setColor(hpColor(ratio));
+                    rect(c, fillPaint, bx, by, bx + bw * ratio, by + bh, bh * 0.5f);
+                }
+            }
+        }
+
+        // 6) 光标
+        float ccx = gridX[cidx];
+        float ccy = gridY[cidx];
+        fillPaint.setColor(0x14F2D08A);
+        drawHex(c, ccx, ccy, HEX_R, fillPaint);
+        strokePaint.setColor(0x8CF2D08A);
+        strokePaint.setStrokeWidth(1.6f * U);
+        strokePaint.setPathEffect(dashCursor);
+        drawHex(c, ccx, ccy, HEX_R + 11f * U, strokePaint);
+        strokePaint.setPathEffect(null);
+        strokePaint.setColor(BRASS_HI);
+        strokePaint.setStrokeWidth(4f * U);
+        drawHex(c, ccx, ccy, HEX_R, strokePaint);
+
+        if (cursorKind == NEUTRAL && tileTerrain[cidx] == TERRAIN_NORMAL) {
+            drawText(c, LABEL_EXPAND, ccx, ccy - 24f * U, 36f * U, BRASS_HI, tfSerif, Paint.Align.CENTER);
+            drawText(c, expandCostText, ccx, ccy + 17f * U, 18f * U, BRASS_SOFT, tfSansBold, Paint.Align.CENTER);
+        }
+    }
+
+    private void drawHintPill(Canvas c) {
+        float size = 22f * U;
+        textPaint.setTypeface(tfSansBold);
+        textPaint.setTextSize(size);
+        textPaint.setLetterSpacing(0f);
+        float tw = textPaint.measureText(hintText);
+        float w = tw + 60f;
+        float h = 48f * U;
+        float x = 640f - w * 0.5f;
+        float y = 1002f * U;
+
+        fillPaint.setColor(0xFF1B1712);
+        rect(c, fillPaint, x, y, x + w, y + h, h * 0.5f);
+        strokePaint.setColor(hintDanger ? 0xFF7E372E : 0xFF4A3C26);
+        strokePaint.setStrokeWidth(1.5f * U);
+        strokePaint.setPathEffect(null);
+        rect(c, strokePaint, x, y, x + w, y + h, h * 0.5f);
+
+        fillPaint.setColor(hintDanger ? CRIMSON_SOFT : BRASS_HI);
+        diamondFill(c, x + 26f * U, y + h * 0.5f, 9f * 1.414f * U, fillPaint);
+        drawText(c, hintText, x + 42f * U, y + h * 0.5f, size,
+                hintDanger ? 0xFFF6A897 : BRASS_HI, tfSansBold, Paint.Align.LEFT);
+    }
+
+    private void drawPanel(Canvas c) {
+        float px = PANEL_X;
+        float py = PANEL_Y;
+        float pw = PANEL_W;
+        float ph = PANEL_H;
+
+        // 面板底与描线
+        fillPaint.setColor(0xFF1A1611);
+        rect(c, fillPaint, px, py, px + pw, py + ph, 22f * U);
+        strokePaint.setColor(0xFF403423);
+        strokePaint.setStrokeWidth(1.5f * U);
+        strokePaint.setPathEffect(null);
+        rect(c, strokePaint, px, py, px + pw, py + ph, 22f * U);
+        drawCornerBrackets(c, px, py, pw, ph, 12f * U, 26f * U, 3f * U, BRASS, 0.9f);
+
+        // 标题区
+        fillPaint.setColor(BRASS);
+        diamondFill(c, px + 37f * U, py + 39f * U, 9f * 1.414f * U, fillPaint);
+        drawTextLs(c, panelTag, px + 50f * U, py + 39f * U, 15f * U, BRASS, tfSansBold, Paint.Align.LEFT, 0.2f);
+        drawTextLs(c, panelTitle, px + 30f * U, py + 82f * U, 38f * U, TEXT, tfSerif, Paint.Align.LEFT, 0.03f);
+        if (panelMode == PANEL_MODE_BUILD) {
+            drawTextLs(c, "目标", px + pw - 30f * U, py + 37f * U, 15f * U, BRASS_DIM, tfSans, Paint.Align.RIGHT, 0.05f);
+            drawText(c, panelHeaderVal, px + pw - 30f * U, py + 72f * U, 23f * U, TEXT, tfSansBold, Paint.Align.RIGHT);
+        } else {
+            drawTextLs(c, "耐久", px + pw - 30f * U, py + 37f * U, 15f * U, BRASS_DIM, tfSans, Paint.Align.RIGHT, 0.05f);
+            drawText(c, panelHeaderVal, px + pw - 30f * U, py + 65f * U, 26f * U, TEXT, tfSansBold, Paint.Align.RIGHT);
+            float tx = px + 440f * U, ty = py + 92f * U, tw = 110f * U, th = 10f * U;
+            fillPaint.setColor(0xFF2C2318);
+            rect(c, fillPaint, tx, ty, tx + tw, ty + th, th * 0.5f);
+            if (panelHpRatio > 0f) {
+                fillPaint.setColor(hpColor(panelHpRatio));
+                rect(c, fillPaint, tx, ty, tx + tw * panelHpRatio, ty + th, th * 0.5f);
+            }
+        }
+
+        // 分隔与说明
+        fillPaint.setColor(0xFF3A2F1E);
+        c.drawRect(px + 28f * U, py + 120f * U, px + pw - 28f * U, py + 121f * U, fillPaint);
+        drawText(c, panelDesc1, px + 30f * U, py + 145f * U, 22f * U, BRASS_HI, tfSansBold, Paint.Align.LEFT);
+        drawText(c, panelDesc2, px + 30f * U, py + 184f * U, 19f * U, TEXT_SUB, tfSans, Paint.Align.LEFT);
+        drawText(c, panelDesc3, px + 30f * U, py + 219f * U, 19f * U, BRASS_SOFT, tfSansBold, Paint.Align.LEFT);
+        c.drawRect(px + 28f * U, py + 250f * U, px + pw - 28f * U, py + 251f * U, fillPaint);
+
+        // 九宫格指令单元
+        for (int cell = 0; cell < PANEL_CELLS; cell++) {
+            float cx = GRID_X0 + (cell % 3) * (CELL_W + CELL_GAP);
+            float cy = GRID_Y0 + (cell / 3) * (CELL_H + CELL_GAP);
+
+            // 建造模式下第三行左侧保留一个虚线空位（对应建筑面板的「修复」格）
+            if (panelMode == PANEL_MODE_BUILD && cell == PANEL_REPAIR) {
+                strokePaint.setColor(0xFF3A3020);
+                strokePaint.setStrokeWidth(1.5f * U);
+                strokePaint.setPathEffect(dashEmpty);
+                rect(c, strokePaint, cx, cy, cx + CELL_W, cy + CELL_H, 14f * U);
+                strokePaint.setPathEffect(null);
+                continue;
+            }
+
+            boolean enabled = cellEnabled[cell];
+            boolean focus = enabled && cell == panelFocus;
+            int labelCol;
+            int subCol;
+            if (!enabled) {
+                fillPaint.setColor(0xFF14110C);
+                rect(c, fillPaint, cx, cy, cx + CELL_W, cy + CELL_H, 14f * U);
+                strokePaint.setColor(0xFF1F1A12);
+                strokePaint.setStrokeWidth(1.2f * U);
+                strokePaint.setPathEffect(null);
+                rect(c, strokePaint, cx, cy, cx + CELL_W, cy + CELL_H, 14f * U);
+                labelCol = 0xFF655C4A;
+                subCol = 0xFF514838;
+            } else if (focus) {
+                fillPaint.setColor(0x1FF2D08A);
+                rect(c, fillPaint, cx - 4f, cy - 4f, cx + CELL_W + 4f, cy + CELL_H + 4f, 18f * U);
+                fillPaint.setColor(0x33F2D08A);
+                rect(c, fillPaint, cx - 2f, cy - 2f, cx + CELL_W + 2f, cy + CELL_H + 2f, 16f * U);
+                gradPaint.setShader(focusShader);
+                c.save();
+                c.translate(cx, cy);
+                tmpRect.set(0f, 0f, CELL_W, CELL_H);
+                c.drawRoundRect(tmpRect, 14f * U, 14f * U, gradPaint);
+                c.restore();
+                strokePaint.setColor(0xFFFFF3D2);
+                strokePaint.setStrokeWidth(2.5f * U);
+                strokePaint.setPathEffect(null);
+                rect(c, strokePaint, cx, cy, cx + CELL_W, cy + CELL_H, 14f * U);
+                labelCol = 0xFF1A140C;
+                subCol = 0xFF4A3716;
+            } else {
+                fillPaint.setColor(cellFillColor(cell));
+                rect(c, fillPaint, cx, cy, cx + CELL_W, cy + CELL_H, 14f * U);
+                strokePaint.setColor(cellStrokeColor(cell));
+                strokePaint.setStrokeWidth(1.5f * U);
+                strokePaint.setPathEffect(null);
+                rect(c, strokePaint, cx, cy, cx + CELL_W, cy + CELL_H, 14f * U);
+                labelCol = TEXT;
+                subCol = 0xFFD9B877;
+            }
+
+            String label = PANEL_LABELS[cell];
+            boolean single = label.length() == 1;
+            drawText(c, label, cx + CELL_W * 0.5f, cy + 40f * U, (single ? 36f : 28f) * U,
+                    labelCol, single ? tfSerif : tfSansBold, Paint.Align.CENTER);
+            drawText(c, panelSubs[cell], cx + CELL_W * 0.5f, cy + 82f * U, 17f * U,
+                    subCol, tfSansBold, Paint.Align.CENTER);
+        }
+
+        drawTextLs(c, "方向键 选择 · OK 确认", px + 32f * U, py + 658f * U, 16f * U,
+                TEXT_MUTED, tfSans, Paint.Align.LEFT, 0.06f);
+    }
+
+    private void drawStat(Canvas c, float x0, float y0, int i, String value, String label, boolean brass) {
+        float sx = x0 + (170f + i * 260f) * U;
+        drawText(c, value, sx, y0 + 329f * U, 58f * U, brass ? BRASS_HI : TEXT, tfSerif, Paint.Align.CENTER);
+        drawTextLs(c, label, sx, y0 + 384f * U, 16f * U, TEXT_MUTED, tfSans, Paint.Align.CENTER, 0.19f);
+    }
+
+    private void drawResult(Canvas c) {
+        fillPaint.setColor(0xCC060504);
+        c.drawRect(0f, 0f, 1280f, 720f, fillPaint);
+
+        float mw = 860f * U;
+        float mh = 608f * U;
+        float x0 = (1280f - mw) * 0.5f;
+        float y0 = 236f * U;
+        int accent = victory ? BRASS : 0xFFC27A6E;
+
+        fillPaint.setColor(victory ? 0xFF1A1511 : 0xFF18120F);
+        rect(c, fillPaint, x0, y0, x0 + mw, y0 + mh, 24f * U);
+        strokePaint.setColor(victory ? 0xFF4A3A24 : 0xFF5A2C25);
+        strokePaint.setStrokeWidth(1.5f * U);
+        strokePaint.setPathEffect(null);
+        rect(c, strokePaint, x0, y0, x0 + mw, y0 + mh, 24f * U);
+        drawCornerBrackets(c, x0, y0, mw, mh, 14f * U, 26f * U, 3f * U, accent, 0.85f);
+
+        float midX = x0 + mw * 0.5f;
+        drawTextLs(c, resultEyebrow, midX, y0 + 50f * U, 16f * U,
+                victory ? BRASS : 0xFFD08F82, tfSansBold, Paint.Align.CENTER, 0.25f);
+        drawTextLs(c, victory ? "大捷" : "城破", midX, y0 + 128f * U, 96f * U,
+                victory ? 0xFFF7DDA0 : 0xFFE0705F, tfSerif, Paint.Align.CENTER, 0.06f);
+
+        if (victory) {
+            float scx = x0 + 581f * U;
+            float scy = y0 + 117f * U;
+            c.save();
+            c.rotate(-6f, scx, scy);
+            fillPaint.setColor(0xFF7A2E25);
+            rect(c, fillPaint, scx - 22f, scy - 22f, scx + 22f, scy + 22f, 6f * U);
+            strokePaint.setColor(CRIMSON_SOFT);
+            strokePaint.setStrokeWidth(1.5f * U);
+            rect(c, strokePaint, scx - 22f, scy - 22f, scx + 22f, scy + 22f, 6f * U);
+            strokePaint.setColor(0x73E0705F);
+            strokePaint.setStrokeWidth(1f * U);
+            rect(c, strokePaint, scx - 19.33f, scy - 19.33f, scx + 19.33f, scy + 19.33f, 3f * U);
+            drawText(c, "捷", scx, scy, 38f * U, 0xFFFFE7DF, tfSerif, Paint.Align.CENTER);
+            c.restore();
+        }
+
+        drawTextLs(c, resultSub, midX, y0 + 214f * U, 24f * U, TEXT_SUB, tfSans, Paint.Align.CENTER, 0.04f);
+
+        // 装饰分隔线
+        float ornY = y0 + 253f * U;
+        fillPaint.setColor(0xFF4A3B25);
+        c.drawRect(x0 + 250f * U, ornY, x0 + 400f * U, ornY + 1.5f * U, fillPaint);
+        c.drawRect(x0 + 460f * U, ornY, x0 + 610f * U, ornY + 1.5f * U, fillPaint);
+        fillPaint.setColor(accent);
+        diamondFill(c, x0 + 430f * U, ornY + 0.75f * U, 11f * 1.414f * U, fillPaint);
+
+        // 三项战报数据
+        drawStat(c, x0, y0, 0, resultStat1, "歼敌", false);
+        drawStat(c, x0, y0, 1, resultStat2, victory ? "守地" : "止步波次", false);
+        drawStat(c, x0, y0, 2, resultStat3, "战功", true);
+
+        if (victory && newRecord) {
+            float pw = 148f * U, ph = 38f * U;
+            float rx = x0 + (mw - pw) * 0.5f;
+            float ry = y0 + 422f * U;
+            fillPaint.setColor(0xFF332817);
+            rect(c, fillPaint, rx, ry, rx + pw, ry + ph, ph * 0.5f);
+            strokePaint.setColor(BRASS);
+            strokePaint.setStrokeWidth(1.2f * U);
+            strokePaint.setPathEffect(null);
+            rect(c, strokePaint, rx, ry, rx + pw, ry + ph, ph * 0.5f);
+            fillPaint.setColor(BRASS_HI);
+            diamondFill(c, rx + 22f * U, ry + ph * 0.5f, 8f * 1.414f * U, fillPaint);
+            drawTextLs(c, "新纪录", rx + 36f * U, ry + ph * 0.5f, 19f * U, BRASS_HI, tfSansBold, Paint.Align.LEFT, 0.1f);
+        } else {
+            drawTextLs(c, resultBestLine, midX, y0 + 440f * U, 18f * U, TEXT_MUTED, tfSans, Paint.Align.CENTER, 0.11f);
+        }
+
+        // 主按钮
+        float bx = x0 + 210f * U;
+        float by = y0 + 492f * U;
+        float bw = 440f * U;
+        float bh = 72f * U;
+        float br = bh * 0.5f;
+        fillPaint.setColor(0x26F2D08A);
+        rect(c, fillPaint, bx - 4f, by - 4f, bx + bw + 4f, by + bh + 4f, br + 4f);
+        fillPaint.setColor(0x40F2D08A);
+        rect(c, fillPaint, bx - 2f, by - 2f, bx + bw + 2f, by + bh + 2f, br + 2f);
+        gradPaint.setShader(btnShader);
+        c.save();
+        c.translate(bx, by);
+        tmpRect.set(0f, 0f, bw, bh);
+        c.drawRoundRect(tmpRect, br, br, gradPaint);
+        c.restore();
+        strokePaint.setColor(0xFFFFF1CE);
+        strokePaint.setStrokeWidth(1.5f * U);
+        rect(c, strokePaint, bx, by, bx + bw, by + bh, br);
+
+        float kx = bx + 124f * U;
+        float ky = by + 19f * U;
+        float kw = 60f * U, kh = 34f * U;
+        fillPaint.setColor(0xFF1B150D);
+        rect(c, fillPaint, kx, ky, kx + kw, ky + kh, 8f * U);
+        drawText(c, "OK", kx + kw * 0.5f, ky + kh * 0.5f, 18f * U, BRASS_HI, tfSansBold, Paint.Align.CENTER);
+        drawText(c, resultBtnLabel, bx + 196f * U, by + 36f * U, 24f * U, 0xFF1B150D, tfSansBold, Paint.Align.LEFT);
     }
 
     private String levelLabel(int kind, int level) {
@@ -1629,130 +2152,114 @@ public final class HexTdGame {
         }
     }
 
-    private void drawPanel(Canvas c) {
-        // 面板底
-        fillPaint.setColor(AppPalette.SURFACE_ELEVATED);
-        tmpRect.set(PANEL_X, PANEL_Y, PANEL_X + PANEL_W, PANEL_Y + PANEL_H);
-        c.drawRoundRect(tmpRect, 16f, 16f, fillPaint);
-
-        strokePaint.setColor(AppPalette.OUTLINE);
-        strokePaint.setStrokeWidth(2f);
-        c.drawRoundRect(tmpRect, 16f, 16f, strokePaint);
-
-        // 标题
-        textPaint.setTextSize(28f);
-        textPaint.setColor(AppPalette.ACCENT);
-        c.drawText(panelTitle, PANEL_X + PANEL_W * 0.5f, PANEL_Y + 38f, textPaint);
-
-        // 建筑模式在右上角显示当前耐久
-        if (panelMode == PANEL_MODE_BUILDING && tileMaxHp[panelTargetIdx] > 0f) {
-            textPaint.setTextSize(18f);
-            textPaint.setColor(AppPalette.SUCCESS);
-            textPaint.setTextAlign(Paint.Align.RIGHT);
-            c.drawText("耐久 " + Math.max(0, (int) tileHp[panelTargetIdx])
-                    + "/" + (int) tileMaxHp[panelTargetIdx],
-                    PANEL_X + PANEL_W - 28f, PANEL_Y + 38f, textPaint);
-            textPaint.setTextAlign(Paint.Align.CENTER);
-            textPaint.setTextSize(28f);
-            textPaint.setColor(AppPalette.ACCENT);
+    private int buildingLabelColor(int kind) {
+        switch (kind) {
+            case FARM: return T_FARM_TXT;
+            case MINE: return T_MINE_TXT;
+            case ARCHER: return T_ARCHER_TXT;
+            case BLADE: return T_BLADE_TXT;
+            case SHIELD: return T_SHIELD_TXT;
+            default: return TEXT;
         }
-
-        // 说明
-        hudPaint.setTextSize(18f);
-        hudPaint.setColor(AppPalette.TEXT_SECONDARY);
-        c.drawText(panelDesc1, PANEL_X + 28f, PANEL_Y + 70f, hudPaint);
-        c.drawText(panelDesc2, PANEL_X + 28f, PANEL_Y + 96f, hudPaint);
-
-        // 可用非焦点格背景
-        fillPaint.setColor(COLOR_PANEL_CELL);
-        for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_REPAIR) continue;
-            if (cellEnabled[cell] && cell != panelFocus) {
-                drawCellBg(c, cell);
-            }
-        }
-
-        // 禁用格背景
-        fillPaint.setColor(COLOR_PANEL_DISABLED);
-        for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_REPAIR) continue;
-            if (!cellEnabled[cell]) {
-                drawCellBg(c, cell);
-            }
-        }
-
-        // 焦点格背景
-        fillPaint.setColor(AppPalette.PRIMARY);
-        drawCellBg(c, panelFocus);
-
-        // 禁用格文字
-        textPaint.setColor(AppPalette.TEXT_MUTED);
-        textPaint.setTextSize(32f);
-        for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_REPAIR || cellEnabled[cell]) continue;
-            drawCellLabel(c, cell, PANEL_LABELS[cell]);
-        }
-        textPaint.setTextSize(16f);
-        for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_REPAIR || cellEnabled[cell]) continue;
-            drawCellSub(c, cell, panelSubs[cell]);
-        }
-
-        // 可用非焦点格文字
-        textPaint.setColor(AppPalette.TEXT_PRIMARY);
-        textPaint.setTextSize(32f);
-        for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_REPAIR || !cellEnabled[cell] || cell == panelFocus) continue;
-            drawCellLabel(c, cell, PANEL_LABELS[cell]);
-        }
-        textPaint.setTextSize(16f);
-        for (int cell = 0; cell < PANEL_CELLS; cell++) {
-            if (cell == PANEL_REPAIR || !cellEnabled[cell] || cell == panelFocus) continue;
-            drawCellSub(c, cell, panelSubs[cell]);
-        }
-
-        // 焦点格文字
-        textPaint.setColor(AppPalette.BACKGROUND);
-        textPaint.setTextSize(32f);
-        drawCellLabel(c, panelFocus, PANEL_LABELS[panelFocus]);
-        textPaint.setTextSize(16f);
-        drawCellSub(c, panelFocus, panelSubs[panelFocus]);
     }
 
-    private void drawCellBg(Canvas c, int cell) {
-        int col = cell % 3;
-        int row = cell / 3;
-        float x = GRID_X0 + col * (CELL_W + CELL_GAP);
-        float y = GRID_Y0 + row * (CELL_H + CELL_GAP);
-        tmpRect.set(x, y, x + CELL_W, y + CELL_H);
-        c.drawRoundRect(tmpRect, 10f, 10f, fillPaint);
+    private static int cellFillColor(int cell) {
+        switch (cell) {
+            case PANEL_FARM: return CELL_FARM_FILL;
+            case PANEL_ARCHER: return CELL_ARCHER_FILL;
+            case PANEL_MINE: return CELL_MINE_FILL;
+            case PANEL_SHIELD: return CELL_SHIELD_FILL;
+            case PANEL_BLADE: return CELL_BLADE_FILL;
+            default: return CELL_ACTION_FILL;
+        }
     }
 
-    private void drawCellLabel(Canvas c, int cell, String label) {
-        if (label == null || label.length() == 0) return;
-        int col = cell % 3;
-        int row = cell / 3;
-        float cx = GRID_X0 + col * (CELL_W + CELL_GAP) + CELL_W * 0.5f;
-        float cy = GRID_Y0 + row * (CELL_H + CELL_GAP) + 52f;
-        c.drawText(label, cx, cy, textPaint);
+    private static int cellStrokeColor(int cell) {
+        switch (cell) {
+            case PANEL_FARM: return CELL_FARM_ST;
+            case PANEL_ARCHER: return CELL_ARCHER_ST;
+            case PANEL_MINE: return CELL_MINE_ST;
+            case PANEL_SHIELD: return CELL_SHIELD_ST;
+            case PANEL_BLADE: return CELL_BLADE_ST;
+            default: return CELL_ACTION_ST;
+        }
     }
 
-    private void drawCellSub(Canvas c, int cell, String sub) {
-        if (sub == null || sub.length() == 0) return;
-        int col = cell % 3;
-        int row = cell / 3;
-        float cx = GRID_X0 + col * (CELL_W + CELL_GAP) + CELL_W * 0.5f;
-        float cy = GRID_Y0 + row * (CELL_H + CELL_GAP) + 78f;
-        c.drawText(sub, cx, cy, textPaint);
+    private static int hpColor(float ratio) {
+        if (ratio > 0.6f) return JADE;
+        if (ratio > 0.3f) return AMBER;
+        return HP_LOW;
     }
 
-    private void drawHex(Canvas c, float cx, float cy, Paint p) {
+    private static int withAlpha(int color, float alpha) {
+        int a = Math.round(((color >>> 24) & 0xFF) * alpha);
+        return (color & 0x00FFFFFF) | (a << 24);
+    }
+
+    // ===== 绘制基础 =====
+
+    private void drawText(Canvas c, String s, float x, float yCenter, float size, int color,
+                          Typeface tf, Paint.Align align) {
+        drawTextLs(c, s, x, yCenter, size, color, tf, align, 0f);
+    }
+
+    private void drawTextLs(Canvas c, String s, float x, float yCenter, float size, int color,
+                            Typeface tf, Paint.Align align, float letterSpacingEm) {
+        if (s == null || s.length() == 0) return;
+        textPaint.setTypeface(tf);
+        textPaint.setTextSize(size);
+        textPaint.setColor(color);
+        textPaint.setTextAlign(align);
+        textPaint.setLetterSpacing(letterSpacingEm);
+        textPaint.getFontMetrics(fm);
+        c.drawText(s, x, yCenter - (fm.ascent + fm.descent) * 0.5f, textPaint);
+    }
+
+    private void rect(Canvas c, Paint p, float l, float t, float r, float b, float rad) {
+        tmpRect.set(l, t, r, b);
+        c.drawRoundRect(tmpRect, rad, rad, p);
+    }
+
+    private void hexPathAt(float cx, float cy, float radius) {
         hexPath.reset();
-        hexPath.moveTo(cx + hexDx[0], cy + hexDy[0]);
+        hexPath.moveTo(cx + ux[0] * radius, cy + uy[0] * radius);
         for (int i = 1; i < 6; i++) {
-            hexPath.lineTo(cx + hexDx[i], cy + hexDy[i]);
+            hexPath.lineTo(cx + ux[i] * radius, cy + uy[i] * radius);
         }
         hexPath.close();
+    }
+
+    private void drawHex(Canvas c, float cx, float cy, float radius, Paint p) {
+        hexPathAt(cx, cy, radius);
         c.drawPath(hexPath, p);
+    }
+
+    private void diamondPath(float cx, float cy, float diag) {
+        float h = diag * 0.5f;
+        diaPath.reset();
+        diaPath.moveTo(cx, cy - h);
+        diaPath.lineTo(cx + h, cy);
+        diaPath.lineTo(cx, cy + h);
+        diaPath.lineTo(cx - h, cy);
+        diaPath.close();
+    }
+
+    private void diamondFill(Canvas c, float cx, float cy, float diag, Paint p) {
+        diamondPath(cx, cy, diag);
+        c.drawPath(diaPath, p);
+    }
+
+    private void drawCornerBrackets(Canvas c, float x, float y, float w, float h,
+                                    float inset, float len, float thick, int color, float alpha) {
+        fillPaint.setColor(withAlpha(color, alpha));
+        float r = thick * 0.5f;
+        rect(c, fillPaint, x + inset, y + inset, x + inset + len, y + inset + thick, r);
+        rect(c, fillPaint, x + inset, y + inset, x + inset + thick, y + inset + len, r);
+        rect(c, fillPaint, x + w - inset - len, y + inset, x + w - inset, y + inset + thick, r);
+        rect(c, fillPaint, x + w - inset - thick, y + inset, x + w - inset, y + inset + len, r);
+        rect(c, fillPaint, x + inset, y + h - inset - thick, x + inset + len, y + h - inset, r);
+        rect(c, fillPaint, x + inset, y + h - inset - len, x + inset + thick, y + h - inset, r);
+        rect(c, fillPaint, x + w - inset - len, y + h - inset - thick, x + w - inset, y + h - inset, r);
+        rect(c, fillPaint, x + w - inset - thick, y + h - inset - len, x + w - inset, y + h - inset, r);
     }
 }

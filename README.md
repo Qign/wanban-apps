@@ -69,7 +69,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.kitchenclash` | 厨房大乱斗 | 0.1.1 | `apps/tv.wanban.kitchenclash/0.1.1.wba` |
 | `tv.wanban.dianbing` | 点兵三国 | 0.1.2 | `apps/tv.wanban.dianbing/0.1.2.wba` |
 | `tv.wanban.etching` | 蚀刻：流失的形状 | 0.1.1 | `apps/tv.wanban.etching/0.1.1.wba` |
-| `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.3 | `apps/tv.wanban.hextd/0.1.3.wba` |
+| `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.4 | `apps/tv.wanban.hextd/0.1.4.wba` |
 | `tv.wanban.memorywarehouse` | 记忆仓库 | 0.1.2 | `apps/tv.wanban.memorywarehouse/0.1.2.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
@@ -91,7 +91,7 @@ python tools/pack.py --app kitchenclash --version 0.1.1
 python tools/pack.py --app hexwar --version 0.1.0
 python tools/pack.py --app dianbing --version 0.1.2
 python tools/pack.py --app etching --version 0.1.1
-python tools/pack.py --app hextd --version 0.1.3
+python tools/pack.py --app hextd --version 0.1.4
 python tools/pack.py --app memorywarehouse --version 0.1.2
 ```
 
