@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.frozenwinter",
+      "name": "残冬争霸",
+      "desc": "遥控器回合制，占领废墟城镇，对抗两个对手",
+      "type": "game",
+      "tags": [
+        "策略",
+        "回合制",
+        "休闲"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.frozenwinter.FrozenWinterApp",
+      "capabilities": [
+        "input.dpad",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm",
+          "cancel",
+          "menu"
+        ],
+        "labels": {
+          "confirm": "选择/攻击",
+          "cancel": "取消/面板",
+          "menu": "菜单"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}
