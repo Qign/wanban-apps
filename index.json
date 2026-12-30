@@ -613,6 +613,51 @@
       "file": "tv.wanban.rhythmcatch/0.1.1.wba",
       "size": 16940,
       "sha256": "0bccb4565da3870abd7f4682d34d68ce8d4f7499f61d9e268aa33755e75ff212"
+    },
+    {
+      "id": "tv.wanban.zizhenmozhan",
+      "name": "字阵：墨战",
+      "desc": "遥控器指挥汉字兵团守城的文字策略塔防",
+      "type": "game",
+      "tags": [
+        "策略",
+        "塔防",
+        "文字"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.zizhenmozhan.MozhanApp",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "save",
+        "bestscore",
+        "toast"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down",
+          "confirm",
+          "menu"
+        ],
+        "labels": {
+          "confirm": "召唤/确认",
+          "menu": "战术面板"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "file": "tv.wanban.zizhenmozhan/0.1.0.wba",
+      "size": 10432,
+      "sha256": "e55f3d8e8b58de702c6e897698b8627c047fe78f4363bac487cef23053a45d49"
     }
   ]
 }

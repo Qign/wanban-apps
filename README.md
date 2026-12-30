@@ -72,6 +72,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.5 | `apps/tv.wanban.hextd/0.1.5.wba` |
 | `tv.wanban.memorywarehouse` | 记忆仓库 | 0.1.3 | `apps/tv.wanban.memorywarehouse/0.1.3.wba` |
 | `tv.wanban.frozenwinter` | 残冬争霸 | 0.1.0 | `apps/tv.wanban.frozenwinter/0.1.0.wba` |
+| `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.1.0 | `apps/tv.wanban.zizhenmozhan/0.1.0.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
 
@@ -95,6 +96,7 @@ python tools/pack.py --app etching --version 0.1.1
 python tools/pack.py --app hextd --version 0.1.5
 python tools/pack.py --app memorywarehouse --version 0.1.3
 python tools/pack.py --app frozenwinter --version 0.1.0
+python tools/pack.py --app zizhenmozhan --version 0.1.0
 ```
 
 脚本会：`assembleRelease` → 从 AAR 取 `classes.jar` → `d8` 生成 `app.dex` → 校验（id 命名空间、entry 存在于 dex、dex 内不得含 `Ltv/wanban/sdk/` 类）→ 打包 `.wba` → 计算 `size`/`sha256` 并回写根 `index.json`。

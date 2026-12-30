@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.zizhenmozhan",
+      "name": "字阵：墨战",
+      "desc": "遥控器指挥汉字兵团守城的文字策略塔防",
+      "type": "game",
+      "tags": [
+        "策略",
+        "塔防",
+        "文字"
+      ],
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.zizhenmozhan.MozhanApp",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "save",
+        "bestscore",
+        "toast"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down",
+          "confirm",
+          "menu"
+        ],
+        "labels": {
+          "confirm": "召唤/确认",
+          "menu": "战术面板"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}
