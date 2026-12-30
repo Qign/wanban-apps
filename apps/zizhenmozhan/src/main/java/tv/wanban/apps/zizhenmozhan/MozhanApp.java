@@ -801,13 +801,13 @@ public final class MozhanApp implements GameApp {
     }
 
     private boolean canHit(Unit a, Unit e) {
-        if (a.lane == e.lane) return true;
-        return a.type == 1 && Math.abs(a.lane - e.lane) == 1 && a.range >= 120f;
+        // 单战线：不按 lane 隔离，只看推进方向和射程
+        return e.x >= a.x - 20f;
     }
 
     private boolean canEnemyHit(Unit e, Unit a) {
-        if (e.isBoss) return Math.abs(a.x - e.x) <= e.range;
-        return e.lane == a.lane;
+        // 单战线：不按 lane 隔离（敌将同理）
+        return a.x <= e.x + 20f;
     }
 
     private void healTarget(Unit healer) {
@@ -818,7 +818,6 @@ public final class MozhanApp implements GameApp {
             Unit a = allies[i];
             if (!a.alive || a == healer) continue;
             if (a.hp >= a.maxHp) continue;
-            if (Math.abs(a.lane - healer.lane) > 1) continue;
             if (Math.abs(a.x - healer.x) > healer.range) continue;
 
             float ratio = a.hp / a.maxHp;
