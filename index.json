@@ -626,7 +626,7 @@
         "文字"
       ],
       "kind": "DEX",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.zizhenmozhan.MozhanApp",
       "capabilities": [
@@ -656,9 +656,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.zizhenmozhan/0.1.2.wba",
-      "size": 13233,
-      "sha256": "cce7986ef344162cf754d5d1f4ea35ad6b591094731f8d35b0f8859beeb4c746"
+      "file": "tv.wanban.zizhenmozhan/0.1.3.wba",
+      "size": 16612,
+      "sha256": "7a0d384a6825c043d8328a49470580acc9b7f4d484a6900027a9f58e148cb36b"
     }
   ]
 }
