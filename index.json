@@ -146,12 +146,13 @@
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.frozenwinter.FrozenWinterApp",
       "capabilities": [
         "input.dpad",
-        "pause"
+        "pause",
+        "toast"
       ],
       "input": {
         "actions": [
@@ -175,9 +176,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.frozenwinter/0.1.1.wba",
-      "size": 7923,
-      "sha256": "8282398ed471c9f698d34a118ce8cbb2691e75f6444db7b99d6f68be4e3d479c"
+      "file": "tv.wanban.frozenwinter/0.1.2.wba",
+      "size": 9168,
+      "sha256": "10df6fc73e4574231dd6868ef206b279444209b464c3767c57713ee16b82830a"
     },
     {
       "id": "tv.wanban.hextd",

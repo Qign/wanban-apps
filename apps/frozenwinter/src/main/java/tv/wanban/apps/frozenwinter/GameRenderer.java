@@ -16,10 +16,10 @@ public final class GameRenderer {
 
     private String hudTurn = "";
     private int cachedTurn = -1;
-    private String hudAttack = "";
-    private int cachedAttack = -1;
-    private String hudMarch = "";
-    private int cachedMarch = -1;
+    private String hudActions = "";
+    private int cachedActionsKey = -1;
+    private String hudRes = "";
+    private int cachedResKey = -1;
     private String hudScore = "";
     private int cachedScoreKey = -1;
 
@@ -29,8 +29,8 @@ public final class GameRenderer {
     private static final int PANEL_Y = (720 - PANEL_H) / 2;
 
     private static final String[] PANEL_LABELS = {
-        "", "结束回合", "",
-        "重新开始", "继续游戏", "行军",
+        "", "结束回合", "重新开始",
+        "造兵", "继续游戏", "行军",
         "", "取消", ""
     };
 
@@ -94,6 +94,7 @@ public final class GameRenderer {
             textPaint.setColor(own == GameEngine.OWNER_PLAYER
                 ? AppPalette.BACKGROUND : AppPalette.TEXT_PRIMARY);
             textPaint.setTextSize(22f);
+            textPaint.setTextAlign(Paint.Align.CENTER);
             c.drawText(troopText[i], x, y + 7f, textPaint);
         }
     }
@@ -132,30 +133,40 @@ public final class GameRenderer {
             cachedTurn = engine.turn;
             hudTurn = "回合 " + engine.turn + "/" + GameEngine.MAX_TURNS;
         }
-        int perTurn = engine.attacksPerTurn();
-        int atkKey = engine.attacksLeft * 10 + perTurn;
-        if (cachedAttack != atkKey) {
-            cachedAttack = atkKey;
-            hudAttack = "攻击 " + engine.attacksLeft + "/" + perTurn;
+        int actionsKey = engine.attacksLeft * 1000 + engine.marchLeft * 100
+                + engine.buildLeft * 10 + (engine.winter ? 1 : 0);
+        if (cachedActionsKey != actionsKey) {
+            cachedActionsKey = actionsKey;
+            hudActions = "攻击 " + engine.attacksLeft + "/" + engine.attacksPerTurn()
+                    + "  行军 " + engine.marchLeft + "/1"
+                    + "  造兵 " + engine.buildLeft + "/" + GameEngine.BUILD_MAX_PER_TURN;
         }
-        if (cachedMarch != engine.marchLeft) {
-            cachedMarch = engine.marchLeft;
-            hudMarch = "行军 " + engine.marchLeft + "/1";
+        int resKey = engine.scrap[0] * 1000 + engine.fuel[0];
+        if (cachedResKey != resKey) {
+            cachedResKey = resKey;
+            hudRes = "废料 " + engine.scrap[0] + "  燃料 " + engine.fuel[0];
         }
-        int pc = engine.countTowns(0), a1 = engine.countTowns(1), a2 = engine.countTowns(2);
-        int key = pc * 13 + a1;
-        if (cachedScoreKey != key) {
-            cachedScoreKey = key;
-            hudScore = "我 " + pc + "  敌 " + a1 + " / " + a2;
+        int scoreKey = engine.countTowns(0) * 1000
+                + engine.countTowns(1) * 10 + engine.countTowns(2);
+        if (cachedScoreKey != scoreKey) {
+            cachedScoreKey = scoreKey;
+            hudScore = "我 " + engine.countTowns(0)
+                    + "  敌 " + engine.countTowns(1)
+                    + " / " + engine.countTowns(2);
         }
         textPaint.setColor(AppPalette.TEXT_PRIMARY);
-        textPaint.setTextSize(24f);
+        textPaint.setTextSize(22f);
         textPaint.setTextAlign(Paint.Align.LEFT);
         c.drawText(hudTurn, 32f, 40f, textPaint);
-        c.drawText(hudAttack, 32f, 72f, textPaint);
-        c.drawText(hudMarch, 32f, 104f, textPaint);
+        c.drawText(hudActions, 32f, 72f, textPaint);
+        c.drawText(hudRes, 32f, 104f, textPaint);
+
         textPaint.setTextAlign(Paint.Align.RIGHT);
         c.drawText(hudScore, 1248f, 40f, textPaint);
+        if (engine.winter) {
+            textPaint.setColor(AppPalette.ACCENT);
+            c.drawText("冬季", 1248f, 72f, textPaint);
+        }
     }
 
     private void drawPanel(Canvas c, int panelFocus, boolean[] cellEnabled) {

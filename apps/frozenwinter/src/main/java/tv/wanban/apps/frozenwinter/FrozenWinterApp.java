@@ -19,6 +19,7 @@ public final class FrozenWinterApp implements GameApp {
     private final boolean[] cellEnabled = new boolean[9];
 
     private static final float STEP = 1f / 60f;
+    private static final float AI_STEP_DELAY = 0.4f;
 
     public FrozenWinterApp(AppContext ctx) {
         this.ctx = ctx;
@@ -51,7 +52,7 @@ public final class FrozenWinterApp implements GameApp {
     private void update(float dt) {
         if (engine.phase == 1) {
             aiTimer += dt;
-            if (aiTimer >= 0.5f) {
+            if (aiTimer >= AI_STEP_DELAY) {
                 aiTimer = 0f;
                 if (!engine.aiStep()) engine.endAiTurn();
             }
@@ -122,14 +123,13 @@ public final class FrozenWinterApp implements GameApp {
 
     @Override public void stop() { }
 
-    // ---- 内部 ----
-
     private void openPanel() {
         panelOpen = true;
         panelFocus = 4;
         for (int i = 0; i < 9; i++) cellEnabled[i] = false;
         cellEnabled[1] = true;   // 结束回合
-        cellEnabled[3] = true;   // 重新开始
+        cellEnabled[2] = true;   // 重新开始
+        cellEnabled[3] = true;   // 造兵
         cellEnabled[4] = true;   // 继续游戏
         cellEnabled[5] = true;   // 行军
         cellEnabled[7] = true;   // 取消选中
@@ -150,9 +150,29 @@ public final class FrozenWinterApp implements GameApp {
         switch (panelFocus) {
             case 4: panelOpen = false; break;
             case 1: panelOpen = false; engine.endPlayerTurn(); aiTimer = 0f; break;
-            case 3: panelOpen = false; engine.reset(); break;
+            case 2: panelOpen = false; engine.reset(); break;
+            case 3: panelOpen = false; doBuild(); break;
             case 5: panelOpen = false; engine.phase = 3; engine.marchFrom = -1; break;
             case 7: panelOpen = false; engine.selected = -1; break;
+        }
+    }
+
+    private void doBuild() {
+        int cur = engine.cursor;
+        if (engine.buildTroop(cur)) {
+            ctx.toast("造兵成功");
+        } else {
+            if (engine.owner[cur] != GameEngine.OWNER_PLAYER) {
+                ctx.toast("只能在自己城造兵");
+            } else if (engine.troops[cur] >= GameEngine.MAX_TROOPS) {
+                ctx.toast("兵力已达上限");
+            } else if (engine.builtAt[cur]) {
+                ctx.toast("该城本回合已造过兵");
+            } else if (engine.buildLeft <= 0) {
+                ctx.toast("本回合造兵次数已用完");
+            } else if (engine.scrap[GameEngine.OWNER_PLAYER] < GameEngine.BUILD_COST) {
+                ctx.toast("废料不足");
+            }
         }
     }
 
@@ -172,8 +192,17 @@ public final class FrozenWinterApp implements GameApp {
         } else {
             if (GameEngine.adjacent(engine.selected, cur)
                     && engine.owner[cur] != GameEngine.OWNER_PLAYER) {
-                engine.attack(engine.selected, cur);
-                engine.selected = -1;
+                if (engine.canAttack(engine.selected, cur)) {
+                    engine.attack(engine.selected, cur);
+                    engine.selected = -1;
+                } else {
+                    if (engine.fuel[GameEngine.OWNER_PLAYER] < engine.playerAttackFuelCost()) {
+                        ctx.toast("燃料不足");
+                    } else if (engine.attacksLeft <= 0) {
+                        ctx.toast("本回合攻击次数已用完");
+                    }
+                    engine.selected = -1;
+                }
             } else if (cur == engine.selected) {
                 engine.selected = -1;
             } else if (engine.owner[cur] == GameEngine.OWNER_PLAYER
