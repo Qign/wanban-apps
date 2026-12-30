@@ -1,14 +1,15 @@
 package tv.wanban.apps.frozenwinter;
 
-/** 纯逻辑：不依赖 Canvas / AppContext，可在桌面 JVM 测。 */
+/** 纯逻辑：Simple 忠实版 + 手动行军。不依赖 Canvas / AppContext。 */
 public final class GameEngine {
     public static final int TOWN_COUNT = 12;
     public static final int COLS = 4;
     public static final int ROWS = 3;
     public static final int MAX_TURNS = 6;
-    public static final int ATTACKS_PER_TURN = 2;
     public static final int WIN_TOWNS = 8;
     public static final int INIT_TROOPS = 3;
+    public static final int MAX_TROOPS = 12;
+    public static final int COALITION_TOWNS = 6;   // 12 城版：玩家到 6 城 AI 联合
 
     public static final int OWNER_PLAYER = 0;
     public static final int OWNER_AI1 = 1;
@@ -32,10 +33,14 @@ public final class GameEngine {
     public final int[] troops = new int[TOWN_COUNT];
     public int turn;
     public int attacksLeft;
+    public int marchLeft;        // 本回合剩余手动行军次数
     public int cursor;
-    public int selected;   // -1 未选
-    public int phase;      // 0 玩家回合，1 AI 回合，2 游戏结束
-    public int winner;     // -1 无，0 玩家，1 AI1，2 AI2
+    public int selected;         // -1 未选
+    public int marchFrom;        // 行军模式：已选出发城，-1 未选
+    public int phase;            // 0 玩家回合，1 AI 回合，2 游戏结束，3 行军模式
+    public int winner;
+    public boolean winter;
+    public boolean coalition;
 
     public int aiIndex;
 
@@ -50,14 +55,20 @@ public final class GameEngine {
             troops[i] = INIT_TROOPS;
         }
         turn = 1;
-        attacksLeft = ATTACKS_PER_TURN;
+        winter = false;
+        attacksLeft = attacksPerTurn();
+        marchLeft = 1;
         cursor = 4;
         selected = -1;
+        marchFrom = -1;
         phase = 0;
         winner = -1;
+        coalition = false;
         aiIndex = 0;
         logCount = 0;
     }
+
+    public int attacksPerTurn() { return winter ? 3 : 2; }
 
     public static int row(int idx) { return idx / COLS; }
     public static int col(int idx) { return idx % COLS; }
@@ -84,7 +95,52 @@ public final class GameEngine {
         return n;
     }
 
-    /** 玩家攻击：from 自己的城镇 -> to 相邻的敌方城镇。返回是否占领。 */
+    private boolean hasEnemyNeighbor(int idx) {
+        for (int d = 0; d < 4; d++) {
+            int nb = neighborAt(idx, d);
+            if (nb >= 0 && owner[nb] != owner[idx]) return true;
+        }
+        return false;
+    }
+
+    private int nearestFrontTown(int own, int from) {
+        int best = -1, bestDist = 999;
+        for (int i = 0; i < TOWN_COUNT; i++) {
+            if (owner[i] == own && hasEnemyNeighbor(i)) {
+                int dist = Math.abs(row(i) - row(from)) + Math.abs(col(i) - col(from));
+                if (dist < bestDist) { bestDist = dist; best = i; }
+            }
+        }
+        return best;
+    }
+
+    /** 自动调兵：安静城（无相邻敌城）向最近前线城调 1 兵。 */
+    public void autoAdvance(int own) {
+        for (int i = 0; i < TOWN_COUNT; i++) {
+            if (owner[i] != own || troops[i] <= 1) continue;
+            if (hasEnemyNeighbor(i)) continue;
+            int front = nearestFrontTown(own, i);
+            if (front >= 0 && troops[front] < MAX_TROOPS) {
+                troops[front]++;
+                troops[i]--;
+            }
+        }
+    }
+
+    /** 手动行军：出发城和目的城都是己方且相邻，调 1 兵。 */
+    public boolean march(int from, int to) {
+        if (marchLeft <= 0) return false;
+        if (from < 0 || from >= TOWN_COUNT || to < 0 || to >= TOWN_COUNT) return false;
+        if (owner[from] != OWNER_PLAYER || owner[to] != OWNER_PLAYER) return false;
+        if (!adjacent(from, to)) return false;
+        if (troops[from] <= 1 || troops[to] >= MAX_TROOPS) return false;
+        troops[from]--;
+        troops[to]++;
+        marchLeft--;
+        return true;
+    }
+
+    /** 攻击：倾巢而出（原版 Simple）。 */
     public boolean attack(int from, int to) {
         if (phase != 0 || attacksLeft <= 0) return false;
         if (from < 0 || from >= TOWN_COUNT || to < 0 || to >= TOWN_COUNT) return false;
@@ -104,6 +160,7 @@ public final class GameEngine {
         logAttack(from, to, win);
         attacksLeft--;
         checkVictory();
+        updateCoalition();
         return win;
     }
 
@@ -117,48 +174,42 @@ public final class GameEngine {
 
     public void checkVictory() {
         if (phase == 2) return;
-        if (countTowns(OWNER_PLAYER) >= WIN_TOWNS) {
-            phase = 2;
-            winner = OWNER_PLAYER;
-        }
+        if (countTowns(OWNER_PLAYER) >= WIN_TOWNS) { phase = 2; winner = OWNER_PLAYER; }
+    }
+
+    private void updateCoalition() {
+        if (!coalition && countTowns(OWNER_PLAYER) >= COALITION_TOWNS) coalition = true;
     }
 
     public void endPlayerTurn() {
-        if (phase != 0) return;
+        if (phase != 0 && phase != 3) return;
         phase = 1;
         aiIndex = 0;
     }
 
-    /** AI 一步。返回 true 表示 AI 回合还没结束。 */
     public boolean aiStep() {
         if (phase != 1) return false;
         int own = aiIndex == 0 ? OWNER_AI1 : OWNER_AI2;
-        int bestFrom = -1, bestTo = -1, bestAdv = -999;
+        int bestFrom = -1, bestTo = -1, bestScore = -999;
         for (int i = 0; i < TOWN_COUNT; i++) {
             if (owner[i] != own || troops[i] <= 0) continue;
             for (int d = 0; d < 4; d++) {
                 int nb = neighborAt(i, d);
                 if (nb < 0 || owner[nb] == own) continue;
                 int adv = troops[i] - troops[nb];
-                if (adv > bestAdv) {
-                    bestAdv = adv;
-                    bestFrom = i;
-                    bestTo = nb;
-                }
+                int score = adv;
+                if (coalition && owner[nb] == OWNER_PLAYER) score += 100;
+                if (score > bestScore) { bestScore = score; bestFrom = i; bestTo = nb; }
             }
         }
-        if (bestFrom >= 0 && bestAdv > 0) {
+        if (bestFrom >= 0 && bestScore > 0) {
             int atk = troops[bestFrom];
             int def = troops[bestTo];
             owner[bestTo] = own;
             troops[bestTo] = atk - def;
             troops[bestFrom] = 0;
             logAttack(bestFrom, bestTo, true);
-            if (countTowns(own) >= WIN_TOWNS) {
-                phase = 2;
-                winner = own;
-                return false;
-            }
+            if (countTowns(own) >= WIN_TOWNS) { phase = 2; winner = own; return false; }
         }
         aiIndex++;
         return aiIndex < 2;
@@ -166,6 +217,10 @@ public final class GameEngine {
 
     public void endAiTurn() {
         if (phase != 1) return;
+        autoAdvance(OWNER_PLAYER);
+        autoAdvance(OWNER_AI1);
+        autoAdvance(OWNER_AI2);
+
         turn++;
         if (turn > MAX_TURNS) {
             phase = 2;
@@ -177,8 +232,11 @@ public final class GameEngine {
             else winner = OWNER_AI2;
             return;
         }
+        if (turn % 2 == 0) winter = !winter;
+        attacksLeft = attacksPerTurn();
+        marchLeft = 1;
         phase = 0;
-        attacksLeft = ATTACKS_PER_TURN;
         selected = -1;
+        marchFrom = -1;
     }
 }

@@ -74,12 +74,13 @@ public final class FrozenWinterApp implements GameApp {
             if (InputActions.MOVE_LEFT.equals(action))  { movePanelFocus(-1, 0); return true; }
             if (InputActions.MOVE_RIGHT.equals(action)) { movePanelFocus( 1, 0); return true; }
             if (InputActions.CONFIRM.equals(action))    { activatePanel(); return true; }
-            if (InputActions.CANCEL.equals(action))     { return false; }   // 交还宿主弹暂停
+            if (InputActions.CANCEL.equals(action))     { return false; }
             if (InputActions.MENU.equals(action))       { panelOpen = false; return true; }
             return true;
         }
 
         if (InputActions.CANCEL.equals(action)) {
+            if (engine.phase == 3) { engine.phase = 0; engine.marchFrom = -1; return true; }
             if (engine.selected >= 0) { engine.selected = -1; return true; }
             openPanel();
             return true;
@@ -87,6 +88,15 @@ public final class FrozenWinterApp implements GameApp {
         if (InputActions.MENU.equals(action)) {
             openPanel();
             return true;
+        }
+
+        if (engine.phase == 3) {
+            if (InputActions.MOVE_UP.equals(action))    { moveCursor(0, -1); return true; }
+            if (InputActions.MOVE_DOWN.equals(action))  { moveCursor(0,  1); return true; }
+            if (InputActions.MOVE_LEFT.equals(action))  { moveCursor(-1, 0); return true; }
+            if (InputActions.MOVE_RIGHT.equals(action)) { moveCursor( 1, 0); return true; }
+            if (InputActions.CONFIRM.equals(action))    { doMarchConfirm(); return true; }
+            return false;
         }
 
         if (engine.phase != 0) return false;
@@ -101,7 +111,7 @@ public final class FrozenWinterApp implements GameApp {
 
     @Override public boolean onKeyUp(String action, long now) { return false; }
 
-    @Override public void pause(long now) { /* 本游戏无按住状态 */ }
+    @Override public void pause(long now) { }
 
     @Override public void resume(long now) {
         panelOpen = false;
@@ -110,7 +120,7 @@ public final class FrozenWinterApp implements GameApp {
         aiTimer = 0f;
     }
 
-    @Override public void stop() { /* 第一版不存档 */ }
+    @Override public void stop() { }
 
     // ---- 内部 ----
 
@@ -121,6 +131,8 @@ public final class FrozenWinterApp implements GameApp {
         cellEnabled[1] = true;   // 结束回合
         cellEnabled[3] = true;   // 重新开始
         cellEnabled[4] = true;   // 继续游戏
+        cellEnabled[5] = true;   // 行军
+        cellEnabled[7] = true;   // 取消选中
     }
 
     private void movePanelFocus(int dx, int dy) {
@@ -139,6 +151,8 @@ public final class FrozenWinterApp implements GameApp {
             case 4: panelOpen = false; break;
             case 1: panelOpen = false; engine.endPlayerTurn(); aiTimer = 0f; break;
             case 3: panelOpen = false; engine.reset(); break;
+            case 5: panelOpen = false; engine.phase = 3; engine.marchFrom = -1; break;
+            case 7: panelOpen = false; engine.selected = -1; break;
         }
     }
 
@@ -165,6 +179,22 @@ public final class FrozenWinterApp implements GameApp {
             } else if (engine.owner[cur] == GameEngine.OWNER_PLAYER
                     && engine.troops[cur] > 0) {
                 engine.selected = cur;
+            }
+        }
+    }
+
+    private void doMarchConfirm() {
+        int cur = engine.cursor;
+        if (engine.marchFrom < 0) {
+            if (engine.owner[cur] == GameEngine.OWNER_PLAYER && engine.troops[cur] > 1) {
+                engine.marchFrom = cur;
+            }
+        } else {
+            if (engine.march(engine.marchFrom, cur)) {
+                engine.phase = 0;
+                engine.marchFrom = -1;
+            } else if (cur == engine.marchFrom) {
+                engine.marchFrom = -1;
             }
         }
     }

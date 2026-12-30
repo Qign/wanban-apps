@@ -18,6 +18,8 @@ public final class GameRenderer {
     private int cachedTurn = -1;
     private String hudAttack = "";
     private int cachedAttack = -1;
+    private String hudMarch = "";
+    private int cachedMarch = -1;
     private String hudScore = "";
     private int cachedScoreKey = -1;
 
@@ -28,8 +30,8 @@ public final class GameRenderer {
 
     private static final String[] PANEL_LABELS = {
         "", "结束回合", "",
-        "重新开始", "继续游戏", "",
-        "", "", ""
+        "重新开始", "继续游戏", "行军",
+        "", "取消", ""
     };
 
     public GameRenderer() {
@@ -107,6 +109,12 @@ public final class GameRenderer {
 
     private void drawCursor(Canvas c, GameEngine engine) {
         paint.setStyle(Paint.Style.STROKE);
+        if (engine.phase == 3 && engine.marchFrom >= 0) {
+            paint.setColor(AppPalette.SUCCESS);
+            paint.setStrokeWidth(4f);
+            c.drawCircle(GameEngine.TOWN_X[engine.marchFrom],
+                         GameEngine.TOWN_Y[engine.marchFrom], 34f, paint);
+        }
         if (engine.selected >= 0) {
             paint.setColor(AppPalette.ACCENT);
             paint.setStrokeWidth(4f);
@@ -124,9 +132,15 @@ public final class GameRenderer {
             cachedTurn = engine.turn;
             hudTurn = "回合 " + engine.turn + "/" + GameEngine.MAX_TURNS;
         }
-        if (cachedAttack != engine.attacksLeft) {
-            cachedAttack = engine.attacksLeft;
-            hudAttack = "攻击 " + engine.attacksLeft + "/" + GameEngine.ATTACKS_PER_TURN;
+        int perTurn = engine.attacksPerTurn();
+        int atkKey = engine.attacksLeft * 10 + perTurn;
+        if (cachedAttack != atkKey) {
+            cachedAttack = atkKey;
+            hudAttack = "攻击 " + engine.attacksLeft + "/" + perTurn;
+        }
+        if (cachedMarch != engine.marchLeft) {
+            cachedMarch = engine.marchLeft;
+            hudMarch = "行军 " + engine.marchLeft + "/1";
         }
         int pc = engine.countTowns(0), a1 = engine.countTowns(1), a2 = engine.countTowns(2);
         int key = pc * 13 + a1;
@@ -139,6 +153,7 @@ public final class GameRenderer {
         textPaint.setTextAlign(Paint.Align.LEFT);
         c.drawText(hudTurn, 32f, 40f, textPaint);
         c.drawText(hudAttack, 32f, 72f, textPaint);
+        c.drawText(hudMarch, 32f, 104f, textPaint);
         textPaint.setTextAlign(Paint.Align.RIGHT);
         c.drawText(hudScore, 1248f, 40f, textPaint);
     }
