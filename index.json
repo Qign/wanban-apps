@@ -626,7 +626,8 @@
         "文字"
       ],
       "kind": "DEX",
-      "version": "0.2.0",
+      "version": "0.3.0",
+      "cover": "covers/tv.wanban.zizhenmozhan.png",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.zizhenmozhan.MozhanApp",
       "capabilities": [
@@ -643,11 +644,13 @@
           "move.up",
           "move.down",
           "confirm",
+          "cancel",
           "menu"
         ],
         "labels": {
           "confirm": "召唤/确认",
-          "menu": "战术面板",
+          "menu": "战术军令",
+          "cancel": "暂停/返回",
           "move.up": "破阵/上移"
         },
         "repeat": [],
@@ -657,9 +660,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.zizhenmozhan/0.2.0.wba",
-      "size": 566426,
-      "sha256": "077da23e507bd260862fe9d7beaf8541ce3735eb74ad7f8af42ddaf17094d8b5"
+      "file": "tv.wanban.zizhenmozhan/0.3.0.wba",
+      "size": 554790,
+      "sha256": "b0b3b3bad84f1ce4adbb3987278acaf3510a4234c197622918160524cbabe0fb"
     }
   ]
 }

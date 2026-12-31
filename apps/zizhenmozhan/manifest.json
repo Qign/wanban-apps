@@ -12,7 +12,8 @@
         "文字"
       ],
       "kind": "DEX",
-      "version": "0.2.0",
+      "version": "0.3.0",
+      "cover": "covers/tv.wanban.zizhenmozhan.png",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.zizhenmozhan.MozhanApp",
       "capabilities": [
@@ -29,11 +30,13 @@
           "move.up",
           "move.down",
           "confirm",
+          "cancel",
           "menu"
         ],
         "labels": {
           "confirm": "召唤/确认",
-          "menu": "战术面板",
+          "menu": "战术军令",
+          "cancel": "暂停/返回",
           "move.up": "破阵/上移"
         },
         "repeat": [],

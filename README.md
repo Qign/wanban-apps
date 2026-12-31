@@ -72,9 +72,26 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.5 | `apps/tv.wanban.hextd/0.1.5.wba` |
 | `tv.wanban.memorywarehouse` | 记忆仓库 | 0.1.3 | `apps/tv.wanban.memorywarehouse/0.1.3.wba` |
 | `tv.wanban.frozenwinter` | 残冬争霸 | 0.1.2 | `apps/tv.wanban.frozenwinter/0.1.2.wba` |
-| `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.2.0 | `apps/tv.wanban.zizhenmozhan/0.2.0.wba` |
+| `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.3.0 | `apps/tv.wanban.zizhenmozhan/0.3.0.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
+
+### 字阵：墨战 0.3.0 排兵布阵
+
+战场天空调暗，保留兵字、血条和卡牌的亮度。大厅新增横版封面。按 **返回** 暂停、重新挑战或切换标准和精简特效，按 **菜单** 打开战术军令，查看技能冷却、字库和阵谱。
+
+连续成功召唤三字可自动成阵。左下角显示最近的兵字，选中能成阵的第三张卡时会预告阵名。成阵后重新计数，召唤失败不计入阵序。
+
+| 召唤顺序 | 阵法 | 效果 |
+|---|---|---|
+| 盾盾盾 | 铁壁阵 | 全军减伤 40% |
+| 弓弓弓 | 万箭齐发 | 箭雨打击全体敌军，空场时保留一轮 |
+| 骑骑骑 | 铁骑冲锋 | 击退敌军，敌将退距减半 |
+| 医医医 | 妙手回春 | 全军恢复 35% 最大生命 |
+| 盾弓医 | 固若金汤 | 全军减伤 25%，每秒回复 3 点生命 |
+| 盾弓骑 | 三军破阵 | 全军攻击提高 35% |
+
+铁壁阵、固若金汤、三军破阵持续 10 秒，仅交战时计时。同阵刷新时长，减伤取最高值。原有字库进度可沿用，花 30 字片能解锁骁骑，新召唤的骑兵攻击提高 25%，移速提高 20%。
 
 ### 字阵：墨战 0.2.0 更新说明
 
@@ -106,7 +123,7 @@ python tools/pack.py --app etching --version 0.1.1
 python tools/pack.py --app hextd --version 0.1.5
 python tools/pack.py --app memorywarehouse --version 0.1.3
 python tools/pack.py --app frozenwinter --version 0.1.2
-python tools/pack.py --app zizhenmozhan --version 0.1.2
+python tools/pack.py --app zizhenmozhan --version 0.3.0
 ```
 
 脚本会：`assembleRelease` → 从 AAR 取 `classes.jar` → `d8` 生成 `app.dex` → 校验（id 命名空间、entry 存在于 dex、dex 内不得含 `Ltv/wanban/sdk/` 类）→ 打包 `.wba` → 计算 `size`/`sha256` 并回写根 `index.json`。
