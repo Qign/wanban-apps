@@ -1,332 +1,213 @@
 package tv.wanban.apps.frozenwinter;
 
-/** 纯逻辑：Simple 忠实版 + 手动行军 + 废料/燃料。不依赖 Canvas / AppContext。 */
+/** Deterministic rules shared by previews, human orders and both rivals. */
 public final class GameEngine {
-    public static final int TOWN_COUNT = 12;
-    public static final int COLS = 4;
-    public static final int ROWS = 3;
-    public static final int MAX_TURNS = 6;
-    public static final int WIN_TOWNS = 8;
-    public static final int INIT_TROOPS = 3;
-    public static final int MAX_TROOPS = 12;
-    public static final int COALITION_TOWNS = 6;
-
-    public static final int INIT_SCRAP = 6;
-    public static final int INIT_FUEL = 4;
-    public static final int BUILD_COST = 3;
-    public static final int BUILD_MAX_PER_TURN = 2;
-    public static final int ATTACK_FUEL_BASE = 1;
-
-    public static final int OWNER_PLAYER = 0;
-    public static final int OWNER_AI1 = 1;
-    public static final int OWNER_AI2 = 2;
-    public static final int OWNER_COUNT = 3;
-
-    public static final int[] TOWN_X = new int[TOWN_COUNT];
-    public static final int[] TOWN_Y = new int[TOWN_COUNT];
-
-    static {
-        int[] xs = {200, 480, 760, 1040};
-        int[] ys = {180, 360, 540};
-        for (int i = 0; i < TOWN_COUNT; i++) {
-            TOWN_X[i] = xs[i % COLS];
-            TOWN_Y[i] = ys[i / COLS];
+    public static final int TOWN_COUNT=12,COLS=4,ROWS=3,MAX_TURNS=6,WIN_TOWNS=8,MAX_TROOPS=12;
+    public static final int BUILD_COST=3,BUILD_MAX_PER_TURN=2,OWNER_PLAYER=0,OWNER_AI1=1,OWNER_AI2=2,OWNER_COUNT=3;
+    public static final int OIL=0,FACTORY=1,FORT=2,RUSH=0,HOLD=1,FLANK=2;
+    public static final String[] SCENARIOS={"西线破冰","南境争夺","东岸突围"};
+    public static final String[] SCENARIO_INFO={"西北起兵，争夺中央油库","南境集结，工厂与堡垒相邻","东岸出发，借冰道切入腹地"};
+    public static final String[] FACTIONS={"我军","铁牙军","壁垒军"},TACTICS={"突击","坚守","迂回"};
+    public static final String[] TOWN_NAMES={"灰港","北炉","断脊","霜井","旧垒","中枢","白湾","铁城","南炉","寒堡","余井","雪垒"};
+    public static final int[] TYPES={OIL,FACTORY,FORT,OIL,FORT,OIL,FACTORY,FORT,FACTORY,FORT,OIL,FORT};
+    public static final int[] TOWN_X={130,340,550,760,130,340,550,760,130,340,550,760};
+    public static final int[] TOWN_Y={226,226,226,226,390,390,390,390,554,554,554,554};
+    private static final int[] INITIAL={0,0,1,1,0,0,1,1,2,2,2,2},BEATS={FLANK,RUSH,HOLD};
+    public final int[] owner=new int[12],troops=new int[12],scrap=new int[3],fuel=new int[3];
+    public final boolean[] builtAt=new boolean[12];
+    public final String[] reports=new String[4];
+    public int turn,attacksLeft,attacksUsed,marchLeft,buildLeft,cursor,selected=-1,phase,winner=-1,aiIndex,scenario;
+    public int captured,lost,orders,lastFrom=-1,lastTo=-1,revision,actionRevision;
+    public boolean winter,coalition;
+    public String resultReason="",notice="";
+    public void reset(){reset(0);}
+    public void reset(int layout){
+        scenario=Math.floorMod(layout,3);
+        for(int i=0;i<12;i++){
+            int source=scenario==1?(2-row(i))*4+col(i):scenario==2?row(i)*4+3-col(i):i;
+            owner[i]=INITIAL[source];troops[i]=TYPES[i]==FORT?2:3;builtAt[i]=false;
         }
+        for(int o=0;o<3;o++){scrap[o]=9;fuel[o]=5;}
+        for(int i=0;i<4;i++)reports[i]="";
+        turn=1;phase=0;winner=-1;winter=false;coalition=false;aiIndex=0;
+        attacksLeft=2;attacksUsed=0;marchLeft=2;buildLeft=2;selected=-1;
+        captured=lost=orders=0;actionRevision=0;lastFrom=lastTo=-1;resultReason="";
+        for(int i=0;i<12;i++)if(owner[i]==0){cursor=i;break;}
+        notice="选城后选邻城；再按本城可增援";
+        report(SCENARIOS[scenario]+"：占8城，或六回合后领先");
     }
-
-    private static final int[] INIT_OWNER = {0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 2, 2};
-
-    public final int[] owner = new int[TOWN_COUNT];
-    public final int[] troops = new int[TOWN_COUNT];
-    public final int[] scrap = new int[OWNER_COUNT];
-    public final int[] fuel = new int[OWNER_COUNT];
-    public final boolean[] builtAt = new boolean[TOWN_COUNT];
-
-    public int turn;
-    public int attacksLeft;
-    public int attacksUsed;
-    public int marchLeft;
-    public int buildLeft;
-
-    public int cursor;
-    public int selected;
-    public int marchFrom;
-    public int phase;            // 0 玩家回合，1 AI 回合，2 游戏结束，3 行军模式
-    public int winner;
-    public boolean winter;
-    public boolean coalition;
-
-    public int aiIndex;
-
-    public int logCount;
-    public final int[] logFrom = new int[16];
-    public final int[] logTo = new int[16];
-    public final boolean[] logWin = new boolean[16];
-
-    public void reset() {
-        for (int i = 0; i < TOWN_COUNT; i++) {
-            owner[i] = INIT_OWNER[i];
-            troops[i] = INIT_TROOPS;
-            builtAt[i] = false;
+    public static int row(int i){return i/4;}
+    public static int col(int i){return i%4;}
+    public static boolean valid(int i){return i>=0&&i<12;}
+    public static boolean adjacent(int a,int b){return valid(a)&&valid(b)&&Math.abs(row(a)-row(b))+Math.abs(col(a)-col(b))==1;}
+    public boolean linked(int a,int b){return adjacent(a,b)||(winter&&((a==1&&b==6)||(a==6&&b==1)));}
+    public int countTowns(int own){int n=0;for(int o:owner)if(o==own)n++;return n;}
+    public int totalTroops(int own){int n=0;for(int i=0;i<12;i++)if(owner[i]==own)n+=troops[i];return n;}
+    public int countType(int own,int type){int n=0;for(int i=0;i<12;i++)if(owner[i]==own&&TYPES[i]==type)n++;return n;}
+    public int attacksPerTurn(){return winter?3:2;}
+    public int scrapIncome(int own){return countTowns(own)+countType(own,FACTORY);}
+    public int fuelIncome(int own){return countTowns(own)==0?0:1+countType(own,OIL);}
+    public String typeName(int town){return TYPES[town]==OIL?"油库":TYPES[town]==FACTORY?"工厂":"堡垒";}
+    public String typeInfo(int town){return TYPES[town]==OIL?"每回合额外 +1 燃料":TYPES[town]==FACTORY?"每回合 +1 废料、驻军 +1":"防守战力 +2；迂回可绕过";}
+    public int attackCost(int used,int tactic){return (winter?(used+1)/2:used+1)+(tactic==FLANK?1:0);}
+    public int playerAttackFuelCost(){return attackCost(attacksUsed,RUSH);}
+    public int enemyTactic(int town){return troops[town]==0?-1:owner[town]==1?RUSH:owner[town]==2?HOLD:TYPES[town]==FORT?HOLD:FLANK;}
+    public int sent(int from){return Math.max(0,troops[from]-1);}
+    public int attackPower(int from,int to,int tactic){
+        int p=sent(from)+(tactic==RUSH?2:tactic==FLANK?1:0),enemy=enemyTactic(to);
+        if(enemy>=0){if(BEATS[tactic]==enemy)p+=2;else if(BEATS[enemy]==tactic)p-=2;}
+        return Math.max(0,p);
+    }
+    public int defensePower(int to,int tactic){return troops[to]+(TYPES[to]==FORT&&tactic!=FLANK&&troops[to]>0?2:0);}
+    public boolean wouldWin(int from,int to,int tactic){return sent(from)>0&&attackPower(from,to,tactic)>defensePower(to,tactic);}
+    public int survivors(int from,int to,int tactic){return Math.min(sent(from),Math.max(1,attackPower(from,to,tactic)-defensePower(to,tactic)-(tactic==RUSH?1:0)));}
+    public int failedLoss(int from,int to,int tactic){
+        int gap=Math.max(0,defensePower(to,tactic)-attackPower(from,to,tactic));
+        return Math.min(sent(from),Math.max(1,2+gap/2-(tactic==HOLD?1:0)));
+    }
+    public int defenderLoss(int from,int to){return Math.min(troops[to],sent(from)/3);}
+    public String attackBlock(int from,int to,int tactic){
+        if(phase!=0)return "等待敌方行动结束";
+        if(!valid(from)||!valid(to)||owner[from]!=0||owner[to]==0||!linked(from,to))return "请选择相连的敌城";
+        if(tactic<0||tactic>2)return "请选择战术";
+        if(sent(from)<1)return "至少2兵出征，原城需留1兵";
+        if(attacksLeft<=0)return "本回合攻击次数已用完";
+        if(fuel[0]<attackCost(attacksUsed,tactic))return "燃料不足，可改用其他战术";
+        return "";
+    }
+    public boolean canAttack(int from,int to){return attackBlock(from,to,RUSH).isEmpty();}
+    public boolean attack(int from,int to){return attack(from,to,RUSH);}
+    public boolean attack(int from,int to,int tactic){
+        if(!attackBlock(from,to,tactic).isEmpty())return false;
+        fuel[0]-=attackCost(attacksUsed,tactic);attacksUsed++;attacksLeft--;orders++;
+        boolean win=resolve(from,to,tactic);selected=-1;checkVictory();return win;
+    }
+    private boolean resolve(int from,int to,int tactic){
+        int attacker=owner[from],defender=owner[to];boolean win=wouldWin(from,to,tactic);
+        if(win){
+            int remain=survivors(from,to,tactic);troops[from]=1;owner[to]=attacker;troops[to]=remain;
+            if(attacker==0)captured++;if(defender==0)lost++;
+            report(FACTIONS[attacker]+TACTICS[tactic]+"夺下"+TOWN_NAMES[to]+"，余"+remain+"兵");
+        }else{
+            int wear=defenderLoss(from,to),loss=failedLoss(from,to,tactic);
+            troops[from]-=loss;troops[to]-=wear;
+            report(FACTIONS[attacker]+"进攻"+TOWN_NAMES[to]+"受阻，损失"+loss+"兵");
         }
-        for (int o = 0; o < OWNER_COUNT; o++) {
-            scrap[o] = INIT_SCRAP;
-            fuel[o] = INIT_FUEL;
-        }
-        turn = 1;
-        winter = false;
-        attacksLeft = attacksPerTurn();
-        attacksUsed = 0;
-        marchLeft = 1;
-        buildLeft = BUILD_MAX_PER_TURN;
-        cursor = 4;
-        selected = -1;
-        marchFrom = -1;
-        phase = 0;
-        winner = -1;
-        coalition = false;
-        aiIndex = 0;
-        logCount = 0;
-    }
-
-    public int attacksPerTurn() { return winter ? 3 : 2; }
-
-    public static int row(int idx) { return idx / COLS; }
-    public static int col(int idx) { return idx % COLS; }
-
-    public static boolean adjacent(int a, int b) {
-        if (a < 0 || a >= TOWN_COUNT || b < 0 || b >= TOWN_COUNT) return false;
-        return Math.abs(row(a) - row(b)) + Math.abs(col(a) - col(b)) == 1;
-    }
-
-    public static int neighborAt(int idx, int dir) {
-        int r = row(idx), c = col(idx);
-        switch (dir) {
-            case 0: if (r > 0) return (r - 1) * COLS + c; break;
-            case 1: if (c < COLS - 1) return r * COLS + (c + 1); break;
-            case 2: if (r < ROWS - 1) return (r + 1) * COLS + c; break;
-            case 3: if (c > 0) return r * COLS + (c - 1); break;
-        }
-        return -1;
-    }
-
-    public int countTowns(int own) {
-        int n = 0;
-        for (int i = 0; i < TOWN_COUNT; i++) if (owner[i] == own) n++;
-        return n;
-    }
-
-    private boolean hasEnemyNeighbor(int idx) {
-        for (int d = 0; d < 4; d++) {
-            int nb = neighborAt(idx, d);
-            if (nb >= 0 && owner[nb] != owner[idx]) return true;
-        }
-        return false;
-    }
-
-    private int nearestFrontTown(int own, int from) {
-        int best = -1, bestDist = 999;
-        for (int i = 0; i < TOWN_COUNT; i++) {
-            if (owner[i] == own && hasEnemyNeighbor(i)) {
-                int dist = Math.abs(row(i) - row(from)) + Math.abs(col(i) - col(from));
-                if (dist < bestDist) { bestDist = dist; best = i; }
-            }
-        }
-        return best;
-    }
-
-    public void autoAdvance(int own) {
-        for (int i = 0; i < TOWN_COUNT; i++) {
-            if (owner[i] != own || troops[i] <= 1) continue;
-            if (hasEnemyNeighbor(i)) continue;
-            int front = nearestFrontTown(own, i);
-            if (front >= 0 && troops[front] < MAX_TROOPS) {
-                troops[front]++;
-                troops[i]--;
-            }
-        }
-    }
-
-    /** 玩家第 N 次攻击的燃料消耗（冬季 ×0.5 向下取整）。 */
-    public int playerAttackFuelCost() {
-        int base = (attacksUsed + 1) * ATTACK_FUEL_BASE;
-        if (winter) base = base / 2;
-        return base;
-    }
-
-    public boolean canAttack(int from, int to) {
-        if (phase != 0) return false;
-        if (attacksLeft <= 0) return false;
-        if (from < 0 || from >= TOWN_COUNT || to < 0 || to >= TOWN_COUNT) return false;
-        if (owner[from] != OWNER_PLAYER || owner[to] == OWNER_PLAYER) return false;
-        if (!adjacent(from, to) || troops[from] <= 0) return false;
-        if (fuel[OWNER_PLAYER] < playerAttackFuelCost()) return false;
-        return true;
-    }
-
-    public boolean attack(int from, int to) {
-        if (!canAttack(from, to)) return false;
-        int cost = playerAttackFuelCost();
-        fuel[OWNER_PLAYER] -= cost;
-        int atk = troops[from];
-        int def = troops[to];
-        boolean win = atk > def;
-        if (win) {
-            owner[to] = OWNER_PLAYER;
-            troops[to] = atk - def;
-            troops[from] = 0;
-        } else {
-            troops[from] = Math.max(0, atk - 1);
-        }
-        logAttack(from, to, win);
-        attacksLeft--;
-        attacksUsed++;
-        checkVictory();
-        updateCoalition();
+        lastFrom=from;lastTo=to;actionRevision++;
+        if(!coalition&&countTowns(0)>=6){coalition=true;notice="联盟形成：两军开始优先围攻我军";report("两军结盟！开始优先攻击我军");}
         return win;
     }
-
-    private void logAttack(int from, int to, boolean win) {
-        if (logCount >= logFrom.length) return;
-        logFrom[logCount] = from;
-        logTo[logCount] = to;
-        logWin[logCount] = win;
-        logCount++;
+    public String buildBlock(int town){
+        if(phase!=0)return "等待敌方行动结束";
+        if(!valid(town)||owner[town]!=0)return "只能增援己方城镇";
+        if(troops[town]>=MAX_TROOPS)return "驻军已达12兵上限";
+        if(builtAt[town])return "本城本回合已增援";
+        if(buildLeft<=0)return "本回合增援次数已用完";
+        if(scrap[0]<BUILD_COST)return "废料不足，需要3废料";
+        return "";
     }
-
-    public boolean buildTroop(int town) {
-        if (phase != 0) return false;
-        if (buildLeft <= 0) return false;
-        if (town < 0 || town >= TOWN_COUNT) return false;
-        if (builtAt[town]) return false;
-        if (owner[town] != OWNER_PLAYER) return false;
-        if (troops[town] >= MAX_TROOPS) return false;
-        if (scrap[OWNER_PLAYER] < BUILD_COST) return false;
-        scrap[OWNER_PLAYER] -= BUILD_COST;
-        troops[town]++;
-        builtAt[town] = true;
-        buildLeft--;
-        return true;
+    public boolean buildTroop(int town){
+        if(!buildBlock(town).isEmpty())return false;
+        int n=Math.min(2,MAX_TROOPS-troops[town]);troops[town]+=n;scrap[0]-=BUILD_COST;builtAt[town]=true;buildLeft--;orders++;
+        report(TOWN_NAMES[town]+"增援 +"+n+"兵，消耗3废料");return true;
     }
-
-    public boolean march(int from, int to) {
-        if (marchLeft <= 0) return false;
-        if (from < 0 || from >= TOWN_COUNT || to < 0 || to >= TOWN_COUNT) return false;
-        if (owner[from] != OWNER_PLAYER || owner[to] != OWNER_PLAYER) return false;
-        if (!adjacent(from, to)) return false;
-        if (troops[from] <= 1 || troops[to] >= MAX_TROOPS) return false;
-        troops[from]--;
-        troops[to]++;
-        marchLeft--;
-        return true;
+    public String marchBlock(int from,int to,int amount){
+        if(phase!=0)return "等待敌方行动结束";
+        if(!valid(from)||!valid(to)||from==to||owner[from]!=0||owner[to]!=0||!linked(from,to))return "请选择相连的己方城镇";
+        if(marchLeft<=0)return "本回合调兵次数已用完";
+        if(amount<=0||amount>=troops[from])return "原城至少保留1兵";
+        if(troops[to]+amount>MAX_TROOPS)return "目标驻军最多12兵";
+        return "";
     }
-
-    public void checkVictory() {
-        if (phase == 2) return;
-        if (countTowns(OWNER_PLAYER) >= WIN_TOWNS) { phase = 2; winner = OWNER_PLAYER; }
+    public boolean march(int from,int to){return march(from,to,1);}
+    public boolean march(int from,int to,int amount){
+        if(!marchBlock(from,to,amount).isEmpty())return false;
+        troops[from]-=amount;troops[to]+=amount;marchLeft--;orders++;lastFrom=from;lastTo=to;actionRevision++;
+        report(TOWN_NAMES[from]+"向"+TOWN_NAMES[to]+"调兵"+amount+"人");selected=-1;return true;
     }
-
-    private void updateCoalition() {
-        if (!coalition && countTowns(OWNER_PLAYER) >= COALITION_TOWNS) coalition = true;
+    public int marchAmount(int from,int to,int option){
+        int available=Math.min(Math.max(0,troops[from]-1),MAX_TROOPS-troops[to]);
+        return option==0?Math.min(1,available):option==1?Math.min(troops[from]/2,available):available;
     }
-
-    public void endPlayerTurn() {
-        if (phase != 0) return;
-        phase = 1;
-        aiIndex = 0;
+    public boolean threatened(int town){
+        if(owner[town]!=0)return false;
+        for(int i=0;i<12;i++)if(owner[i]!=0&&linked(i,town))for(int t=0;t<3;t++)
+            if(fuel[owner[i]]>=(winter?0:1)+(t==FLANK?1:0)&&wouldWin(i,town,t))return true;
+        return false;
     }
-
-    /** AI 每回合 4 步：AI1 造兵 → AI1 攻击 → AI2 造兵 → AI2 攻击。 */
-    public boolean aiStep() {
-        if (phase != 1) return false;
-        int own = aiIndex < 2 ? OWNER_AI1 : OWNER_AI2;
-        if ((aiIndex & 1) == 0) {
-            aiBuild(own);
-        } else {
-            aiAttack(own);
-            if (phase == 2) return false;
-        }
-        aiIndex++;
-        return aiIndex < 4;
+    public boolean takeable(int from,int to){
+        if(!valid(from)||owner[to]==0||!linked(from,to))return false;
+        for(int t=0;t<3;t++)if(attackBlock(from,to,t).isEmpty()&&wouldWin(from,to,t))return true;
+        return false;
     }
-
-    private void aiBuild(int own) {
-        if (scrap[own] < BUILD_COST) return;
-        int target = -1, minTroops = 999;
-        for (int i = 0; i < TOWN_COUNT; i++) {
-            if (owner[i] != own) continue;
-            if (builtAt[i]) continue;
-            if (troops[i] >= MAX_TROOPS) continue;
-            if (!hasEnemyNeighbor(i)) continue;
-            if (troops[i] < minTroops) { minTroops = troops[i]; target = i; }
-        }
-        if (target < 0) return;
-        scrap[own] -= BUILD_COST;
-        troops[target]++;
-        builtAt[target] = true;
+    public void endPlayerTurn(){if(phase==0){selected=-1;phase=1;aiIndex=0;notice="敌军行动中；菜单可暂停观察";}}
+    public boolean aiStep(){
+        if(phase!=1||aiIndex>=4)return false;
+        int own=aiIndex<2?1:2,step=aiIndex%2;
+        if(step==0)aiBuild(own);else aiAttack(own);
+        aiIndex++;checkVictory();return phase==1&&aiIndex<4;
     }
-
-    private void aiAttack(int own) {
-        int cost = winter ? 0 : 1;
-        if (fuel[own] < cost) return;
-        int bestFrom = -1, bestTo = -1, bestScore = -999;
-        for (int i = 0; i < TOWN_COUNT; i++) {
-            if (owner[i] != own || troops[i] <= 0) continue;
-            for (int d = 0; d < 4; d++) {
-                int nb = neighborAt(i, d);
-                if (nb < 0 || owner[nb] == own) continue;
-                int adv = troops[i] - troops[nb];
-                int score = adv;
-                if (coalition && owner[nb] == OWNER_PLAYER) score += 100;
-                if (score > bestScore) { bestScore = score; bestFrom = i; bestTo = nb; }
+    private void aiBuild(int own){
+        for(int n=0;n<1&&scrap[own]>=BUILD_COST;n++){
+            int best=-1,score=-999;
+            for(int i=0;i<12;i++)if(owner[i]==own&&!builtAt[i]&&troops[i]<MAX_TROOPS){
+                int s=(front(i)?20:0)-troops[i]+(own==2&&TYPES[i]==FORT?5:0);
+                if(s>score){score=s;best=i;}
             }
+            if(best<0)break;
+            troops[best]=Math.min(MAX_TROOPS,troops[best]+2);scrap[own]-=BUILD_COST;builtAt[best]=true;
         }
-        if (bestFrom < 0 || bestScore <= 0) return;
-        fuel[own] -= cost;
-        int atk = troops[bestFrom];
-        int def = troops[bestTo];
-        owner[bestTo] = own;
-        troops[bestTo] = atk - def;
-        troops[bestFrom] = 0;
-        logAttack(bestFrom, bestTo, true);
-        if (countTowns(own) >= WIN_TOWNS) { phase = 2; winner = own; }
+        report(FACTIONS[own]+"整备："+(own==1?"优先争油库":"优先控堡垒"));
     }
-
-    public void endAiTurn() {
-        if (phase != 1) return;
-        autoAdvance(OWNER_PLAYER);
-        autoAdvance(OWNER_AI1);
-        autoAdvance(OWNER_AI2);
-
-        turn++;
-        if (turn > MAX_TURNS) {
-            phase = 2;
-            int pc = countTowns(OWNER_PLAYER);
-            int a1 = countTowns(OWNER_AI1);
-            int a2 = countTowns(OWNER_AI2);
-            if (pc >= a1 && pc >= a2) winner = OWNER_PLAYER;
-            else if (a1 >= a2) winner = OWNER_AI1;
-            else winner = OWNER_AI2;
-            return;
+    private void aiAttack(int own){
+        int from=-1,to=-1,tactic=0,best=-999;
+        for(int i=0;i<12;i++)if(owner[i]==own&&troops[i]>1)for(int j=0;j<12;j++)if(owner[j]!=own&&linked(i,j))for(int t=0;t<3;t++){
+            int cost=(winter?0:1)+(t==FLANK?1:0);
+            // Target preference never replaces the actual combat check.
+            if(fuel[own]<cost||!wouldWin(i,j,t))continue;
+            int s=survivors(i,j,t)*2-cost+(coalition&&owner[j]==0?20:0);
+            if(own==1&&TYPES[j]==OIL)s+=8;if(own==2&&TYPES[j]==FORT)s+=8;
+            if(s>best){best=s;from=i;to=j;tactic=t;}
         }
-        winter = (turn % 2 == 0);
-        settleIncome();
-        attacksLeft = attacksPerTurn();
-        attacksUsed = 0;
-        marchLeft = 1;
-        buildLeft = BUILD_MAX_PER_TURN;
-        for (int i = 0; i < TOWN_COUNT; i++) builtAt[i] = false;
-        phase = 0;
-        selected = -1;
-        marchFrom = -1;
+        if(from<0){report(FACTIONS[own]+"暂缓进攻，等待战机");return;}
+        fuel[own]-=(winter?0:1)+(tactic==FLANK?1:0);resolve(from,to,tactic);
     }
-
-    private void settleIncome() {
-        for (int o = 0; o < OWNER_COUNT; o++) {
-            int towns = countTowns(o);
-            scrap[o] += towns;
-            int fuelIncome = Math.max(1, towns / 2);
-            fuel[o] += fuelIncome;
+    private boolean front(int town){for(int j=0;j<12;j++)if(owner[j]!=owner[town]&&linked(town,j))return true;return false;}
+    /** Move one adjacent step through friendly territory, never across an enemy town. */
+    public void autoAdvance(int own){
+        boolean[] received=new boolean[12];
+        for(int i=0;i<12;i++)if(owner[i]==own&&troops[i]>1&&!front(i)&&!received[i]){
+            int[] distance=new int[12];for(int j=0;j<12;j++)distance[j]=99;
+            for(int j=0;j<12;j++)if(owner[j]==own&&front(j))distance[j]=0;
+            for(int pass=0;pass<12;pass++)for(int a=0;a<12;a++)if(owner[a]==own)
+                for(int b=0;b<12;b++)if(owner[b]==own&&linked(a,b))distance[a]=Math.min(distance[a],distance[b]+1);
+            int best=-1;
+            for(int j=0;j<12;j++)if(owner[j]==own&&linked(i,j)&&distance[j]<distance[i]&&troops[j]<MAX_TROOPS)
+                if(best<0||distance[j]<distance[best])best=j;
+            if(best>=0){troops[i]--;troops[best]++;received[best]=true;}
         }
     }
+    public void endAiTurn(){
+        if(phase!=1||aiIndex<4)return;
+        checkVictory();if(phase==2)return;
+        if(turn>=MAX_TURNS){
+            int best=0;boolean tie=false;
+            for(int own=1;own<3;own++){int cmp=compare(own,best);if(cmp>0){best=own;tie=false;}else if(cmp==0)tie=true;}
+            winner=tie?-1:best;phase=2;resultReason="六回合结束：先比城数，再比总兵力";return;
+        }
+        for(int own=0;own<3;own++)autoAdvance(own);
+        turn++;winter=turn%2==0;
+        for(int own=0;own<3;own++){scrap[own]+=scrapIncome(own);fuel[own]+=fuelIncome(own);}
+        for(int i=0;i<12;i++){builtAt[i]=false;if(TYPES[i]==FACTORY)troops[i]=Math.min(MAX_TROOPS,troops[i]+1);}
+        attacksLeft=attacksPerTurn();attacksUsed=0;marchLeft=2;buildLeft=2;phase=0;selected=-1;
+        notice=winter?"寒潮：3次攻击、燃料减半、冰道开放":"解冻期：整备部队，下回合寒潮来袭";
+        report("第"+turn+"回合：收入到账，工厂补充驻军");
+    }
+    private int compare(int a,int b){int d=countTowns(a)-countTowns(b);return d!=0?d:totalTroops(a)-totalTroops(b);}
+    public void checkVictory(){
+        if(phase==2)return;
+        for(int own=0;own<3;own++)if(countTowns(own)>=WIN_TOWNS){phase=2;winner=own;resultReason=FACTIONS[own]+"控制8座城镇";return;}
+        if(countTowns(0)==0){phase=2;winner=compare(1,2)>=0?1:2;resultReason="我军失去全部城镇";}
+    }
+    public void report(String text){for(int i=3;i>0;i--)reports[i]=reports[i-1];reports[0]=text;revision++;}
 }

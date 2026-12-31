@@ -6,225 +6,120 @@ import tv.wanban.sdk.GameApp;
 import tv.wanban.sdk.InputActions;
 
 public final class FrozenWinterApp implements GameApp {
-    private final AppContext ctx;
-    private final GameEngine engine = new GameEngine();
-    private final GameRenderer renderer = new GameRenderer();
+    static final int START=0,PLAY=1,HELP=2,MENU=1,CITY=2,BATTLE=3,TRANSFER=4,END_TURN=5,NEW_GAME=6;
+    final GameEngine engine=new GameEngine();
+    private final GameRenderer renderer=new GameRenderer();
 
-    private long lastFrame;
-    private float acc;
+    int screen=START,overlay,focus,scenarioFocus,helpReturn=START,target=-1;
+    float effectTime;
     private float aiTimer;
-
-    private boolean panelOpen;
-    private int panelFocus = 4;
-    private final boolean[] cellEnabled = new boolean[9];
-
-    private static final float STEP = 1f / 60f;
-    private static final float AI_STEP_DELAY = 0.4f;
-
-    public FrozenWinterApp(AppContext ctx) {
-        this.ctx = ctx;
+    private long lastFrame;
+    private int seenRevision;
+    private boolean paused;
+    String feedback="";
+    public FrozenWinterApp(AppContext ctx){}
+    @Override public void start(long now){
+        engine.reset();screen=START;overlay=0;focus=0;scenarioFocus=0;paused=false;
+        lastFrame=now;aiTimer=0;effectTime=0;feedback="";seenRevision=engine.actionRevision;
     }
-
-    @Override public void start(long now) {
-        engine.reset();
-        lastFrame = now;
-        acc = 0f;
-        aiTimer = 0f;
-        panelOpen = false;
-        panelFocus = 4;
-        for (int i = 0; i < 9; i++) cellEnabled[i] = false;
-    }
-
-    @Override public void draw(Canvas c, long now) {
-        float dt = Math.min(0.05f, Math.max(0f, (now - lastFrame) / 1000f));
-        lastFrame = now;
-        acc += dt;
-        int steps = 0;
-        while (acc >= STEP && steps < 3) {
-            update(STEP);
-            acc -= STEP;
-            steps++;
+    @Override public void draw(Canvas c,long now){
+        float dt=Math.min(.05f,Math.max(0,(now-lastFrame)/1000f));lastFrame=now;
+        if(!paused&&screen==PLAY&&overlay==0&&engine.phase==1){
+            aiTimer+=dt;
+            if(aiTimer>=.75f){aiTimer=0;if(!engine.aiStep())engine.endAiTurn();}
         }
-        if (steps == 3) acc = 0f;
-        renderer.draw(c, now, engine, panelOpen, panelFocus, cellEnabled);
+        if(seenRevision!=engine.actionRevision){seenRevision=engine.actionRevision;effectTime=.9f;}
+        if(!paused&&screen==PLAY&&overlay==0)effectTime=Math.max(0,effectTime-dt);
+        renderer.draw(c,this);
     }
-
-    private void update(float dt) {
-        if (engine.phase == 1) {
-            aiTimer += dt;
-            if (aiTimer >= AI_STEP_DELAY) {
-                aiTimer = 0f;
-                if (!engine.aiStep()) engine.endAiTurn();
-            }
+    @Override public boolean onKeyDown(String action,long now){
+        if(paused)return true;
+        boolean ok=InputActions.CONFIRM.equals(action),back=InputActions.CANCEL.equals(action),menu=InputActions.MENU.equals(action);
+        int dx=InputActions.MOVE_LEFT.equals(action)?-1:InputActions.MOVE_RIGHT.equals(action)?1:0;
+        int dy=InputActions.MOVE_UP.equals(action)?-1:InputActions.MOVE_DOWN.equals(action)?1:0;
+        if(screen==HELP){if(ok||back||menu){screen=helpReturn;feedback="";}return true;}
+        if(screen==START){
+            if(back)return false;
+            if(dx!=0)scenarioFocus=Math.floorMod(scenarioFocus+dx,3);
+            if(dy<0||menu){helpReturn=START;screen=HELP;}
+            if(ok)newGame();return true;
         }
-    }
-
-    @Override public boolean onKeyDown(String action, long now) {
-        if (engine.phase == 2) {
-            if (InputActions.CONFIRM.equals(action)) {
-                engine.reset();
-                panelOpen = false;
-                return true;
-            }
-            return false;
+        if(overlay!=0){
+            if(back||menu){overlay=0;feedback="";return true;}
+            if(dx!=0||dy!=0){focus=Math.floorMod(focus+(dy!=0?dy:dx),optionCount());feedback="";}
+            if(ok)activate();return true;
         }
-
-        if (panelOpen) {
-            if (InputActions.MOVE_UP.equals(action))    { movePanelFocus(0, -1); return true; }
-            if (InputActions.MOVE_DOWN.equals(action))  { movePanelFocus(0,  1); return true; }
-            if (InputActions.MOVE_LEFT.equals(action))  { movePanelFocus(-1, 0); return true; }
-            if (InputActions.MOVE_RIGHT.equals(action)) { movePanelFocus( 1, 0); return true; }
-            if (InputActions.CONFIRM.equals(action))    { activatePanel(); return true; }
-            if (InputActions.CANCEL.equals(action))     { return false; }
-            if (InputActions.MENU.equals(action))       { panelOpen = false; return true; }
+        if(engine.phase==2){
+            if(ok){screen=START;scenarioFocus=(engine.scenario+1)%3;engine.selected=-1;}
+            else if(back)return false;
             return true;
         }
-
-        if (InputActions.CANCEL.equals(action)) {
-            if (engine.phase == 3) { engine.phase = 0; engine.marchFrom = -1; return true; }
-            if (engine.selected >= 0) { engine.selected = -1; return true; }
-            openPanel();
+        if(menu){openMenu();return true;}
+        if(back){if(engine.selected>=0){engine.selected=-1;feedback="";}else openMenu();return true;}
+        if(dx!=0||dy!=0){
+            int r=GameEngine.row(engine.cursor)+dy,col=GameEngine.col(engine.cursor)+dx;
+            if(r>=0&&r<3&&col>=0&&col<4){engine.cursor=r*4+col;feedback="";}
             return true;
         }
-        if (InputActions.MENU.equals(action)) {
-            openPanel();
-            return true;
+        if(engine.phase!=0)return true;
+        if(ok)confirmTown();return true;
+    }
+    private void newGame(){
+        engine.reset(scenarioFocus);screen=PLAY;overlay=0;focus=0;aiTimer=0;feedback="";effectTime=0;
+        seenRevision=engine.actionRevision;
+    }
+    private void openMenu(){overlay=MENU;focus=0;feedback="";}
+    private int optionCount(){return overlay==MENU?4:overlay==CITY||overlay==BATTLE||overlay==TRANSFER?3:2;}
+    private void confirmTown(){
+        int cur=engine.cursor,from=engine.selected;
+        if(from<0){
+            if(engine.owner[cur]==0){engine.selected=cur;feedback="方向键选邻城；再按本城可增援";}
+            else feedback="先按 OK 选择己方城镇";
+            return;
         }
-
-        if (engine.phase == 3) {
-            if (InputActions.MOVE_UP.equals(action))    { moveCursor(0, -1); return true; }
-            if (InputActions.MOVE_DOWN.equals(action))  { moveCursor(0,  1); return true; }
-            if (InputActions.MOVE_LEFT.equals(action))  { moveCursor(-1, 0); return true; }
-            if (InputActions.MOVE_RIGHT.equals(action)) { moveCursor( 1, 0); return true; }
-            if (InputActions.CONFIRM.equals(action))    { doMarchConfirm(); return true; }
-            return false;
+        if(cur==from){overlay=CITY;focus=0;feedback="";return;}
+        if(!engine.linked(from,cur)){
+            if(engine.owner[cur]==0){engine.selected=cur;feedback="已切换出发城";}
+            else feedback="只能向连线相接的城镇行动";
+            return;
         }
-
-        if (engine.phase != 0) return false;
-
-        if (InputActions.MOVE_UP.equals(action))    { moveCursor(0, -1); return true; }
-        if (InputActions.MOVE_DOWN.equals(action))  { moveCursor(0,  1); return true; }
-        if (InputActions.MOVE_LEFT.equals(action))  { moveCursor(-1, 0); return true; }
-        if (InputActions.MOVE_RIGHT.equals(action)) { moveCursor( 1, 0); return true; }
-        if (InputActions.CONFIRM.equals(action))    { doConfirm(); return true; }
-        return false;
-    }
-
-    @Override public boolean onKeyUp(String action, long now) { return false; }
-
-    @Override public void pause(long now) { }
-
-    @Override public void resume(long now) {
-        panelOpen = false;
-        lastFrame = now;
-        acc = 0f;
-        aiTimer = 0f;
-    }
-
-    @Override public void stop() { }
-
-    private void openPanel() {
-        panelOpen = true;
-        panelFocus = 4;
-        for (int i = 0; i < 9; i++) cellEnabled[i] = false;
-        cellEnabled[1] = true;   // 结束回合
-        cellEnabled[2] = true;   // 重新开始
-        cellEnabled[3] = true;   // 造兵
-        cellEnabled[4] = true;   // 继续游戏
-        cellEnabled[5] = true;   // 行军
-        cellEnabled[7] = true;   // 取消选中
-    }
-
-    private void movePanelFocus(int dx, int dy) {
-        int col = panelFocus % 3, row = panelFocus / 3;
-        while (true) {
-            col += dx;
-            row += dy;
-            if (col < 0 || col > 2 || row < 0 || row > 2) return;
-            int cell = row * 3 + col;
-            if (cellEnabled[cell]) { panelFocus = cell; return; }
+        target=cur;focus=0;feedback="";
+        if(engine.owner[cur]==0){overlay=TRANSFER;}
+        else{
+            if(engine.sent(from)<1){feedback="至少2兵才能出征，再按原城可增援";return;}
+            overlay=BATTLE;
         }
     }
-
-    private void activatePanel() {
-        switch (panelFocus) {
-            case 4: panelOpen = false; break;
-            case 1: panelOpen = false; engine.endPlayerTurn(); aiTimer = 0f; break;
-            case 2: panelOpen = false; engine.reset(); break;
-            case 3: panelOpen = false; doBuild(); break;
-            case 5: panelOpen = false; engine.phase = 3; engine.marchFrom = -1; break;
-            case 7: panelOpen = false; engine.selected = -1; break;
+    private void activate(){
+        if(overlay==MENU){
+            if(focus==0)overlay=0;
+            else if(focus==1){if(engine.phase!=0){feedback="敌方行动中，可继续观察";return;}overlay=END_TURN;focus=0;}
+            else if(focus==2){overlay=NEW_GAME;focus=0;}
+            else{helpReturn=PLAY;screen=HELP;}
+        }else if(overlay==CITY){
+            if(focus==0){
+                String reason=engine.buildBlock(engine.cursor);
+                if(!reason.isEmpty()){feedback=reason;return;}
+                engine.buildTroop(engine.cursor);overlay=0;feedback="增援完成，方向键选择目标";
+            }else if(focus==1){engine.selected=engine.cursor;overlay=0;feedback="选择相邻己方城调兵，敌城则出征";}
+            else{engine.selected=-1;overlay=0;feedback="";}
+        }else if(overlay==BATTLE){
+            String reason=engine.attackBlock(engine.selected,target,focus);
+            if(!reason.isEmpty()){feedback=reason;return;}
+            engine.attack(engine.selected,target,focus);overlay=0;feedback="";
+        }else if(overlay==TRANSFER){
+            int amount=engine.marchAmount(engine.selected,target,focus);
+            String reason=engine.marchBlock(engine.selected,target,amount);
+            if(!reason.isEmpty()){feedback=reason;return;}
+            engine.march(engine.selected,target,amount);overlay=0;feedback="";
+        }else if(overlay==END_TURN){
+            if(focus==0){engine.endPlayerTurn();overlay=0;aiTimer=0;feedback="";}else openMenu();
+        }else if(overlay==NEW_GAME){
+            if(focus==0){screen=START;overlay=0;scenarioFocus=engine.scenario;feedback="";}else openMenu();
         }
     }
-
-    private void doBuild() {
-        int cur = engine.cursor;
-        if (engine.buildTroop(cur)) {
-            ctx.toast("造兵成功");
-        } else {
-            if (engine.owner[cur] != GameEngine.OWNER_PLAYER) {
-                ctx.toast("只能在自己城造兵");
-            } else if (engine.troops[cur] >= GameEngine.MAX_TROOPS) {
-                ctx.toast("兵力已达上限");
-            } else if (engine.builtAt[cur]) {
-                ctx.toast("该城本回合已造过兵");
-            } else if (engine.buildLeft <= 0) {
-                ctx.toast("本回合造兵次数已用完");
-            } else if (engine.scrap[GameEngine.OWNER_PLAYER] < GameEngine.BUILD_COST) {
-                ctx.toast("废料不足");
-            }
-        }
-    }
-
-    private void moveCursor(int dx, int dy) {
-        int r = GameEngine.row(engine.cursor) + dy;
-        int c = GameEngine.col(engine.cursor) + dx;
-        if (r < 0 || r >= GameEngine.ROWS || c < 0 || c >= GameEngine.COLS) return;
-        engine.cursor = r * GameEngine.COLS + c;
-    }
-
-    private void doConfirm() {
-        int cur = engine.cursor;
-        if (engine.selected < 0) {
-            if (engine.owner[cur] == GameEngine.OWNER_PLAYER && engine.troops[cur] > 0) {
-                engine.selected = cur;
-            }
-        } else {
-            if (GameEngine.adjacent(engine.selected, cur)
-                    && engine.owner[cur] != GameEngine.OWNER_PLAYER) {
-                if (engine.canAttack(engine.selected, cur)) {
-                    engine.attack(engine.selected, cur);
-                    engine.selected = -1;
-                } else {
-                    if (engine.fuel[GameEngine.OWNER_PLAYER] < engine.playerAttackFuelCost()) {
-                        ctx.toast("燃料不足");
-                    } else if (engine.attacksLeft <= 0) {
-                        ctx.toast("本回合攻击次数已用完");
-                    }
-                    engine.selected = -1;
-                }
-            } else if (cur == engine.selected) {
-                engine.selected = -1;
-            } else if (engine.owner[cur] == GameEngine.OWNER_PLAYER
-                    && engine.troops[cur] > 0) {
-                engine.selected = cur;
-            }
-        }
-    }
-
-    private void doMarchConfirm() {
-        int cur = engine.cursor;
-        if (engine.marchFrom < 0) {
-            if (engine.owner[cur] == GameEngine.OWNER_PLAYER && engine.troops[cur] > 1) {
-                engine.marchFrom = cur;
-            }
-        } else {
-            if (engine.march(engine.marchFrom, cur)) {
-                engine.phase = 0;
-                engine.marchFrom = -1;
-            } else if (cur == engine.marchFrom) {
-                engine.marchFrom = -1;
-            }
-        }
-    }
+    @Override public boolean onKeyUp(String action,long now){return false;}
+    @Override public void pause(long now){paused=true;}
+    @Override public void resume(long now){paused=false;lastFrame=now;aiTimer=0;}
+    @Override public void stop(){paused=true;}
 }

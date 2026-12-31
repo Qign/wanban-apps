@@ -71,10 +71,22 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.etching` | 蚀刻：流失的形状 | 0.1.1 | `apps/tv.wanban.etching/0.1.1.wba` |
 | `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.5 | `apps/tv.wanban.hextd/0.1.5.wba` |
 | `tv.wanban.memorywarehouse` | 记忆仓库 | 0.1.3 | `apps/tv.wanban.memorywarehouse/0.1.3.wba` |
-| `tv.wanban.frozenwinter` | 残冬争霸 | 0.1.2 | `apps/tv.wanban.frozenwinter/0.1.2.wba` |
+| `tv.wanban.frozenwinter` | 残冬争霸 | 0.1.3 | `apps/tv.wanban.frozenwinter/0.1.3.wba` |
 | `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.4.0 | `apps/tv.wanban.zizhenmozhan/0.4.0.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
+
+### 残冬争霸 0.1.3 破冰出征
+
+保留十二城、六回合短局，新增「西线破冰 / 南境争夺 / 东岸突围」三个开局，各方均从四城和一座工厂起步。控制8城立即获胜；六回合结束先比城数，再比总兵力，完全相同则平局。
+
+- **直接下令**：OK 选己城，方向键选邻城，OK 对敌城出征、对友城调兵；再按本城可增援。调兵可选1人、一半或尽量调满，原城留1兵，目标最多12兵。每轮可调兵2次、增援2次，每城每轮增援一次，3废料增加最多2兵。
+- **特色据点**：每城每轮收入1废料；油库额外提供1燃料；工厂额外提供1废料并补充1驻军；有驻军的堡垒防守战力+2。各方基础燃料收入1。后方自动增援沿友方连线走一步，不再越过敌城转移。
+- **一次战术决策**：突击克迂回、坚守克突击、迂回克坚守，克制战力+2、被克制-2。突击战力+2但获胜多损耗1兵；坚守败战少损1兵；迂回额外消耗1燃料、战力+1并绕过堡垒。战前显示原城留兵、燃料、占领余兵或双方损失，预览与结算共用规则。败战消耗守军数量为出征兵力的三分之一向下取整，不超过守军数。
+- **寒潮与对手**：偶数回合开放北炉—白湾冰道，玩家攻击次数增至3次；普通回合第1/2次攻击基础耗油1/2，寒潮为0/1/1。铁牙军优先争油库、守军突击；壁垒军优先控堡垒、守军坚守。我军堡垒守军坚守，其他城迂回。控制6城公开触发联盟；修复联盟评分覆盖胜负检查而强占城、出现负兵力的问题。
+- **电视反馈**：可夺取与危险城镇描边、行动连线、前线战报、季节预告、规则手册和完整结算。菜单、规则页及宿主暂停均冻结敌军行动，结束回合与换局需要确认。
+
+验证：运行 python tools/tests/test_frozenwinter.py，使用 JDK 17 检查战斗预览、资源、联盟、270局模拟、遥控器流程和暂停恢复，并在 build/frozenwinter-check/ 生成十张1280×720桌面渲染预览；图形适配器仅供测试，不进入小应用包。
 
 ### 字阵：墨战 0.4.0 兵法谋略
 
@@ -128,7 +140,7 @@ python tools/pack.py --app dianbing --version 0.1.2
 python tools/pack.py --app etching --version 0.1.1
 python tools/pack.py --app hextd --version 0.1.5
 python tools/pack.py --app memorywarehouse --version 0.1.3
-python tools/pack.py --app frozenwinter --version 0.1.2
+python tools/pack.py --app frozenwinter --version 0.1.3
 python tools/pack.py --app zizhenmozhan --version 0.4.0
 ```
 

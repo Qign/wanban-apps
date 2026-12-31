@@ -4,7 +4,7 @@
     {
       "id": "tv.wanban.frozenwinter",
       "name": "残冬争霸",
-      "desc": "遥控器回合制，占领废墟城镇，对抗两个对手",
+      "desc": "十二城六回合，争夺据点、选择战术，趁寒潮破冰出征",
       "type": "game",
       "tags": [
         "策略",
@@ -12,7 +12,7 @@
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.frozenwinter.FrozenWinterApp",
       "capabilities": [
@@ -31,8 +31,8 @@
           "menu"
         ],
         "labels": {
-          "confirm": "选择/攻击",
-          "cancel": "取消/面板",
+          "confirm": "选城/下令",
+          "cancel": "取消/菜单",
           "menu": "菜单"
         },
         "repeat": [],
