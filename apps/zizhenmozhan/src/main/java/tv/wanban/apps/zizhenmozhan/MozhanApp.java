@@ -16,19 +16,19 @@ import tv.wanban.sdk.GameApp;
 import tv.wanban.sdk.InputActions;
 
 /**
- * 字阵：墨战 v0.3.0
+ * 字阵：墨战 v0.4.0
  * 玩伴 TV SDK v1 · 纯 Java · 固定 1280x720 设计坐标
  *
  * 操作：
  *   开局界面：←→ 切换难度卡片，↑↓ 选择进度（继续游戏 / 新游戏 / 最高记录），OK 开始
  *   战斗中：← → 选兵字，OK 召唤，↑ 泼墨破阵，菜单键打开网格战术面板
  *   面板中：方向键切格，OK 执行，菜单键关闭（子页返回主面板）
- *   结算界面：OK 下一关 / 重开本关，菜单键返回难度选择
+ *   结算界面：OK 下一关 / 重开本关，偶数关前 ← → 选兵法、OK 领卷
  *   返回键：战斗中暂停，标题页交给宿主
  *
  * 玩法：
  *   单战线三轨错开 + 同字聚合 ×N（队首单血条，空了数量 -1）
- *   己方 4 兵字：盾 / 弓 / 骑 / 医；敌方小兵：盾 / 弓 / 骑；敌将：错 / 乱 / 篡（可无属性，也可带兵种属性）
+ *   己方 4 兵字：盾 / 弓 / 骑 / 医；敌方小兵：盾 / 弓 / 骑；无属性敌将：篡 / 蚀
  *   兵种克制：盾克骑、骑克弓、弓克盾（±20%），医与无属性单位不参与克制
  *   三难度：普通 / 困难 / 噩梦，仅改数值；每难度独立记录继续进度与最高记录
  *   波次预告 + 敌将预警、技能冷却置灰、资源不足闪烁反馈
@@ -47,6 +47,21 @@ public final class MozhanApp implements GameApp {
     private static final int STATE_PLAYING = 1;
     private static final int STATE_VICTORY = 2;
     private static final int STATE_DEFEAT = 3;
+    private static final int STATE_SCROLL = 4;
+
+    // 第 2、4、6…关领卷，各管两关。存档绑定关段，跨段退出也不会沿用上一卷。
+    private static final int ARMOR = 0, WIND = 1, SPRING = 2;
+    private static final String[] SCROLL_KEYS = {"scroll_0", "scroll_1", "scroll_2"};
+    private static final String[] SCROLL_NAMES = {"厚甲", "疾风", "墨泉"};
+    private static final String[] SCROLL_EFFECTS = {"盾兵生命 +30%", "弓兵攻速 +25%", "自然回墨 +20%"};
+    private static final String[] SCROLL_TIPS = {"盾盾盾 · 铁壁阵", "弓弓弓 · 万箭齐发", "盾弓骑 · 三军破阵"};
+    private int scroll = -1, scrollFocus;
+    private String scrollStatus = "", scrollPreview = "";
+
+    private static final float DRAIN_WARNING = 4f;
+    private static final String[] COUNTDOWN = {"", "1", "2", "3", "4"};
+    private float drainTimer, drainNoticeTime;
+    private String drainNotice = "";
 
     private static final float STEP = 1f / 60f;
 
@@ -108,9 +123,9 @@ public final class MozhanApp implements GameApp {
     private static final String RESULT_RETRY = "OK 重开本关";
     private static final String RESULT_BACK = "菜单键 返回难度选择";
 
-    // 敌将：无属性时显示 错/乱/篡 之一，有属性时显示 盾/弓/骑/医
-    private static final String GENERAL_GLYPH = "篡";
-    private static final String GENERAL_BANNER = "敌将：篡";
+    private String generalBanner() {
+        return nightBattle() ? "敌将：蚀" : "敌将：篡";
+    }
     private static final String BANNER_NEXT_1 = "下一波 1";
     private static final String BANNER_NEXT_2 = "下一波 2";
     private static final String BANNER_BOSS = "敌将将至";
@@ -298,6 +313,8 @@ public final class MozhanApp implements GameApp {
     public void start(long now) {
         title = loadImage("title");
         field = loadImage("field");
+        night = loadImage("night");
+        eclipse = loadImage("eclipse");
         cards = loadImage("cards");
         troops = loadImage("troops");
         brush = loadImage("brush");
@@ -330,6 +347,8 @@ public final class MozhanApp implements GameApp {
         best = bestByDiff[difficulty];
 
         score = 0;
+        level = 1;
+        scroll = -1;
         selectedCard = 0;
         panelOpen = false;
         panelPage = PAGE_MAIN;
@@ -360,6 +379,13 @@ public final class MozhanApp implements GameApp {
             confirmPressed = false;
             if (state == STATE_MENU) {
                 startFromMenu();
+            } else if (state == STATE_SCROLL) {
+                scroll = scrollFocus;
+                if (runMode != RUN_BEST) {
+                    ctx.savePut(SCROLL_KEYS[difficulty], Integer.toString((level / 2) * 10 + scroll));
+                }
+                updateScrollStatus();
+                state = STATE_PLAYING;
             } else if (state == STATE_VICTORY) {
                 nextLevel();
             } else if (state == STATE_DEFEAT) {
@@ -400,8 +426,11 @@ public final class MozhanApp implements GameApp {
         }
 
         drawBattle(c);
+        if (state == STATE_SCROLL) {
+            drawScrolls(c);
+            return;
+        }
         drawHud(c);
-
         if (state != STATE_PLAYING) {
             drawResult(c);
         }
@@ -441,7 +470,7 @@ public final class MozhanApp implements GameApp {
         }
 
         if (back || InputActions.MENU.equals(action)) {
-            if (state == STATE_VICTORY || state == STATE_DEFEAT) {
+            if (state == STATE_VICTORY || state == STATE_DEFEAT || state == STATE_SCROLL) {
                 backToMenu();
                 return true;
             }
@@ -467,6 +496,12 @@ public final class MozhanApp implements GameApp {
 
         if (InputActions.CONFIRM.equals(action)) {
             confirmPressed = true;
+            return true;
+        }
+
+        if (state == STATE_SCROLL) {
+            if (InputActions.MOVE_LEFT.equals(action)) scrollFocus = (scrollFocus + 2) % 3;
+            if (InputActions.MOVE_RIGHT.equals(action)) scrollFocus = (scrollFocus + 1) % 3;
             return true;
         }
 
@@ -593,6 +628,7 @@ public final class MozhanApp implements GameApp {
             lv = 1;
             runMode = RUN_NEW;
             continueLevel[d] = 1; // 新游戏：覆盖继续进度
+            ctx.saveRemove(SCROLL_KEYS[d]);
         }
         difficulty = d;
         level = clamp(lv, 1, 99);
@@ -600,8 +636,10 @@ public final class MozhanApp implements GameApp {
         score = 0;
         selectedCard = 0;
 
-        resetBattleForLevel();
-        state = STATE_PLAYING;
+        // 最高记录独立试阵，不读写继续进度的兵法。旧档从当前关补领。
+        int saved = type == OPT_CONTINUE ? loadInt(SCROLL_KEYS[d], -1) : -1;
+        scroll = level >= 2 && saved / 10 == level / 2 && saved % 10 < 3 ? saved % 10 : -1;
+        prepareStage();
         menuOption = 0;
 
         refreshCardLabels();
@@ -627,7 +665,11 @@ public final class MozhanApp implements GameApp {
     private static final String[] OPTIONS = {"继续游戏", "新游戏", "最高记录"};
     private static final String[] RECOMMEND = {"盾来袭 · 弓克盾", "弓来袭 · 骑克弓", "骑来袭 · 盾克骑"};
     private final Rect src = new Rect();
-    private Bitmap title, field, cards, troops, brush;
+    private Bitmap title, field, night, eclipse, cards, troops, brush;
+
+    private boolean nightBattle() {
+        return level % 2 == 0;
+    }
 
     private Bitmap loadImage(String name) {
         try (InputStream in = ctx.openAsset(name + ".png")) {
@@ -713,6 +755,11 @@ public final class MozhanApp implements GameApp {
         energyLabel = "破阵  0%";
         sweepTime = 0.72f;
         casts++;
+        if (drainTimer > 0f) {
+            drainTimer = 0f;
+            drainNotice = "破阵成功 · 夺墨中断";
+            drainNoticeTime = 1.8f;
+        }
         // 先结算小兵，再处理可能触发通关存档的敌将。技能本身不返还破阵能量。
         Unit boss = null;
         for (Unit enemy : enemies) {
@@ -744,8 +791,19 @@ public final class MozhanApp implements GameApp {
         sealTime = Math.max(0f, sealTime - dt);
         rainTime = Math.max(0f, rainTime - dt);
         engaged = false;
-        ink += inkRate * dt;
+        ink += inkRate * (scroll == SPRING ? 1.2f : 1f) * dt;
         if (ink > inkMax) ink = inkMax;
+
+        drainNoticeTime = Math.max(0f, drainNoticeTime - dt);
+        if (drainTimer > 0f) {
+            drainTimer = Math.max(0f, drainTimer - dt);
+            if (drainTimer == 0f) {
+                int lost = Math.min(30, (int) ink);
+                ink -= lost;
+                drainNotice = lost == 0 ? "夺墨落空" : "敌将夺走 " + lost + " 墨";
+                drainNoticeTime = 1.8f;
+            }
+        }
 
         if (hasteTimer > 0f) {
             hasteTimer -= dt;
@@ -806,11 +864,12 @@ public final class MozhanApp implements GameApp {
             if (wavePrepTimer <= 0f) {
                 wavePrepTimer = 0f;
                 waveSpawnTimer = 0f;
-                // 第三波开场刷敌将，与「敌将将至 / 敌将：篡」预告对齐
+                // 第三波开场刷敌将，夜战只蓄力一次。
                 if (wave == 2 && !bossSpawned) {
                     spawnBoss();
                     bossSpawned = true;
                     bossAlive = true;
+                    if (nightBattle()) drainTimer = DRAIN_WARNING;
                 }
             }
             return;
@@ -1153,11 +1212,33 @@ public final class MozhanApp implements GameApp {
     }
 
     private void nextLevel() {
-        level = Math.min(99, level + 1);
-        resetBattleForLevel();
+        if (level == 99) {
+            backToMenu();
+            return;
+        }
+        level++;
+        if (nightBattle()) scroll = -1;
+        prepareStage();
         saveProgress();
         refreshTexts();
         refreshMenuTexts();
+    }
+
+    private void prepareStage() {
+        resetBattleForLevel();
+        if (level >= 2 && scroll < 0) {
+            state = STATE_SCROLL;
+            scrollFocus = 0;
+            scrollPreview = "第 " + level + " 关  ·  " + (nightBattle() ? "月夜江南" : "落日山河")
+                    + "     首波" + RECOMMEND[incomingType()];
+        }
+        updateScrollStatus();
+    }
+
+    private void updateScrollStatus() {
+        int end = nightBattle() ? level + 1 : level;
+        scrollStatus = scroll < 0 ? "首战告捷后可领兵法"
+                : SCROLL_NAMES[scroll] + "    " + SCROLL_EFFECTS[scroll] + "    至第 " + end + " 关";
     }
 
     private void restartLevel() {
@@ -1213,6 +1294,7 @@ public final class MozhanApp implements GameApp {
         bossSpawned = false;
         bossAlive = false;
 
+        drainTimer = drainNoticeTime = 0f;
         for (int i = 0; i < 3; i++) skillCd[i] = 0f;
 
         spawnInterval = Math.max(0.55f, 1.7f - level * 0.06f);
@@ -1292,7 +1374,7 @@ public final class MozhanApp implements GameApp {
     }
 
     private void spawnBoss() {
-        // 无属性敌将「篡」：不吃克制，也不克制任何兵种
+        // 无属性敌将不参与克制。
         spawnEnemy(1, -1, true);
     }
 
@@ -1328,6 +1410,8 @@ public final class MozhanApp implements GameApp {
             u.heal *= 1.3f;
         }
 
+        if (type == 0 && scroll == ARMOR) u.maxHp *= 1.3f;
+        if (type == 1 && scroll == WIND) u.cooldown /= 1.25f;
         u.hp = u.maxHp;
         u.attackTimer = 0f;
         u.healTimer = 0f;
@@ -1425,6 +1509,7 @@ public final class MozhanApp implements GameApp {
 
         if (e.isBoss) {
             bossAlive = false;
+            drainTimer = 0f;
             score += 100;
             finishVictory(HINT_BOSS_DOWN);
         }
@@ -1459,7 +1544,8 @@ public final class MozhanApp implements GameApp {
 
     private void drawBattle(Canvas c) {
         p.setStyle(Paint.Style.FILL);
-        if (field != null) image(c, field, 0, 0, W, H);
+        if (nightBattle() && night != null) image(c, night, 0, 0, W, H);
+        else if (field != null) image(c, field, 0, 0, W, H);
         else box(c, 0, 0, W, 490, PAPER);
         drawArmy(c, enemies, false);
         drawBoss(c);
@@ -1540,14 +1626,16 @@ public final class MozhanApp implements GameApp {
         if (hit > 0) x += 10 * dir * (float) Math.sin(hit * 18);
         p.setColor(0x42131b1e);
         c.drawOval(x - 39, foot - 7, x + 39, foot + 2, p);
-        if (troops != null) {
+        if (u.isBoss && nightBattle() && eclipse != null) {
+            image(c, eclipse, x - h * .75f, foot - h, h * 1.5f, h);
+        } else if (troops != null) {
             int row = ally ? 0 : 160;
             src.set(type * 240, row, type * 240 + 240, row + 160);
             r.set(x - h * .75f, foot - h, x + h * .75f, foot);
             p.setColor(0xffffffff);
             c.drawBitmap(troops, src, r, p);
         } else {
-            label(c, u.isBoss ? GENERAL_GLYPH : ALLY_LABEL[type], x, foot - 18, 40,
+            label(c, u.isBoss ? (nightBattle() ? "蚀" : "篡") : ALLY_LABEL[type], x, foot - 18, 40,
                     ally ? RED : BLUE, Paint.Align.CENTER);
         }
         float y = foot - h - 9;
@@ -1581,14 +1669,17 @@ public final class MozhanApp implements GameApp {
     }
 
     private void drawHud(Canvas c) {
-        label(c, baseText, 58, 57, 25, BLACK, Paint.Align.LEFT);
+        boolean dark = nightBattle() && night != null;
+        int textColor = dark ? PAPER : BLACK;
+        label(c, baseText, 58, 57, 25, textColor, Paint.Align.LEFT);
         box(c, 58, 72, 260, 10, 0xffcfc5ac);
         box(c, 58, 72, 260 * baseHp / baseHpMax, 10, RED);
-        label(c, levelText, 609, 69, 39, BLACK, Paint.Align.CENTER);
+        label(c, levelText, 609, 69, 39, textColor, Paint.Align.CENTER);
         box(c, 699, 35, 60, 37, RED);
         label(c, DIFF_LABEL[difficulty], 729, 61, 21, PAPER, Paint.Align.CENTER);
-        label(c, waveText, 1220, 57, 24, BLACK, Paint.Align.RIGHT);
-        for (int i = 0; i < 3; i++) box(c, 962 + i * 88, 72, 82, 10, i <= wave ? BLUE : 0xffcfc5ac);
+        label(c, waveText, 1220, 57, 24, textColor, Paint.Align.RIGHT);
+        for (int i = 0; i < 3; i++) box(c, 962 + i * 88, 72, 82, 10,
+                dark ? (i <= wave ? 0xff94d5e9 : 0xff496577) : (i <= wave ? BLUE : 0xffcfc5ac));
         int threat = incomingType();
         float closest = Float.MAX_VALUE;
         for (Unit enemy : enemies) {
@@ -1598,13 +1689,13 @@ public final class MozhanApp implements GameApp {
             }
         }
         if (waveSpawned < waveTotal || closest != Float.MAX_VALUE) {
-            label(c, RECOMMEND[threat], 1220, 116, 22, BLUE, Paint.Align.RIGHT);
+            label(c, RECOMMEND[threat], 1220, 116, 22, dark ? PAPER : BLUE, Paint.Align.RIGHT);
         } else if (bossAlive) {
-            label(c, GENERAL_BANNER, 1220, 116, 22, RED, Paint.Align.RIGHT);
+            label(c, generalBanner(), 1220, 116, 22, dark ? GOLD : RED, Paint.Align.RIGHT);
         }
         if (comboTime > 0f) {
-            label(c, comboLabel, 58, 120, 26, RED, Paint.Align.LEFT);
-            box(c, 58, 130, 160 * comboTime / 3, 4, RED);
+            label(c, comboLabel, 58, 120, 26, dark ? GOLD : RED, Paint.Align.LEFT);
+            box(c, 58, 130, 160 * comboTime / 3, 4, dark ? GOLD : RED);
         }
         if (sweepTime > 0f) {
             float x = (1 - sweepTime / .72f) * 1720 - 220;
@@ -1617,12 +1708,28 @@ public final class MozhanApp implements GameApp {
         }
         String prompt = sweepTime > 0 ? "泼墨破阵" : hintTime > 0 ? skillHint
                 : sealTime > 0 ? TACTICS[lastTactic] : bannerText;
-        if (!prompt.isEmpty()) {
+        if (drainTimer > 0f || drainNoticeTime > 0f) {
+            boolean warning = drainTimer > 0f;
+            box(c, 345, 101, 590, 76, SURFACE);
+            if (warning) {
+                box(c, 345, 101, 74, 76, RED);
+                label(c, COUNTDOWN[(int) Math.ceil(drainTimer)], 382, 155, 44, PAPER, Paint.Align.CENTER);
+                label(c, "蚀 · 夺墨 30", 443, 149, 33, GOLD, Paint.Align.LEFT);
+                label(c, energy == 100 ? "↑ 破阵打断" : "先用墨出兵", 902, 149, 29, PAPER, Paint.Align.RIGHT);
+                box(c, 419, 172, 516 * drainTimer / DRAIN_WARNING, 5, GOLD);
+            } else {
+                label(c, drainNotice, 640, 150, 32, GOLD, Paint.Align.CENTER);
+            }
+        } else if (!prompt.isEmpty()) {
             if (brush != null) image(c, brush, 467, 103, 346, 62);
             else box(c, 485, 103, 310, 62, RED);
             label(c, prompt, 640, 144, 30, PAPER, Paint.Align.CENTER);
         }
 
+        if (scroll >= 0) {
+            box(c, 786, 35, 86, 37, SURFACE);
+            label(c, SCROLL_NAMES[scroll], 829, 61, 22, GOLD, Paint.Align.CENTER);
+        }
         label(c, inkText, 54, 567, 24, PAPER, Paint.Align.LEFT);
         box(c, 54, 585, 185, 11, 0xff4e595a);
         box(c, 54, 585, 185 * ink / inkMax, 11, GOLD);
@@ -1699,6 +1806,33 @@ public final class MozhanApp implements GameApp {
         box(c, x, y, w, h, enabled ? (focus ? RED : TILE) : 0xff19282b);
     }
 
+    private void drawScrolls(Canvas c) {
+        frame(c, 106, 62);
+        label(c, "兵 法 三 选 一", 640, 143, 42, PAPER, Paint.Align.CENTER);
+        label(c, scrollPreview, 640, 190, 25, GOLD, Paint.Align.CENTER);
+        for (int i = 0; i < SCROLL_NAMES.length; i++) {
+            boolean focus = scrollFocus == i;
+            int x = 310 + 330 * i, y = focus ? 220 : 236;
+            int paper = focus ? 0xffebdec0 : TILE;
+            int ink = focus ? BLACK : PAPER;
+            int edge = focus ? GOLD : 0xff88795f;
+            box(c, x - 141, y, 282, 258, paper);
+            for (int rod = 0; rod < 2; rod++) {
+                int top = y + rod * 246;
+                box(c, x - 156, top, 312, 12, edge);
+                box(c, x - 148, top + 2, 296, 8, focus ? 0xff81502f : BLACK);
+            }
+            if (focus && brush != null) image(c, brush, x - 110, y + 35, 220, 74);
+            label(c, SCROLL_NAMES[i], x, y + 87, 43, focus && brush != null ? PAPER : ink, Paint.Align.CENTER);
+            label(c, SCROLL_EFFECTS[i], x, y + 149, 27, ink, Paint.Align.CENTER);
+            box(c, x - 105, y + 173, 210, 1, edge);
+            label(c, SCROLL_TIPS[i], x, y + 215, 22, focus ? RED : MUTED, Paint.Align.CENTER);
+        }
+        label(c, nightBattle() ? "本关与下关生效，重试保留。可与永久强化叠加。" : "仅本关生效，重试保留。下关重选兵法。",
+                640, 550, 23, MUTED, Paint.Align.CENTER);
+        label(c, "← → 选卷      OK 领卷出战      返回 主菜单", 640, 608, 25, PAPER, Paint.Align.CENTER);
+    }
+
     private void drawPanel(Canvas c) {
         if (panelPage == PAGE_PAUSE) {
             frame(c, 348, 82);
@@ -1710,7 +1844,8 @@ public final class MozhanApp implements GameApp {
                 label(c, PAUSE_OPTIONS[i], 640, y+40, 27, PAPER, Paint.Align.CENTER);
                 if (i == 2) label(c, lite ? "精简" : "标准", 844, y+39, 22, GOLD, Paint.Align.RIGHT);
             }
-            label(c, "↑ ↓ 选择     OK 确认     返回 继续", 640, 584, 21, MUTED, Paint.Align.CENTER);
+            label(c, scrollStatus, 640, 562, 22, GOLD, Paint.Align.CENTER);
+            label(c, "↑ ↓ 选择     OK 确认     返回 继续", 640, 604, 21, MUTED, Paint.Align.CENTER);
             return;
         }
         frame(c, 165, 75);
@@ -1751,7 +1886,8 @@ public final class MozhanApp implements GameApp {
                 label(c, tileStatus[i], x+(skill ? 252 : 20), y+(skill ? 57 : 82),
                         skill ? 24 : 20, i == panelFocus ? PAPER : GOLD, skill ? Paint.Align.RIGHT : Paint.Align.LEFT);
             }
-            label(c, "技能消耗墨汁，强化消耗字片。打开军令时战斗暂停。", 210, 536, 21, MUTED, Paint.Align.LEFT);
+            label(c, scrollStatus, 210, 536, 22, GOLD, Paint.Align.LEFT);
+            label(c, nightBattle() ? "夺墨时，蓄满按 ↑ 打断" : "打开军令时战斗暂停", 1070, 536, 21, MUTED, Paint.Align.RIGHT);
         }
         box(c, 210, 561, 860, 1, 0xff806b4a);
         label(c, panelPage == PAGE_HELP ? "OK 返回军令" : "方向键 选择      OK 确认", 210, 605, 22, MUTED, Paint.Align.LEFT);
@@ -1766,7 +1902,8 @@ public final class MozhanApp implements GameApp {
         label(c, won ? RESULT_VICTORY : RESULT_DEFEAT, 640, 307, 48, PAPER, Paint.Align.CENTER);
         label(c, summary, 640, 383, 24, GOLD, Paint.Align.CENTER);
         box(c, 334, 414, 612, 1, 0xff806b4a);
-        label(c, won ? RESULT_NEXT : RESULT_RETRY, 640, 471, 30, PAPER, Paint.Align.CENTER);
+        String action = level == 99 ? "全军凯旋    OK 返回主菜单" : nightBattle() ? RESULT_NEXT : "OK 选取兵法";
+        label(c, won ? action : RESULT_RETRY, 640, 471, 30, PAPER, Paint.Align.CENTER);
         label(c, RESULT_BACK, 640, 521, 22, MUTED, Paint.Align.CENTER);
     }
 
@@ -1873,7 +2010,7 @@ public final class MozhanApp implements GameApp {
         if (wave == 0) {
             bannerText = "";
         } else if (wave == 2) {
-            bannerText = wavePrepTimer <= 1.5f ? GENERAL_BANNER : BANNER_BOSS;
+            bannerText = wavePrepTimer <= 1.5f ? generalBanner() : BANNER_BOSS;
         } else {
             bannerText = wavePrepTimer > 1f ? BANNER_NEXT_2 : BANNER_NEXT_1;
         }

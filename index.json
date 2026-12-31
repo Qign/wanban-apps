@@ -626,7 +626,7 @@
         "文字"
       ],
       "kind": "DEX",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "cover": "covers/tv.wanban.zizhenmozhan.png",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.zizhenmozhan.MozhanApp",
@@ -660,9 +660,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.zizhenmozhan/0.3.0.wba",
-      "size": 554790,
-      "sha256": "b0b3b3bad84f1ce4adbb3987278acaf3510a4234c197622918160524cbabe0fb"
+      "file": "tv.wanban.zizhenmozhan/0.4.0.wba",
+      "size": 728258,
+      "sha256": "f98eaf142d7fd4706e93008f374024ee3b0ebf666401d320ccd755a9bb623419"
     }
   ]
 }

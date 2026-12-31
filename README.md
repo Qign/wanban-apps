@@ -72,9 +72,15 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.5 | `apps/tv.wanban.hextd/0.1.5.wba` |
 | `tv.wanban.memorywarehouse` | 记忆仓库 | 0.1.3 | `apps/tv.wanban.memorywarehouse/0.1.3.wba` |
 | `tv.wanban.frozenwinter` | 残冬争霸 | 0.1.2 | `apps/tv.wanban.frozenwinter/0.1.2.wba` |
-| `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.3.0 | `apps/tv.wanban.zizhenmozhan/0.3.0.wba` |
+| `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.4.0 | `apps/tv.wanban.zizhenmozhan/0.4.0.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
+
+### 字阵：墨战 0.4.0 兵法谋略
+
+首关获胜后，按 **← →** 选兵法，按 **OK** 领卷出战。厚甲使盾兵生命提高 30%，疾风使弓兵攻速提高 25%，墨泉使自然回墨提高 20%。每逢偶数关重选一卷，持续到下一关结束。重试和继续游戏保留兵法，新游戏清空该难度的兵法，永久强化保留。暂停和军令面板可查看效果与期限。
+
+偶数关进入「月夜江南」。第三波敌将「蚀」登场后蓄力 4 秒，随后夺走最多 30 墨。可以提前出兵，也可以蓄满后按 **↑** 破阵打断。打开军令或暂停时，倒计时也会暂停。第 99 关获胜后按 **OK** 回主菜单。
 
 ### 字阵：墨战 0.3.0 排兵布阵
 
@@ -123,7 +129,7 @@ python tools/pack.py --app etching --version 0.1.1
 python tools/pack.py --app hextd --version 0.1.5
 python tools/pack.py --app memorywarehouse --version 0.1.3
 python tools/pack.py --app frozenwinter --version 0.1.2
-python tools/pack.py --app zizhenmozhan --version 0.3.0
+python tools/pack.py --app zizhenmozhan --version 0.4.0
 ```
 
 脚本会：`assembleRelease` → 从 AAR 取 `classes.jar` → `d8` 生成 `app.dex` → 校验（id 命名空间、entry 存在于 dex、dex 内不得含 `Ltv/wanban/sdk/` 类）→ 打包 `.wba` → 计算 `size`/`sha256` 并回写根 `index.json`。
