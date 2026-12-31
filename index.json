@@ -626,7 +626,7 @@
         "文字"
       ],
       "kind": "DEX",
-      "version": "0.1.4",
+      "version": "0.2.0",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.zizhenmozhan.MozhanApp",
       "capabilities": [
@@ -647,7 +647,8 @@
         ],
         "labels": {
           "confirm": "召唤/确认",
-          "menu": "战术面板"
+          "menu": "战术面板",
+          "move.up": "破阵/上移"
         },
         "repeat": [],
         "pointer": {
@@ -656,9 +657,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.zizhenmozhan/0.1.4.wba",
-      "size": 20537,
-      "sha256": "fc166bf87159bc7c4f1f9ecad847d49bc4b331ebbd73ce1ebbaebb55028fbf5f"
+      "file": "tv.wanban.zizhenmozhan/0.2.0.wba",
+      "size": 566426,
+      "sha256": "077da23e507bd260862fe9d7beaf8541ce3735eb74ad7f8af42ddaf17094d8b5"
     }
   ]
 }

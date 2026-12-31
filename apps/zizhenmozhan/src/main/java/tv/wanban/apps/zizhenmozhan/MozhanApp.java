@@ -1,5 +1,10 @@
 package tv.wanban.apps.zizhenmozhan;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Rect;
+import java.io.IOException;
+import java.io.InputStream;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -11,12 +16,12 @@ import tv.wanban.sdk.GameApp;
 import tv.wanban.sdk.InputActions;
 
 /**
- * 字阵：墨战 v0.1.4
+ * 字阵：墨战 v0.2.0
  * 玩伴 TV SDK v1 · 纯 Java · 固定 1280x720 设计坐标
  *
  * 操作：
  *   开局界面：←→ 切换难度卡片，↑↓ 选择进度（继续游戏 / 新游戏 / 最高记录），OK 开始
- *   战斗中：← → 选兵字，OK 召唤，菜单键打开网格战术面板
+ *   战斗中：← → 选兵字，OK 召唤，↑ 泼墨破阵，菜单键打开网格战术面板
  *   面板中：方向键切格，OK 执行，菜单键关闭（子页返回主面板）
  *   结算界面：OK 下一关 / 重开本关，菜单键返回难度选择
  *   返回键：未声明 cancel，由宿主弹出统一暂停面板
@@ -45,10 +50,6 @@ public final class MozhanApp implements GameApp {
 
     private static final float STEP = 1f / 60f;
 
-    private static final int ALLY_BUCKETS = 120;   // 3 lane * 4 type * 10 cell
-    private static final int ENEMY_BUCKETS = 90;   // 3 lane * 3 type * 10 cell
-    private static final float CELL_W = 120f;
-
     private static final int[] COST = {30, 25, 40, 35};
 
     private static final float[] A_HP = {130f, 65f, 85f, 80f};
@@ -58,7 +59,7 @@ public final class MozhanApp implements GameApp {
     private static final float[] A_CD = {0.8f, 1.0f, 0.75f, 1.2f};
     private static final float[] A_HEAL = {0f, 0f, 0f, 12f};
 
-    private static final float[] LANE_Y = {250f, 350f, 450f};
+    private static final float[] LANE_Y = {278f, 360f, 438f};
 
     private static final String[] ALLY_LABEL = {"盾", "弓", "骑", "医"};
     private static final String[] ENEMY_LABEL = {"盾", "弓", "骑"};
@@ -75,16 +76,6 @@ public final class MozhanApp implements GameApp {
     private static final int DIFF_HARD = 1;
     private static final int DIFF_NIGHTMARE = 2;
     private static final String[] DIFF_LABEL = {"普通", "困难", "噩梦"};
-    private static final String[] DIFF_DESC1 = {
-            "血 x1.0  攻 x1.0  速 x1.0",
-            "血 x1.35 攻 x1.25 速 x1.08",
-            "血 x1.8  攻 x1.55 速 x1.16"
-    };
-    private static final String[] DIFF_DESC2 = {
-            "波次 x1.0 · 字片 x1.0",
-            "波次 x1.25 · 字片 x1.3",
-            "波次 x1.5 · 字片 x1.6"
-    };
     private static final String[] BEST_KEYS = {"best_0", "best_1", "best_2"};
     private static final String[] CONT_KEYS = {"cont_0", "cont_1", "cont_2"};
     private static final String[] LVL_KEYS = {"lvl_0", "lvl_1", "lvl_2"};
@@ -104,10 +95,10 @@ public final class MozhanApp implements GameApp {
 
     private static final String MENU_TITLE = "字阵：墨战";
     private static final String MENU_SUB = "选择难度与进度";
-    private static final String MENU_NEW_LABEL = "新游戏  第 1 关";
-    private static final String MENU_CONT_FMT_A = "继续游戏  第 ";
+    private static final String MENU_NEW_LABEL = "第 1 关";
+    private static final String MENU_CONT_FMT_A = "第 ";
     private static final String MENU_CONT_FMT_B = " 关";
-    private static final String MENU_BEST_FMT_A = "最高记录  第 ";
+    private static final String MENU_BEST_FMT_A = "第 ";
     private static final String MENU_BEST_FMT_B = " 关";
     private static final String MENU_BEST_CLEAR = "最高记录  已通关";
     private static final String MENU_FOOTER = "← → 切换难度   ↑ ↓ 选择进度   OK 开始";
@@ -136,7 +127,7 @@ public final class MozhanApp implements GameApp {
     private static final String HINT_VICTORY = "胜利";
     private static final String HINT_DEFEAT = "主营被攻破";
     private static final String HINT_BOSS_DOWN = "击败敌将";
-    private static final String FOOTER_BATTLE = "←→ 选兵  OK 召唤  菜单 战术";
+    private static final String FOOTER_BATTLE = "← →  选兵      OK  召唤      ↑  泼墨破阵      菜单  战术";
     private static final String FOOTER_PANEL = "方向键 选择 · OK 确认 · 菜单键 关闭";
     private static final String FOOTER_LIB = "↑↓ 选择 · OK 解锁 · 菜单键 返回";
     private static final String FOOTER_HELP = "OK / 菜单键 返回";
@@ -155,6 +146,8 @@ public final class MozhanApp implements GameApp {
             "兵种：盾近战肉盾、弓远程、骑突进、医治疗友军。",
             "克制：盾克骑、骑克弓、弓克盾；克制 +20%，被克 -20%。",
             "医不参与克制；技能「火」与无属性敌将不受克制影响。",
+            "连克：3 秒内连续克制命中，加快蓄力。断连保留能量。",
+            "满能量按 ↑ 泼墨破阵：清除小兵，敌将损失 25% 最大生命。",
             "同字同轨会聚合成 ×N，血条为队首单位的血条。",
             "局外字库可用字片解锁：坚盾、强弓、良医。"
     };
@@ -205,19 +198,11 @@ public final class MozhanApp implements GameApp {
     private final Unit[] enemies = new Unit[MAX_ENEMIES];
     private final FloatText[] floats = new FloatText[MAX_FLOATS];
 
-    // 聚合桶：每帧清零复用，队首单位单独记血条（己方取 x 最大，敌方取 x 最小）
-    private final int[] aCount = new int[ALLY_BUCKETS];
-    private final int[] aType = new int[ALLY_BUCKETS];
-    private final int[] aLane = new int[ALLY_BUCKETS];
-    private final int[] aRep = new int[ALLY_BUCKETS];
-    private final float[] aSumX = new float[ALLY_BUCKETS];
-
-    private final int[] eCount = new int[ENEMY_BUCKETS];
-    private final int[] eType = new int[ENEMY_BUCKETS];
-    private final int[] eLane = new int[ENEMY_BUCKETS];
-    private final int[] eRep = new int[ENEMY_BUCKETS];
-    private final float[] eSumX = new float[ENEMY_BUCKETS];
-
+    private final Unit[] formation = new Unit[Math.max(MAX_UNITS, MAX_ENEMIES)];
+    private final String[] counts = new String[Math.max(MAX_UNITS, MAX_ENEMIES) + 1];
+    private int combo, maxCombo, energy, casts;
+    private float comboTime, sweepTime, hintTime;
+    private String comboLabel = "", energyLabel = "破阵  0%", skillHint = "", summary = "";
     private final String[] NUM = new String[100];
     private final String[] cardLabels = new String[4];
     private final int[] bestByDiff = new int[3];
@@ -260,7 +245,7 @@ public final class MozhanApp implements GameApp {
     private float wavePrepTimer;
     private float waveSpawnTimer;
     private float spawnInterval = 1.7f;
-    private int spawnCount;
+    private int allySpawnCount;
     private boolean bossSpawned;
     private boolean bossAlive;
     private float counterFloatCd;
@@ -279,9 +264,8 @@ public final class MozhanApp implements GameApp {
     private String shardText = "字片 0";
     private String scoreText = "分 0";
     private String levelText = "第 1 关";
-    private String bestText = "最高 0";
+
     private String waveText = "波 1/3  敌 0/6";
-    private String diffText = "难度 普通";
     private String bannerText = "";
     private String shardTileText = "字片 0";
     private String rateSub = "30 字片 · 等级 0/10";
@@ -293,11 +277,9 @@ public final class MozhanApp implements GameApp {
     private int lastShards = -1;
     private int lastScore = -1;
     private int lastLevel = -1;
-    private int lastBest = -1;
     private int lastWave = -1;
     private int lastWaveSpawned = -1;
     private int lastWaveTotal = -1;
-    private int lastDifficulty = -1;
 
     private static final class Unit {
         boolean alive;
@@ -309,6 +291,13 @@ public final class MozhanApp implements GameApp {
         float atk, speed, range;
         float cooldown, attackTimer;
         float heal, healTimer;
+        float hitX, hitY, strikeTime;
+
+        void strike(Unit target, boolean ally) {
+            hitX = target.x + (ally ? 16 : -16);
+            hitY = target.y;
+            strikeTime = .25f;
+        }
     }
 
     private static final class FloatText {
@@ -327,6 +316,8 @@ public final class MozhanApp implements GameApp {
         for (int i = 0; i < MAX_ENEMIES; i++) enemies[i] = new Unit();
         for (int i = 0; i < MAX_FLOATS; i++) floats[i] = new FloatText();
 
+        p.setFilterBitmap(true);
+        for (int i = 0; i < counts.length; i++) counts[i] = "×" + i;
         for (int i = 0; i < NUM.length; i++) NUM[i] = Integer.toString(i);
         for (int i = 0; i < 3; i++) {
             contLabel[i] = MENU_CONT_FMT_A + "1" + MENU_CONT_FMT_B;
@@ -342,6 +333,11 @@ public final class MozhanApp implements GameApp {
 
     @Override
     public void start(long now) {
+        title = loadImage("title");
+        field = loadImage("field");
+        cards = loadImage("cards");
+        troops = loadImage("troops");
+        brush = loadImage("brush");
         rateLevel = clamp(loadInt("inkRateLevel", 0), 0, 10);
         maxLevel = clamp(loadInt("inkMaxLevel", 0), 0, 10);
         difficulty = clamp(loadInt("difficulty", DIFF_NORMAL), DIFF_NORMAL, DIFF_NIGHTMARE);
@@ -438,7 +434,7 @@ public final class MozhanApp implements GameApp {
         }
 
         drawBattle(c);
-        drawHud(c, now);
+        drawHud(c);
 
         if (state != STATE_PLAYING) {
             drawResult(c);
@@ -542,6 +538,10 @@ public final class MozhanApp implements GameApp {
             return true;
         }
 
+        if (InputActions.MOVE_UP.equals(action)) {
+            unleash();
+            return true;
+        }
         if (InputActions.MOVE_LEFT.equals(action)) {
             selectedCard = (selectedCard + 3) % 4;
             return true;
@@ -651,98 +651,125 @@ public final class MozhanApp implements GameApp {
         refreshMenuTexts();
     }
 
+    private static final int BLACK = 0xff152126, RED = 0xffbc3321, BLUE = 0xff315f79;
+    private static final int PAPER = 0xfffff3d8, GOLD = 0xffffc66d;
+    private static final String[] OPTIONS = {"继续游戏", "新游戏", "最高记录"};
+    private static final String[] RECOMMEND = {"盾来袭 · 弓克盾", "弓来袭 · 骑克弓", "骑来袭 · 盾克骑"};
+    private final Rect src = new Rect();
+    private Bitmap title, field, cards, troops, brush;
+
+    private Bitmap loadImage(String name) {
+        try (InputStream in = ctx.openAsset(name + ".png")) {
+            return BitmapFactory.decodeStream(in);
+        } catch (IOException missing) {
+            return null;
+        }
+    }
+
+    private void label(Canvas c, String text, float x, float y, float size, int color, Paint.Align align) {
+        tp.setTextSize(size);
+        tp.setTextAlign(align);
+        tp.setColor(color);
+        c.drawText(text, x, y, tp);
+    }
+
+    private void box(Canvas c, float x, float y, float w, float h, int color) {
+        p.setColor(color);
+        c.drawRect(x, y, x + w, y + h, p);
+    }
+
+    private void image(Canvas c, Bitmap bitmap, float x, float y, float w, float h) {
+        r.set(x, y, x + w, y + h);
+        p.setColor(0xffffffff);
+        c.drawBitmap(bitmap, null, r, p);
+    }
+
     private void drawMenu(Canvas c) {
         p.setStyle(Paint.Style.FILL);
-
-        tp.setTextAlign(Paint.Align.CENTER);
-        tp.setTextSize(46f);
-        tp.setColor(AppPalette.PRIMARY);
-        c.drawText(MENU_TITLE, W * 0.5f, 78f, tp);
-
-        tp.setTextSize(22f);
-        tp.setColor(AppPalette.TEXT_SECONDARY);
-        c.drawText(MENU_SUB, W * 0.5f, 120f, tp);
-
-        float cardW = 380f;
-        float cardH = 420f;
-        float gap = 30f;
-        float x0 = 40f;
-        float y0 = 160f;
-
-        for (int d = 0; d < 3; d++) {
-            float x = x0 + d * (cardW + gap);
-            boolean focusedCard = d == menuDiff;
-
-            r.set(x, y0, x + cardW, y0 + cardH);
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(focusedCard ? AppPalette.SURFACE_ELEVATED : AppPalette.SURFACE);
-            c.drawRoundRect(r, 16f, 16f, p);
-
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(focusedCard ? 4f : 2f);
-            p.setColor(focusedCard ? AppPalette.PRIMARY : AppPalette.OUTLINE);
-            c.drawRoundRect(r, 16f, 16f, p);
-            p.setStyle(Paint.Style.FILL);
-
-            tp.setTextAlign(Paint.Align.CENTER);
-            tp.setTextSize(38f);
-            tp.setColor(focusedCard ? AppPalette.PRIMARY : AppPalette.TEXT_PRIMARY);
-            c.drawText(DIFF_LABEL[d], x + cardW * 0.5f, y0 + 68f, tp);
-
-            tp.setTextSize(18f);
-            tp.setColor(focusedCard ? AppPalette.TEXT_PRIMARY : AppPalette.TEXT_SECONDARY);
-            c.drawText(DIFF_DESC1[d], x + cardW * 0.5f, y0 + 106f, tp);
-
-            tp.setTextSize(16f);
-            tp.setColor(AppPalette.TEXT_MUTED);
-            c.drawText(DIFF_DESC2[d], x + cardW * 0.5f, y0 + 132f, tp);
-
-            p.setColor(AppPalette.OUTLINE);
-            c.drawRect(x + 24f, y0 + 150f, x + cardW - 24f, y0 + 152f, p);
-
-            int count = menuOptCount(d);
-            for (int i = 0; i < count; i++) {
-                float oy = y0 + 172f + i * 70f;
-                cellRect.set(x + 24f, oy, x + 24f + 332f, oy + 62f);
-                boolean focusedOpt = focusedCard && i == menuOption;
-
-                p.setStyle(Paint.Style.FILL);
-                if (focusedOpt) {
-                    p.setColor(AppPalette.PRIMARY);
-                } else {
-                    p.setColor(focusedCard ? AppPalette.SURFACE : AppPalette.BACKGROUND);
-                }
-                c.drawRoundRect(cellRect, 10f, 10f, p);
-
-                if (focusedCard && !focusedOpt) {
-                    p.setStyle(Paint.Style.STROKE);
-                    p.setStrokeWidth(2f);
-                    p.setColor(AppPalette.OUTLINE);
-                    c.drawRoundRect(cellRect, 10f, 10f, p);
-                    p.setStyle(Paint.Style.FILL);
-                }
-
-                tp.setTextAlign(Paint.Align.LEFT);
-                tp.setTextSize(22f);
-                tp.setColor(focusedOpt ? AppPalette.BACKGROUND
-                        : (focusedCard ? AppPalette.TEXT_PRIMARY : AppPalette.TEXT_MUTED));
-                c.drawText(menuOptLabel(d, menuOptType(d, i)), x + 46f, oy + 39f, tp);
-            }
+        if (title != null) image(c, title, 0, 0, W, H);
+        else {
+            c.drawColor(PAPER);
+            label(c, MENU_TITLE, 300, 178, 64, BLACK, Paint.Align.CENTER);
+            label(c, MENU_FOOTER, 300, 664, 20, BLACK, Paint.Align.CENTER);
         }
-
-        tp.setTextAlign(Paint.Align.CENTER);
-        tp.setTextSize(20f);
-        tp.setColor(AppPalette.TEXT_SECONDARY);
-        c.drawText(MENU_FOOTER, W * 0.5f, 676f, tp);
+        label(c, "‹", 106, 299, 45, BLACK, Paint.Align.CENTER);
+        label(c, "›", 502, 299, 45, BLACK, Paint.Align.CENTER);
+        for (int i = 0; i < 3; i++) {
+            int x = 181 + 121 * i;
+            label(c, DIFF_LABEL[i], x, 299, 31, i == menuDiff ? BLACK : 0xff756f63, Paint.Align.CENTER);
+            if (i == menuDiff) box(c, x - 34, 309, 68, 4, RED);
+        }
+        for (int i = 0; i < menuOptCount(menuDiff); i++) {
+            int type = menuOptType(menuDiff, i);
+            boolean focus = i == menuOption;
+            int y = 383 + 76 * i;
+            if (focus && brush != null) image(c, brush, 55, y - 38, 496, 76);
+            else if (focus) box(c, 84, y - 34, 449, 68, RED);
+            int color = focus ? PAPER : BLACK;
+            label(c, focus ? "◆" : "◇", 128, y + 9, 24, color, Paint.Align.CENTER);
+            label(c, OPTIONS[type], 160, y + 11, 30, color, Paint.Align.LEFT);
+            label(c, menuOptLabel(menuDiff, type), 481, y + 10, 24, color, Paint.Align.RIGHT);
+        }
     }
+
 
     // ------------------------------------------------------------
     // 逻辑更新
     // ------------------------------------------------------------
 
+    // 预告和实际出兵共用序列，不受召唤次数影响。每三个小兵换一次兵种。
+    private int incomingType() {
+        return (level - 1 + wave + waveSpawned / 3) % 3;
+    }
+
+    private void registerCounter() {
+        combo = comboTime > 0f ? combo + 1 : 1;
+        comboTime = 3f;
+        maxCombo = Math.max(maxCombo, combo);
+        energy = Math.min(100, energy + (combo >= 5 ? 18 : combo >= 3 ? 14 : 10));
+        comboLabel = "连克 ×" + combo;
+        energyLabel = energy == 100 ? "↑ 泼墨破阵" : "破阵  " + energy + "%";
+    }
+
+    private void unleash() {
+        if (energy < 100 || aliveEnemyCount() == 0) {
+            skillHint = energy < 100 ? "克制命中可蓄力" : "等待敌军入场";
+            hintTime = 1.2f;
+            return;
+        }
+        hintTime = 0f;
+        energy = 0;
+        energyLabel = "破阵  0%";
+        sweepTime = 0.72f;
+        casts++;
+        // 先结算小兵，再处理可能触发通关存档的敌将。技能本身不返还破阵能量。
+        Unit boss = null;
+        for (Unit enemy : enemies) {
+            if (!enemy.alive) continue;
+            if (enemy.isBoss) boss = enemy;
+            else damageEnemy(enemy, enemy.maxHp, -1, false);
+        }
+        if (boss != null) damageEnemy(boss, boss.maxHp * 0.25f, -1, false);
+        refreshTextsIfNeeded();
+    }
+
+    // 医兵跟在前排身后，避免主力推进后治疗永久落空。
+    private void followFront(Unit healer, float dt) {
+        float front = 140f;
+        for (Unit ally : allies) {
+            if (ally.alive && ally.type != 3) front = Math.max(front, ally.x);
+        }
+        float gap = Math.max(140f, front - 130f) - healer.x;
+        healer.x += Math.max(-64f * dt, Math.min(64f * dt, gap));
+    }
+
     private void updateGame(float dt) {
         if (state != STATE_PLAYING) return;
 
+        comboTime = Math.max(0f, comboTime - dt);
+        if (comboTime == 0f) combo = 0;
+        sweepTime = Math.max(0f, sweepTime - dt);
+        hintTime = Math.max(0f, hintTime - dt);
         ink += inkRate * dt;
         if (ink > inkMax) ink = inkMax;
 
@@ -803,10 +830,8 @@ public final class MozhanApp implements GameApp {
         if (waveSpawned < waveTotal) {
             waveSpawnTimer -= dt;
             if (waveSpawnTimer <= 0f) {
-                int lane = spawnCount % 3;
-                int type = (spawnCount / 3) % 3;
-                spawnEnemy(lane, type, false);
-                spawnCount++;
+                int type = incomingType();
+                spawnEnemy(type == 0 ? 1 : type == 1 ? 0 : 2, type, false);
                 waveSpawned++;
                 waveSpawnTimer = spawnInterval;
             }
@@ -837,6 +862,7 @@ public final class MozhanApp implements GameApp {
             if (!u.alive) continue;
 
             if (u.type == 3) {
+                followFront(u, dt);
                 u.healTimer -= dt;
                 if (u.healTimer <= 0f) {
                     healTarget(u);
@@ -845,6 +871,7 @@ public final class MozhanApp implements GameApp {
                 continue;
             }
 
+            u.strikeTime -= dt;
             u.attackTimer -= dt * hasteMul;
             if (u.attackTimer < 0f) u.attackTimer = 0f;
 
@@ -864,12 +891,16 @@ public final class MozhanApp implements GameApp {
 
             if (target != null && bestDist <= u.range) {
                 if (u.attackTimer <= 0f) {
+                    u.strike(target, true);
                     damageEnemy(target, u.atk, u.type, true);
+                    if (state != STATE_PLAYING) return;
                     u.attackTimer = u.cooldown;
                 }
             } else {
-                u.x += u.speed * dt * moveMul;
-                if (u.x > 1160f) u.x = 1160f;
+                // 远离交战区时快行，接敌后恢复兵种基础移速。
+                float march = u.x < 480 && bestDist > 350 ? 1.65f : 1f;
+                u.x += u.speed * dt * moveMul * march;
+                if (u.x > 1110f) u.x = 1110f;
             }
         }
     }
@@ -879,6 +910,7 @@ public final class MozhanApp implements GameApp {
             Unit e = enemies[i];
             if (!e.alive) continue;
 
+            e.strikeTime -= dt;
             e.attackTimer -= dt;
             if (e.attackTimer < 0f) e.attackTimer = 0f;
 
@@ -898,6 +930,7 @@ public final class MozhanApp implements GameApp {
 
             if (target != null && bestDist <= e.range) {
                 if (e.attackTimer <= 0f) {
+                    e.strike(target, false);
                     float mul = counterMul(e.type, target.type);
                     target.hp -= e.atk * mul;
                     if (mul > 1.02f) counterHint(target.x, target.y - 56f);
@@ -911,7 +944,8 @@ public final class MozhanApp implements GameApp {
                     spawnFloat(90f, 300f, HINT_BASE);
                 }
             } else {
-                e.x -= e.speed * dt;
+                float march = e.x > 800 && bestDist > 350 ? 1.65f : 1f;
+                e.x -= e.speed * dt * march;
                 if (e.x < 140f) e.x = 140f;
             }
         }
@@ -1139,7 +1173,10 @@ public final class MozhanApp implements GameApp {
         waveSpawned = 0;
         wavePrepTimer = 1f;
         waveSpawnTimer = 0f;
-        spawnCount = 0;
+        combo = maxCombo = energy = casts = 0;
+        comboTime = sweepTime = hintTime = 0f;
+        energyLabel = "破阵  0%";
+        allySpawnCount = 0;
         bossSpawned = false;
         bossAlive = false;
 
@@ -1179,6 +1216,7 @@ public final class MozhanApp implements GameApp {
         if (e == null) return;
 
         e.alive = true;
+        e.strikeTime = 0;
         e.isBoss = boss;
         e.lane = lane;
         e.type = type;
@@ -1227,11 +1265,12 @@ public final class MozhanApp implements GameApp {
 
     private void setAlly(Unit u, int type) {
         u.alive = true;
+        u.strikeTime = 0;
         u.isBoss = false;
         u.type = type;
         u.lane = type == 0 ? 1 : (type == 1 ? 0 : (type == 2 ? 2 : 1));
-        u.x = 140f + (spawnCount % 3) * 18f;
-        u.y = LANE_Y[u.lane];
+        u.x = 140f + (allySpawnCount % 3) * 18f;
+        u.y = type == 3 ? 431f : LANE_Y[u.lane];
 
         u.maxHp = A_HP[type];
         u.atk = A_ATK[type];
@@ -1255,7 +1294,7 @@ public final class MozhanApp implements GameApp {
         u.hp = u.maxHp;
         u.attackTimer = 0f;
         u.healTimer = 0f;
-        spawnCount++;
+        allySpawnCount++;
     }
 
     private Unit findDeadAlly() {
@@ -1318,7 +1357,10 @@ public final class MozhanApp implements GameApp {
         if (!e.alive) return;
         float mul = useCounter ? counterMul(attackerType, e.type) : 1f;
         e.hp -= dmg * mul;
-        if (mul > 1.02f) counterHint(e.x, e.y - 56f);
+        if (mul > 1.02f) {
+            registerCounter();
+            counterHint(e.x, e.y - 56f);
+        }
         if (e.hp <= 0f) {
             e.alive = false;
             onEnemyKilled(e);
@@ -1352,6 +1394,7 @@ public final class MozhanApp implements GameApp {
     }
 
     private void commitScore() {
+        summary = "最高连克 " + maxCombo + "    破阵 " + casts + " 次    得分 " + score;
         if (score > bestByDiff[difficulty]) {
             bestByDiff[difficulty] = score;
             best = score;
@@ -1379,221 +1422,188 @@ public final class MozhanApp implements GameApp {
 
     private void drawBattle(Canvas c) {
         p.setStyle(Paint.Style.FILL);
-
-        p.setColor(AppPalette.SURFACE);
-        c.drawRect(0f, 520f, W, 560f, p);
-        p.setColor(AppPalette.OUTLINE);
-        c.drawRect(0f, 520f, W, 522f, p);
-
-        p.setColor(AppPalette.SURFACE_ELEVATED);
-        r.set(50f, 300f, 130f, 420f);
-        c.drawRoundRect(r, 12f, 12f, p);
-
-        tp.setTextAlign(Paint.Align.CENTER);
-        tp.setTextSize(48f);
-        tp.setColor(AppPalette.PRIMARY);
-        c.drawText("营", 90f, 382f, tp);
-
-        p.setColor(AppPalette.SURFACE);
-        r.set(1150f, 300f, 1220f, 420f);
-        c.drawRoundRect(r, 12f, 12f, p);
-
-        tp.setTextSize(28f);
-        tp.setColor(AppPalette.ERROR);
-        c.drawText("敌", 1185f, 382f, tp);
-
-        drawAggregatedEnemies(c);
+        if (field != null) image(c, field, 0, 0, W, H);
+        else box(c, 0, 0, W, 490, PAPER);
+        drawArmy(c, enemies, false);
         drawBoss(c);
-        drawAggregatedAllies(c);
+        drawArmy(c, allies, true);
+        drawStrikes(c, enemies, false);
+        drawStrikes(c, allies, true);
         drawFloats(c);
     }
 
-    private void drawAggregatedAllies(Canvas c) {
-        for (int i = 0; i < ALLY_BUCKETS; i++) {
-            aCount[i] = 0;
-            aSumX[i] = 0f;
-        }
-
-        for (int i = 0; i < MAX_UNITS; i++) {
-            Unit u = allies[i];
-            if (!u.alive) continue;
-
-            int cell = clamp((int) (u.x / CELL_W), 0, 9);
-            int b = u.lane * 40 + u.type * 10 + cell;
-
-            if (aCount[b] == 0 || u.x > allies[aRep[b]].x) aRep[b] = i;
-            aCount[b]++;
-            aSumX[b] += u.x;
-            aType[b] = u.type;
-            aLane[b] = u.lane;
-        }
-
-        for (int b = 0; b < ALLY_BUCKETS; b++) {
-            int n = aCount[b];
-            if (n == 0) continue;
-
-            Unit rep = allies[aRep[b]];
-            drawBucket(c, ALLY_LABEL[aType[b]], n, aSumX[b] / n,
-                    LANE_Y[aLane[b]], rep.hp, rep.maxHp, true);
+    // 按前后位置排序，队首代表一组。跨越固定格边界时不拆散贴在一起的字兵。
+    private void drawArmy(Canvas c, Unit[] army, boolean ally) {
+        int direction = ally ? 1 : -1;
+        for (int type = 0; type < 4; type++) {
+            int size = 0;
+            for (Unit u : army) {
+                if (!u.alive || u.isBoss || u.type != type) continue;
+                int j = size++;
+                while (j > 0 && (u.x - formation[j - 1].x) * direction > 0) {
+                    formation[j] = formation[j - 1];
+                    j--;
+                }
+                formation[j] = u;
+            }
+            int i = 0;
+            while (i < size) {
+                Unit head = formation[i++];
+                int start = i - 1;
+                while (i < size && Math.abs(formation[i].x - head.x) < 114) i++;
+                drawBucket(c, head, i - start, head.x, ally);
+            }
         }
     }
 
-    private void drawAggregatedEnemies(Canvas c) {
-        for (int i = 0; i < ENEMY_BUCKETS; i++) {
-            eCount[i] = 0;
-            eSumX[i] = 0f;
+    private void drawStrikes(Canvas c, Unit[] army, boolean ally) {
+        for (Unit u : army) {
+            if (!u.alive || u.strikeTime <= 0f) continue;
+            float progress = 1 - u.strikeTime / .25f;
+            float dir = ally ? 1 : -1;
+            float dx = u.hitX - u.x, dy = u.hitY - u.y;
+            if (u.type == 1) {
+                float x = u.x + dx * progress;
+                float y = u.y + dy * progress - 116 * progress * (1 - progress);
+                p.setStrokeWidth(3);
+                p.setColor(ally ? RED : BLUE);
+                c.drawLine(x - dx * .26f, y - (dy - 116 + 232 * progress) * .26f, x, y, p);
+                p.setColor(BLACK);
+                c.drawCircle(x, y, 4, p);
+            } else {
+                p.setStrokeWidth(4);
+                p.setColor(ally ? 0xfff89836 : 0xff639ec1);
+                c.drawLine(u.x, u.y + 15, u.hitX, u.hitY - 15, p);
+                p.setColor(PAPER);
+                c.drawLine(u.hitX - dir * 12, u.hitY - 21, u.hitX + dir * 12, u.hitY, p);
+            }
         }
-
-        for (int i = 0; i < MAX_ENEMIES; i++) {
-            Unit e = enemies[i];
-            if (!e.alive || e.isBoss) continue;
-
-            int cell = clamp((int) (e.x / CELL_W), 0, 9);
-            int b = e.lane * 30 + e.type * 10 + cell;
-
-            if (eCount[b] == 0 || e.x < enemies[eRep[b]].x) eRep[b] = i;
-            eCount[b]++;
-            eSumX[b] += e.x;
-            eType[b] = e.type;
-            eLane[b] = e.lane;
-        }
-
-        for (int b = 0; b < ENEMY_BUCKETS; b++) {
-            int n = eCount[b];
-            if (n == 0) continue;
-
-            Unit rep = enemies[eRep[b]];
-            drawBucket(c, ENEMY_LABEL[eType[b]], n, eSumX[b] / n,
-                    LANE_Y[eLane[b]], rep.hp, rep.maxHp, false);
-        }
+        p.setStrokeWidth(1);
     }
 
-    private void drawBucket(Canvas c, String label, int n, float x, float y,
-                            float hp, float maxHp, boolean ally) {
-        float ty = ally ? y - 6f : y + 14f;
-        float by = ally ? y - 46f : y - 26f;
-
-        tp.setTextAlign(Paint.Align.CENTER);
-        tp.setTextSize(28f);
-        tp.setColor(ally ? AppPalette.PRIMARY : AppPalette.ERROR);
-        c.drawText(label, x, ty, tp);
-
-        if (n > 1 && n < NUM.length) {
-            tp.setTextSize(18f);
-            c.drawText("×", x + 18f, ty + 10f, tp);
-            c.drawText(NUM[n], x + 32f, ty + 10f, tp);
+    private void drawBucket(Canvas c, Unit u, int n, float x, boolean ally) {
+        int type = u.isBoss ? 3 : u.type;
+        float h = u.isBoss ? 122 : (type == 2 ? 92 : 84);
+        float dir = ally ? 1 : -1;
+        // 双方在近战距离内仍要给盾牌、马头留出空间。
+        x -= dir * (type == 2 ? 36 : 21);
+        float foot = u.y + 42;
+        float hit = u.attackTimer - u.cooldown + 0.17f;
+        if (hit > 0) x += 10 * dir * (float) Math.sin(hit * 18);
+        p.setColor(0x42131b1e);
+        c.drawOval(x - 39, foot - 7, x + 39, foot + 2, p);
+        if (troops != null) {
+            int row = ally ? 0 : 160;
+            src.set(type * 240, row, type * 240 + 240, row + 160);
+            r.set(x - h * .75f, foot - h, x + h * .75f, foot);
+            p.setColor(0xffffffff);
+            c.drawBitmap(troops, src, r, p);
+        } else {
+            label(c, u.isBoss ? GENERAL_GLYPH : ALLY_LABEL[type], x, foot - 18, 40,
+                    ally ? RED : BLUE, Paint.Align.CENTER);
         }
-
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(AppPalette.OUTLINE);
-        c.drawRect(x - 18f, by, x + 18f, by + 5f, p);
-
-        float ratio = maxHp > 0f ? hp / maxHp : 0f;
-        if (ratio < 0f) ratio = 0f;
-        if (ratio > 1f) ratio = 1f;
-
-        p.setColor(ally ? AppPalette.SUCCESS : AppPalette.ACCENT);
-        c.drawRect(x - 18f, by, x - 18f + 36f * ratio, by + 5f, p);
+        float y = foot - h - 9;
+        int color = ally ? RED : BLUE;
+        float w = u.isBoss ? 100 : 52;
+        box(c, x - w/2 - 1, y - 1, w + 2, 8, BLACK);
+        box(c, x - w/2, y, w, 6, PAPER);
+        box(c, x - w/2, y, w * u.hp / u.maxHp, 6, color);
+        if (n > 1) {
+            box(c, x + (ally ? -66 : 26), y - 9, 40, 23, BLACK);
+            label(c, counts[n], x + (ally ? -46 : 46), y + 9, 17, PAPER, Paint.Align.CENTER);
+        }
     }
 
     private void drawBoss(Canvas c) {
-        for (int i = 0; i < MAX_ENEMIES; i++) {
-            Unit e = enemies[i];
-            if (!e.alive || !e.isBoss) continue;
-
-            // 无属性敌将显示 错/乱/篡，有属性显示兵种字
-            String glyph = e.type < 0 ? GENERAL_GLYPH : ALLY_LABEL[e.type];
-
-            tp.setTextAlign(Paint.Align.CENTER);
-            tp.setTextSize(64f);
-            tp.setColor(AppPalette.ERROR);
-            c.drawText(glyph, e.x, e.y, tp);
-
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(AppPalette.OUTLINE);
-            c.drawRect(e.x - 44f, e.y - 78f, e.x + 44f, e.y - 70f, p);
-
-            float ratio = e.maxHp > 0f ? e.hp / e.maxHp : 0f;
-            if (ratio < 0f) ratio = 0f;
-            if (ratio > 1f) ratio = 1f;
-
-            p.setColor(AppPalette.ACCENT);
-            c.drawRect(e.x - 44f, e.y - 78f, e.x - 44f + 88f * ratio, e.y - 70f, p);
+        for (Unit e : enemies) {
+            if (e.alive && e.isBoss) drawBucket(c, e, 1, e.x, false);
         }
     }
 
     private void drawFloats(Canvas c) {
-        tp.setTextAlign(Paint.Align.CENTER);
-        tp.setTextSize(20f);
-        tp.setColor(AppPalette.ACCENT);
-        for (int i = 0; i < MAX_FLOATS; i++) {
-            FloatText f = floats[i];
-            if (f.life > 0f) {
-                c.drawText(f.text, f.x, f.y, tp);
-            }
+        for (FloatText f : floats) {
+            if (f.life <= 0f) continue;
+            int color = HINT_HEAL.equals(f.text) ? 0xff286451 : RED;
+            p.setColor(color);
+            c.drawCircle(f.x, f.y - 7, 15, p);
+            label(c, f.text, f.x, f.y, 19, PAPER, Paint.Align.CENTER);
         }
     }
 
-    private void drawHud(Canvas c, long now) {
-        p.setStyle(Paint.Style.FILL);
-
-        tp.setTextAlign(Paint.Align.LEFT);
-        tp.setTextSize(24f);
-        tp.setColor(AppPalette.TEXT_PRIMARY);
-        c.drawText(inkText, 30f, 40f, tp);
-        c.drawText(baseText, 300f, 40f, tp);
-        c.drawText(shardText, 560f, 40f, tp);
-        c.drawText(scoreText, 760f, 40f, tp);
-
-        tp.setTextSize(22f);
-        tp.setColor(AppPalette.TEXT_SECONDARY);
-        c.drawText(levelText, 30f, 78f, tp);
-        c.drawText(diffText, 300f, 78f, tp);
-        c.drawText(bestText, 560f, 78f, tp);
-        c.drawText(waveText, 760f, 78f, tp);
-
-        if (bannerText.length() > 0) {
-            boolean on = ((int) (now / 350L) & 1) == 0;
-            boolean bossWarn = wave == 2 && wavePrepTimer > 0f && wavePrepTimer <= 1.5f;
-            tp.setTextAlign(Paint.Align.CENTER);
-            tp.setTextSize(34f);
-            tp.setColor(bossWarn ? (on ? AppPalette.ERROR : AppPalette.ACCENT)
-                    : (on ? AppPalette.ACCENT : AppPalette.PRIMARY));
-            c.drawText(bannerText, 640f, 175f, tp);
-        }
-
-        for (int i = 0; i < 4; i++) {
-            float x = 40f + i * 170f;
-            float y = 600f;
-            float w = 150f;
-            float h = 66f;
-            boolean flashing = cardFlash > 0f && i == flashCard;
-
-            r.set(x, y, x + w, y + h);
-            p.setColor(flashing && ((int) (now / 100L) & 1) == 0
-                    ? AppPalette.ERROR_SOFT : AppPalette.SURFACE);
-            c.drawRoundRect(r, 10f, 10f, p);
-
-            if (i == selectedCard || flashing) {
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(4f);
-                p.setColor(flashing ? AppPalette.ERROR : AppPalette.PRIMARY);
-                c.drawRoundRect(r, 10f, 10f, p);
-                p.setStyle(Paint.Style.FILL);
+    private void drawHud(Canvas c) {
+        label(c, baseText, 58, 57, 25, BLACK, Paint.Align.LEFT);
+        box(c, 58, 72, 260, 10, 0xffcfc5ac);
+        box(c, 58, 72, 260 * baseHp / baseHpMax, 10, RED);
+        label(c, levelText, 609, 69, 39, BLACK, Paint.Align.CENTER);
+        box(c, 699, 35, 60, 37, RED);
+        label(c, DIFF_LABEL[difficulty], 729, 61, 21, PAPER, Paint.Align.CENTER);
+        label(c, waveText, 1220, 57, 24, BLACK, Paint.Align.RIGHT);
+        for (int i = 0; i < 3; i++) box(c, 962 + i * 88, 72, 82, 10, i <= wave ? BLUE : 0xffcfc5ac);
+        int threat = incomingType();
+        float closest = Float.MAX_VALUE;
+        for (Unit enemy : enemies) {
+            if (enemy.alive && !enemy.isBoss && enemy.x < closest) {
+                closest = enemy.x;
+                threat = enemy.type;
             }
-
-            tp.setTextAlign(Paint.Align.CENTER);
-            tp.setTextSize(22f);
-            tp.setColor(flashing ? AppPalette.ERROR
-                    : (i == selectedCard ? AppPalette.TEXT_PRIMARY : AppPalette.TEXT_SECONDARY));
-            c.drawText(cardLabels[i], x + w / 2f, y + 42f, tp);
+        }
+        if (waveSpawned < waveTotal || closest != Float.MAX_VALUE) {
+            label(c, RECOMMEND[threat], 1220, 116, 22, BLUE, Paint.Align.RIGHT);
+        } else if (bossAlive) {
+            label(c, GENERAL_BANNER, 1220, 116, 22, RED, Paint.Align.RIGHT);
+        }
+        if (comboTime > 0f) {
+            label(c, comboLabel, 58, 120, 26, RED, Paint.Align.LEFT);
+            box(c, 58, 130, 160 * comboTime / 3, 4, RED);
+        }
+        if (sweepTime > 0f) {
+            float x = (1 - sweepTime / .72f) * 1720 - 220;
+            p.setStrokeWidth(9);
+            for (int i = 0; i < 11; i++) {
+                p.setColor(i % 3 == 0 ? RED : BLACK);
+                c.drawLine(x - 240 + i * 12, 464 - i * 9, x + 70 + i * 11, 220 - i * 7, p);
+            }
+            p.setStrokeWidth(1);
+        }
+        String prompt = sweepTime > 0 ? "泼墨破阵" : hintTime > 0 ? skillHint : bannerText;
+        if (!prompt.isEmpty()) {
+            if (brush != null) image(c, brush, 467, 103, 346, 62);
+            else box(c, 485, 103, 310, 62, RED);
+            label(c, prompt, 640, 144, 30, PAPER, Paint.Align.CENTER);
         }
 
-        tp.setTextAlign(Paint.Align.CENTER);
-        tp.setTextSize(18f);
-        tp.setColor(AppPalette.TEXT_MUTED);
-        c.drawText(FOOTER_BATTLE, 640f, 696f, tp);
+        label(c, inkText, 54, 567, 24, PAPER, Paint.Align.LEFT);
+        box(c, 54, 585, 185, 11, 0xff4e595a);
+        box(c, 54, 585, 185 * ink / inkMax, 11, GOLD);
+        label(c, shardText, 54, 632, 20, GOLD, Paint.Align.LEFT);
+        for (int i = 0; i < COST.length; i++) {
+            boolean focus = selectedCard == i;
+            int x = 276 + i * 184, y = focus ? 519 : 535;
+            if (cards != null) {
+                int row = focus ? 128 : 0;
+                src.set(i * 208, row, i * 208 + 208, row + 128);
+                r.set(x, y, x + 172, y + 106);
+                p.setColor(0xffffffff);
+                c.drawBitmap(cards, src, r, p);
+            } else {
+                box(c, x, y, 172, 106, focus ? RED : PAPER);
+                label(c, cardLabels[i], x + 86, y + 62, 24, focus ? PAPER : BLACK, Paint.Align.CENTER);
+            }
+            if (i != 2 && unlocked(i == 3 ? 2 : i)) {
+                box(c, x + 68, y + 3, 30, 28, BLACK);
+                label(c, "升", x + 83, y + 25, 20, GOLD, Paint.Align.CENTER);
+            }
+            if (ink < COST[i]) box(c, x, y, 172, 106, focus ? 0x35131b20 : 0x60131b20);
+            if (flashCard == i && cardFlash > 0f) box(c, x, y, 172, 106, 0x88f33416);
+        }
+        if (energy == 100) box(c, 1029, 524, 199, 48, RED);
+        label(c, energyLabel, 1128, 558, 25, energy == 100 ? PAPER : GOLD, Paint.Align.CENTER);
+        box(c, 1030, 582, 196, 12, 0xff4e595a);
+        box(c, 1030, 582, 1.96f * energy, 12, GOLD);
+        label(c, scoreText, 1128, 631, 21, PAPER, Paint.Align.CENTER);
+        label(c, FOOTER_BATTLE, 640, 684, 21, PAPER, Paint.Align.CENTER);
     }
+
 
     // ------------------------------------------------------------
     // 绘制：网格战术面板
@@ -1853,6 +1863,7 @@ public final class MozhanApp implements GameApp {
         tp.setTextSize(44f);
         tp.setColor(state == STATE_VICTORY ? AppPalette.SUCCESS : AppPalette.ERROR);
         c.drawText(state == STATE_VICTORY ? RESULT_VICTORY : RESULT_DEFEAT, 640f, 322f, tp);
+        label(c, summary, 640, 356, 20, GOLD, Paint.Align.CENTER);
 
         tp.setTextSize(24f);
         tp.setColor(AppPalette.TEXT_PRIMARY);
@@ -1899,9 +1910,7 @@ public final class MozhanApp implements GameApp {
         shardText = "字片 " + shards;
         scoreText = "分 " + score;
         levelText = "第 " + level + " 关";
-        bestText = "最高 " + best;
-        waveText = "波 " + (wave + 1) + "/3  敌 " + waveSpawned + "/" + waveTotal;
-        diffText = "难度 " + DIFF_LABEL[difficulty];
+        waveText = "波次 " + (wave + 1) + "/3    出兵 " + waveSpawned + "/" + waveTotal;
         shardTileText = shardText;
         updateBanner();
 
@@ -1911,11 +1920,9 @@ public final class MozhanApp implements GameApp {
         lastShards = shards;
         lastScore = score;
         lastLevel = level;
-        lastBest = best;
         lastWave = wave;
         lastWaveSpawned = waveSpawned;
         lastWaveTotal = waveTotal;
-        lastDifficulty = difficulty;
     }
 
     private void refreshTextsIfNeeded() {
@@ -1945,19 +1952,11 @@ public final class MozhanApp implements GameApp {
             levelText = "第 " + level + " 关";
             lastLevel = level;
         }
-        if (best != lastBest) {
-            bestText = "最高 " + best;
-            lastBest = best;
-        }
         if (wave != lastWave || waveSpawned != lastWaveSpawned || waveTotal != lastWaveTotal) {
-            waveText = "波 " + (wave + 1) + "/3  敌 " + waveSpawned + "/" + waveTotal;
+            waveText = "波次 " + (wave + 1) + "/3    出兵 " + waveSpawned + "/" + waveTotal;
             lastWave = wave;
             lastWaveSpawned = waveSpawned;
             lastWaveTotal = waveTotal;
-        }
-        if (difficulty != lastDifficulty) {
-            diffText = "难度 " + DIFF_LABEL[difficulty];
-            lastDifficulty = difficulty;
         }
         updateBanner();
     }
