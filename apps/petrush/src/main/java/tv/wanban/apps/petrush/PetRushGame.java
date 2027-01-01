@@ -17,7 +17,7 @@ import java.nio.charset.StandardCharsets;
 import tv.wanban.sdk.AppContext;
 
 /**
- * 萌宠大暴走 v0.5 —— 无尽模式 + 双阶梯难度 + 夜晚配色 + 食物随机化
+ * 萌宠大暴走 0.1.5 —— 可通过的障碍编排、整组连躲奖励、事件反馈
  * 剪纸风 / 3车道 / 无尽 / 纸箱组 / 小鱼干 / 无音效 / 无道具
  * 逻辑视口 1280x720，纯 Canvas 程序化绘制，无贴图
  */
@@ -99,6 +99,10 @@ public class PetRushGame {
     private int teamSize = 1;
     private int fishStreak;               // 0 或 1：>= FISH_THRESHOLD 时的鱼干进度
     private int score;
+    private int fishCollected, dodgeStreak, bestStreak;
+    private float eatPulse, hitPulse, lanePulse, rewardPulse;
+    private float fishPopY, hitY;
+    private int effectRng = 7391;
     private int bestScore;
     private int currentLane = 1;
     private float leadY = LANE_Y[1];
@@ -113,6 +117,12 @@ public class PetRushGame {
     private final float[] obsX = new float[MAX_OBSTACLES];
     private final int[] obsLane = new int[MAX_OBSTACLES];
     private int obsCount;
+    // A group survives its boxes so a hit can never become a clean-pass reward.
+    private final int[] obsGroup = new int[MAX_OBSTACLES];
+    private final float[] groupEndX = new float[16];
+    private final boolean[] groupActive = new boolean[16];
+    private final boolean[] groupHit = new boolean[16];
+    private int spawningGroup;
 
     // 小鱼干
     private final float[] fishX = new float[MAX_FISH];
@@ -138,7 +148,7 @@ public class PetRushGame {
     private String scoreLabel = "分数";
     private String timeLabel = "存活";
     private String readyStart = "按 OK 开始";
-    private String readyHint = "上下键换道，躲开纸箱";
+    private String readyHint = "上下换道吃鱼干，连躲 5 组额外 +5 分";
     private String pauseTitle = "暂停";
     private String[] pauseItems = {"继续", "重新开始", "返回主菜单"};
     private String overTitle = "本局结束";
@@ -224,6 +234,7 @@ public class PetRushGame {
 
             c.save();
             c.clipRect(0, HUD_H, W, H);
+            if (hitPulse > 0f) c.translate((hitPulse > 0.12f ? -3f : 3f), 0f);
             drawWorld(c);
             c.restore();
 
@@ -296,6 +307,14 @@ public class PetRushGame {
     private void update(float dt) {
         elapsed += dt;
         speed = BASE_SPEED;
+        eatPulse = Math.max(0f, eatPulse - dt);
+        hitPulse = Math.max(0f, hitPulse - dt);
+        lanePulse = Math.max(0f, lanePulse - dt);
+        rewardPulse = Math.max(0f, rewardPulse - dt);
+        if (leadY != targetLeadY) lanePulse = 0.12f;
+        for (int i = 0; i < groupActive.length; i++) {
+            if (groupActive[i]) groupEndX[i] -= speed * dt;
+        }
 
         float step = 900f * dt;
         if (leadY < targetLeadY) leadY = Math.min(targetLeadY, leadY + step);
@@ -310,6 +329,7 @@ public class PetRushGame {
             if (obsX[i] < -100f) {
                 obsX[i] = obsX[obsCount - 1];
                 obsLane[i] = obsLane[obsCount - 1];
+                obsGroup[i] = obsGroup[obsCount - 1];
                 obsCount--;
             } else i++;
         }
@@ -341,7 +361,20 @@ public class PetRushGame {
         }
 
         checkCollisions();
+        if (state == STATE_RUNNING) resolveGroups();
         updateParticles(dt);
+    }
+
+    private void resolveGroups() {
+        for (int i = 0; i < groupActive.length; i++) {
+            if (!groupActive[i] || groupEndX[i] >= LEAD_X - HIT_X) continue;
+            groupActive[i] = false;
+            if (!groupHit[i]) {
+                dodgeStreak++;
+                bestStreak = Math.max(bestStreak, dodgeStreak);
+                if (dodgeStreak % 5 == 0) { score += 5; rewardPulse = 1.2f; }
+            }
+        }
     }
 
     /** 盒子档：30s 起每 30s +1，120s 封顶 4 */
@@ -353,11 +386,13 @@ public class PetRushGame {
 
     private float boxIntervalForLevel(int level) {
         switch (level) {
-            case 0: return 1.5f;
-            case 1: return 1.25f;
-            case 2: return 1.0f;
-            case 3: return 0.8f;
-            default: return 0.7f;
+            // At maximum width 112, even a 50ms late frame leaves >0.65s
+            // between hit windows: enough for two lane changes (0.356s).
+            case 0: return 1.8f;
+            case 1: return 1.7f;
+            case 2: return 1.6f;
+            case 3: return 1.55f;
+            default: return 1.5f;
         }
     }
 
@@ -380,6 +415,15 @@ public class PetRushGame {
 
     /** 按盒子档生成组型 */
     private void spawnObstacleGroup(int level) {
+        spawningGroup = -1;
+        for (int i = 0; i < groupActive.length; i++) {
+            if (!groupActive[i]) { spawningGroup = i; break; }
+        }
+        // Never emit a partial pattern if a pool is exhausted.
+        if (spawningGroup < 0 || obsCount > MAX_OBSTACLES - 4) return;
+        groupActive[spawningGroup] = true;
+        groupHit[spawningGroup] = false;
+        groupEndX[spawningGroup] = 0f;
         int r = nextRand(100);
         int groupType;
 
@@ -440,8 +484,9 @@ public class PetRushGame {
                 break;
             }
             case 4: {
+                int skip = nextRand(LANE_COUNT);
                 for (int l = 0; l < LANE_COUNT; l++) {
-                    addBox(startX, l);
+                    if (l != skip) addBox(startX, l);
                 }
                 break;
             }
@@ -462,6 +507,8 @@ public class PetRushGame {
         if (obsCount >= MAX_OBSTACLES) return;
         obsX[obsCount] = x;
         obsLane[obsCount] = lane;
+        obsGroup[obsCount] = spawningGroup;
+        groupEndX[spawningGroup] = Math.max(groupEndX[spawningGroup], x);
         obsCount++;
     }
 
@@ -504,6 +551,9 @@ public class PetRushGame {
                     fishStreak = 0;
                 }
                 score++;
+                fishCollected++;
+                eatPulse = 0.45f;
+                fishPopY = fy;
                 spawnParticles(fishX[i], fy, 4);
                 fishX[i] = fishX[fishCount - 1];
                 fishLane[i] = fishLane[fishCount - 1];
@@ -515,11 +565,18 @@ public class PetRushGame {
         for (int i = 0; i < obsCount; ) {
             float oy = LANE_Y[obsLane[i]];
             if (Math.abs(obsX[i] - LEAD_X) < HIT_X && Math.abs(oy - leadY) < HIT_Y) {
+                groupHit[obsGroup[i]] = true;
+                dodgeStreak = 0;
+                rewardPulse = 0f;
+                hitPulse = 0.24f;
+                hitY = oy;
                 loseTeam(1);
                 spawnParticles(obsX[i], oy, 6);
                 obsX[i] = obsX[obsCount - 1];
                 obsLane[i] = obsLane[obsCount - 1];
+                obsGroup[i] = obsGroup[obsCount - 1];
                 obsCount--;
+                if (state != STATE_RUNNING) return;
             } else i++;
         }
     }
@@ -543,9 +600,9 @@ public class PetRushGame {
             if (parCount >= MAX_PARTICLES) return;
             parX[parCount] = x;
             parY[parCount] = y;
-            parVX[parCount] = (nextRand(100) - 50) * 3f;
-            parVY[parCount] = -100f - nextRand(120);
-            parLife[parCount] = 0.4f + nextRand(30) / 100f;
+            parVX[parCount] = (nextEffectRand(100) - 50) * 3f;
+            parVY[parCount] = -100f - nextEffectRand(120);
+            parLife[parCount] = 0.4f + nextEffectRand(30) / 100f;
             parCount++;
         }
     }
@@ -572,6 +629,11 @@ public class PetRushGame {
         return r % bound;
     }
 
+    private int nextEffectRand(int bound) {
+        effectRng = effectRng * 1103515245 + 12345;
+        return ((effectRng >>> 16) & 0x7FFF) % bound;
+    }
+
     // =========================================================
     // 世界绘制
     // =========================================================
@@ -595,7 +657,10 @@ public class PetRushGame {
         p.setColor(C_FISH);
         for (int i = 0; i < fishCount; i++) {
             float y = LANE_Y[fishLane[i]];
-            c.drawCircle(fishX[i], y, 14f, p);
+            float x = fishX[i];
+            c.drawOval(x - 16, y - 10, x + 12, y + 10, p);
+            path.reset(); path.moveTo(x + 7, y); path.lineTo(x + 23, y - 12);
+            path.lineTo(x + 23, y + 12); path.close(); c.drawPath(path, p);
         }
 
         // 跟随单位
@@ -604,13 +669,40 @@ public class PetRushGame {
             float fx = LEAD_X - i * FOLLOW_SPACING;
             float fy = trail[(trailHead - i) & BUF_MASK];
             c.drawCircle(fx, fy, 17f, p);
+            path.reset(); path.moveTo(fx - 14, fy - 8); path.lineTo(fx - 11, fy - 26);
+            path.lineTo(fx, fy - 14); path.lineTo(fx + 11, fy - 26);
+            path.lineTo(fx + 14, fy - 8); path.close(); c.drawPath(path, p);
         }
 
         // 队首
-        drawLeader(c, LEAD_X, leadY);
+        c.save();
+        c.translate(LEAD_X, leadY - (eatPulse > 0f ? 8f * eatPulse / 0.45f : 0f));
+        if (lanePulse > 0f) c.scale(0.9f, 1.08f);
+        drawLeader(c, 0, 0);
+        c.restore();
 
         // 粒子
         drawParticles(c);
+        drawFeedback(c);
+    }
+
+    private void drawFeedback(Canvas c) {
+        p.setTypeface(TF); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(28f);
+        if (eatPulse > 0f) {
+            p.setColor(C_FISH);
+            c.drawText("+1", LEAD_X + 65, fishPopY - 45 - (0.45f - eatPulse) * 65, p);
+        }
+        if (hitPulse > 0f) {
+            p.setColor(C_ACCENT);
+            c.drawText("-1 猫", LEAD_X + 60, hitY - 65, p);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4f);
+            c.drawCircle(LEAD_X, hitY, 45f + (0.24f - hitPulse) * 80, p);
+            p.setStyle(Paint.Style.FILL); p.setStrokeWidth(0f);
+        }
+        if (rewardPulse > 0f) {
+            p.setColor(C_FISH); p.setTextSize(34f);
+            c.drawText("漂亮！连躲奖励 +5", W / 2f, 170, p);
+        }
     }
 
     private void drawLeader(Canvas c, float x, float y) {
@@ -629,7 +721,7 @@ public class PetRushGame {
         path.close();
         c.drawPath(path, p);
 
-        p.setColor(C_LEAD);
+        p.setColor(hitPulse > 0f ? C_WHITE : C_LEAD);
         c.drawRoundRect(x - 34, y - 24, x + 34, y + 26, 20, 20, p);
         path.reset();
         path.moveTo(x - 28, y - 22);
@@ -694,8 +786,10 @@ public class PetRushGame {
         p.setColor(C_FISH);
         sb.setLength(0);
         sb.append(teamLabel).append(" ").append(teamSize);
-        if (teamSize >= FISH_THRESHOLD) {
+        if (teamSize >= FISH_THRESHOLD && teamSize < MAX_TEAM) {
             sb.append(" (").append(fishStreak).append("/2)");
+        } else if (teamSize == MAX_TEAM) {
+            sb.append(" 满队");
         }
         c.drawText(sb.toString(), 30, 52, p);
 
@@ -707,9 +801,8 @@ public class PetRushGame {
 
         p.setTextAlign(Paint.Align.RIGHT);
         p.setColor(C_FISH);
-        int sec = (int) elapsed;
         sb.setLength(0);
-        sb.append(timeLabel).append(" ").append(sec);
+        sb.append("连躲 ").append(dodgeStreak).append("  ").append(dodgeStreak % 5).append("/5");
         c.drawText(sb.toString(), W - 30, 52, p);
     }
 
@@ -769,21 +862,26 @@ public class PetRushGame {
 
         p.setTextSize(64f);
         p.setColor(C_LEAD);
-        c.drawText(overTitle, W / 2f, 240, p);
+        c.drawText(overTitle, W / 2f, 200, p);
 
         p.setTextSize(40f);
         p.setColor(C_WHITE);
         sb.setLength(0);
-        sb.append(overTeam).append(" ").append(teamSize);
-        c.drawText(sb.toString(), W / 2f, 340, p);
+        sb.append(scoreLabel).append(" ").append(score);
+        c.drawText(sb.toString(), W / 2f, 290, p);
 
         sb.setLength(0);
-        sb.append(overFish).append(" ").append(score);
-        c.drawText(sb.toString(), W / 2f, 400, p);
+        sb.append(overFish).append(" ").append(fishCollected);
+        c.drawText(sb.toString(), W / 2f, 355, p);
+
+        sb.setLength(0);
+        sb.append("最高连躲 ").append(bestStreak).append("  ·  ").append(timeLabel).append(" ").append((int) elapsed).append("秒");
+        p.setTextSize(30f);
+        c.drawText(sb.toString(), W / 2f, 420, p);
 
         sb.setLength(0);
         sb.append(overBest).append(" ").append(bestScore);
-        c.drawText(sb.toString(), W / 2f, 460, p);
+        c.drawText(sb.toString(), W / 2f, 480, p);
 
         p.setTextSize(32f);
         p.setColor(C_FISH);
@@ -858,6 +956,13 @@ public class PetRushGame {
         teamSize = 1;
         fishStreak = 0;
         score = 0;
+        fishCollected = dodgeStreak = bestStreak = 0;
+        eatPulse = hitPulse = lanePulse = rewardPulse = 0f;
+        effectRng = 7391;
+        for (int i = 0; i < groupActive.length; i++) {
+            groupActive[i] = groupHit[i] = false;
+            groupEndX[i] = 0f;
+        }
         currentLane = 1;
         leadY = LANE_Y[1];
         targetLeadY = LANE_Y[1];
