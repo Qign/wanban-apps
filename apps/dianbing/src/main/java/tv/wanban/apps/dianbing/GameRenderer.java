@@ -6,6 +6,8 @@ import android.graphics.RectF;
 
 /** Lightweight visual feedback for the dispatch playtest; no runtime assets. */
 public final class GameRenderer {
+    public boolean showPreview = true;
+    public boolean hasSavedRound;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
@@ -55,7 +57,7 @@ public final class GameRenderer {
             crowd(c, e.x, y, e.count, GameConfig.ENEMY);
             badge(c, x, y - 21, numbers[bound(e.count)], GameConfig.ENEMY_DARK,
                     e.gate ? GameConfig.GOLD : GameConfig.ENEMY, 72);
-            if (!e.resolved && e.x >= 435 && g.mainCount > 0) {
+            if (showPreview && !e.resolved && e.x >= 435 && g.mainCount > 0) {
                 int after = g.collisionAfter(g.mainCount, e.count), net = after - g.mainCount;
                 String preview = g.mainCount > e.count ? (net >= 0 ? victory[bound(net)] : costly[bound(-net)])
                         : g.mainCount < e.count ? defeat[bound(-net)] : draw[bound(-net)];
@@ -92,7 +94,7 @@ public final class GameRenderer {
     private void drawHud(Canvas c, TroopGame g) {
         fill(c, 0, 0, 1280, 88, GameConfig.HUD_BG);
         label(c, g.mainText, 28, 35, 29, GameConfig.TEXT, Paint.Align.LEFT);
-        label(c, "点兵三国 · 0.1.3 玩法验证", 680, 32, 22, GameConfig.TEXT_DIM, Paint.Align.CENTER);
+        label(c, "点兵三国 · 0.1.4 玩法验证", 680, 32, 22, GameConfig.TEXT_DIM, Paint.Align.CENTER);
         label(c, g.timeText, 1245, 35, 30, GameConfig.GOLD, Paint.Align.RIGHT);
         label(c, g.scoreText, 28, 73, 24, GameConfig.TEXT_DIM, Paint.Align.LEFT);
         if (g.partyActive) label(c, g.partyText, 680, 72, 25, GameConfig.GOLD, Paint.Align.CENTER);
@@ -109,8 +111,8 @@ public final class GameRenderer {
         label(c, "上下换道，经过绿色散兵直接收编", 640, 300, 29, GameConfig.TEXT, Paint.Align.CENTER);
         label(c, "金框出现时按 OK，派出约三分之一兵力救援", 640, 352, 28, GameConfig.TEXT, Paint.Align.CENTER);
         label(c, "援队 4 秒自动归队；期间主队变弱，小心迎敌", 640, 401, 27, GameConfig.TEXT, Paint.Align.CENTER);
-        label(c, "90 秒一局 · 多救人，多带兵突围 · 返回键暂停", 640, 453, 25, GameConfig.TEXT_DIM, Paint.Align.CENTER);
-        label(c, "按 OK 出发", 640, 523, 33, GameConfig.GOLD, Paint.Align.CENTER);
+        label(c, hasSavedRound ? "已有进度：按返回，在暂停菜单继续已存突围" : "90 秒一局 · 多救人，多带兵突围 · 返回键暂停", 640, 453, 25, GameConfig.TEXT_DIM, Paint.Align.CENTER);
+        label(c, hasSavedRound ? "按 OK 开始新局" : "按 OK 出发", 640, 523, 33, GameConfig.GOLD, Paint.Align.CENTER);
     }
     private void drawOver(Canvas c, TroopGame g) {
         fill(c, 0, 0, 1280, 720, GameConfig.SCRIM); panel(c);

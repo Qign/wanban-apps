@@ -1,4 +1,4 @@
-"""JDK playtest regression, legacy SDK compilation and formal desktop previews."""
+"""Production gameplay, host SDK parity and formal desktop previews."""
 import ast
 import os
 from pathlib import Path
@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = ROOT / 'build/dianbing-check'
 FORMAL = Path('D:/AI/Codex/wanban/design/点兵三国')
-PREVIEW = FORMAL / '点兵三国-玩法验证-v0.1.3'
+PREVIEW = FORMAL / '点兵三国-玩法验证-v0.1.4'
 OUT.mkdir(parents=True, exist_ok=True)
 PREVIEW.mkdir(parents=True, exist_ok=True)
 tree = ast.parse((ROOT / 'tools/tests/test_frozenwinter.py').read_text(encoding='utf-8'))
@@ -22,15 +22,15 @@ for name, content in sources.items():
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content, encoding='utf-8')
     files.append(str(p))
-# Use tracked published SDK, not the unrelated in-progress SDK changes in this worktree.
-def git(*args):
-    return subprocess.check_output(['git', '-c', 'safe.directory=' + ROOT.as_posix(), '-C', str(ROOT), *args])
-for path in git('ls-tree', '-r', '--name-only', 'HEAD', '--', 'sdk/src/main/java').decode().splitlines():
-    if path.endswith('.java'):
-        dest = OUT / 'legacy-sdk' / Path(path).relative_to('sdk/src/main/java')
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(git('show', 'HEAD:' + path))
-        files.append(str(dest))
+sdk = ROOT / 'sdk/src/main/java'
+host_sdk = ROOT.parent / 'wanban-tv/app/src/main/java'
+for path in sdk.rglob('*.java'):
+    # InputSpec is a separate lightweight helper in the package SDK; host's
+    # variant depends on its built-in GameRegistry/GameMetadata. InputActions
+    # has extra host-only tokens; this game uses the shared move/confirm names.
+    if host_sdk.exists() and path.name not in ('InputSpec.java', 'InputActions.java'):
+        assert path.read_bytes() == (host_sdk / path.relative_to(sdk)).read_bytes(), 'SDK mismatch: ' + str(path)
+    files.append(str(path))
 files += [str(p) for p in (ROOT / 'apps/dianbing/src/main/java').rglob('*.java')]
 files.append(str(HERE / 'DianBingChecks.java'))
 javabin = Path(os.environ.get('JAVA_HOME', 'D:/Developer/DevTools/jdk-17')) / 'bin'

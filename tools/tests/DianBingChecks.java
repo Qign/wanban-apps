@@ -3,7 +3,7 @@ package tv.wanban.apps.dianbing;
 import android.graphics.Canvas;
 import java.util.Random;
 
-/** Behavior checks against the production sources, also compiled with the published SDK. */
+/** Production rules and host contract regression; graphics adapter is test-only. */
 public final class DianBingChecks {
     static int checks;
     static void check(boolean yes, String reason) { checks++; if (!yes) throw new AssertionError(reason); }
@@ -100,10 +100,23 @@ public final class DianBingChecks {
     }
     static class Context implements tv.wanban.sdk.AppContext {
         int saved;
+        java.util.Map<String, String> data = new java.util.HashMap<>();
+        tv.wanban.sdk.PauseAction[] actions;
+        tv.wanban.sdk.AppCallback<String> menu;
+        tv.wanban.sdk.AppCallback<Integer> choice;
+        String message;
+        boolean capabilities = true;
+        public boolean canIUse(String capability) { return capabilities; }
+        public void setPauseActions(tv.wanban.sdk.PauseAction[] actions, int columns, tv.wanban.sdk.AppCallback<String> callback) {
+            this.actions = actions; menu = callback;
+        }
+        public void showMessage(String title, String text) { message = title + text; }
+        public void showChoice(String title, String[] options, int selected, tv.wanban.sdk.AppCallback<Integer> callback) { choice = callback; }
+        boolean enabled(String id) { for (tv.wanban.sdk.PauseAction a : actions) if (id.equals(a.id)) return a.enabled; return false; }
         public int designWidth() { return 1280; } public int designHeight() { return 720; }
         public java.io.InputStream openAsset(String p) { return null; }
-        public String saveGet(String k) { return null; } public void savePut(String k, String v) { }
-        public void saveRemove(String k) { } public int bestScore() { return saved; }
+        public String saveGet(String k) { return data.get(k); } public void savePut(String k, String v) { data.put(k, v); }
+        public void saveRemove(String k) { data.remove(k); } public int bestScore() { return saved; }
         public void submitScore(int s) { saved = Math.max(saved, s); } public void playAudio(String n) { }
     }
     static void lifecycle() {
@@ -119,6 +132,88 @@ public final class DianBingChecks {
         app.resume(100000); app.draw(canvas, 100025);
         check(app.game.elapsed < .03 && app.game.missionAge < .03, "resume never fast-forwards mission");
         app.stop(); check(ctx.saved >= 0, "best score API remains supported");
+    }
+    static tv.wanban.sdk.InputEvent key(int phase, String source, int device, int repeat) {
+        return new tv.wanban.sdk.InputEvent("confirm", phase, source, 0, 0, repeat, 1000, device, 1);
+    }
+    static void hostContract() throws Exception {
+        check(DianBingApp.class.getDeclaredMethod("onInput", tv.wanban.sdk.InputEvent.class) != null, "explicit latest input entry");
+        check(DianBingApp.class.getDeclaredMethod("releaseInputs") != null, "explicit host clear-input entry");
+        Context ctx = new Context(); DianBingApp a = new DianBingApp(ctx); Canvas c = new Canvas(); a.start(1000);
+        check(!ctx.enabled("restore") && !ctx.enabled("restart"), "host owns restart; restore disabled without save");
+        a.onInput(key(0, "remote", 7, 1)); check(!a.game.started, "repeat cannot start a round");
+        a.onInput(key(0, "remote", 7, 0)); a.game.mainCount = 18; rescue(a.game, 0, 7, 1000);
+        a.onInput(key(1, "remote", 8, 0)); a.onInput(key(0, "remote", 7, 0));
+        check(!a.game.partyActive, "another device cannot release held confirm");
+        a.onInput(key(1, "phone-pad", 7, 0)); a.onInput(key(0, "remote", 7, 0));
+        check(!a.game.partyActive, "another source cannot release held confirm");
+        a.releaseInputs(); a.onInput(key(0, "remote", 7, 2)); check(!a.game.partyActive, "repeat after clear does not dispatch");
+        a.onInput(key(0, "gamepad", 9, 0)); check(a.game.partyActive, "device change plus clear permits a fresh press");
+        a.draw(c, 1025); a.pause(1030); String snapshot = a.game.snapshot();
+        ctx.menu.onResult("help", null); check(ctx.message.contains("4 秒"), "rules use host message UI");
+        ctx.menu.onResult("stats", null); check(ctx.message.contains("外派 6 人"), "statistics use actual party state");
+        ctx.menu.onResult("display", null); ctx.choice.onResult(1, null);
+        check("off".equals(ctx.data.get(DianBingApp.PREVIEW)), "host choice persists display preference");
+        tv.wanban.sdk.AppCallback<Integer> oldChoice = ctx.choice;
+        tv.wanban.sdk.AppCallback<String> oldMenu = ctx.menu;
+        a.stop(); oldChoice.onResult(0, null); oldMenu.onResult("restore", null);
+        check("off".equals(ctx.data.get(DianBingApp.PREVIEW)), "stopped callbacks are discarded");
+        check(ctx.actions.length == 0 && ctx.menu == null, "stop unregisters pause menu");
+        DianBingApp b = new DianBingApp(ctx); b.start(50000);
+        check(!b.game.started && ctx.enabled("restore"), "host restart/new instance waits on ready instead of auto-loading");
+        b.draw(c, 50025); b.pause(50030); ctx.menu.onResult("restore", null);
+        check(snapshot.equals(b.game.snapshot()) && !ctx.enabled("restore"), "explicit resume restores exact party/world snapshot");
+        b.draw(c, 90000); check(snapshot.equals(b.game.snapshot()), "menu restore never unpauses the world");
+        b.resume(100000); b.draw(c, 100025); check(b.game.elapsed < .06f, "restored round ignores time spent outside game");
+        b.stop(); b.start(200000); oldChoice.onResult(0, null);
+        check("off".equals(ctx.data.get(DianBingApp.PREVIEW)), "previous session callbacks cannot affect new session");
+        b.onInput(key(0, "remote", 7, 0));
+        check(b.game.started && b.game.mainCount == 1 && b.game.elapsed == 0, "OK on ready starts a genuinely new round");
+        check(TroopGame.restore(ctx.data.get(DianBingApp.ROUND), 0).mainCount == 1, "new round replaces old progress immediately");
+        b.game.mainCount = 20; b.game.elapsed = 89.99f; b.draw(c, 200025);
+        check(b.game.over && !ctx.data.containsKey(DianBingApp.ROUND), "completed round removes resumable progress");
+        check(ctx.data.get(DianBingApp.REPORT).contains("突围成功") && ctx.saved == b.game.best, "completion records host best and battle report immediately");
+        b.stop(); b.start(300000); b.onKeyDown("confirm", 300000); b.game.mainCount = 0; b.draw(c, 300025);
+        check(b.game.over && !ctx.data.containsKey(DianBingApp.ROUND) && ctx.data.get(DianBingApp.REPORT).contains("全军失散"), "defeat also clears progress and stores report");
+        b.stop(); ctx.data.put(DianBingApp.ROUND, "corrupt"); b.start(400000);
+        check(!ctx.data.containsKey(DianBingApp.ROUND) && !ctx.enabled("restore"), "corrupt save recovers to ready");
+        b.stop(); Context limited = new Context(); limited.capabilities = false;
+        b = new DianBingApp(limited); b.start(0); b.onKeyDown("confirm", 0); b.draw(c, 25); b.pause(30); b.resume(1000); b.stop();
+        check(limited.data.isEmpty(), "missing optional capabilities still permits basic play");
+        TroopGame preview = TroopGame.restore(snapshot, 0);
+        GameRenderer renderer = new GameRenderer(); renderer.hasSavedRound = true;
+        TroopGame ready = new TroopGame(); ready.reset(0); renderer.render(c, ready); c.save("点兵三国-宿主续局入口-v0.1.4");
+        renderer.showPreview = false; renderer.render(c, preview); c.save("点兵三国-关闭预判-v0.1.4");
+    }
+    static void saves() {
+        check(new TroopGame().snapshot() == null, "ready is not an active save");
+        for (String bad : new String[]{"", "0", "not-hex", "00000000", "44423134", "f".repeat(16002)})
+            check(TroopGame.restore(bad, 0) == null, "malformed saves rejected");
+        TroopGame g = fresh(); g.mainCount = 18; rescue(g, 0, 7, 1000); g.dispatch();
+        for (int i = 0; i < 170; i++) {
+            String s = g.snapshot(); TroopGame copy = TroopGame.restore(s, 9876);
+            check(copy != null && s.equals(copy.snapshot()) && copy.best == 9876, "party departure, pickup and return save exactly");
+            g.update(.025f); copy.update(.025f);
+            check(g.snapshot().equals(copy.snapshot()), "restored mission continues identically");
+        }
+        String s = g.snapshot();
+        check(TroopGame.restore(s + "00", 0) == null && TroopGame.restore(s.substring(0, s.length()-2), 0) == null, "trailing and truncated snapshots rejected");
+        check(TroopGame.restore(s.substring(0, 8) + "7fffffff" + s.substring(16), 0) == null, "invalid soldier counts rejected");
+        Random random = new Random(14014);
+        for (int run = 0; run < 30; run++) {
+            g = live(); TroopGame copy = TroopGame.restore(g.snapshot(), 0);
+            for (int frame = 0; frame < 3700 && !g.over; frame++) {
+                if (frame % 11 == 0) { int action = random.nextInt(3);
+                    if (action == 2) { g.dispatch(); copy.dispatch(); }
+                    else { g.shift(action == 0 ? -1 : 1); copy.shift(action == 0 ? -1 : 1); }
+                }
+                g.update(.025f); copy.update(.025f);
+                check(java.util.Objects.equals(g.snapshot(), copy.snapshot()), "random save continuation is deterministic");
+                check(g.over == copy.over && g.score() == copy.score() && g.total() == copy.total(), "restored ending matches original");
+                if (!g.over && frame % 37 == 0) { copy = TroopGame.restore(g.snapshot(), 0); check(copy != null, "all random live states restorable"); }
+            }
+            check(g.snapshot() == null && copy.over, "finished games cannot be resumed");
+        }
     }
     static int[] runPolicy(boolean useParty) {
         TroopGame g = live();
@@ -166,16 +261,16 @@ public final class DianBingChecks {
         Canvas c = new Canvas(); new GameRenderer().render(c, g); c.save(name);
     }
     static void previews() throws Exception {
-        TroopGame g = new TroopGame(); g.reset(0); shot(g, "点兵三国-玩法说明-v0.1.3");
-        g.confirm(); tick(g, 7.8f); shot(g, "点兵三国-派遣目标-v0.1.3");
-        check(g.dispatch(), "opening permits dispatch preview"); tick(g, .5f); shot(g, "点兵三国-援队出发-v0.1.3");
-        tick(g, 1.1f); shot(g, "点兵三国-侧路收兵-v0.1.3");
-        tick(g, 2.5f); shot(g, "点兵三国-援队归来-v0.1.3");
-        clean(g); g.mainCount = 30; g.elapsed = 89.99f; g.update(.025f); shot(g, "点兵三国-突围结算-v0.1.3");
+        TroopGame g = new TroopGame(); g.reset(0); shot(g, "点兵三国-玩法说明-v0.1.4");
+        g.confirm(); tick(g, 7.8f); shot(g, "点兵三国-派遣目标-v0.1.4");
+        check(g.dispatch(), "opening permits dispatch preview"); tick(g, .5f); shot(g, "点兵三国-援队出发-v0.1.4");
+        tick(g, 1.1f); shot(g, "点兵三国-侧路收兵-v0.1.4");
+        tick(g, 2.5f); shot(g, "点兵三国-援队归来-v0.1.4");
+        clean(g); g.mainCount = 30; g.elapsed = 89.99f; g.update(.025f); shot(g, "点兵三国-突围结算-v0.1.4");
         check(Canvas.overflows == 0, "all rendered labels stay within 1280x720");
     }
     public static void main(String[] args) throws Exception {
-        rules(); lifecycle(); simulation(); previews();
+        rules(); lifecycle(); hostContract(); saves(); simulation(); previews();
         System.out.println("PASS " + checks + " checks; production rules, lifecycle, policies, random runs and previews");
     }
 }

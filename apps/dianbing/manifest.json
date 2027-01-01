@@ -11,13 +11,19 @@
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.dianbing.DianBingApp",
       "cover": "covers/tv.wanban.dianbing.jpg",
       "capabilities": [
         "input.dpad",
-        "bestscore"
+        "overlay.pad",
+        "bestscore",
+        "save",
+        "pause",
+        "pause.menu",
+        "ui",
+        "toast"
       ],
       "input": {
         "actions": [

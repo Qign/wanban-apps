@@ -1,5 +1,11 @@
 package tv.wanban.apps.dianbing;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+
 /** One controllable army and one temporary, autonomous rescue party. No SDK dependency. */
 public final class TroopGame {
     public static final int PLUS = 0, MINUS = 1, RESCUED = 2;
@@ -208,6 +214,86 @@ public final class TroopGame {
         }
     }
     public void say(String text) { message = text; messageUntil = elapsed + 1.8f; hudAt = 0f; }
+    /** Host save service stores a compact, versioned snapshot; no wall-clock timers. */
+    public String snapshot() {
+        if (!started || over || total() <= 0) return null;
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            DataOutputStream out = new DataOutputStream(bytes);
+            out.writeInt(0x44423134);
+            out.writeInt(mainCount); out.writeInt(lane); out.writeFloat(mainY); out.writeFloat(elapsed);
+            out.writeInt(partyCount); out.writeInt(rescued); out.writeInt(kills); out.writeInt(sorties);
+            out.writeBoolean(partyActive); out.writeBoolean(partyPickedUp); out.writeBoolean(returning);
+            out.writeFloat(partyX); out.writeFloat(partyY); out.writeFloat(missionAge);
+            out.writeFloat(partyReturnX); out.writeFloat(partyReturnY);
+            out.writeInt(openingStep); out.writeInt(nextGroup); out.writeBoolean(gateSpawned);
+            int target = -1;
+            for (int i = 0; i < rescues.length; i++) if (rescues[i] == missionTarget) target = i;
+            out.writeInt(target);
+            for (Enemy e : enemies) {
+                out.writeBoolean(e.alive);
+                if (e.alive) { out.writeInt(e.count); out.writeInt(e.lane); out.writeFloat(e.x);
+                    out.writeBoolean(e.resolved); out.writeBoolean(e.gate); }
+            }
+            for (Rescue r : rescues) {
+                out.writeBoolean(r.alive);
+                if (r.alive) { out.writeInt(r.count); out.writeInt(r.lane); out.writeFloat(r.x); out.writeBoolean(r.reserved); }
+            }
+            out.flush();
+            StringBuilder hex = new StringBuilder(bytes.size() * 2);
+            for (byte b : bytes.toByteArray()) { hex.append(Character.forDigit((b & 255) >> 4, 16)); hex.append(Character.forDigit(b & 15, 16)); }
+            return hex.toString();
+        } catch (IOException impossible) { return null; }
+    }
+    public static TroopGame restore(String saved, int best) {
+        if (saved == null || saved.length() > 16000 || saved.length() % 2 != 0) return null;
+        try {
+            byte[] bytes = new byte[saved.length() / 2];
+            for (int i = 0; i < bytes.length; i++) {
+                int a = Character.digit(saved.charAt(i * 2), 16), b = Character.digit(saved.charAt(i * 2 + 1), 16);
+                if (a < 0 || b < 0) return null;
+                bytes[i] = (byte) ((a << 4) | b);
+            }
+            DataInputStream in = new DataInputStream(new ByteArrayInputStream(bytes));
+            if (in.readInt() != 0x44423134) return null;
+            TroopGame g = new TroopGame(); g.reset(best);
+            g.mainCount = in.readInt(); g.lane = in.readInt(); g.mainY = in.readFloat(); g.elapsed = in.readFloat();
+            g.partyCount = in.readInt(); g.rescued = in.readInt(); g.kills = in.readInt(); g.sorties = in.readInt();
+            g.partyActive = in.readBoolean(); g.partyPickedUp = in.readBoolean(); g.returning = in.readBoolean();
+            g.partyX = in.readFloat(); g.partyY = in.readFloat(); g.missionAge = in.readFloat();
+            g.partyReturnX = in.readFloat(); g.partyReturnY = in.readFloat();
+            g.openingStep = in.readInt(); g.nextGroup = in.readInt(); g.gateSpawned = in.readBoolean();
+            int target = in.readInt(), reserved = 0;
+            for (Enemy e : g.enemies) {
+                e.alive = in.readBoolean();
+                if (e.alive) { e.count = in.readInt(); e.lane = in.readInt(); e.x = in.readFloat();
+                    e.resolved = in.readBoolean(); e.gate = in.readBoolean();
+                    if (e.count < 1 || e.count > 90 || e.lane < 0 || e.lane > 4 || !range(e.x, 200, 1340)) return null; }
+            }
+            for (Rescue r : g.rescues) {
+                r.alive = in.readBoolean();
+                if (r.alive) { r.count = in.readInt(); r.lane = in.readInt(); r.x = in.readFloat(); r.reserved = in.readBoolean();
+                    if (r.count < 1 || r.count > 90 || r.lane < 0 || r.lane > 4 || !range(r.x, -500, 1340)) return null;
+                    if (r.reserved) reserved++; }
+            }
+            if (in.available() != 0 || g.mainCount < 0 || g.partyCount < 0 || g.total() < 1 || g.total() > 45
+                    || g.lane < 0 || g.lane > 4 || !range(g.mainY, 140, 580) || !range(g.elapsed, 0, 89.99999f)
+                    || g.rescued < 0 || g.rescued > 1000 || g.kills < 0 || g.kills > 100 || g.sorties < 0 || g.sorties > 100
+                    || g.openingStep < 0 || g.openingStep > 5 || g.nextGroup < 0 || g.nextGroup > 8
+                    || g.partyActive != (g.partyCount > 0) || target < -1 || target >= g.rescues.length
+                    || !range(g.partyX, 0, 1340) || !range(g.partyY, 0, 620) || !range(g.missionAge, 0, 4.1f)
+                    || !range(g.partyReturnX, 0, 1340) || !range(g.partyReturnY, 0, 620)) return null;
+            if (g.partyActive && !g.partyPickedUp) {
+                if (target < 0 || reserved != 1 || !g.rescues[target].alive || !g.rescues[target].reserved) return null;
+                g.missionTarget = g.rescues[target];
+            } else if (target != -1 || reserved != 0) return null;
+            g.started = true; g.best = Math.max(best, g.score()); g.refreshHud();
+            return g;
+        } catch (IOException | RuntimeException corrupt) { return null; }
+    }
+    private static boolean range(float value, float min, float max) {
+        return !Float.isNaN(value) && !Float.isInfinite(value) && value >= min && value <= max;
+    }
     private void floatText(float x, float y, int kind, int value) {
         FloatText slot = texts[0];
         for (FloatText t : texts) if (t.life < slot.life) slot = t;
