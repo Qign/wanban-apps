@@ -4,14 +4,14 @@
     {
       "id": "tv.wanban.plane",
       "name": "飞机大战",
-      "desc": "方向键走位，自动射击，OK 放炸弹清屏",
+      "desc": "无尽飞行，每三分钟迎战 Boss；攻击预警、暂停保留与飞行结算",
       "type": "game",
       "tags": [
         "射击",
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.4",
+      "version": "0.2.0",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.plane.PlaneWarsApp",
       "capabilities": [
@@ -27,7 +27,9 @@
           "move.down",
           "move.left",
           "move.right",
-          "confirm"
+          "confirm",
+          "cancel",
+          "menu"
         ],
         "labels": {
           "confirm": "炸弹"
@@ -38,7 +40,7 @@
         },
         "pad": "auto"
       },
-      "backPolicy": "hall"
+      "backPolicy": "internal"
     }
   ]
 }
