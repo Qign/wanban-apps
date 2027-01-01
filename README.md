@@ -58,6 +58,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 
 | id | 名称 | 版本 | 包 |
 | --- | --- | --- | --- |
+| tv.wanban.cavetreasure | 矿洞探宝 | 0.2.2 | apps/tv.wanban.cavetreasure/0.2.2.wba |
 | `tv.wanban.maze` | 迷宫追逐 | 0.1.1 | `apps/tv.wanban.maze/0.1.1.wba` |
 | `tv.wanban.plane` | 飞机大战 | 0.1.4 | `apps/tv.wanban.plane/0.1.4.wba` |
 | `tv.wanban.rhythmcatch` | 节奏接物 | 0.1.1 | `apps/tv.wanban.rhythmcatch/0.1.1.wba` |
@@ -75,6 +76,12 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.4.1 | `apps/tv.wanban.zizhenmozhan/0.4.1.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
+
+### 矿洞探宝 0.2.2 暖色格道与可选委托
+
+每趟随机矿洞，每局一个可选委托，安全带出指定宝物才发额外奖励；未完成不扣分，原图重试保留委托。沙土道路保持中暗亮度，用方格边线和缝隙标出每一步，深色岩壁、黄色可炸岩块与塌方叉号各自区分。保留 40 次行动、6 格背包、1 包炸药和最高分身份。
+
+116,951 项回归断言、512 个委托实际交付回放、150 局随机操作、20 次暂停复位、原始已发布 SDK v1 兼容回归、桌面 JAR 自检、Android Release 与 Lint 通过。WBA 19,241 字节；尚未连接电视实测。桌面试玩、历史包、源码与 F-01 交接记录归档于正式设计目录。[模块说明](apps/cavetreasure/README.md)
 
 ### 铁甲防线 0.2.0 一图三波
 

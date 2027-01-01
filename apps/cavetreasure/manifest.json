@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.cavetreasure",
+      "name": "矿洞探宝",
+      "desc": "每趟随机矿洞，规划挖宝与回程，赶在塌方前撤离。完成本局可选委托，还能带回额外奖励。",
+      "type": "game",
+      "tags": [
+        "策略",
+        "益智"
+      ],
+      "kind": "DEX",
+      "version": "0.2.2",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.cavetreasure.CaveTreasureApp",
+      "capabilities": [
+        "input.dpad",
+        "bestscore",
+        "pause"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm"
+        ],
+        "labels": {
+          "confirm": "挖宝 / 炸开岩块"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "category": "puzzle",
+      "instructions": "方向键逐格移动，OK 挖脚下宝物；面向黄色岩块时 OK 消耗炸药开路。土色方格道路可走，每格一步，深色岩壁不可走，叉号为已塌方封路；裂缝在标示的剩余行动数封死。移动、挖宝和爆破消耗行动，思考和无效操作不消耗。碎石每次经过消耗 3 次。40 次行动、6 格背包、1 包炸药。回到入口自动撤离，只有带出才计分。委托可不做，集齐指定宝物并安全撤离才发奖励。结算 OK 换新矿洞，↑ 原图重试并保留委托，← 返回首页。返回键打开宿主暂停。",
+      "releaseNotes": "0.2.2：改用暖色矿洞配色；沙土道路保持中暗亮度，恢复清晰方格边线与格间缝隙，方便计算步数；深色整片岩壁禁行，黄色岩块可炸，粗叉号表示已封路。包含每局一个可选委托：显示采集进度，安全撤离后发放奖励并计入最高分；原图重试保留委托。"
+    }
+  ]
+}
