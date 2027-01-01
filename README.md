@@ -71,7 +71,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.etching` | 蚀刻：流失的形状 | 0.1.2 | `apps/tv.wanban.etching/0.1.2.wba` |
 | `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.7 | `apps/tv.wanban.hextd/0.1.7.wba` |
 | `tv.wanban.memorywarehouse` | 记忆仓库 | 0.1.3 | `apps/tv.wanban.memorywarehouse/0.1.3.wba` |
-| `tv.wanban.frozenwinter` | 关山争雄 | 0.2.0 | `apps/tv.wanban.frozenwinter/0.2.0.wba` |
+| `tv.wanban.frozenwinter` | 关山争雄 | 0.2.1 | `apps/tv.wanban.frozenwinter/0.2.1.wba` |
 | `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.4.1 | `apps/tv.wanban.zizhenmozhan/0.4.1.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
@@ -80,7 +80,13 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 
 原《铁甲据点》沿用应用 ID，改为出击抢补给、回防守核心的三波街机原型。方向键即时移动并自动开火，确认键震荡清弹；撤掉房间选门和三选一升级。27443 项回归断言通过，主动控制器能完成三波；桌面试玩、预览与验收说明归档在正式设计目录，尚未连接电视实测。详见 [模块说明](apps/ironoutpost/README.md)。
 
-### 关山争雄 0.2.0 界河寒战
+### 关山争雄 0.2.1 操作体验优化
+
+完成 P0、P1：地图直接选城下令，三键进攻或调兵、两键补兵，右栏实时显示推荐战术和结果；取消阵营克制，三方统一战力规则。返回交还大厅暂停，玩法、战报、统计和设置使用宿主面板。敌军默认约 1.5 秒行动，支持 OK 快进；速战不结盟，常规占 7 城触发合围。图标、市场背景采用 UI 2.1 宿主默认展示。
+
+渠道包 38,702 B，构建与 Lint 通过，99,826 项断言及 270 局模拟通过；11 张桌面预览归档至 `D:/AI/Codex/wanban/design/关山争雄/关山争雄-0.2.1-预览-v3/`。尚未连接电视实测，详见 [模块说明](apps/frozenwinter/README.md)。
+
+### 关山争雄 0.2.0 界河寒战（历史版本）
 
 沿用原应用 ID，由《残冬争霸》直接升级。按第五版定稿实现雄关寒河首页、十二城战场、灰绢军令与旧金焦点；保留三种开局，军资／军粮与粮仓／军营／关隘对应原有资源规则。地图为区域改编示意，三方为玩法阵营。第二主题“塞上争垒”仍为后续内容。
 
@@ -98,7 +104,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 - **寒潮与对手**：偶数回合开放北炉—白湾冰道，玩家攻击次数增至3次；普通回合第1/2次攻击基础耗油1/2，寒潮为0/1/1。铁牙军优先争油库、守军突击；壁垒军优先控堡垒、守军坚守。我军堡垒守军坚守，其他城迂回。控制6城公开触发联盟；修复联盟评分覆盖胜负检查而强占城、出现负兵力的问题。
 - **电视反馈**：可夺取与危险城镇描边、行动连线、前线战报、季节预告、规则手册和完整结算。菜单、规则页及宿主暂停均冻结敌军行动，结束回合与换局需要确认。
 
-验证：运行 python tools/tests/test_frozenwinter.py，使用 JDK 17 检查战斗预览、资源、联盟、270局模拟、遥控器流程和暂停恢复，并在 build/frozenwinter-check/ 生成十张1280×720桌面渲染预览；图形适配器仅供测试，不进入小应用包。
+历史版本曾使用 JDK 17 检查战斗预览、资源、联盟、270 局模拟、遥控器流程和暂停恢复；当前检查入口为 `python tools/tests/test_frozenwinter.py`，预览输出到正式设计目录。图形适配器仅供测试，不进入小应用包。
 
 ### 字阵：墨战 0.4.1 无损素材压缩
 
@@ -164,7 +170,7 @@ python tools/pack.py --app dianbing --version 0.1.2
 python tools/pack.py --app etching --version 0.1.2
 python tools/pack.py --app hextd --version 0.1.5
 python tools/pack.py --app memorywarehouse --version 0.1.3
-python tools/pack.py --app frozenwinter --version 0.1.3
+python tools/pack.py --app frozenwinter --version 0.2.1
 python tools/pack.py --app zizhenmozhan --version 0.4.1
 ```
 

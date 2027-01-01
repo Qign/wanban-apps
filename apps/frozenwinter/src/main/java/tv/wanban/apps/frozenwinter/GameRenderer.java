@@ -10,7 +10,6 @@ public final class GameRenderer {
         OUTLINE=0xFF607C70,SCRIM=0xCB061B1D,FOCUS_SURFACE=0xFFD6BE81,INK=0xFF102A25;
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG),text=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path=new Path();
-    private final RectF rect=new RectF();
     private final VectorArt art;
     private final Typeface titleFace=Typeface.create("serif",Typeface.NORMAL);
     private final Typeface bodyFace=Typeface.create("sans-serif",Typeface.NORMAL);
@@ -31,14 +30,6 @@ public final class GameRenderer {
     private void center(Canvas c,String s,float x,float y,float size,int color){
         text.setTypeface(bodyFace);text.setTextAlign(Paint.Align.CENTER);text.setTextSize(size);text.setColor(color);c.drawText(s,x,y,text);
     }
-    private void wrap(Canvas c,String s,float x,float y,int chars,int lines,int color){
-        if(s==null)return;
-        for(int n=0;n<lines&&n*chars<s.length();n++){
-            int end=Math.min(s.length(),(n+1)*chars);String part=s.substring(n*chars,end);
-            if(n==lines-1&&end<s.length())part=part.substring(0,Math.max(0,part.length()-1))+"…";
-            label(c,part,x,y+n*26,20,color);
-        }
-    }
     private void poly(Canvas c,int color,float... points){
         path.reset();path.moveTo(points[0],points[1]);for(int i=2;i<points.length;i+=2)path.lineTo(points[i],points[i+1]);path.close();
         p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(color);c.drawPath(path,p);
@@ -47,13 +38,15 @@ public final class GameRenderer {
     public void draw(Canvas c,FrozenWinterApp app){
         GameEngine g=app.engine;c.drawColor(BACKGROUND);
         if(app.screen==FrozenWinterApp.START){drawStart(c,app);return;}
-        if(app.screen==FrozenWinterApp.HELP){drawHelp(c);return;}
         drawHeader(c,g);drawMap(c,app);drawIntel(c,app);
-        label(c,g.regular?"常规目标：控制 8 城获胜；完整第 10 回合后可在菜单主动结算":"速战目标：控制 8 城获胜，或第 10 回合结束按城数、兵力结算",42,646,19,TEXT_PRIMARY);
+        label(c,g.regular?"常规目标：控制 8 城获胜；完整第 10 回合后可在暂停面板主动结算":"速战目标：控制 8 城获胜，或第 10 回合结束按城数、兵力结算",42,646,19,TEXT_PRIMARY);
         label(c,"■ 我军 "+g.countTowns(0)+" 城    ◆ 敌军 "+g.countTowns(1)+" 城    ▲ 三方 "+g.countTowns(2)+" 城",42,673,17,TEXT_SECONDARY);
-        label(c,app.feedback.isEmpty()?g.notice:app.feedback,42,701,17,app.feedback.isEmpty()?TEXT_SECONDARY:ACCENT);
+        String hint=g.phase==1?"OK 快进    返回 暂停":app.preview()?
+                (g.owner[g.cursor]==0?"原城至少留 1 兵，调入后最多 12 兵。":"★ 推荐战术    稳进按兵力    强攻战力 +2、额外损 1 兵    迂回绕过关防    同战力守方获胜"):
+                g.selected>=0?"攻 可攻占    调 可调兵    ！敌军当前可攻占":"";
+        if(!app.feedback.isEmpty())hint=app.feedback;
+        label(c,hint.isEmpty()?g.notice:hint,42,701,18,app.feedback.isEmpty()?TEXT_SECONDARY:ACCENT);
         if(g.phase==2)drawResult(c,g);
-        else if(app.overlay!=0&&app.overlay!=FrozenWinterApp.COMMAND)drawOverlay(c,app);
     }
     private void drawStart(Canvas c,FrozenWinterApp a){
         Bitmap image=art.image();if(image!=null){p.setColor(0xFFFFFFFF);c.drawBitmap(image,0,0,p);}
@@ -67,12 +60,12 @@ public final class GameRenderer {
         label(c,"02  塞上争垒 · 后续战场",950,506,17,TEXT_SECONDARY);
         box(c,48,572,1184,96,0xE9143032);border(c,48,572,1184,96,OUTLINE,1);
         int x=a.modeFocus==0?62:370;box(c,x,585,286,68,0xFF2B493E);border(c,x,585,286,68,ACCENT,1.5f);
-        title(c,"速战",80,616,23,TEXT_PRIMARY);label(c,"10 回合",214,616,22,ACCENT);label(c,"到期结算，达标提前获胜",80,643,16,TEXT_SECONDARY);
-        title(c,"常规",385,616,23,TEXT_PRIMARY);label(c,"战至胜负",526,616,21,TEXT_PRIMARY);label(c,"十回合后可主动按战况结算",385,643,16,TEXT_SECONDARY);
+        title(c,"速战",80,616,23,TEXT_PRIMARY);label(c,"10 回合",214,616,22,ACCENT);label(c,"十回合决胜，敌军不结盟",80,643,16,TEXT_SECONDARY);
+        title(c,"常规",385,616,23,TEXT_PRIMARY);label(c,"战至胜负",526,616,21,TEXT_PRIMARY);label(c,"七城引发合围，十回合后可结算",385,643,16,TEXT_SECONDARY);
         line(c,741,592,741,649,OUTLINE,1);title(c,GameEngine.SCENARIOS[a.scenarioFocus],771,614,22,TEXT_PRIMARY);
         label(c,a.modeFocus==0?"速战 · 十回合":"常规 · 战至胜负",771,642,17,TEXT_SECONDARY);
         box(c,950,594,266,52,ACCENT);label(c,"进入战场",970,629,24,INK);label(c,"OK",1166,629,20,INK);
-        label(c,"← → 切换模式   ↓ 开局   ↑ 玩法   OK 出征   返回 大厅",55,701,17,TEXT_SECONDARY);
+        label(c,"← → 切换模式   ↓ 开局   ↑ 玩法   OK 出征   返回 暂停",55,701,17,TEXT_SECONDARY);
     }
     private void drawHeader(Canvas c,GameEngine g){
         box(c,0,0,1280,103,0xFF102D30);box(c,42,34,36,43,0xFFAA5943);title(c,"关",51,64,24,TEXT_PRIMARY);
@@ -93,6 +86,7 @@ public final class GameRenderer {
         p.setColor(0xFF203F40);p.setStrokeWidth(48);p.setStyle(Paint.Style.STROKE);c.drawPath(path,p);p.setStyle(Paint.Style.FILL);
         title(c,"界",518,433,20,0xFF4F7270);title(c,"河",518,459,20,0xFF4F7270);
         for(int i=0;i<12;i++)for(int j=i+1;j<12;j++)if(GameEngine.adjacent(i,j))line(c,GameEngine.TOWN_X[i],GameEngine.TOWN_Y[i]-10,GameEngine.TOWN_X[j],GameEngine.TOWN_Y[j]-10,0xFF506D61,1.3f);
+        if(a.preview())line(c,GameEngine.TOWN_X[g.selected],GameEngine.TOWN_Y[g.selected]-10,GameEngine.TOWN_X[g.cursor],GameEngine.TOWN_Y[g.cursor]-10,ACCENT,3);
         if(g.winter){
             float x=GameEngine.TOWN_X[1],y=GameEngine.TOWN_Y[1],xx=GameEngine.TOWN_X[6],yy=GameEngine.TOWN_Y[6];
             for(int k=0;k<24;k+=2)line(c,x+(xx-x)*k/24,y+(yy-y)*k/24,x+(xx-x)*(k+1)/24,y+(yy-y)*(k+1)/24,TEXT_SECONDARY,2);
@@ -101,15 +95,27 @@ public final class GameRenderer {
         for(int i=0;i<12;i++){
             int x=GameEngine.TOWN_X[i],y=GameEngine.TOWN_Y[i],own=g.owner[i];castle(c,x,y,own,GameEngine.TYPES[i]);
             int fill=own==0?0xFF132F2D:own==1?0xFF402F2A:0xFF302E3C;box(c,x-61,y+15,123,31,fill);
-            int edge=g.takeable(g.selected,i)?SUCCESS:color(own);border(c,x-61,y+15,123,31,edge,1);
+            int source=g.selected>=0?g.selected:g.cursor;
+            boolean near=g.phase==0&&g.owner[source]==0&&g.linked(source,i);
+            boolean attack=near&&g.takeable(source,i);
+            boolean move=near&&g.selected>=0&&g.marchBlock(source,i,1).isEmpty();
+            border(c,x-61,y+15,123,31,attack?ACCENT:color(own),attack||move?3:1);
+            if(attack||move){
+                box(c,x-58,y-53,30,27,attack?ACCENT:SUCCESS);
+                label(c,attack?"攻":"调",x-53,y-32,19,INK);
+            }
             if(g.selected==i){box(c,x-61,y+15,123,31,0xFF2E493E);border(c,x-61,y+15,123,31,ACCENT,2);}
-            if(g.cursor==i&&a.overlay!=FrozenWinterApp.COMMAND)border(c,x-66,y-55,133,106,ACCENT,2);
+            if(g.cursor==i)border(c,x-66,y-55,133,106,ACCENT,2);
             title(c,GameEngine.TOWN_NAMES[i],x-51,y+38,20,TEXT_PRIMARY);label(c,String.format(java.util.Locale.ROOT,"%02d",g.troops[i]),x+27,y+39,23,TEXT_PRIMARY);
-            if(g.threatened(i))label(c,"!",x-71,y-28,20,ERROR);
+            if(g.threatened(i))label(c,"!",x-80,y-28,20,ERROR);
+        }
+        if(a.gainTime>0){
+            int i=a.gainTown;
+            label(c,"+"+a.gain,GameEngine.TOWN_X[i]+8,GameEngine.TOWN_Y[i]-55-25*(1-a.gainTime/.85f),25,ACCENT);
         }
         if(a.effectTime>0&&GameEngine.valid(g.lastFrom)&&GameEngine.valid(g.lastTo)){
             float x=GameEngine.TOWN_X[g.lastFrom],y=GameEngine.TOWN_Y[g.lastFrom],xx=GameEngine.TOWN_X[g.lastTo],yy=GameEngine.TOWN_Y[g.lastTo];
-            line(c,x,y,xx,yy,ACCENT,3);float t=1-a.effectTime/.9f;p.setColor(TEXT_PRIMARY);c.drawCircle(x+(xx-x)*t,y+(yy-y)*t,5,p);
+            line(c,x,y,xx,yy,ACCENT,3);float t=1-a.effectTime/.35f;p.setColor(TEXT_PRIMARY);c.drawCircle(x+(xx-x)*t,y+(yy-y)*t,5,p);
         }
         label(c,"区域改编示意",772,600,14,TEXT_SECONDARY);
         c.restore();
@@ -126,99 +132,102 @@ public final class GameRenderer {
         if(type==GameEngine.FACTORY){box(c,x-50,y-7,22,9,0xFFA1AD8B);poly(c,0xFFACAF7C,x-52,y-7,x-39,y-19,x-27,y-7);}
     }
     private void drawIntel(Canvas c,FrozenWinterApp a){
-        GameEngine g=a.engine;int cur=g.cursor;
-        p.setShader(new LinearGradient(928,126,928,611,0xFF929B87,0xFF84927F,Shader.TileMode.CLAMP));p.setStyle(Paint.Style.FILL);c.drawRect(928,126,1237,611,p);p.setShader(null);
-        border(c,936,134,293,469,0xFFABB59B,1);box(c,950,147,28,28,0xFFA9543E);title(c,"令",956,168,20,TEXT_PRIMARY);
-        label(c,"当前据点 · "+GameEngine.FACTIONS[g.owner[cur]],990,170,18,INK);title(c,GameEngine.TOWN_NAMES[cur],950,225,37,INK);
-        label(c,g.typeName(cur)+" / "+(g.threatened(cur)?"前线告急":"河防要地"),950,260,18,INK);
-        line(c,950,277,1215,277,OUTLINE,1);label(c,"驻军",950,308,18,INK);label(c,String.valueOf(g.troops[cur]),1007,315,32,INK);
-        label(c,"可调",1101,308,18,INK);label(c,String.valueOf(Math.max(0,g.troops[cur]-1)),1159,315,32,INK);
-        boolean command=a.overlay==FrozenWinterApp.COMMAND;
-        label(c,command?"下达军令":g.phase==1?"敌军调度":a.orderMode==0?"选择进攻目标":a.orderMode==1?"选择调兵目标":"据点军令",950,352,19,INK);
-        String[] names={"进攻","调兵","补兵"};int[] counts={g.attacksLeft,g.marchLeft,g.buildLeft};
-        for(int i=0;i<3;i++){
-            int y=365+i*55;boolean focused=command&&a.focus==i;box(c,950,y,266,46,focused?ACCENT:SURFACE);border(c,950,y,266,46,focused?TEXT_PRIMARY:OUTLINE,focused?2:1);
-            if(focused)poly(c,INK,965,y+17,972,y+23,965,y+29);
-            label(c,names[i],focused?980:965,y+31,23,focused?INK:TEXT_PRIMARY);label(c,"余 "+counts[i]+" 次",1144,y+30,17,focused?INK:TEXT_SECONDARY);
+        GameEngine g=a.engine;
+        int to=g.cursor,from=g.selected;
+        box(c,928,126,309,485,0xFF9FAB94);
+        border(c,936,134,293,469,0xFFC3CEB8,1);
+        boolean preview=a.preview(),enemy=g.owner[to]!=0;
+        if(g.phase==1){drawEnemyTurn(c,g);return;}
+        String heading=g.phase==1?"敌军行动":preview?(enemy?"进攻预览":"调兵预览"):from>=0?"已选出发城":"当前据点";
+        box(c,950,148,29,29,0xFFA9543E);
+        title(c,"令",955,170,20,TEXT_PRIMARY);
+        label(c,heading+"  /  "+GameEngine.FACTIONS[g.owner[to]],990,171,19,INK);
+        title(c,(preview?GameEngine.TOWN_NAMES[from]+" → ":"")+GameEngine.TOWN_NAMES[to],950,222,34,INK);
+        if(preview){
+            if(enemy)drawAttack(c,a,from,to);
+            else drawMarch(c,a,from,to);
+            label(c,"← → 换目标    ↑ ↓ 换方案",950,552,19,INK);
+            label(c,"OK 执行      返回 取消",950,584,19,INK);
+            return;
         }
-        boolean end=command&&a.focus==3;box(c,950,545,266,38,end?ACCENT:0xFF87957F);border(c,950,545,266,38,end?TEXT_PRIMARY:OUTLINE,1);
-        if(end)poly(c,INK,960,558,967,564,960,570);
-        label(c,"结束本回合",end?975:965,571,21,INK);
-        label(c,command?"↑↓ 军令   OK 执行   返回 地图":"方向键 选城   OK 军令   菜单 暂停",945,602,15,INK);
-    }
-    private int bestTactic(GameEngine g,int from,int to){
-        int best=-1,score=-999;
-        for(int t=0;t<3;t++)if(g.attackBlock(from,to,t).isEmpty()){
-            int s=(g.wouldWin(from,to,t)?100+g.survivors(from,to,t):0)-g.attackCost(g.attacksUsed,t);
-            if(s>score){score=s;best=t;}
-        }
-        return best;
-    }
-    private void shade(Canvas c){p.setStyle(Paint.Style.FILL);p.setColor(SCRIM);c.drawRect(0,0,1280,720,p);}
-    private void option(Canvas c,String title,String desc,int index,int focus,int y,boolean enabled){
-        boolean active=index==focus;box(c,288,y,704,66,active?FOCUS_SURFACE:SURFACE);
-        if(active)border(c,288,y,704,66,enabled?TEXT_PRIMARY:ERROR,2);
-        if(active)poly(c,INK,304,y+15,311,y+22,304,y+29);
-        label(c,title,active?324:310,y+28,24,active?INK:enabled?TEXT_PRIMARY:TEXT_MUTED);
-        label(c,desc,310,y+54,19,active?INK:enabled?TEXT_SECONDARY:TEXT_MUTED);
-    }
-    private void drawOverlay(Canvas c,FrozenWinterApp a){
-        GameEngine g=a.engine;shade(c);box(c,252,124,776,516,SURFACE_ELEVATED);
-        String title="军令菜单",sub="菜单打开时，敌方行动暂停";
-        if(a.overlay==FrozenWinterApp.CITY){title=GameEngine.TOWN_NAMES[g.cursor]+" · 城镇军令";sub="当前守军阵势："+GameEngine.TACTICS[g.enemyTactic(g.cursor)<0?GameEngine.HOLD:g.enemyTactic(g.cursor)];}
-        else if(a.overlay==FrozenWinterApp.BATTLE){title=GameEngine.TOWN_NAMES[g.selected]+" → "+GameEngine.TOWN_NAMES[a.target];sub="出征 "+g.sent(g.selected)+" 兵，原城留1兵 · 敌方"+(g.enemyTactic(a.target)<0?"空城":GameEngine.TACTICS[g.enemyTactic(a.target)]);}
-        else if(a.overlay==FrozenWinterApp.TRANSFER){title="调兵 · "+GameEngine.TOWN_NAMES[g.selected]+" → "+GameEngine.TOWN_NAMES[a.target];sub="原城至少留1兵；目标驻军最多12兵";}
-        else if(a.overlay==FrozenWinterApp.END_TURN){title="结束本回合？";sub="剩余：攻击 "+g.attacksLeft+" · 调兵 "+g.marchLeft+" · 增援 "+g.buildLeft;}
-        else if(a.overlay==FrozenWinterApp.NEW_GAME){title="重新选择战局？";sub="本局进度会结束，可以重新选择模式与开局";}
-        if(a.overlay==FrozenWinterApp.SETTLE){title="按当前战况收局？";sub="先比较各方城数，再比总兵力；完全相同为平局";} label(c,title,288,171,31,TEXT_PRIMARY);label(c,sub,288,211,22,TEXT_SECONDARY);
-        if(a.overlay==FrozenWinterApp.MENU){
-            String[] names={"继续游戏","结束回合","选择新战局","玩法介绍","按战况结算"};
-            String[] notes={"回到地图观察与下令","敌方随后行动，之后结算收入","重新选择模式、起点与争夺路线","据点、战术、季节与胜利条件",g.canSettle()?"先比城数，再比兵力；相同则平局":"仅常规模式完整十回合后可用"};
-            for(int i=0;i<5;i++)option(c,names[i],notes[i],i,a.focus,228+i*72,(i!=1||g.phase==0)&&(i!=4||g.canSettle()));
-        }else if(a.overlay==FrozenWinterApp.CITY){
-            String block=g.buildBlock(g.cursor);
-            option(c,"增援 +"+Math.min(2,12-g.troops[g.cursor])+"兵 · 3军资",block.isEmpty()?"每城每回合一次，全军每回合两次":block,0,a.focus,246,block.isEmpty());
-            option(c,"以此城出发","方向键选邻城：友城调兵，敌城出征",1,a.focus,337,true);
-            option(c,"取消选中","回到自由观察地图",2,a.focus,428,true);
-        }else if(a.overlay==FrozenWinterApp.BATTLE){
-            for(int t=0;t<3;t++){
-                boolean win=g.wouldWin(g.selected,a.target,t);String block=g.attackBlock(g.selected,a.target,t);
-                String outcome=win?"占领后余 "+g.survivors(g.selected,a.target,t)+" 兵":"受阻：我损"+g.failedLoss(g.selected,a.target,t)+" / 敌损"+g.defenderLoss(g.selected,a.target);
-                String detail=t==0?"战力+2，获胜额外损耗1兵":t==1?"败战少损1兵":"额外1军粮，战力+1并绕关隘";
-                option(c,GameEngine.TACTICS[t]+" · "+g.attackCost(g.attacksUsed,t)+"军粮 · "+outcome,block.isEmpty()?detail:block,t,a.focus,246+t*91,block.isEmpty());
-            }
-        }else if(a.overlay==FrozenWinterApp.TRANSFER){
-            String[] names={"调动1兵","调动一半","尽量调满（原城留1兵）"};
-            for(int i=0;i<3;i++){
-                int n=g.marchAmount(g.selected,a.target,i);String block=g.marchBlock(g.selected,a.target,n);
-                option(c,names[i]+" · "+n+"人",block.isEmpty()?"调后：原城 "+(g.troops[g.selected]-n)+"兵，目标 "+(g.troops[a.target]+n)+"兵":block,i,a.focus,246+i*91,block.isEmpty());
-            }
+        label(c,g.typeName(to)+"   "+g.typeInfo(to),950,260,17,INK);
+        line(c,950,278,1215,278,OUTLINE,1);
+        label(c,"驻军  "+g.troops[to]+"       防守  "+g.defensePower(to,0),950,312,23,INK);
+        String info=enemy?"选择相邻己城出征":g.threatened(to)?"！敌军可攻下此城":"当前无直接威胁";
+        box(c,950,333,266,50,SURFACE);
+        label(c,info,963,366,20,g.threatened(to)?ERROR:TEXT_PRIMARY);
+        label(c,"进攻 "+g.attacksLeft+"    调兵 "+g.marchLeft+"    补兵 "+g.buildLeft,950,423,19,INK);
+        if(from>=0){
+            label(c,"方向键  指向邻城",950,471,22,INK);
+            String block=g.buildBlock(from);
+            label(c,block.isEmpty()?"OK 补 "+Math.min(2,12-g.troops[from])+" 兵 · 3 军资":block,950,512,19,INK);
+            label(c,"返回  取消选择",950,582,19,INK);
         }else{
-            option(c,a.overlay==FrozenWinterApp.END_TURN?"确认结束回合":a.overlay==FrozenWinterApp.SETTLE?"确认按战况结算":"确认选择新战局",a.overlay==FrozenWinterApp.END_TURN?"未使用的行动次数不会累积":"回到战局选择画面",0,a.focus,280,true);
-            option(c,"继续本局","返回军令菜单",1,a.focus,380,true);
+            label(c,"方向键 选城    OK 选中",950,471,20,INK);
+            label(c,"返回  暂停与战报",950,511,20,INK);
+            line(c,950,537,1215,537,OUTLINE,1);
+            label(c,"菜单 / 底行再按 ↓  结束回合",950,580,18,INK);
         }
-        if(!a.feedback.isEmpty())label(c,a.feedback,288,597,21,ERROR);
-        else label(c,"↑ ↓ 选择    OK 确认    返回 / 菜单 关闭",288,609,21,TEXT_SECONDARY);
     }
+    private void drawEnemyTurn(Canvas c,GameEngine g){
+        label(c,"敌军行动  /  "+Math.min(4,g.aiIndex+1)+" / 4",950,172,22,INK);
+        title(c,g.aiIndex<2?"敌军调度":"三方军调度",950,223,32,INK);
+        label(c,g.aiIndex%2==0?"下一步：增援据点":"下一步：选择进攻",950,263,20,INK);
+        line(c,950,283,1215,283,OUTLINE,1);
+        label(c,"最新战报",950,319,20,INK);
+        if(g.aiIndex==0)label(c,"等待敌军下令……",950,367,20,INK);
+        else{
+            String report=g.reports[0];
+            for(int i=0;i<report.length();i+=13)
+                label(c,report.substring(i,Math.min(i+13,report.length())),950,365+(i/13)*32,19,INK);
+        }
+        box(c,950,505,266,45,SURFACE);
+        label(c,"OK  快进至下一回合",963,535,21,TEXT_PRIMARY);
+        label(c,"返回  暂停与完整战报",950,584,19,INK);
+    }
+    private void row(Canvas c,int i,int focus,String name,String value,boolean enabled){
+        int y=325+66*i;
+        boolean active=i==focus;
+        box(c,950,y,266,58,active?ACCENT:SURFACE);
+        if(active)border(c,950,y,266,58,INK,2);
+        int color=active?INK:enabled?TEXT_PRIMARY:TEXT_SECONDARY;
+        label(c,name,961,y+37,20,color);
+        label(c,value,1061,y+36,17,color);
+    }
+    private void drawAttack(Canvas c,FrozenWinterApp a,int from,int to){
+        GameEngine g=a.engine;
+        int best=g.recommended(from,to),t=a.focus;
+        label(c,"出征 "+g.sent(from)+"  留 1    "+g.typeName(to)+"守军 "+g.troops[to],950,255,19,INK);
+        int atk=g.attackPower(from,to,t),def=g.defensePower(to,t);
+        String reason=g.attackBlock(from,to,t);
+        String outcome=atk>def?"可占领":"差 "+(def-atk+1)+" 兵";
+        label(c,reason.isEmpty()?"战力 "+atk+" 对 "+def+"    "+outcome:reason,950,298,19,INK);
+        for(int i=0;i<3;i++){
+            boolean win=g.wouldWin(from,to,i);
+            String status=win?"胜 余"+g.survivors(from,to,i):"败 损"+g.failedLoss(from,to,i);
+            boolean enabled=g.attackBlock(from,to,i).isEmpty();
+            row(c,i,t,GameEngine.TACTICS[i]+(i==best&&win?" ★":""),enabled?g.attackCost(g.attacksUsed,i)+"粮 · "+status:"不可用",enabled);
+        }
+    }
+    private void drawMarch(Canvas c,FrozenWinterApp a,int from,int to){
+        GameEngine g=a.engine;
+        label(c,"驻军  "+g.troops[from]+"  →  "+g.troops[to]+"      上限 12",950,255,19,INK);
+        int amount=g.marchAmount(from,to,a.focus);
+        String block=g.marchBlock(from,to,amount);
+        label(c,block.isEmpty()?"调后  "+(g.troops[from]-amount)+"  →  "+(g.troops[to]+amount):block,950,298,20,INK);
+        for(int i=0;i<3;i++){
+            int n=g.marchAmount(from,to,i);
+            if(!g.distinctMarch(from,to,i))continue;
+            row(c,i,a.focus,i==0?"少量":i==1?"一半":"最多","调 "+n+" 兵",g.marchBlock(from,to,n).isEmpty());
+        }
+    }
+    private void shade(Canvas c){box(c,0,0,1280,720,SCRIM);}
     private void drawResult(Canvas c,GameEngine g){
         shade(c);box(c,252,132,776,478,SURFACE_ELEVATED);
         center(c,g.winner<0?"势均力敌":g.winner==0?"关山大捷":"战线失守",640,222,58,g.winner==0?SUCCESS:g.winner<0?ACCENT:ERROR);
         center(c,g.resultReason,640,275,25,TEXT_PRIMARY);
         for(int own=0;own<3;own++)label(c,GameEngine.FACTIONS[own]+"     "+g.countTowns(own)+" 城 / "+g.totalTroops(own)+" 兵",442,337+own*43,27,color(own));
         center(c,"我军夺城 "+g.captured+" 次 · 失城 "+g.lost+" 次 · 下令 "+g.orders+" 次",640,494,23,TEXT_SECONDARY);
-        center(c,"OK 选择下一场战局    返回 大厅",640,563,25,PRIMARY);
-    }
-    private void drawHelp(Canvas c){
-        label(c,"军令手册",52,78,44,TEXT_PRIMARY);
-        label(c,"速战十回合；常规战至胜负，完整十回合后可主动结算。控制8城提前获胜。",52,126,26,TEXT_SECONDARY);
-        box(c,48,166,568,434,SURFACE);box(c,640,166,592,434,SURFACE);
-        label(c,"01  下令与据点",74,211,29,PRIMARY);
-        String[] left={"OK 选己城 → ↑↓ 选军令 → OK 下令","补兵：3军资增援2兵，每城每回合1次","增援每回合2次；调兵2次，可选数量","粮仓：每回合额外 +1 军粮","军营：每回合额外 +1 军资、驻军 +1","关隘：有驻军时防守战力 +2","每城收入1军资；全军每回合基础1军粮","每轮结束，后方驻军自动沿友城前进一步","我军：关隘守军坚守，其他城迂回"};
-        for(int i=0;i<left.length;i++)label(c,left[i],74,257+i*38,22,TEXT_PRIMARY);
-        label(c,"02  战术与寒潮",666,211,29,ACCENT);
-        String[] right={"突击克迂回，坚守克突击，迂回克坚守","克制战力 +2，被克制 -2；同战术无加成","突击战力 +2，获胜时多损耗1兵","坚守败战少损1兵；迂回 +1战力并绕关隘","出征留1兵；战力必须大于防守才能占领","偶数回合寒潮：3次攻击、基础军粮减半","寒潮开放北寨—霸州冰道；迂回另花1军粮","控制6城触发联盟：两军优先攻击我军","攻击按次耗油1/2；寒潮为0/1/1"};
-        for(int i=0;i<right.length;i++)label(c,right[i],666,257+i*38,22,TEXT_PRIMARY);
-        label(c,"敌军爱抢粮仓、守军偏突击；三方军爱控关隘、守军偏坚守。",52,645,24,TEXT_SECONDARY);
-        label(c,"OK / 返回 继续     菜单打开时暂停敌军行动；战前预览与实际结算一致。",52,692,23,PRIMARY);
+        center(c,"OK 选择下一场战局    返回 暂停",640,563,25,PRIMARY);
     }
 }

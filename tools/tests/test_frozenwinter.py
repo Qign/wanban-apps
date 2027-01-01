@@ -10,9 +10,9 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "build/guanshan-check"
+OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "apps/frozenwinter/build/guanshan-check"
 OUT.mkdir(parents=True, exist_ok=True)
-PREVIEW=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else Path("D:/AI/Codex/wanban/design/关山争雄/关山争雄-0.2.0-预览-v3")
+PREVIEW=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else Path("D:/AI/Codex/wanban/design/关山争雄/关山争雄-0.2.1-预览-v3")
 PREVIEW.mkdir(parents=True,exist_ok=True)
 SOURCES = {
 "android/graphics/Paint.java": r"""
@@ -129,7 +129,25 @@ public final class FrozenWinterChecks {
   g.reset();g.troops[0]=11;require(g.buildTroop(0)&&g.troops[0]==12&&g.scrap[0]==6,"reinforcement cap");require(!g.buildTroop(0),"once per town");
   g.reset();require(!g.linked(1,6),"thawed river closed");g.phase=1;g.aiIndex=4;g.endAiTurn();
   require(g.winter&&g.linked(1,6)&&g.attacksLeft==3,"winter transition");require(g.attackCost(0,0)==0&&g.attackCost(1,0)==1&&g.attackCost(2,0)==1&&g.attackCost(0,2)==1,"winter fuel");
-  g.reset();g.owner[8]=0;g.troops[5]=10;require(g.attack(5,6,1)&&g.coalition,"six towns announces coalition");
+  for(boolean regular:new boolean[]{false,true}){
+   g.reset(0,regular);g.owner[8]=0;g.troops[5]=10;
+   require(g.attack(5,6,1)&&!g.coalition,"no coalition at six");
+   g.troops[6]=10;require(g.attack(6,7,1)&&g.coalition==regular,"seven towns only in regular");
+  }
+  g.reset();
+  for(int t=0;t<3;t++){
+   require(!g.wouldWin(2,1,t),"2 cannot take 3");
+   require(!g.wouldWin(1,2,t),"fort holds against 3");
+  }
+  require(g.recommended(5,6)==GameEngine.RUSH,"equal strength rush");
+  g.troops[1]=5;require(g.recommended(1,2)==GameEngine.FLANK,"bypass fort");
+  for(int i=2;i<=12;i++)for(int k=1;k<=12;k++)for(int t=0;t<3;t++){
+   g.troops[5]=i;g.troops[6]=k;
+   boolean win=g.wouldWin(5,6,t);
+   if(i<k)require(!win,"smaller army cannot win");
+   g.owner[5]=1;g.owner[6]=0;require(g.wouldWin(5,6,t)==win,"symmetric");
+   g.owner[5]=0;g.owner[6]=1;
+  }
   g.reset();g.coalition=true;g.phase=1;g.aiIndex=1;for(int i=0;i<12;i++){g.owner[i]=i<6?0:2;g.troops[i]=12;}g.owner[2]=1;g.troops[2]=1;
   g.aiStep();require(g.countTowns(1)==1,"coalition cannot capture with one troop");integrity(g);
   g.reset();for(int i=0;i<12;i++)g.troops[i]=3;g.turn=10;g.phase=1;g.aiIndex=4;g.endAiTurn();require(g.phase==2&&g.winner==-1&&g.turn==10,"fair draw at ten turns");
@@ -182,30 +200,73 @@ public final class FrozenWinterChecks {
    System.out.println("Policy "+policy+" (idle/random/greedy): "+wins+" wins, "+draws+" draws / 90");
   }
  }
+ static class Host extends PreviewContext {
+  tv.wanban.sdk.AppCallback<Boolean> confirm;
+  tv.wanban.sdk.AppCallback<String> dispatch;
+  tv.wanban.sdk.AppCallback<Integer> choice;
+  Set<String> actions=new HashSet<>();String message;int confirmations;
+  public boolean canIUse(String name){return name.equals("ui")||name.equals("pause.menu");}
+  public void showConfirm(String t,String m,tv.wanban.sdk.AppCallback<Boolean> cb){confirm=cb;confirmations++;}
+  public void showChoice(String t,String[] options,int selected,tv.wanban.sdk.AppCallback<Integer> cb){choice=cb;}
+  public void showMessage(String title,String body){message=body;}
+  public void setPauseActions(tv.wanban.sdk.PauseAction[] items,int columns,tv.wanban.sdk.AppCallback<String> cb){
+   actions.clear();for(var item:items)actions.add(item.id);dispatch=cb;
+  }
+ }
+ static void keys(FrozenWinterApp a,String seq){
+  for(char c:seq.toCharArray())key(a,switch(c){case 'C'->"confirm";case 'X'->"cancel";case 'M'->"menu";
+   case 'U'->"move.up";case 'D'->"move.down";case 'L'->"move.left";case 'R'->"move.right";default->throw new AssertionError();});
+ }
  static void inputsAndScreens()throws Exception{
-  FrozenWinterApp a=new FrozenWinterApp(new PreviewContext());a.start(0);shot(a,"01-start");
-  key(a,"move.up");require(a.screen==FrozenWinterApp.HELP,"start help");shot(a,"02-help");key(a,"cancel");require(a.screen==0,"help back");key(a,"confirm");require(a.screen==1,"start game");shot(a,"03-map");
-  key(a,"confirm");require(a.overlay==FrozenWinterApp.COMMAND,"city command panel");shot(a,"04-city");key(a,"move.down");key(a,"move.down");key(a,"confirm");require(a.engine.troops[0]==5,"remote reinforce");
-  key(a,"confirm");key(a,"move.down");key(a,"confirm");key(a,"move.right");key(a,"confirm");require(a.overlay==FrozenWinterApp.TRANSFER,"direct friendly transfer");shot(a,"05-transfer");key(a,"cancel");
-  a.engine.selected=1;a.engine.cursor=2;a.engine.troops[1]=7;key(a,"confirm");require(a.overlay==FrozenWinterApp.BATTLE,"direct enemy battle");shot(a,"06-battle");
-  int turns=a.engine.attacksLeft;key(a,"cancel");require(a.engine.attacksLeft==turns,"cancel costs nothing");
-  a.engine.winter=true;a.engine.turn=2;a.engine.selected=1;a.engine.cursor=6;shot(a,"07-winter");
-  a.engine.phase=1;a.engine.aiIndex=0;key(a,"menu");frames(a,25);require(a.engine.aiIndex==0&&a.engine.phase==1,"menu freezes AI");shot(a,"08-menu");
-  key(a,"move.down");key(a,"confirm");require(a.engine.phase==1&&a.overlay==1,"cannot end AI turn through menu");key(a,"cancel");frames(a,17);require(a.engine.aiIndex==1,"AI resumes");
-  a.pause(now);int step=a.engine.aiIndex;frames(a,25);require(a.engine.aiIndex==step,"host pause freezes AI");a.resume(now);frames(a,17);require(a.engine.aiIndex>step,"host resumes AI");
-  a.engine.phase=0;key(a,"menu");key(a,"move.down");key(a,"confirm");require(a.overlay==FrozenWinterApp.END_TURN,"end turn confirmation");shot(a,"09-end-turn");
-  key(a,"confirm");require(a.engine.phase==1,"end turn order");
-  a.overlay=0;a.engine.phase=2;a.engine.winner=0;a.engine.resultReason="我军控制8座城镇";shot(a,"10-result");key(a,"confirm");require(a.screen==0,"result returns to scenarios");
-  require(Canvas.overflows==0,"no text outside viewport");
-  a=new FrozenWinterApp(new PreviewContext());a.start(now);key(a,"move.right");key(a,"move.down");shot(a,"11-start-regular");key(a,"confirm");require(a.engine.regular&&a.engine.scenario==1,"home mode and layout selection");
-  require(!a.engine.settleRegular(),"cannot settle early");a.engine.turn=10;require(!a.engine.settleRegular(),"must finish full tenth turn");
-  a.engine.phase=1;a.engine.aiIndex=4;for(int i=0;i<12;i++)a.engine.troops[i]=3;a.engine.endAiTurn();require(a.engine.phase==0&&a.engine.turn==11&&a.engine.canSettle(),"regular continues after tenth");
-  key(a,"menu");key(a,"move.up");key(a,"confirm");require(a.overlay==FrozenWinterApp.SETTLE,"regular settlement confirmation");shot(a,"12-settle");key(a,"cancel");require(a.engine.phase==0,"cancel settlement atomic");
-  key(a,"menu");key(a,"move.up");key(a,"confirm");key(a,"confirm");require(a.engine.phase==2,"regular manual settlement executes");shot(a,"13-regular-result");
-  a=new FrozenWinterApp(new PreviewContext());a.start(now);key(a,"confirm");a.engine.cursor=5;a.engine.turn=4;a.engine.winter=true;a.engine.troops[5]=5;key(a,"confirm");shot(a,"14-approved-command");
-  VectorArt art=new VectorArt(new PreviewContext());android.graphics.Bitmap bitmap=art.image();require(bitmap!=null&&bitmap==art.image(),"native art decodes once and caches");
-  require(new VectorArt(null).image()==null,"missing art context falls back safely");
-  require(Canvas.overflows==0,"regular screens fit viewport");
+  Host h=new Host();FrozenWinterApp a=new FrozenWinterApp(h);GameEngine g=a.engine;
+  a.start(now);require(!a.onKeyDown("cancel",now),"home host pause");shot(a,"01-start");
+  keys(a,"UC");require(h.message.contains("稳进")&&g.cursor==5,"help and opening");
+  require(!a.onKeyDown("cancel",now),"map host pause");shot(a,"02-map");
+  keys(a,"C");shot(a,"03-select");keys(a,"R");shot(a,"04-attack");
+  require(a.focus==GameEngine.RUSH&&a.preview(),"recommended attack");
+  keys(a,"U");require(a.focus==0,"change tactic");keys(a,"X");
+  require(g.cursor==5&&g.selected<0&&!a.onKeyDown("cancel",now)&&g.orders==0,"cancel then host");
+  keys(a,"CRC");require(g.owner[6]==0&&g.cursor==6&&g.orders==1,"three key capture");
+  require(g.reports[0].contains("雄州(3)")&&g.reports[0].contains("霸州(3)"),"report records strength before battle");
+  keys(a,"CC");require(g.troops[6]==3&&g.buildLeft==1&&g.selected<0,"two key reinforce");shot(a,"05-reinforce");
+  keys(a,"CL");require(a.focus==1,"default half");shot(a,"06-march");keys(a,"UD");require(a.focus==1,"skip duplicate quantities");
+  keys(a,"C");require(g.troops[6]==2&&g.troops[5]==2&&g.cursor==5,"three key march");
+  keys(a,"M");h.confirm.onResult(false,null);require(g.phase==0,"cancel end");
+  int confirmations=h.confirmations;keys(a,"MM");require(h.confirmations==confirmations+1,"one pending end dialog");
+  h.confirm.onResult(null,"UI_BUSY");require(a.endPrompt&&g.phase==0,"failed dialog falls back without ending turn");
+  shot(a,"10-end-fallback");keys(a,"X");require(!a.endPrompt&&g.phase==0,"cancel fallback");
+  keys(a,"DD");h.confirm.onResult(true,null);require(g.phase==1&&!a.onKeyDown("cancel",now),"bottom shortcut and host pause");
+  frames(a,8);shot(a,"09-ai");require(g.aiIndex==1,"first AI move");a.pause(now);frames(a,22);require(g.aiIndex==1,"pause freezes time");
+  a.resume(now);frames(a,21);require(g.phase==1,"not early");frames(a,1);require(g.phase==0&&g.turn==2,"1500ms enemy turn");
+  shot(a,"07-winter");
+  g.owner[1]=0;g.cursor=1;keys(a,"CDR");require(g.cursor==6,"ice link selectable");keys(a,"X");
+  keys(a,"M");h.confirm.onResult(true,null);keys(a,"C");require(g.turn==3||g.phase==2,"fast forward");
+  a.start(now);keys(a,"RDC");require(g.regular&&g.scenario==1&&!h.actions.contains("settle"),"regular opening");
+  a.pause(now);h.dispatch.onResult("speed",null);h.choice.onResult(1,null);require(a.speed==1,"speed change");
+  h.dispatch.onResult("reports",null);require(h.message.contains("南营"),"recent reports");
+  h.dispatch.onResult("stats",null);require(h.message.contains("我军"),"stats");
+  a.resume(now);g.turn=10;require(!g.settleRegular(),"not early");
+  keys(a,"M");h.confirm.onResult(true,null);frames(a,15);
+  require(g.turn==11&&g.phase==0&&h.actions.contains("settle"),"late settlement");
+  a.pause(now);h.dispatch.onResult("settle",null);h.confirm.onResult(false,null);require(g.phase==0,"cancel settlement");
+  h.dispatch.onResult("settle",null);h.confirm.onResult(true,null);a.resume(now);
+  require(g.phase==2&&!a.onKeyDown("cancel",now),"result pause");shot(a,"08-result");
+  keys(a,"CC");g.attacksLeft=g.marchLeft=0;g.buildLeft=1;h.confirm=null;keys(a,"CC");
+  require(h.confirm!=null&&!g.hasOrders(),"automatic prompt");
+  h.confirm.onResult(false,null);a.pause(now);h.dispatch.onResult("home",null);h.confirm.onResult(true,null);
+  require(a.screen==0&&h.actions.isEmpty(),"return to start");
+  a=new FrozenWinterApp(new PreviewContext());a.start(now);keys(a,"CMX");require(!a.onKeyDown("cancel",now),"legacy cancel");
+  keys(a,"MC");require(a.engine.phase==1,"legacy end");
+  Host quickHost=new Host();FrozenWinterApp quick=new FrozenWinterApp(quickHost);quick.start(now);keys(quick,"CM");quickHost.confirm.onResult(true,null);
+  Host normalHost=new Host();FrozenWinterApp normal=new FrozenWinterApp(normalHost);normal.start(now);keys(normal,"CM");normalHost.confirm.onResult(true,null);
+  keys(quick,"C");frames(normal,30);
+  require(Arrays.equals(quick.engine.owner,normal.engine.owner)&&Arrays.equals(quick.engine.troops,normal.engine.troops)
+    &&Arrays.equals(quick.engine.fuel,normal.engine.fuel)&&Arrays.equals(quick.engine.scrap,normal.engine.scrap),"fast forward preserves all turn outcomes");
+  GameEngine reportGame=normal.engine;reportGame.phase=1;reportGame.aiIndex=2;
+  reportGame.report("敌军 · 东津(12) 强攻夺下北寨(12)，余1兵");shot(normal,"11-ai-battle-report");
+  VectorArt art=new VectorArt(new PreviewContext());android.graphics.Bitmap bitmap=art.image();require(bitmap!=null&&bitmap==art.image(),"cached art");
+  require(new VectorArt(null).image()==null,"missing context fallback");
+  require(Canvas.overflows==0,"screens fit");
  }
  public static void main(String[] args)throws Exception{rules();simulations();inputsAndScreens();System.out.println("PASS: "+checks+" assertions; rule, AI, remote input, pause and render checks");}
 }
