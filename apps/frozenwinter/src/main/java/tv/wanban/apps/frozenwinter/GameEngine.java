@@ -2,26 +2,28 @@ package tv.wanban.apps.frozenwinter;
 
 /** Deterministic rules shared by previews, human orders and both rivals. */
 public final class GameEngine {
-    public static final int TOWN_COUNT=12,COLS=4,ROWS=3,MAX_TURNS=6,WIN_TOWNS=8,MAX_TROOPS=12;
+    public static final int TOWN_COUNT=12,COLS=4,ROWS=3,MAX_TURNS=10,WIN_TOWNS=8,MAX_TROOPS=12;
     public static final int BUILD_COST=3,BUILD_MAX_PER_TURN=2,OWNER_PLAYER=0,OWNER_AI1=1,OWNER_AI2=2,OWNER_COUNT=3;
     public static final int OIL=0,FACTORY=1,FORT=2,RUSH=0,HOLD=1,FLANK=2;
-    public static final String[] SCENARIOS={"西线破冰","南境争夺","东岸突围"};
-    public static final String[] SCENARIO_INFO={"西北起兵，争夺中央油库","南境集结，工厂与堡垒相邻","东岸出发，借冰道切入腹地"};
-    public static final String[] FACTIONS={"我军","铁牙军","壁垒军"},TACTICS={"突击","坚守","迂回"};
-    public static final String[] TOWN_NAMES={"灰港","北炉","断脊","霜井","旧垒","中枢","白湾","铁城","南炉","寒堡","余井","雪垒"};
+    public static final String[] SCENARIOS={"西关起兵","南营集结","东岸突围"};
+    public static final String[] SCENARIO_INFO={"西北起兵，守河待冬","南境集结，争夺粮营","东岸出发，借冰道突围"};
+    public static final String[] FACTIONS={"我军","敌军","三方军"},TACTICS={"突击","坚守","迂回"};
+    public static final String[] TOWN_NAMES={"西关","北寨","东津","河口","西营","雄州","霸州","东垒","南营","柳堡","渡口","南寨"};
     public static final int[] TYPES={OIL,FACTORY,FORT,OIL,FORT,OIL,FACTORY,FORT,FACTORY,FORT,OIL,FORT};
-    public static final int[] TOWN_X={130,340,550,760,130,340,550,760,130,340,550,760};
-    public static final int[] TOWN_Y={226,226,226,226,390,390,390,390,554,554,554,554};
+    public static final int[] TOWN_X={144,324,598,782,170,366,605,790,130,326,605,797};
+    public static final int[] TOWN_Y={246,215,245,221,376,380,382,378,515,521,519,513};
     private static final int[] INITIAL={0,0,1,1,0,0,1,1,2,2,2,2},BEATS={FLANK,RUSH,HOLD};
     public final int[] owner=new int[12],troops=new int[12],scrap=new int[3],fuel=new int[3];
     public final boolean[] builtAt=new boolean[12];
     public final String[] reports=new String[4];
     public int turn,attacksLeft,attacksUsed,marchLeft,buildLeft,cursor,selected=-1,phase,winner=-1,aiIndex,scenario;
     public int captured,lost,orders,lastFrom=-1,lastTo=-1,revision,actionRevision;
-    public boolean winter,coalition;
+    public boolean winter,coalition,regular;
     public String resultReason="",notice="";
     public void reset(){reset(0);}
-    public void reset(int layout){
+    public void reset(int layout){reset(layout,false);}
+    public void reset(int layout,boolean longGame){
+        regular=longGame;
         scenario=Math.floorMod(layout,3);
         for(int i=0;i<12;i++){
             int source=scenario==1?(2-row(i))*4+col(i):scenario==2?row(i)*4+3-col(i):i;
@@ -33,8 +35,8 @@ public final class GameEngine {
         attacksLeft=2;attacksUsed=0;marchLeft=2;buildLeft=2;selected=-1;
         captured=lost=orders=0;actionRevision=0;lastFrom=lastTo=-1;resultReason="";
         for(int i=0;i<12;i++)if(owner[i]==0){cursor=i;break;}
-        notice="选城后选邻城；再按本城可增援";
-        report(SCENARIOS[scenario]+"：占8城，或六回合后领先");
+        notice="方向键选城 · OK 军令 · 返回 地图 · 菜单 暂停";
+        report(SCENARIOS[scenario]+(regular?"：占8城获胜，十回合后可结算":"：占8城，或十回合后领先"));
     }
     public static int row(int i){return i/4;}
     public static int col(int i){return i%4;}
@@ -47,8 +49,8 @@ public final class GameEngine {
     public int attacksPerTurn(){return winter?3:2;}
     public int scrapIncome(int own){return countTowns(own)+countType(own,FACTORY);}
     public int fuelIncome(int own){return countTowns(own)==0?0:1+countType(own,OIL);}
-    public String typeName(int town){return TYPES[town]==OIL?"油库":TYPES[town]==FACTORY?"工厂":"堡垒";}
-    public String typeInfo(int town){return TYPES[town]==OIL?"每回合额外 +1 燃料":TYPES[town]==FACTORY?"每回合 +1 废料、驻军 +1":"防守战力 +2；迂回可绕过";}
+    public String typeName(int town){return TYPES[town]==OIL?"粮仓":TYPES[town]==FACTORY?"军营":"关隘";}
+    public String typeInfo(int town){return TYPES[town]==OIL?"每回合额外 +1 军粮":TYPES[town]==FACTORY?"每回合 +1 军资、驻军 +1":"防守战力 +2；迂回可绕过";}
     public int attackCost(int used,int tactic){return (winter?(used+1)/2:used+1)+(tactic==FLANK?1:0);}
     public int playerAttackFuelCost(){return attackCost(attacksUsed,RUSH);}
     public int enemyTactic(int town){return troops[town]==0?-1:owner[town]==1?RUSH:owner[town]==2?HOLD:TYPES[town]==FORT?HOLD:FLANK;}
@@ -72,7 +74,7 @@ public final class GameEngine {
         if(tactic<0||tactic>2)return "请选择战术";
         if(sent(from)<1)return "至少2兵出征，原城需留1兵";
         if(attacksLeft<=0)return "本回合攻击次数已用完";
-        if(fuel[0]<attackCost(attacksUsed,tactic))return "燃料不足，可改用其他战术";
+        if(fuel[0]<attackCost(attacksUsed,tactic))return "军粮不足，可改用其他战术";
         return "";
     }
     public boolean canAttack(int from,int to){return attackBlock(from,to,RUSH).isEmpty();}
@@ -103,13 +105,13 @@ public final class GameEngine {
         if(troops[town]>=MAX_TROOPS)return "驻军已达12兵上限";
         if(builtAt[town])return "本城本回合已增援";
         if(buildLeft<=0)return "本回合增援次数已用完";
-        if(scrap[0]<BUILD_COST)return "废料不足，需要3废料";
+        if(scrap[0]<BUILD_COST)return "军资不足，需要3军资";
         return "";
     }
     public boolean buildTroop(int town){
         if(!buildBlock(town).isEmpty())return false;
         int n=Math.min(2,MAX_TROOPS-troops[town]);troops[town]+=n;scrap[0]-=BUILD_COST;builtAt[town]=true;buildLeft--;orders++;
-        report(TOWN_NAMES[town]+"增援 +"+n+"兵，消耗3废料");return true;
+        report(TOWN_NAMES[town]+"增援 +"+n+"兵，消耗3军资");return true;
     }
     public String marchBlock(int from,int to,int amount){
         if(phase!=0)return "等待敌方行动结束";
@@ -157,7 +159,7 @@ public final class GameEngine {
             if(best<0)break;
             troops[best]=Math.min(MAX_TROOPS,troops[best]+2);scrap[own]-=BUILD_COST;builtAt[best]=true;
         }
-        report(FACTIONS[own]+"整备："+(own==1?"优先争油库":"优先控堡垒"));
+        report(FACTIONS[own]+"整备："+(own==1?"优先争粮仓":"优先控关隘"));
     }
     private void aiAttack(int own){
         int from=-1,to=-1,tactic=0,best=-999;
@@ -190,20 +192,23 @@ public final class GameEngine {
     public void endAiTurn(){
         if(phase!=1||aiIndex<4)return;
         checkVictory();if(phase==2)return;
-        if(turn>=MAX_TURNS){
-            int best=0;boolean tie=false;
-            for(int own=1;own<3;own++){int cmp=compare(own,best);if(cmp>0){best=own;tie=false;}else if(cmp==0)tie=true;}
-            winner=tie?-1:best;phase=2;resultReason="六回合结束：先比城数，再比总兵力";return;
-        }
+        if(!regular&&turn>=MAX_TURNS){settle("十回合结束");return;}
         for(int own=0;own<3;own++)autoAdvance(own);
         turn++;winter=turn%2==0;
         for(int own=0;own<3;own++){scrap[own]+=scrapIncome(own);fuel[own]+=fuelIncome(own);}
         for(int i=0;i<12;i++){builtAt[i]=false;if(TYPES[i]==FACTORY)troops[i]=Math.min(MAX_TROOPS,troops[i]+1);}
         attacksLeft=attacksPerTurn();attacksUsed=0;marchLeft=2;buildLeft=2;phase=0;selected=-1;
-        notice=winter?"寒潮：3次攻击、燃料减半、冰道开放":"解冻期：整备部队，下回合寒潮来袭";
-        report("第"+turn+"回合：收入到账，工厂补充驻军");
+        notice=winter?"寒潮：3次攻击、军粮减半、冰道开放":"解冻期：整备部队，下回合寒潮来袭";
+        report("第"+turn+"回合：收入到账，军营补充驻军");
     }
     private int compare(int a,int b){int d=countTowns(a)-countTowns(b);return d!=0?d:totalTroops(a)-totalTroops(b);}
+    public boolean canSettle(){return regular&&turn>MAX_TURNS&&phase==0;}
+    public boolean settleRegular(){if(!canSettle())return false;settle("主动按战况结算");return true;}
+    private void settle(String reason){
+        int best=0;boolean tie=false;
+        for(int own=1;own<3;own++){int cmp=compare(own,best);if(cmp>0){best=own;tie=false;}else if(cmp==0)tie=true;}
+        winner=tie?-1:best;phase=2;selected=-1;resultReason=reason+"：先比城数，再比总兵力";
+    }
     public void checkVictory(){
         if(phase==2)return;
         for(int own=0;own<3;own++)if(countTowns(own)>=WIN_TOWNS){phase=2;winner=own;resultReason=FACTIONS[own]+"控制8座城镇";return;}

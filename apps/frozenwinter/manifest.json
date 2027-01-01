@@ -3,8 +3,8 @@
   "items": [
     {
       "id": "tv.wanban.frozenwinter",
-      "name": "残冬争霸",
-      "desc": "十二城六回合，争夺据点、选择战术，趁寒潮破冰出征",
+      "name": "关山争雄",
+      "desc": "青绿山河十二城，进攻调兵守界河；十回合速战与常规模式",
       "type": "game",
       "tags": [
         "策略",
@@ -12,7 +12,7 @@
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.3",
+      "version": "0.2.0",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.frozenwinter.FrozenWinterApp",
       "capabilities": [
@@ -41,7 +41,8 @@
         },
         "pad": "auto"
       },
-      "backPolicy": "hall"
+      "backPolicy": "hall",
+      "cover": "covers/tv.wanban.frozenwinter-0.2.0.webp"
     }
   ]
 }
