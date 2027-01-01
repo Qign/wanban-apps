@@ -61,7 +61,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | tv.wanban.cavetreasure | 矿洞探宝 | 0.2.2 | apps/tv.wanban.cavetreasure/0.2.2.wba |
 | `tv.wanban.maze` | 迷宫追逐 | 0.1.1 | `apps/tv.wanban.maze/0.1.1.wba` |
 | `tv.wanban.plane` | 飞机大战 | 0.1.4 | `apps/tv.wanban.plane/0.1.4.wba` |
-| `tv.wanban.rhythmcatch` | 节奏接物 | 0.1.1 | `apps/tv.wanban.rhythmcatch/0.1.1.wba` |
+| `tv.wanban.rhythmcatch` | 节奏接物 | 0.1.2 | `apps/tv.wanban.rhythmcatch/0.1.2.wba` |
 | `tv.wanban.ironoutpost` | 铁甲防线 | 0.2.0 | `apps/tv.wanban.ironoutpost/0.2.0.wba` |
 | `tv.wanban.petrush` | 萌宠大暴走 | 0.1.6 | `apps/tv.wanban.petrush/0.1.6.wba` |
 | `tv.wanban.embertrain` | 余烬列车 | 0.1.3 | `apps/tv.wanban.embertrain/0.1.3.wba` |
@@ -76,6 +76,13 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.4.1 | `apps/tv.wanban.zizhenmozhan/0.4.1.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
+
+
+### 节奏接物 0.1.2 音效、流畅度与直接触摸
+
+迁移第一款 H5 的 26 个原有事件音效，复用物品、粒子、拖尾与渐变，补按住拖动接盘、轻触技能及暂停清键。保留旧最高分和成就。完整音效及直接触摸需配合后续宿主能力；用户要求宿主先不发包，已发布宿主仍可用按键游玩。详见 [模块说明](apps/rhythmcatch/README.md)。
+
+H5 原样留档于 [第一款 H5 游戏标本](archives/rhythmcatch-h5/v0.4.0.3/README.md)，不进在线游戏索引。未连接手机或电视进行声音延迟、触摸和帧率实测。
 
 ### 记忆仓库 0.2.0 图案与故事记忆
 
@@ -196,7 +203,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 # 改 apps/<module> 下代码并同步 apps/<module>/manifest.json 的 version 后：
 python tools/pack.py --app maze --version 0.1.1
 python tools/pack.py --app plane --version 0.1.1
-python tools/pack.py --app rhythmcatch --version 0.1.1
+python tools/pack.py --app rhythmcatch --version 0.1.2
 python tools/pack.py --app ironoutpost --version 0.2.0
 python tools/pack.py --app petrush --version 0.1.6
 python tools/pack.py --app hextris --version 0.1.5

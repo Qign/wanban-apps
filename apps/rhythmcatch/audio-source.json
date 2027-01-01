@@ -1,0 +1,440 @@
+{
+  "version": "0.1.2",
+  "source": "wanban-tv:app/src/main/assets/webgame/rhythm_tv.html",
+  "sourceVersion": "0.4.0.3",
+  "sourceSha256": "acbd6f9e26a5de047dd0ba2afffd7a7771c5d366148cfb9831aa73901a622656",
+  "sampleRate": 32000,
+  "channels": 1,
+  "pcmBits": 16,
+  "note": "H5 event parameters retained; PCM rendering approximates Web Audio timbre.",
+  "samples": {
+    "catch-00.wav": {
+      "tones": [
+        {
+          "frequency": 440.0,
+          "duration": 0.085,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 7404,
+      "sha256": "d18d5bc59f855bbef272b2e48c0bf523ba2b6aaa8106e2f63084a552da75b670"
+    },
+    "catch-01.wav": {
+      "tones": [
+        {
+          "frequency": 466.1637615180899,
+          "duration": 0.085,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 7404,
+      "sha256": "b7b7e6853929731b52f899d21f15aaa4190aa1ebcc477d2d6b0b0a32be7d12d9"
+    },
+    "catch-02.wav": {
+      "tones": [
+        {
+          "frequency": 493.8833012561241,
+          "duration": 0.085,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 7404,
+      "sha256": "e2ac59fc19e6272cfa10ee9611cdffb53e846b587dd990df3e01943e415cff0d"
+    },
+    "catch-03.wav": {
+      "tones": [
+        {
+          "frequency": 523.2511306011972,
+          "duration": 0.085,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 7404,
+      "sha256": "a1133fcb007e2426f2253887ca43bd6f5fbf40d1923539c03cf648d968ca7b37"
+    },
+    "catch-04.wav": {
+      "tones": [
+        {
+          "frequency": 554.3652619537442,
+          "duration": 0.085,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 7404,
+      "sha256": "1c4005b0b1183c6f13b1186f7a2b4d6fc9ea0d2fe23a90332f064f2f1a411ead"
+    },
+    "catch-05.wav": {
+      "tones": [
+        {
+          "frequency": 587.3295358348151,
+          "duration": 0.085,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 7404,
+      "sha256": "570f84d266c8a913117f749a3660854f3c8d8172764d6dc1a16b803a38d9f764"
+    },
+    "catch-06.wav": {
+      "tones": [
+        {
+          "frequency": 622.2539674441618,
+          "duration": 0.085,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 7404,
+      "sha256": "0b2dcbc8de28d336d7697ace0338549fcedeb7e4459401f0c004957dc09388a9"
+    },
+    "catch-07.wav": {
+      "tones": [
+        {
+          "frequency": 659.2551138257398,
+          "duration": 0.085,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 7404,
+      "sha256": "0b183a59e33bb843ce3e8485f390feed45b1b55e1d6ac7d0b77733b27b748204"
+    },
+    "catch-08.wav": {
+      "tones": [
+        {
+          "frequency": 698.4564628660078,
+          "duration": 0.085,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 7404,
+      "sha256": "a5a5ef6a3268368a342c998505232b7f9a54795abcdf2c81888aeb543d74152d"
+    },
+    "catch-09.wav": {
+      "tones": [
+        {
+          "frequency": 739.9888454232688,
+          "duration": 0.085,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 7404,
+      "sha256": "46352b2c0f4679fe97b3ba9c81832aeab04e0cd63312fb26d29f7cbd0a3c749d"
+    },
+    "catch-10.wav": {
+      "tones": [
+        {
+          "frequency": 783.9908719634985,
+          "duration": 0.085,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 7404,
+      "sha256": "16c01c1bbcda5591559fda622a74713d4b231439dccbb1b0b2022c7027c45b52"
+    },
+    "catch-11.wav": {
+      "tones": [
+        {
+          "frequency": 830.6093951598903,
+          "duration": 0.085,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 7404,
+      "sha256": "6177a6931689fad7d00e7ead1116c209dea01920062095aea90fea325ab87a0a"
+    },
+    "start.wav": {
+      "tones": [
+        {
+          "frequency": 523.25,
+          "duration": 0.12,
+          "waveform": "triangle",
+          "volume": 0.11,
+          "slideTo": null,
+          "offset": 0.0
+        },
+        {
+          "frequency": 783.99,
+          "duration": 0.16,
+          "waveform": "triangle",
+          "volume": 0.11,
+          "slideTo": null,
+          "offset": 0.1
+        }
+      ],
+      "bytes": 18606,
+      "sha256": "8f9df67205c605df05d64ded69d112981e7372a901fe1e023213bdf185c46f7c"
+    },
+    "end.wav": {
+      "tones": [
+        {
+          "frequency": 392,
+          "duration": 0.22,
+          "waveform": "triangle",
+          "volume": 0.11,
+          "slideTo": null,
+          "offset": 0.0
+        },
+        {
+          "frequency": 329.63,
+          "duration": 0.22,
+          "waveform": "triangle",
+          "volume": 0.11,
+          "slideTo": null,
+          "offset": 0.19
+        },
+        {
+          "frequency": 261.63,
+          "duration": 0.38,
+          "waveform": "triangle",
+          "volume": 0.11,
+          "slideTo": null,
+          "offset": 0.38
+        }
+      ],
+      "bytes": 50604,
+      "sha256": "47f634a1db3c40de984f451b78e334f83d7af07176329dbe2401f31183c618d7"
+    },
+    "spawn.wav": {
+      "tones": [
+        {
+          "frequency": 196,
+          "duration": 0.045,
+          "waveform": "sine",
+          "volume": 0.028,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 4844,
+      "sha256": "aa814f072b2e2ad9f2724c593a81a680201588980245c01b8d270be3032beed7"
+    },
+    "gold.wav": {
+      "tones": [
+        {
+          "frequency": 659.25,
+          "duration": 0.16,
+          "waveform": "triangle",
+          "volume": 0.13,
+          "slideTo": null,
+          "offset": 0.0
+        },
+        {
+          "frequency": 987.77,
+          "duration": 0.22,
+          "waveform": "triangle",
+          "volume": 0.09,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 16044,
+      "sha256": "14a1d34d3aa4ddbbdf7f67f341899d23216ac1cd7d07910a6f6b4bb5bea33e3d"
+    },
+    "bomb.wav": {
+      "tones": [
+        {
+          "frequency": 140,
+          "duration": 0.32,
+          "waveform": "sawtooth",
+          "volume": 0.17,
+          "slideTo": 45,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 22444,
+      "sha256": "50311fdbe0e00b239f45e91fa3a45ec16e1fc33b7fbee3854e7d355badb273fb"
+    },
+    "lightning.wav": {
+      "tones": [
+        {
+          "frequency": 880,
+          "duration": 0.1,
+          "waveform": "square",
+          "volume": 0.1,
+          "slideTo": 1320,
+          "offset": 0.0
+        },
+        {
+          "frequency": 1320,
+          "duration": 0.16,
+          "waveform": "square",
+          "volume": 0.07,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 12204,
+      "sha256": "02a698b3ea9d5bb105fae33223bc3b28588b4213922d7f42047885513695b50b"
+    },
+    "ice.wav": {
+      "tones": [
+        {
+          "frequency": 1200,
+          "duration": 0.1,
+          "waveform": "sine",
+          "volume": 0.1,
+          "slideTo": 600,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 8364,
+      "sha256": "5a8330eaacfa7ba2771f6be97f5eaaca30b75aaf405488b92a388425e2ce4b0b"
+    },
+    "rainbow.wav": {
+      "tones": [
+        {
+          "frequency": 523.25,
+          "duration": 0.1,
+          "waveform": "triangle",
+          "volume": 0.1,
+          "slideTo": null,
+          "offset": 0.0
+        },
+        {
+          "frequency": 659.25,
+          "duration": 0.1,
+          "waveform": "triangle",
+          "volume": 0.1,
+          "slideTo": null,
+          "offset": 0.0
+        },
+        {
+          "frequency": 783.99,
+          "duration": 0.14,
+          "waveform": "triangle",
+          "volume": 0.1,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 10924,
+      "sha256": "b9530d9af9a576c4ba480a5e85cefcdb3dab9952d9dcbb20c120667e427d5b55"
+    },
+    "blackhole.wav": {
+      "tones": [
+        {
+          "frequency": 180,
+          "duration": 0.3,
+          "waveform": "sine",
+          "volume": 0.12,
+          "slideTo": 720,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 21164,
+      "sha256": "6f3f70d0d4bdb37ba1038b17b49ca01028cedbc5f09cfd42d17b74eb944b786e"
+    },
+    "combo10.wav": {
+      "tones": [
+        {
+          "frequency": 880,
+          "duration": 0.18,
+          "waveform": "triangle",
+          "volume": 0.12,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 13484,
+      "sha256": "8a2e5f2fdc1af3634501076f32ba1e198ea8c7921bcecfbbc6958382eb7eec70"
+    },
+    "combo20.wav": {
+      "tones": [
+        {
+          "frequency": 1046.5,
+          "duration": 0.22,
+          "waveform": "triangle",
+          "volume": 0.13,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 16044,
+      "sha256": "cf052287bbca5bca7257f3e56bd2de9737d102d6132ceaac0ac04fb35abca609"
+    },
+    "combo30.wav": {
+      "tones": [
+        {
+          "frequency": 1318.5,
+          "duration": 0.26,
+          "waveform": "triangle",
+          "volume": 0.14,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 18606,
+      "sha256": "1492d198dde970199cac50f345b079fe68149c0f6463d40bbae362545c1f02ee"
+    },
+    "magnet.wav": {
+      "tones": [
+        {
+          "frequency": 300,
+          "duration": 0.28,
+          "waveform": "sine",
+          "volume": 0.11,
+          "slideTo": 900,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 19886,
+      "sha256": "d8640cff89ce7d5a460b7338ad763e42f4917b0cadb3a1279a35ed3f9e9f82ae"
+    },
+    "shock.wav": {
+      "tones": [
+        {
+          "frequency": 220,
+          "duration": 0.35,
+          "waveform": "sawtooth",
+          "volume": 0.15,
+          "slideTo": 880,
+          "offset": 0.0
+        },
+        {
+          "frequency": 880,
+          "duration": 0.3,
+          "waveform": "triangle",
+          "volume": 0.12,
+          "slideTo": null,
+          "offset": 0.0
+        }
+      ],
+      "bytes": 24364,
+      "sha256": "eff65132722bfc444aa1af5b93602acfa12dc8defe2f345bebaddd548f0ca673"
+    }
+  }
+}

@@ -643,21 +643,22 @@
     {
       "id": "tv.wanban.rhythmcatch",
       "name": "节奏接物",
-      "desc": "左右移动接住音符，躲开炸弹，能量满释放节拍冲击",
+      "desc": "原版悦耳音效与流畅接物，左右拖动接盘、轻触释放磁力和节拍冲击",
       "type": "game",
       "tags": [
         "节奏",
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.rhythmcatch.RhythmCatchApp",
       "capabilities": [
         "input.dpad",
         "save",
         "bestscore",
-        "pause"
+        "pause",
+        "audio"
       ],
       "input": {
         "actions": [
@@ -670,14 +671,14 @@
         },
         "repeat": [],
         "pointer": {
-          "mode": "none"
+          "mode": "drag"
         },
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.rhythmcatch/0.1.1.wba",
-      "size": 16940,
-      "sha256": "0bccb4565da3870abd7f4682d34d68ce8d4f7499f61d9e268aa33755e75ff212"
+      "file": "tv.wanban.rhythmcatch/0.1.2.wba",
+      "size": 205289,
+      "sha256": "9b7c8ccd365779a532b5c293e1bc14a9097fb2fa2af0565b1e38fc38f6576ab6"
     },
     {
       "id": "tv.wanban.zizhenmozhan",

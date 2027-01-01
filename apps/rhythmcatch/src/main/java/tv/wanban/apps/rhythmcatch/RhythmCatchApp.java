@@ -13,6 +13,7 @@ import android.graphics.Typeface;
 
 import tv.wanban.sdk.AppContext;
 import tv.wanban.sdk.GameApp;
+import tv.wanban.sdk.InputEvent;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -34,6 +35,18 @@ public final class RhythmCatchApp implements GameApp {
     private static final float DESIGN_W = 1280f, DESIGN_H = 720f;
     private static final float GAME_DURATION = 60f;
     private static final int ENERGY_MAX = 100;
+    private static final float STEP = 1f / 120f;
+    private static final int MAX_PARTICLES = 160, MAX_ITEMS = 32, MAX_TRAIL = 14;
+    private static final float SKILL_L = 1576f, SKILL_T = 800f, SKILL_R = 1824f, SKILL_B = 952f;
+    private static final int[] ITEM_MAIN = {0xFF2EE6FF, 0xFFFFD23F, 0xFFFF3B5C,
+            0xFFFFE066, 0xFF9FE8FF, 0xFFFF9DE2, 0xFFB388FF, 0xFF6FA8FF};
+    private static final int[] ITEM_GLOW = {0x5C2EE6FF, 0x6BFFD23F, 0x61FF3B5C,
+            0x73FFE066, 0x739FE8FF, 0x73FF9DE2, 0x80B388FF, 0x806FA8FF};
+    private static final int[] RAINBOW_COLORS = {0xFFFF5B7A, 0xFFFFD23F, 0xFF7DF0FF, 0xFFB388FF};
+    private static final String[] CATCH_SOUNDS = {
+            "catch-00.wav", "catch-01.wav", "catch-02.wav", "catch-03.wav",
+            "catch-04.wav", "catch-05.wav", "catch-06.wav", "catch-07.wav",
+            "catch-08.wav", "catch-09.wav", "catch-10.wav", "catch-11.wav"};
 
     // 玩家
     private static final float PLAYER_Y = 960f;
@@ -72,15 +85,29 @@ public final class RhythmCatchApp implements GameApp {
     // ===== 宿主注入 =====
     private final AppContext ctx;
     private final Random rnd = new Random();
+    private final Random visualRnd = new Random();
 
     // ===== 画笔 =====
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
+    private final Path iconPath = new Path();
+    private final Paint.FontMetrics fontMetrics = new Paint.FontMetrics();
+    private final DashPathEffect catchLine = new DashPathEffect(new float[]{16f, 20f}, 0f);
+    private final Shader[] itemGlow = new Shader[8], itemBody = new Shader[8];
+    private final Shader[] playerBody = new Shader[3], playerGlow = new Shader[2], edgeGlow = new Shader[4];
+    private final Shader titleGradient = new LinearGradient(W / 2f - 400f, 0, W / 2f + 400f, 0,
+            new int[]{0xFF38E8FF, 0xFFB8F6FF, 0xFFFFD23F}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
+    private final Shader badgeGradient = new RadialGradient(-0.2f, -0.2f, 1f,
+            new int[]{0xFFFFF6C8, 0xFFFFD23F, 0xFFA67A12}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
 
     // ===== 时间 =====
     private long lastNow = 0L;
     private float blinkT = 0f;
+    private float accumulator, trailTimer;
+    private boolean suspended, stopped, confirmHeld, pointerHeld, skillGesture, touchMode;
+    private boolean pendingStart, pendingRestart;
+    private float pointerTarget = W / 2f;
 
     // ===== 状态 =====
     private int state = ST_READY;
@@ -93,9 +120,13 @@ public final class RhythmCatchApp implements GameApp {
 
     private float playerX = W / 2f;
 
-    private final List<Item> items = new ArrayList<Item>();
-    private final List<Particle> particles = new ArrayList<Particle>();
-    private final List<TrailPoint> trail = new ArrayList<TrailPoint>();
+    private final List<Item> items = new ArrayList<Item>(MAX_ITEMS);
+    private final List<Particle> particles = new ArrayList<Particle>(MAX_PARTICLES);
+    private final List<TrailPoint> trail = new ArrayList<TrailPoint>(MAX_TRAIL);
+    private final Item[] itemPool = new Item[MAX_ITEMS];
+    private final Particle[] particlePool = new Particle[MAX_PARTICLES];
+    private final TrailPoint[] trailPool = new TrailPoint[MAX_TRAIL];
+    private int freeItems = MAX_ITEMS, freeParticles = MAX_PARTICLES, freeTrail = MAX_TRAIL;
 
     // 磁力
     private boolean magnetActive = false;
@@ -127,6 +158,48 @@ public final class RhythmCatchApp implements GameApp {
         this.unlocked.addAll(deserializeSet(ctx.saveGet("achievements")));
         this.collectedSpecialsGlobal.addAll(deserializeSet(ctx.saveGet("specials")));
         textPaint.setTypeface(Typeface.DEFAULT_BOLD);
+        for (int i = 0; i < MAX_ITEMS; i++) itemPool[i] = new Item();
+        for (int i = 0; i < MAX_PARTICLES; i++) particlePool[i] = new Particle();
+        for (int i = 0; i < MAX_TRAIL; i++) trailPool[i] = new TrailPoint();
+        initShaders();
+    }
+
+    private void initShaders() {
+        for (int i = 0; i < itemBody.length; i++) {
+            itemGlow[i] = new RadialGradient(0, 0, 2.5f, new int[]{ITEM_GLOW[i], 0},
+                    new float[]{0.16f, 1f}, Shader.TileMode.CLAMP);
+            itemBody[i] = new RadialGradient(-0.32f, -0.38f, 1.5f,
+                    new int[]{0xFFFFFFFF, ITEM_MAIN[i], darken(ITEM_MAIN[i], 0.4f)},
+                    new float[]{0f, 0.4f, 1f}, Shader.TileMode.CLAMP);
+        }
+        int[][] colors = {{0xFFC9FBFF, 0xFF38E8FF, 0xFF147A99},
+                {0xFFFFFBE0, 0xFFFFD23F, 0xFF997A1A}, {0xFFFFF0FB, 0xFFFF9DE2, 0xFF993A7A}};
+        for (int i = 0; i < 3; i++) playerBody[i] = new LinearGradient(0, PLAYER_Y - PLAYER_H / 2f,
+                0, PLAYER_Y + PLAYER_H / 2f, colors[i], new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP);
+        playerGlow[0] = new RadialGradient(0, 0, PLAYER_W * 0.85f,
+                new int[]{0x5938E8FF, 0x0038E8FF}, new float[]{0f, 1f}, Shader.TileMode.CLAMP);
+        playerGlow[1] = new RadialGradient(0, 0, PLAYER_W * 0.85f,
+                new int[]{0x59FF9DE2, 0x00FF9DE2}, new float[]{0f, 1f}, Shader.TileMode.CLAMP);
+        edgeGlow[0] = new LinearGradient(0, 0, 0, 120f, 0xFF7DF0FF, 0x007DF0FF, Shader.TileMode.CLAMP);
+        edgeGlow[1] = new LinearGradient(0, H - 120f, 0, H, 0x007DF0FF, 0xFF7DF0FF, Shader.TileMode.CLAMP);
+        edgeGlow[2] = new LinearGradient(0, 0, 120f, 0, 0xFF7DF0FF, 0x007DF0FF, Shader.TileMode.CLAMP);
+        edgeGlow[3] = new LinearGradient(W - 120f, 0, W, 0, 0x007DF0FF, 0xFF7DF0FF, Shader.TileMode.CLAMP);
+    }
+
+    private void sound(String name) { ctx.playAudio(name); }
+
+    private void clearEffects() {
+        while (!items.isEmpty()) itemPool[freeItems++] = items.remove(items.size() - 1);
+        while (!particles.isEmpty()) particlePool[freeParticles++] = particles.remove(particles.size() - 1);
+        while (!trail.isEmpty()) trailPool[freeTrail++] = trail.remove(trail.size() - 1);
+        trailTimer = 0f;
+    }
+
+    private Particle obtainParticle() {
+        if (freeParticles == 0) return null;
+        Particle p = particlePool[--freeParticles];
+        particles.add(p);
+        return p;
     }
 
     // ===== 生命周期 =====
@@ -136,14 +209,31 @@ public final class RhythmCatchApp implements GameApp {
         lastNow = now;
         highScore = ctx.bestScore();
         state = ST_READY;
+        stopped = suspended = false;
+        accumulator = 0f;
+        clearEffects();
+        releaseInputs();
     }
 
     @Override
     public void draw(Canvas c, long now) {
-        if (lastNow == 0L) lastNow = now;
-        float dt = Math.max(0f, Math.min(0.05f, (now - lastNow) / 1000f));
+        float dt = Math.max(0f, Math.min(0.25f, (now - lastNow) / 1000f));
         lastNow = now;
+        if (!suspended && !stopped) {
+            accumulator += dt;
+            while (accumulator + 0.000001f >= STEP) {
+                tick(STEP);
+                accumulator = Math.max(0f, accumulator - STEP);
+            }
+        }
 
+        c.save();
+        c.scale(DESIGN_W / W, DESIGN_H / H);
+        render(c);
+        c.restore();
+    }
+
+    private void tick(float dt) {
         blinkT += dt;
         if (flash > 0f) flash = Math.max(0f, flash - dt * 1.6f);
         if (shake > 0f) shake = Math.max(0f, shake - 90f * dt);
@@ -155,17 +245,73 @@ public final class RhythmCatchApp implements GameApp {
             updateGame(dt);
         }
 
-        c.save();
-        c.scale(DESIGN_W / W, DESIGN_H / H);
-        render(c);
-        c.restore();
+    }
+
+    @Override public boolean onInput(InputEvent event) {
+        if (event == null || stopped || suspended) return false;
+        if (event.action.startsWith("pointer.")) return onPointer(event);
+        if (event.phase == InputEvent.DOWN) return onKeyDown(event.action, event.timeMs);
+        if (event.phase == InputEvent.UP) return onKeyUp(event.action, event.timeMs);
+        return false;
+    }
+
+    private boolean onPointer(InputEvent event) {
+        if (Float.isNaN(event.x) || Float.isInfinite(event.x)
+                || Float.isNaN(event.y) || Float.isInfinite(event.y)) return false;
+        float x = event.x * W / DESIGN_W, y = event.y * H / DESIGN_H;
+        if ("pointer.down".equals(event.action)) {
+            if (x < 0 || x > W || y < 0 || y > H || state == ST_PAUSED) return false;
+            touchMode = true;
+            pointerHeld = true;
+            left = right = false;
+            pendingStart = state == ST_READY;
+            pendingRestart = state == ST_GAMEOVER;
+            skillGesture = state == ST_PLAYING && insideSkill(x, y);
+            if (!pendingStart && !pendingRestart && !skillGesture) pointerTarget = clampPlayer(x);
+            return true;
+        }
+        if ("pointer.move".equals(event.action)) {
+            if (!pointerHeld) return false;
+            if (!pendingStart && !pendingRestart && !skillGesture) pointerTarget = clampPlayer(x);
+            return true;
+        }
+        if ("pointer.up".equals(event.action)) {
+            if (!pointerHeld) return false;
+            boolean start = (pendingStart && state == ST_READY) || (pendingRestart && state == ST_GAMEOVER);
+            boolean skill = skillGesture && insideSkill(x, y) && state == ST_PLAYING;
+            releaseInputs();
+            if (start) { lastNow = event.timeMs; accumulator = 0; startGame(); }
+            else if (skill) onConfirm();
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean insideSkill(float x, float y) {
+        return x >= SKILL_L && x <= SKILL_R && y >= SKILL_T && y <= SKILL_B;
+    }
+
+    private static float clampPlayer(float x) {
+        return Math.max(SAFE_L + PLAYER_W / 2f, Math.min(SAFE_R - PLAYER_W / 2f, x));
+    }
+
+    @Override public void releaseInputs() {
+        left = right = confirmHeld = pointerHeld = skillGesture = pendingStart = pendingRestart = false;
     }
 
     @Override
     public boolean onKeyDown(String action, long now) {
+        if (stopped || suspended) return false;
         if ("move.left".equals(action)) { left = true; return true; }
         if ("move.right".equals(action)) { right = true; return true; }
-        if ("confirm".equals(action)) { onConfirm(); return true; }
+        if ("confirm".equals(action)) {
+            if (!confirmHeld) {
+                confirmHeld = true;
+                if (state == ST_READY || state == ST_GAMEOVER) { lastNow = now; accumulator = 0; }
+                onConfirm();
+            }
+            return true;
+        }
         return false; // back 交给宿主（backPolicy=hall）
     }
 
@@ -173,16 +319,23 @@ public final class RhythmCatchApp implements GameApp {
     public boolean onKeyUp(String action, long now) {
         if ("move.left".equals(action)) { left = false; return true; }
         if ("move.right".equals(action)) { right = false; return true; }
+        if ("confirm".equals(action)) { confirmHeld = false; return true; }
         return false;
     }
 
     @Override
     public void pause(long now) {
+        releaseInputs();
+        suspended = true;
+        accumulator = 0f;
         if (state == ST_PLAYING) state = ST_PAUSED;
     }
 
     @Override
     public void resume(long now) {
+        suspended = false;
+        lastNow = now;
+        accumulator = 0f;
         if (state == ST_PAUSED) {
             state = ST_PLAYING;
             lastNow = now; // 防止 dt 跳变
@@ -191,10 +344,9 @@ public final class RhythmCatchApp implements GameApp {
 
     @Override
     public void stop() {
-        items.clear();
-        particles.clear();
-        trail.clear();
-        left = right = false;
+        stopped = true;
+        clearEffects();
+        releaseInputs();
     }
 
     // ===== 确认键 =====
@@ -212,7 +364,8 @@ public final class RhythmCatchApp implements GameApp {
         score = 0; combo = 0; bestCombo = 0; lives = 3; energy = 0;
         gameTime = 0f; spawnTimer = 0.6f;
         playerX = W / 2f;
-        items.clear(); particles.clear(); trail.clear();
+        clearEffects();
+        pointerTarget = playerX;
         magnetActive = false; magnetTimeLeft = 0f; magnetCooldown = 0f;
         doubleTime = slowTime = bombFreeze = blackholeTime = 0f;
         rainTimer = 0f; rainCooldown = 8f;
@@ -223,6 +376,7 @@ public final class RhythmCatchApp implements GameApp {
         endReason = "time";
         shake = 0f; flash = 0f;
         state = ST_PLAYING;
+        sound("start.wav");
     }
 
     private void endGame(String reason) {
@@ -230,6 +384,8 @@ public final class RhythmCatchApp implements GameApp {
         endReason = reason;
         state = ST_GAMEOVER;
         magnetActive = false;
+        releaseInputs();
+        sound("end.wav");
 
         if (score >= 100) unlock("score100");
         if (bestCombo >= 20) unlock("combo20");
@@ -331,6 +487,7 @@ public final class RhythmCatchApp implements GameApp {
     }
 
     private void spawnItem() {
+        if (freeItems == 0) return;
         ItemType type = pickType();
         float radius;
         if (type == ItemType.BOMB) radius = getStage(gameTime) == 2 ? 40f : 34f;
@@ -344,11 +501,12 @@ public final class RhythmCatchApp implements GameApp {
         float vy = 540f;
         if (getStage(gameTime) == 2 && type == ItemType.BOMB) vy = 620f;
 
-        Item it = new Item();
+        Item it = itemPool[--freeItems];
         it.x = x; it.y = -70f; it.vy = vy; it.r = radius;
         it.type = type; it.resolved = false;
         it.spin = rnd.nextFloat() * (float) Math.PI * 2f;
         items.add(it);
+        sound("spawn.wav");
     }
 
     // ===== 接住处理 =====
@@ -363,6 +521,7 @@ public final class RhythmCatchApp implements GameApp {
             bombsHit++;
             combo = 0;
             shake = 22f; flash = 0.45f;
+            sound("bomb.wav");
             spawnParticles(it.x, it.y, 0xFFFF3B5C, 16);
             if (lives <= 0) { lives = 0; endGame("lives"); }
             return;
@@ -376,17 +535,19 @@ public final class RhythmCatchApp implements GameApp {
         if (it.type == ItemType.GOLD) {
             score += 3 * mult * bonus;
             addEnergy(10);
+            sound("gold.wav");
             spawnParticles(it.x, it.y, 0xFFFFD23F, 13);
         } else if (it.type == ItemType.NORMAL) {
             score += 1 * mult * bonus;
             addEnergy(5);
+            sound(CATCH_SOUNDS[combo % 12]);
             spawnParticles(it.x, it.y, 0xFF38E8FF, 8);
         } else {
             score += 2 * mult * bonus;
             addEnergy(6);
             specialsCollected.add(specialKeyOf(it.type));
-            collectedSpecialsGlobal.add(specialKeyOf(it.type));
-            saveProgress();
+            if (collectedSpecialsGlobal.add(specialKeyOf(it.type))) saveProgress();
+            sound(specialKeyOf(it.type) + ".wav");
 
             if (it.type == ItemType.LIGHTNING) {
                 slowTime = Math.max(slowTime, 2.0f);
@@ -416,14 +577,17 @@ public final class RhythmCatchApp implements GameApp {
     private void checkMilestone() {
         if (combo >= 10 && !milestone10) {
             milestone10 = true; edgePulse = 1.0f;
+            sound("combo10.wav");
             spawnParticles(playerX, PLAYER_Y - 20f, 0xFF7DF0FF, 16);
         }
         if (combo >= 20 && !milestone20) {
             milestone20 = true; edgePulse = 1.2f;
+            sound("combo20.wav");
             spawnParticles(playerX, PLAYER_Y - 20f, 0xFFFFD23F, 22);
         }
         if (combo >= 30 && !milestone30) {
             milestone30 = true; edgePulse = 1.5f; shake = 14f;
+            sound("combo30.wav");
             spawnParticles(playerX, PLAYER_Y - 20f, 0xFFFF9DE2, 28);
         }
     }
@@ -435,6 +599,7 @@ public final class RhythmCatchApp implements GameApp {
         magnetActive = true;
         magnetTimeLeft = 2.0f;
         magnetCooldown = 8.0f;
+        sound("magnet.wav");
         spawnParticles(playerX, PLAYER_Y - 30f, 0xFF38E8FF, 12);
     }
 
@@ -451,39 +616,38 @@ public final class RhythmCatchApp implements GameApp {
                 cleared++;
                 score += 5;
                 spawnParticles(it.x, it.y, 0xFFFF3B5C, 12);
-                items.remove(i);
+                itemPool[freeItems++] = items.remove(i);
             }
         }
         if (cleared > maxShockBombs) maxShockBombs = cleared;
 
-        for (int k = 0; k < 24; k++) {
+        sound("shock.wav");
+        for (int k = 0; k < 24 && freeParticles > 0; k++) {
             float a = (k / 24f) * (float) Math.PI * 2f;
-            Particle p = new Particle();
+            Particle p = obtainParticle();
             p.x = playerX; p.y = PLAYER_Y - 20f;
             p.vx = (float) Math.cos(a) * 620f;
             p.vy = (float) Math.sin(a) * 620f;
             p.life = p.maxLife = 0.55f;
             p.color = 0xFFFFD23F;
             p.size = 6f;
-            particles.add(p);
         }
     }
 
     // ===== 粒子 =====
 
     private void spawnParticles(float x, float y, int color, int count) {
-        for (int i = 0; i < count && particles.size() < 160; i++) {
+        for (int i = 0; i < count && freeParticles > 0; i++) {
             float a = rnd.nextFloat() * (float) Math.PI * 2f;
             float s = 140f + rnd.nextFloat() * 320f;
             float life = 0.45f + rnd.nextFloat() * 0.45f;
-            Particle p = new Particle();
+            Particle p = obtainParticle();
             p.x = x; p.y = y;
             p.vx = (float) Math.cos(a) * s;
             p.vy = (float) Math.sin(a) * s - 90f;
             p.life = p.maxLife = life;
             p.color = color;
             p.size = 3f + rnd.nextFloat() * 6f;
-            particles.add(p);
         }
     }
 
@@ -491,7 +655,7 @@ public final class RhythmCatchApp implements GameApp {
         for (int i = particles.size() - 1; i >= 0; i--) {
             Particle p = particles.get(i);
             p.life -= dt;
-            if (p.life <= 0f) { particles.remove(i); continue; }
+            if (p.life <= 0f) { particlePool[freeParticles++] = particles.remove(i); continue; }
             p.vy += 520f * dt;
             p.vx *= (1f - 1.6f * dt);
             p.x += p.vx * dt;
@@ -511,21 +675,27 @@ public final class RhythmCatchApp implements GameApp {
 
         float dir = (right ? 1f : 0f) - (left ? 1f : 0f);
         if (dir != 0f) playerX += dir * PLAYER_SPEED * dt;
+        else if (pointerHeld && !skillGesture) {
+            float delta = pointerTarget - playerX;
+            playerX += Math.copySign(Math.min(Math.abs(delta), PLAYER_SPEED * dt), delta);
+        }
 
         float half = PLAYER_W / 2f;
         if (playerX < SAFE_L + half) playerX = SAFE_L + half;
         if (playerX > SAFE_R - half) playerX = SAFE_R - half;
 
         // 拖尾
-        if (milestone20) {
-            TrailPoint tp = new TrailPoint();
+        trailTimer += dt;
+        if (milestone20 && trailTimer >= 1f / 60f) {
+            trailTimer = 0f;
+            if (freeTrail == 0) trailPool[freeTrail++] = trail.remove(0);
+            TrailPoint tp = trailPool[--freeTrail];
             tp.x = playerX; tp.y = PLAYER_Y; tp.life = 0.28f;
             trail.add(tp);
-            if (trail.size() > 14) trail.remove(0);
         }
         for (int i = trail.size() - 1; i >= 0; i--) {
             trail.get(i).life -= dt;
-            if (trail.get(i).life <= 0f) trail.remove(i);
+            if (trail.get(i).life <= 0f) trailPool[freeTrail++] = trail.remove(i);
         }
 
         if (magnetCooldown > 0f) magnetCooldown = Math.max(0f, magnetCooldown - dt);
@@ -597,7 +767,7 @@ public final class RhythmCatchApp implements GameApp {
                     it.resolved = true;
                     if (it.type == ItemType.GOLD && magnetActive) magnetGoldCount++;
                     handleCatch(it);
-                    items.remove(j);
+                    itemPool[freeItems++] = items.remove(j);
                     if (state == ST_GAMEOVER) return;
                     continue;
                 } else if (it.y >= catchBottom) {
@@ -608,7 +778,7 @@ public final class RhythmCatchApp implements GameApp {
 
             if (it.y - it.r > H + 80f) {
                 if (!it.resolved && it.type != ItemType.BOMB) combo = 0;
-                items.remove(j);
+                itemPool[freeItems++] = items.remove(j);
             }
         }
     }
@@ -619,8 +789,8 @@ public final class RhythmCatchApp implements GameApp {
         c.drawColor(0xFF05050F);
         drawBackgroundGrid(c);
 
-        float sx = shake > 0.5f ? (rnd.nextFloat() - 0.5f) * shake : 0f;
-        float sy = shake > 0.5f ? (rnd.nextFloat() - 0.5f) * shake : 0f;
+        float sx = shake > 0.5f ? (visualRnd.nextFloat() - 0.5f) * shake : 0f;
+        float sy = shake > 0.5f ? (visualRnd.nextFloat() - 0.5f) * shake : 0f;
 
         c.save();
         c.translate(sx, sy);
@@ -629,12 +799,12 @@ public final class RhythmCatchApp implements GameApp {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(3f);
         paint.setColor(0x3838E8FF);
-        paint.setPathEffect(new DashPathEffect(new float[]{16f, 20f}, 0f));
+        paint.setPathEffect(catchLine);
         c.drawLine(SAFE_L, PLAYER_Y + PLAYER_H / 2f + 6f, SAFE_R, PLAYER_Y + PLAYER_H / 2f + 6f, paint);
         paint.setPathEffect(null);
 
         drawPlayer(c);
-        for (Item it : items) drawItem(c, it);
+        for (int i = 0; i < items.size(); i++) drawItem(c, items.get(i));
         drawParticles(c);
 
         c.restore();
@@ -651,6 +821,7 @@ public final class RhythmCatchApp implements GameApp {
         }
 
         if (state != ST_READY) drawHUD(c);
+        if (state == ST_PLAYING && touchMode) drawTouchSkill(c);
         if (state == ST_READY) drawReady(c);
         else if (state == ST_GAMEOVER) drawGameOver(c);
         // PAUSED 由宿主暂停面板覆盖，应用保持冻结画面
@@ -665,22 +836,20 @@ public final class RhythmCatchApp implements GameApp {
     }
 
     private void drawEdgePulse(Canvas c) {
-        int ea = (int) (edgePulse * 0.8f * 255);
+        int ea = Math.min(255, (int) (edgePulse * 0.8f * 255));
         if (ea <= 0) return;
         paint.setStyle(Paint.Style.FILL);
-        paint.setShader(new LinearGradient(0, 0, 0, 120f,
-                Color.argb(ea, 125, 240, 255), Color.argb(0, 125, 240, 255), Shader.TileMode.CLAMP));
+        paint.setAlpha(ea);
+        paint.setShader(edgeGlow[0]);
         c.drawRect(0, 0, W, 120f, paint);
-        paint.setShader(new LinearGradient(0, H - 120f, 0, H,
-                Color.argb(0, 125, 240, 255), Color.argb(ea, 125, 240, 255), Shader.TileMode.CLAMP));
+        paint.setShader(edgeGlow[1]);
         c.drawRect(0, H - 120f, W, H, paint);
-        paint.setShader(new LinearGradient(0, 0, 120f, 0,
-                Color.argb(ea, 125, 240, 255), Color.argb(0, 125, 240, 255), Shader.TileMode.CLAMP));
+        paint.setShader(edgeGlow[2]);
         c.drawRect(0, 0, 120f, H, paint);
-        paint.setShader(new LinearGradient(W - 120f, 0, W, 0,
-                Color.argb(0, 125, 240, 255), Color.argb(ea, 125, 240, 255), Shader.TileMode.CLAMP));
+        paint.setShader(edgeGlow[3]);
         c.drawRect(W - 120f, 0, W, H, paint);
         paint.setShader(null);
+        paint.setAlpha(255);
     }
 
     private void drawPlayer(Canvas c) {
@@ -689,7 +858,8 @@ public final class RhythmCatchApp implements GameApp {
         // 拖尾
         if (milestone20 && trail.size() > 1) {
             int color = milestone30 ? 0xFFFF9DE2 : 0xFF7DF0FF;
-            for (TrailPoint tr : trail) {
+            for (int i = 0; i < trail.size(); i++) {
+                TrailPoint tr = trail.get(i);
                 float a = Math.max(0f, tr.life / 0.28f);
                 paint.setStyle(Paint.Style.FILL);
                 paint.setColor(color);
@@ -700,15 +870,13 @@ public final class RhythmCatchApp implements GameApp {
         }
 
         // 光晕
-        int glowR = milestone30 ? 255 : 56;
-        int glowG = milestone30 ? 157 : 232;
-        int glowB = milestone30 ? 226 : 255;
         paint.setStyle(Paint.Style.FILL);
-        paint.setShader(new RadialGradient(px, py, pw * 0.85f,
-                new int[]{Color.argb(89, glowR, glowG, glowB), Color.argb(0, glowR, glowG, glowB)},
-                new float[]{0f, 1f}, Shader.TileMode.CLAMP));
-        rect.set(px - pw * 0.75f, py - 75f, px + pw * 0.75f, py + 75f);
+        c.save();
+        c.translate(px, py);
+        paint.setShader(playerGlow[milestone30 ? 1 : 0]);
+        rect.set(-pw * 0.75f, -75f, pw * 0.75f, 75f);
         c.drawOval(rect, paint);
+        c.restore();
         paint.setShader(null);
 
         // 磁力环
@@ -734,13 +902,7 @@ public final class RhythmCatchApp implements GameApp {
 
         // 主体
         paint.setStyle(Paint.Style.FILL);
-        int c0, c1, c2;
-        if (milestone30) { c0 = 0xFFFFF0FB; c1 = 0xFFFF9DE2; c2 = 0xFF993A7A; }
-        else if (milestone20) { c0 = 0xFFFFFBE0; c1 = 0xFFFFD23F; c2 = 0xFF997A1A; }
-        else { c0 = 0xFFC9FBFF; c1 = 0xFF38E8FF; c2 = 0xFF147A99; }
-
-        paint.setShader(new LinearGradient(0, py - ph / 2f, 0, py + ph / 2f,
-                new int[]{c0, c1, c2}, new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+        paint.setShader(playerBody[milestone30 ? 2 : milestone20 ? 1 : 0]);
         rect.set(px - pw / 2f, py - ph / 2f, px + pw / 2f, py + ph / 2f);
         c.drawRoundRect(rect, ph / 2f, ph / 2f, paint);
         paint.setShader(null);
@@ -754,33 +916,22 @@ public final class RhythmCatchApp implements GameApp {
     private void drawItem(Canvas c, Item it) {
         float x = it.x, y = it.y, r = it.r;
 
-        int main, glow;
-        switch (it.type) {
-            case BOMB: main = 0xFFFF3B5C; glow = 0x61FF3B5C; break;
-            case GOLD: main = 0xFFFFD23F; glow = 0x6BFFD23F; break;
-            case NORMAL: main = 0xFF2EE6FF; glow = 0x5C2EE6FF; break;
-            case LIGHTNING: main = 0xFFFFE066; glow = 0x73FFE066; break;
-            case ICE: main = 0xFF9FE8FF; glow = 0x739FE8FF; break;
-            case RAINBOW: main = 0xFFFF9DE2; glow = 0x73FF9DE2; break;
-            default: main = 0xFFB388FF; glow = 0x80B388FF;
-        }
-        if (it.type == ItemType.BOMB && bombFreeze > 0f) {
-            main = 0xFF6FA8FF;
-            glow = 0x806FA8FF;
-        }
+        int style = it.type == ItemType.BOMB && bombFreeze > 0f ? 7 : it.type.ordinal();
+        int main = ITEM_MAIN[style];
 
         // 光晕
         paint.setStyle(Paint.Style.FILL);
-        paint.setShader(new RadialGradient(x, y, r * 2.5f,
-                new int[]{glow, 0x00000000}, new float[]{0.16f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(x, y, r * 2.5f, paint);
+        c.save();
+        c.translate(x, y);
+        c.scale(r, r);
+        paint.setShader(itemGlow[style]);
+        c.drawCircle(0, 0, 2.5f, paint);
         paint.setShader(null);
 
         // 主体
-        paint.setShader(new RadialGradient(x - r * 0.32f, y - r * 0.38f, r * 1.5f,
-                new int[]{0xFFFFFFFF, main, darken(main, 0.4f)},
-                new float[]{0f, 0.4f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(x, y, r, paint);
+        paint.setShader(itemBody[style]);
+        c.drawCircle(0, 0, 1f, paint);
+        c.restore();
         paint.setShader(null);
 
         // 图标
@@ -814,7 +965,8 @@ public final class RhythmCatchApp implements GameApp {
             case GOLD: {
                 paint.setStyle(Paint.Style.FILL);
                 paint.setColor(0xE6FFFFFF);
-                Path p = new Path();
+                Path p = iconPath;
+                p.reset();
                 for (int i = 0; i < 8; i++) {
                     float a = i * (float) Math.PI / 4f - (float) Math.PI / 2f;
                     float rr = (i % 2 == 0) ? r * 0.55f : r * 0.20f;
@@ -835,7 +987,8 @@ public final class RhythmCatchApp implements GameApp {
             case LIGHTNING: {
                 paint.setColor(0xFFFFFBE0);
                 paint.setStrokeWidth(5f);
-                Path p = new Path();
+                Path p = iconPath;
+                p.reset();
                 p.moveTo(x - r * 0.18f, y - r * 0.55f);
                 p.lineTo(x + r * 0.10f, y - r * 0.05f);
                 p.lineTo(x - r * 0.12f, y + r * 0.05f);
@@ -856,9 +1009,8 @@ public final class RhythmCatchApp implements GameApp {
             }
             case RAINBOW: {
                 paint.setStyle(Paint.Style.FILL);
-                int[] colors = {0xFFFF5B7A, 0xFFFFD23F, 0xFF7DF0FF, 0xFFB388FF};
                 for (int i = 0; i < 4; i++) {
-                    paint.setColor(colors[i]);
+                    paint.setColor(RAINBOW_COLORS[i]);
                     float a = i * (float) Math.PI / 2f;
                     c.drawCircle(x + (float) Math.cos(a) * r * 0.28f,
                             y + (float) Math.sin(a) * r * 0.28f, r * 0.22f, paint);
@@ -872,10 +1024,12 @@ public final class RhythmCatchApp implements GameApp {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setColor(0xB3FFFFFF);
                 paint.setStrokeWidth(3f);
-                c.drawArc(new RectF(x - r * 0.72f, y - r * 0.72f, x + r * 0.72f, y + r * 0.72f),
+                rect.set(x - r * 0.72f, y - r * 0.72f, x + r * 0.72f, y + r * 0.72f);
+                c.drawArc(rect,
                         (float) Math.toDegrees(it.spin),
                         (float) Math.toDegrees(Math.PI * 1.3f), false, paint);
-                c.drawArc(new RectF(x - r * 0.9f, y - r * 0.9f, x + r * 0.9f, y + r * 0.9f),
+                rect.set(x - r * 0.9f, y - r * 0.9f, x + r * 0.9f, y + r * 0.9f);
+                c.drawArc(rect,
                         (float) Math.toDegrees(-it.spin),
                         (float) Math.toDegrees(Math.PI * 0.8f), false, paint);
                 break;
@@ -886,7 +1040,8 @@ public final class RhythmCatchApp implements GameApp {
 
     private void drawParticles(Canvas c) {
         paint.setStyle(Paint.Style.FILL);
-        for (Particle p : particles) {
+        for (int i = 0; i < particles.size(); i++) {
+            Particle p = particles.get(i);
             float a = Math.max(0f, p.life / p.maxLife);
             paint.setColor(p.color);
             paint.setAlpha((int) (a * 255));
@@ -990,7 +1145,7 @@ public final class RhythmCatchApp implements GameApp {
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setTextSize(22f);
         textPaint.setColor(energy >= ENERGY_MAX ? 0xFFFFD23F : 0xD9FF9DE2);
-        String eLabel = energy >= ENERGY_MAX ? "必杀就绪！按确认释放" : "必杀能量";
+        String eLabel = energy >= ENERGY_MAX ? (touchMode ? "必杀就绪！点右侧冲击" : "必杀就绪！按确认释放") : "必杀能量";
         c.drawText(eLabel, bx1 + barW / 2f, by - 14f, textPaint);
 
         // 磁力条
@@ -1005,7 +1160,7 @@ public final class RhythmCatchApp implements GameApp {
         String mLabel;
         if (magnetActive) mLabel = "磁力中";
         else if (magnetCooldown > 0f) mLabel = "磁力冷却 " + fmt1(magnetCooldown) + "s";
-        else mLabel = "确认键：磁力就绪";
+        else mLabel = touchMode ? "点右侧按钮：磁力就绪" : "确认键：磁力就绪";
         textPaint.setColor(magnetActive ? 0xFFFFD23F : (magnetCooldown > 0f ? 0xB3A0B4D2 : 0xFF7DF0FF));
         c.drawText(mLabel, bx2 + barW / 2f, by - 14f, textPaint);
 
@@ -1026,14 +1181,16 @@ public final class RhythmCatchApp implements GameApp {
     private void drawAchievementBadge(Canvas c, float x, float y, float size, int idx, boolean lit) {
         paint.setStyle(Paint.Style.FILL);
         if (lit) {
-            paint.setShader(new RadialGradient(x - size * 0.2f, y - size * 0.2f, size,
-                    new int[]{0xFFFFF6C8, 0xFFFFD23F, 0xFFA67A12},
-                    new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+            paint.setShader(badgeGradient);
         } else {
             paint.setShader(null);
             paint.setColor(0x8C3C4664);
         }
-        c.drawCircle(x, y, size / 2f, paint);
+        c.save();
+        c.translate(x, y);
+        c.scale(size, size);
+        c.drawCircle(0, 0, 0.5f, paint);
+        c.restore();
         paint.setShader(null);
 
         paint.setStyle(Paint.Style.STROKE);
@@ -1045,7 +1202,8 @@ public final class RhythmCatchApp implements GameApp {
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setTextSize(size * 0.42f);
         textPaint.setColor(lit ? 0xFF3A2600 : 0x88A0B4D2);
-        Paint.FontMetrics fm = textPaint.getFontMetrics();
+        textPaint.getFontMetrics(fontMetrics);
+        Paint.FontMetrics fm = fontMetrics;
         float baseline = y - (fm.ascent + fm.descent) / 2f;
         c.drawText(ACH_ICONS[idx], x, baseline, textPaint);
     }
@@ -1055,16 +1213,14 @@ public final class RhythmCatchApp implements GameApp {
 
         textPaint.setTextAlign(Paint.Align.CENTER);
 
-        textPaint.setShader(new LinearGradient(W / 2f - 400f, 0, W / 2f + 400f, 0,
-                new int[]{0xFF38E8FF, 0xFFB8F6FF, 0xFFFFD23F},
-                new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+        textPaint.setShader(titleGradient);
         textPaint.setTextSize(108f);
         c.drawText("节奏接物", W / 2f, 250f, textPaint);
         textPaint.setShader(null);
 
         textPaint.setTextSize(24f);
         textPaint.setColor(0xB396D2FF);
-        c.drawText("RHYTHM CATCH · TV EDITION", W / 2f, 298f, textPaint);
+        c.drawText("RHYTHM CATCH · 0.1.2", W / 2f, 298f, textPaint);
 
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(2f);
@@ -1075,7 +1231,7 @@ public final class RhythmCatchApp implements GameApp {
         textPaint.setColor(0xFFDFF6FF);
         c.drawText("←  →   移动接物", W / 2f, 420f, textPaint);
         c.drawText("确认键   磁力 / 能量满时释放节拍冲击", W / 2f, 478f, textPaint);
-        c.drawText("返回键   暂停（宿主暂停面板）", W / 2f, 536f, textPaint);
+        c.drawText("触屏：左右拖动接盘 · 点右侧技能按钮", W / 2f, 536f, textPaint);
 
         textPaint.setTextSize(24f);
         textPaint.setColor(0xB3A0DCFF);
@@ -1103,8 +1259,11 @@ public final class RhythmCatchApp implements GameApp {
         textPaint.setTextSize(54f);
         textPaint.setColor(0xFF7DF0FF);
         textPaint.setAlpha((int) (pulse * 255));
-        c.drawText("按确认键开始", W / 2f, 960f, textPaint);
+        c.drawText("按确认键 / 轻触画面开始", W / 2f, 950f, textPaint);
         textPaint.setAlpha(255);
+        textPaint.setTextSize(22f);
+        textPaint.setColor(0xB3A0DCFF);
+        c.drawText("返回键或宿主菜单暂停", W / 2f, 1002f, textPaint);
     }
 
     private void drawGameOver(Canvas c) {
@@ -1164,11 +1323,32 @@ public final class RhythmCatchApp implements GameApp {
         textPaint.setTextSize(44f);
         textPaint.setColor(0xFF7DF0FF);
         textPaint.setAlpha((int) (pulse * 255));
-        c.drawText("按确认键重新开始", W / 2f, 960f, textPaint);
+        c.drawText("按确认键 / 轻触画面再来一局", W / 2f, 960f, textPaint);
         textPaint.setAlpha(255);
     }
 
     // ===== 工具 =====
+
+    private void drawTouchSkill(Canvas c) {
+        boolean shock = energy >= ENERGY_MAX;
+        boolean ready = shock || (!magnetActive && magnetCooldown <= 0f);
+        int color = shock ? 0xFFFFD23F : ready ? 0xFF7DF0FF : 0xFF8D9DB8;
+        fillRoundRect(c, SKILL_L, SKILL_T, SKILL_R - SKILL_L, SKILL_B - SKILL_T, 30f,
+                skillGesture ? 0xEE234562 : 0xE512233B);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(shock ? 4f : 2f);
+        paint.setColor(color);
+        rect.set(SKILL_L, SKILL_T, SKILL_R, SKILL_B);
+        c.drawRoundRect(rect, 30f, 30f, paint);
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setTextSize(42f);
+        textPaint.setColor(color);
+        float cx = (SKILL_L + SKILL_R) / 2f;
+        c.drawText(shock ? "节拍冲击" : magnetActive ? "磁力中" : "磁力", cx, SKILL_T + 66f, textPaint);
+        textPaint.setTextSize(24f);
+        c.drawText(ready ? "轻触释放" : magnetActive ? "正在吸附金音符" : "冷却 " + fmt1(magnetCooldown) + "s",
+                cx, SKILL_T + 112f, textPaint);
+    }
 
     private void fillRoundRect(Canvas c, float x, float y, float w, float h, float r, int color) {
         paint.setStyle(Paint.Style.FILL);
