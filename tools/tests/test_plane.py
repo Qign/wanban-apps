@@ -10,8 +10,8 @@ import shutil
 import subprocess
 
 ROOT=Path(__file__).resolve().parents[2]
-OUT=ROOT/'build/plane-check'
-PREVIEW=Path('D:/AI/Codex/wanban/design/飞机大战/飞机大战-运行预览-v0.2.0')
+OUT=ROOT/'build/plane-check-021'
+PREVIEW=Path('D:/AI/Codex/wanban/design/飞机大战/飞机大战-运行预览-v0.2.1')
 OUT.mkdir(parents=True,exist_ok=True)
 PREVIEW.mkdir(parents=True,exist_ok=True)
 tree=ast.parse((ROOT/'tools/tests/test_frozenwinter.py').read_text(encoding='utf-8'))
@@ -28,17 +28,19 @@ sources['android/graphics/RadialGradient.java']='''package android.graphics;publ
 sources['android/view/KeyEvent.java']='''package android.view;public final class KeyEvent {public static final int KEYCODE_DPAD_UP=19,KEYCODE_DPAD_DOWN=20,KEYCODE_DPAD_LEFT=21,KEYCODE_DPAD_RIGHT=22,KEYCODE_DPAD_CENTER=23,KEYCODE_ENTER=66,KEYCODE_BUTTON_A=96;}'''
 def git(*args):
     return subprocess.check_output(['git','-C',str(ROOT),*args],text=True,encoding='utf-8')
-for path in git('ls-tree','-r','--name-only','HEAD','--','sdk/src/main/java').splitlines():
-    if path.endswith('.java'):sources[path.removeprefix('sdk/src/main/java/')]=git('show','HEAD:'+path)
+SDK_REF='7ce4b11b9ad7f4466f15d99c377d0154e02cb689'
+for path in git('ls-tree','-r','--name-only',SDK_REF,'--','sdk/src/main/java').splitlines():
+    if path.endswith('.java'):sources[path.removeprefix('sdk/src/main/java/')]=git('show',SDK_REF+':'+path)
+sources['tv/wanban/apps/plane/LegacyPlaneWarsGame.java']=git('show',SDK_REF+':apps/plane/src/main/java/tv/wanban/apps/plane/PlaneWarsGame.java').replace('PlaneWarsGame','LegacyPlaneWarsGame')
 files=[]
 for name,content in sources.items():
     p=OUT/'src'/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content,encoding='utf-8');files.append(str(p))
 files += [str(p) for p in (ROOT/'apps/plane/src/main/java').rglob('*.java')]
-files += [str(ROOT/'tools/tests/PlaneChecks.java')]
+files += [str(ROOT/'tools/tests/PlaneChecks.java'),str(ROOT/'tools/tests/PlanePressureChecks.java')]
 java_bin=Path(os.environ.get('JAVA_HOME',''))/'bin'
 def tool(name):
     exe=java_bin/(name+'.exe');return str(exe) if exe.exists() else shutil.which(name)
 subprocess.run([tool('javac'),'-encoding','UTF-8','-d',str(OUT/'classes'),*files],check=True)
 result=subprocess.run([tool('java'),'-Djava.awt.headless=true','-Dpreview.dir='+str(PREVIEW),'-cp',str(OUT/'classes'),'tv.wanban.apps.plane.PlaneChecks'],capture_output=True,text=True,encoding='utf-8')
 print(result.stdout,end='');print(result.stderr,end='');result.check_returncode()
-(OUT/'test-report.json').write_text(json.dumps({'version':'0.2.0','sdk':'committed SDK v1','televisionTested':False,'stdout':result.stdout},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+(OUT/'test-report.json').write_text(json.dumps({'version':'0.2.1','sdk':'committed SDK v1','televisionTested':False,'stdout':result.stdout},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

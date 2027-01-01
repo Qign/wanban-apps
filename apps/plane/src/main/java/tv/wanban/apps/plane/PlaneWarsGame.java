@@ -67,12 +67,16 @@ public final class PlaneWarsGame {
     private final Path shape = new Path();
     private final ArrayList<Wreck> wrecks = new ArrayList<>();
     static final String SAVE_KEY = "flight.v2";
-    long flightTime, nextBoss = 180000, noticeUntil;
+    static final long BOSS_INTERVAL = 120000;
+    long flightTime, nextBoss = BOSS_INTERVAL, noticeUntil;
     int kills, maxCombo, bossKills, initialBest;
     boolean active, cleanupPending;
     private Enemy boss;
     private long laserAt, laserUntil, bossShot;
     private float laserY;
+    private int bossTier;
+    private long stillSince, pressureAt, pressureUntil;
+    private float anchorX = 180, anchorY = 360, pressureX, pressureY;
     private String notice = "";
     private long wallFrame = -1;
     static final class FlightRandom extends Random {
@@ -116,12 +120,14 @@ public final class PlaneWarsGame {
     public void start(long now){
         best = ctx == null ? 0 : ctx.bestScore();
         initialBest = best;
-        active = true; cleanupPending = false; flightTime = 0; nextBoss = 180000;
+        active = true; cleanupPending = false; flightTime = 0; nextBoss = BOSS_INTERVAL;
         kills = maxCombo = bossKills = 0; boss = null;
         laserAt = laserUntil = bossShot = noticeUntil = 0; notice = "";
         wrecks.clear();
         now = 0; wallFrame = -1;
         x = 180; y = 360;
+        bossTier = 0; stillSince = pressureAt = pressureUntil = 0;
+        anchorX = x; anchorY = y; pressureX = pressureY = 0;
         score = 0; lives = 3; bombs = 3; weapon = 1;
         combo = 0; comboUntil = 0; shake = 0;
         over = false;
@@ -144,6 +150,8 @@ public final class PlaneWarsGame {
         }
         wrecks.clear();
         enemyBullets.clear();
+        pressureAt = pressureUntil = 0;
+        stillSince = now; anchorX = x; anchorY = y;
         saveBest();
         floats.add(new FloatText(x, y - 40, "BOMB!", now, now + 900, C_PU_BOMB));
     }
@@ -446,6 +454,9 @@ public final class PlaneWarsGame {
 
         if(now >= nextShot) shoot(now);
         updateBoss(now, dt);
+        if(over)return;
+        updatePressure(now);
+        if(over)return;
         if(now >= nextEnemy && enemies.size()<24) spawnEnemy(now);
 
         updateBullets(now, dt);
@@ -658,6 +669,17 @@ public final class PlaneWarsGame {
         }
     }
     private void drawHazards(Canvas c,long now) {
+        if(pressureUntil>now) {
+            boolean firing=now>=pressureAt;
+            p.setColor(firing?0x99FF3B8D:0x33FFB020);c.drawCircle(pressureX,pressureY,66,p);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3);p.setColor(firing?C_ENEMY_BULLET:C_PU_BOMB);
+            c.drawCircle(pressureX,pressureY,66,p);
+            c.drawLine(pressureX-82,pressureY,pressureX+82,pressureY,p);
+            c.drawLine(pressureX,pressureY-82,pressureX,pressureY+82,p);
+            p.setStyle(Paint.Style.FILL);
+            text(c,firing?"狙击落点":"位置锁定 · 移开躲避",Math.max(60,Math.min(940,pressureX-100)),
+                    Math.max(222,Math.min(620,pressureY-88)),24,firing?C_ENEMY_BULLET:C_PU_BOMB,true);
+        }
         for(Wreck w:wrecks) {
             p.setColor(0x44FF2D55);c.drawCircle(w.x,w.y,84,p);
             p.setColor(C_ENEMY_5);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3);c.drawCircle(w.x,w.y,84,p);p.setStyle(Paint.Style.FILL);
@@ -673,22 +695,41 @@ public final class PlaneWarsGame {
     int difficulty() { return (int)Math.min(4,flightTime/90000); }
     static int baseScore(int type) { return type==T_HEAVY?4000:type==T_SHOOTER?1500:type==T_SCOUT?1200:type==T_BOMBER?1800:800; }
     private void addScore(int gain) { score=(int)Math.min(Integer.MAX_VALUE,(long)score+gain); }
+    private void updatePressure(long now) {
+        if(pressureUntil!=0) {
+            if(now>=pressureUntil) {
+                pressureAt=pressureUntil=0;stillSince=now;anchorX=x;anchorY=y;
+            } else {
+                if(now>=pressureAt && now>=invulnerableUntil && Math.hypot(x-pressureX,y-pressureY)<84)hitPlayer(now);
+                return;
+            }
+        }
+        // Moving within a tiny patch, or holding a direction against a wall, is still camping.
+        if(Math.hypot(x-anchorX,y-anchorY)>56) {anchorX=x;anchorY=y;stillSince=now;}
+        if(now-stillSince>=4500) {
+            pressureX=x;pressureY=y;pressureAt=now+900;pressureUntil=pressureAt+500;
+        }
+    }
+    private int bossFanInterval() { return 1400-bossTier*150; }
+    private int bossLaserDelay() { return 2600-bossTier*300; }
     private void updateBoss(long now,float dt) {
         if(now>=nextBoss) {
-            nextBoss=((now/180000)+1)*180000;
+            nextBoss=((now/BOSS_INTERVAL)+1)*BOSS_INTERVAL;
             if(boss==null) {
-                boss=new Enemy(1110,360,54+difficulty()*14,T_BOSS,0);enemies.add(boss);
-                bossShot=now+2000;laserAt=now+4800;laserUntil=laserAt+650;laserY=y;
+                bossTier=(int)Math.min(3,Math.max(0,now/BOSS_INTERVAL-1));
+                boss=new Enemy(1110,360,76+bossTier*14,T_BOSS,0);enemies.add(boss);
+                bossShot=now+1000;laserAt=now+2400;laserUntil=laserAt+650;laserY=y;
             }
         }
         if(boss==null)return;
-        if(now>laserUntil) { laserY=y; laserAt=now+3500;laserUntil=laserAt+650; }
+        if(now>=laserUntil) { laserY=y; laserAt=now+bossLaserDelay();laserUntil=laserAt+650; }
         if(now<laserAt-800) { laserY=y; boss.y=360+(float)Math.sin(now/1600.0)*130; }
         else boss.y=laserY;
         if(now>=laserAt && now<laserUntil && Math.abs(y-laserY)<48 && x<boss.x-30 && now>=invulnerableUntil)hitPlayer(now);
         if(now>=bossShot) {
-            bossShot=now+1800;float a=(float)Math.atan2(y-boss.y,x-boss.x);
-            for(int k=-2;k<=2;k++)enemyBullets.add(new EBullet(boss.x-82,boss.y,(float)Math.cos(a+k*.18f)*205,(float)Math.sin(a+k*.18f)*205));
+            bossShot=now+bossFanInterval();float a=(float)Math.atan2(y-boss.y,x-boss.x);
+            int wings=bossTier>=2?3:2;float speed=235+bossTier*15;
+            for(int k=-wings;k<=wings;k++)enemyBullets.add(new EBullet(boss.x-82,boss.y,(float)Math.cos(a+k*.19f)*speed,(float)Math.sin(a+k*.19f)*speed));
         }
         if(now>=invulnerableUntil && Math.abs(x-boss.x)<110 && Math.abs(y-boss.y)<85)hitPlayer(now);
     }
@@ -856,7 +897,7 @@ public final class PlaneWarsGame {
     // Versioned bounded binary snapshot. Timers are on the simulation clock, never wall time.
     byte[] snapshot() throws IOException {
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();DataOutputStream out=new DataOutputStream(bytes);
-        out.writeInt(0x504C0200);out.writeLong(random.state);
+        out.writeInt(0x504C0201);out.writeLong(random.state);
         out.writeLong(flightTime);
         out.writeLong(nextBoss);
         out.writeLong(noticeUntil);
@@ -893,6 +934,8 @@ public final class PlaneWarsGame {
         out.writeInt(wrecks.size());for(Wreck w:wrecks){out.writeFloat(w.x);out.writeFloat(w.y);out.writeLong(w.until);}
         out.writeInt(particles.size());for(Particle b:particles){out.writeFloat(b.x);out.writeFloat(b.y);out.writeFloat(b.vx);out.writeFloat(b.vy);out.writeFloat(b.life);out.writeFloat(b.maxLife);out.writeFloat(b.size);out.writeInt(b.color);}
         out.writeInt(floats.size());for(FloatText f:floats){out.writeFloat(f.x);out.writeFloat(f.y);out.writeUTF(f.text);out.writeLong(f.born);out.writeLong(f.until);out.writeInt(f.color);}
+        out.writeInt(bossTier);out.writeLong(stillSince);out.writeLong(pressureAt);out.writeLong(pressureUntil);
+        out.writeFloat(anchorX);out.writeFloat(anchorY);out.writeFloat(pressureX);out.writeFloat(pressureY);
         out.flush();CRC32 crc=new CRC32();crc.update(bytes.toByteArray());out.writeLong(crc.getValue());out.flush();return bytes.toByteArray();
     }
     private static int count(DataInputStream in,int limit)throws IOException {int n=in.readInt();if(n<0||n>limit)throw new IOException("count");return n;}
@@ -903,7 +946,8 @@ public final class PlaneWarsGame {
         DataInputStream tail=new DataInputStream(new ByteArrayInputStream(bytes,bytes.length-8,8));
         if(crc.getValue()!=tail.readLong())throw new IOException("checksum");
         DataInputStream in=new DataInputStream(new ByteArrayInputStream(bytes,0,bytes.length-8));
-        if(in.readInt()!=0x504C0200)throw new IOException("version");random.state=in.readLong();
+        int format=in.readInt();
+        if(format!=0x504C0200 && format!=0x504C0201)throw new IOException("version");random.state=in.readLong();
         flightTime = in.readLong();
         nextBoss = in.readLong();
         noticeUntil = in.readLong();
@@ -942,6 +986,17 @@ public final class PlaneWarsGame {
         wrecks.clear();for(int n=count(in,64);n>0;n--)wrecks.add(new Wreck(value(in),value(in),in.readLong()));
         particles.clear();for(int n=count(in,150);n>0;n--)particles.add(new Particle(value(in),value(in),value(in),value(in),value(in),value(in),value(in),in.readInt()));
         floats.clear();for(int n=count(in,128);n>0;n--){float fx=value(in),fy=value(in);String txt=in.readUTF();if(txt.length()>160)throw new IOException("text");floats.add(new FloatText(fx,fy,txt,in.readLong(),in.readLong(),in.readInt()));}
+        if(format==0x504C0201) {
+            bossTier=in.readInt();stillSince=in.readLong();pressureAt=in.readLong();pressureUntil=in.readLong();
+            anchorX=value(in);anchorY=value(in);pressureX=value(in);pressureY=value(in);
+            if(bossTier<0||bossTier>3||stillSince<0||stillSince>flightTime||nextBoss-flightTime>BOSS_INTERVAL
+                    ||(pressureUntil!=0 && (pressureAt<0||pressureUntil-pressureAt!=500||pressureAt-flightTime>900)))throw new IOException("attack state");
+        } else {
+            // 0.2.0 saves retain the live battlefield and attack timers. Future encounters use two-minute slots.
+            nextBoss=(flightTime/BOSS_INTERVAL+1)*BOSS_INTERVAL;
+            bossTier=(int)Math.min(3,Math.max(0,flightTime/BOSS_INTERVAL-1));
+            stillSince=flightTime;anchorX=x;anchorY=y;pressureAt=pressureUntil=0;
+        }
         if(in.available()!=0)throw new IOException("trailing data");
         active=true;over=false;lastFrame=flightTime;wallFrame=-1;releaseInputs();
     }
