@@ -61,7 +61,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.maze` | 迷宫追逐 | 0.1.1 | `apps/tv.wanban.maze/0.1.1.wba` |
 | `tv.wanban.plane` | 飞机大战 | 0.1.4 | `apps/tv.wanban.plane/0.1.4.wba` |
 | `tv.wanban.rhythmcatch` | 节奏接物 | 0.1.1 | `apps/tv.wanban.rhythmcatch/0.1.1.wba` |
-| `tv.wanban.ironoutpost` | 铁甲据点 | 0.1.2 | `apps/tv.wanban.ironoutpost/0.1.2.wba` |
+| `tv.wanban.ironoutpost` | 铁甲防线 | 0.2.0 | `apps/tv.wanban.ironoutpost/0.2.0.wba` |
 | `tv.wanban.petrush` | 萌宠大暴走 | 0.1.4 | `apps/tv.wanban.petrush/0.1.4.wba` |
 | `tv.wanban.embertrain` | 余烬列车 | 0.1.3 | `apps/tv.wanban.embertrain/0.1.3.wba` |
 | `tv.wanban.hextris` | 六边消消 | 0.1.5 | `apps/tv.wanban.hextris/0.1.5.wba` |
@@ -75,6 +75,10 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.4.1 | `apps/tv.wanban.zizhenmozhan/0.4.1.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
+
+### 铁甲防线 0.2.0 一图三波
+
+原《铁甲据点》沿用应用 ID，改为出击抢补给、回防守核心的三波街机原型。方向键即时移动并自动开火，确认键震荡清弹；撤掉房间选门和三选一升级。27443 项回归断言通过，主动控制器能完成三波；桌面试玩、预览与验收说明归档在正式设计目录，尚未连接电视实测。详见 [模块说明](apps/ironoutpost/README.md)。
 
 ### 关山争雄 0.2.0 界河寒战
 
@@ -150,7 +154,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 python tools/pack.py --app maze --version 0.1.1
 python tools/pack.py --app plane --version 0.1.1
 python tools/pack.py --app rhythmcatch --version 0.1.1
-python tools/pack.py --app ironoutpost --version 0.1.2
+python tools/pack.py --app ironoutpost --version 0.2.0
 python tools/pack.py --app petrush --version 0.1.4
 python tools/pack.py --app hextris --version 0.1.5
 python tools/pack.py --app embertrain --version 0.1.3

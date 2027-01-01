@@ -331,15 +331,15 @@
     },
     {
       "id": "tv.wanban.ironoutpost",
-      "name": "铁甲据点",
-      "desc": "6 房间 Roguelike 据点争夺：方向键移动、确认键开火与三选一升级、菜单键释放炸弹，冲刺 Boss",
+      "name": "铁甲防线",
+      "desc": "出击抢补给，回防守核心。一张战场连守三波，方向键移动并自动开火，确认键震荡清弹。",
       "type": "game",
       "tags": [
         "射击",
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.ironoutpost.IronOutpostApp",
       "capabilities": [
@@ -353,12 +353,10 @@
           "move.down",
           "move.left",
           "move.right",
-          "confirm",
-          "menu"
+          "confirm"
         ],
         "labels": {
-          "confirm": "开火/选择",
-          "menu": "炸弹"
+          "confirm": "震荡清弹"
         },
         "repeat": [],
         "pointer": {
@@ -367,9 +365,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.ironoutpost/0.1.2.wba",
-      "size": 21492,
-      "sha256": "22dac0cf759131f4f5ad0694d61e7a8b8b19b8cc158d53caf6e6b8411951ed9c"
+      "file": "tv.wanban.ironoutpost/0.2.0.wba",
+      "size": 19093,
+      "sha256": "89ebced3544109f4d28afec973e8b7afd64e619bbb415f0d6111f94673837a9d"
     },
     {
       "id": "tv.wanban.kitchenclash",
