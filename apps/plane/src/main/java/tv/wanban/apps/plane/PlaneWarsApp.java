@@ -117,7 +117,7 @@ public final class PlaneWarsApp implements GameApp {
             if(game.active)text(c,"已保留  "+PlaneWarsGame.clock(game.flightTime)+"  ·  "+game.getScore()+" 分  ·  生命 "+game.getLives(),380,377,24,0xFF9CB0C3,false);
             button(c,game.active?"继续飞行":"开始飞行",0,410);
             if(game.active)button(c,"重新出击",1,488);
-            text(c,"持续走位 · 停留会被锁定，移开预警圈躲避",380,586,22,0xFF9CB0C3,false);
+            text(c,"直射升级 · 满级再吃武器，开启 30 秒扩散",380,586,22,0xFF9CB0C3,false);
         } else if(screen==PAUSED) {
             text(c,"飞行暂停",490,210,48,0xFFF2F6FF,true);
             text(c,"战场与护盾计时已冻结",488,257,24,0xFF9CB0C3,false);

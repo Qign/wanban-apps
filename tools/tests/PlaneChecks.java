@@ -30,28 +30,28 @@ public final class PlaneChecks {
     }
     static void kill(PlaneWarsGame g,Object e)throws Exception{list(g,"enemies").add(e);call(g,"killEnemy",new Class<?>[]{e.getClass(),int.class,long.class},e,list(g,"enemies").size()-1,g.flightTime);}
     static void lifecycle()throws Exception {
-        Context ctx=new Context();PlaneWarsApp a=app(ctx);check(!a.game.active&&a.screen==0,"fresh home");shot(a,"飞机大战-01-出击首页-v0.2.1");
+        Context ctx=new Context();PlaneWarsApp a=app(ctx);check(!a.game.active&&a.screen==0,"fresh home");shot(a,"飞机大战-01-出击首页-v0.2.2");
         a.onKeyDown("confirm",now);a.onKeyDown("confirm",now);check((int)get(a.game,"bombs")==3,"held start confirm never becomes bomb");a.onKeyUp("confirm",now);
         check(a.game.active&&a.game.getLives()==3&&(int)get(a.game,"bombs")==3,"unchanged start");
         a.onKeyDown("confirm",now);a.onKeyDown("confirm",now);check((int)get(a.game,"bombs")==2,"held confirm bombs once");a.onKeyUp("confirm",now);
         frames(a.game,36);long before=a.game.flightTime;
-        tap(a,"cancel");check(a.screen==2,"return opens own pause");shot(a,"飞机大战-05-返回暂停-v0.2.1");
+        tap(a,"cancel");check(a.screen==2,"return opens own pause");shot(a,"飞机大战-05-返回暂停-v0.2.2");
         now+=500000;a.draw(new Canvas(),now);check(a.game.flightTime==before,"pause excludes wall time");
         tap(a,"confirm");check(a.screen==3,"resume countdown");
         int bombs=(int)get(a.game,"bombs");a.onKeyDown("move.right",now);tap(a,"confirm");
-        now+=1000;a.draw(new Canvas(),now);shot(a,"飞机大战-06-恢复倒计时-v0.2.1");
+        now+=1000;a.draw(new Canvas(),now);shot(a,"飞机大战-06-恢复倒计时-v0.2.2");
         check(a.game.flightTime==before&&(int)get(a.game,"bombs")==bombs,"countdown freezes time and bombs");
         now+=2000;a.draw(new Canvas(),now);check(a.screen==1&&a.game.flightTime==before,"countdown does not backfill time");
         float x=(float)get(a.game,"x");frames(a.game,1);check((float)get(a.game,"x")==x,"countdown clears held move");
         tap(a,"cancel");tap(a,"move.down");ctx.failWrite=true;tap(a,"confirm");check(a.screen==2&&!ctx.saves.containsKey(PlaneWarsGame.SAVE_KEY),"save error stays paused");
-        ctx.failWrite=false;tap(a,"confirm");check(a.screen==6&&ctx.saves.containsKey(PlaneWarsGame.SAVE_KEY),"verified save before exit gateway");shot(a,"飞机大战-10-已保留返回菜单-v0.2.1");
+        ctx.failWrite=false;tap(a,"confirm");check(a.screen==6&&ctx.saves.containsKey(PlaneWarsGame.SAVE_KEY),"verified save before exit gateway");shot(a,"飞机大战-10-已保留返回菜单-v0.2.2");
         check(!a.onKeyDown("cancel",now),"saved cancel handed to host");a.onKeyUp("cancel",now);
-        PlaneWarsApp b=app(ctx);check(b.game.active&&b.screen==0,"reopen resumes at home");shot(b,"飞机大战-11-保留进度首页-v0.2.1");
-        tap(b,"move.down");tap(b,"confirm");check(b.screen==5&&b.selected==0,"restart defaults cancel");shot(b,"飞机大战-08-重新出击确认-v0.2.1");
+        PlaneWarsApp b=app(ctx);check(b.game.active&&b.screen==0,"reopen resumes at home");shot(b,"飞机大战-11-保留进度首页-v0.2.2");
+        tap(b,"move.down");tap(b,"confirm");check(b.screen==5&&b.selected==0,"restart defaults cancel");shot(b,"飞机大战-08-重新出击确认-v0.2.2");
         tap(b,"confirm");check(b.game.active&&ctx.saves.containsKey(PlaneWarsGame.SAVE_KEY),"cancel preserves save");
         tap(b,"move.down");tap(b,"confirm");tap(b,"move.down");ctx.failRemove=true;tap(b,"confirm");check(b.screen==5,"failed replace stays confirmation");
         ctx.failRemove=false;tap(b,"confirm");check(b.screen==1&&b.game.flightTime==0,"confirmed fresh flight");
-        tap(b,"cancel");tap(b,"move.down");tap(b,"move.down");tap(b,"confirm");check(b.screen==4&&!b.game.active&&!ctx.saves.containsKey(PlaneWarsGame.SAVE_KEY),"manual end clears save");shot(b,"飞机大战-07-飞行结算-v0.2.1");
+        tap(b,"cancel");tap(b,"move.down");tap(b,"move.down");tap(b,"confirm");check(b.screen==4&&!b.game.active&&!ctx.saves.containsKey(PlaneWarsGame.SAVE_KEY),"manual end clears save");shot(b,"飞机大战-07-飞行结算-v0.2.2");
         Context c=new Context();a=app(c);tap(a,"confirm");frames(a.game,30);before=a.game.flightTime;a.pause(now);now+=90000;a.resume(now);check(a.screen==3&&a.game.flightTime==before,"host lifecycle countdown");
         a.pause(now);now+=90000;a.draw(new Canvas(),now);check(a.screen==3&&a.game.flightTime==before,"suspended countdown frozen");a.resume(now);now+=3000;a.draw(new Canvas(),now);check(a.screen==1&&a.game.flightTime==before,"lifecycle resumes only after full countdown");
     }
@@ -118,12 +118,12 @@ public final class PlaneChecks {
     static void previews()throws Exception {
         PlaneWarsApp a=app(new Context());tap(a,"confirm");set(a.game,"weapon",2);set(a.game,"score",128400);a.game.flightTime=108000;set(a.game,"lastFrame",108000L);set(a.game,"invulnerableUntil",110100L);
         list(a.game,"enemies").add(enemy(1,1,950,270));Object e=list(a.game,"enemies").get(0);set(e,"chargeUntil",108500L);set(e,"aimX",180f);set(e,"aimY",360f);
-        shot(a,"飞机大战-02-无尽战斗-v0.2.1");
-        a.game.flightTime=117000;set(a.game,"lastFrame",117000L);shot(a,"飞机大战-03-Boss预警-v0.2.1");
-        call(a.game,"updateBoss",new Class<?>[]{long.class,float.class},120000L,0f);a.game.flightTime=122000;set(a.game,"lastFrame",122000L);set(a.game,"laserY",360f);set(a.game,"laserAt",122400L);set(a.game,"laserUntil",123050L);shot(a,"飞机大战-04-Boss交战-v0.2.1");
-        call(a.game,"defeatBoss",new Class<?>[]{long.class},122000L);kill(a.game,enemy(4,1,800,500));shot(a,"飞机大战-09-击退后继续-v0.2.1");
+        shot(a,"飞机大战-02-无尽战斗-v0.2.2");
+        a.game.flightTime=117000;set(a.game,"lastFrame",117000L);shot(a,"飞机大战-03-Boss预警-v0.2.2");
+        call(a.game,"updateBoss",new Class<?>[]{long.class,float.class},120000L,0f);a.game.flightTime=122000;set(a.game,"lastFrame",122000L);set(a.game,"laserY",360f);set(a.game,"laserAt",122400L);set(a.game,"laserUntil",123050L);shot(a,"飞机大战-04-Boss交战-v0.2.2");
+        call(a.game,"defeatBoss",new Class<?>[]{long.class},122000L);kill(a.game,enemy(4,1,800,500));shot(a,"飞机大战-09-击退后继续-v0.2.2");
     }
     public static void main(String[] args)throws Exception {
-        lifecycle();rules();boss();saves();endurance();PlanePressureChecks.run();previews();check(Canvas.overflows==0,"no viewport text overflows");System.out.println("Plane checks passed: "+checks);
+        lifecycle();rules();boss();saves();endurance();PlaneArsenalChecks.run();previews();check(Canvas.overflows==0,"no viewport text overflows");System.out.println("Plane checks passed: "+checks);
     }
 }

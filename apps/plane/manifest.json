@@ -4,14 +4,14 @@
     {
       "id": "tv.wanban.plane",
       "name": "飞机大战",
-      "desc": "每两分钟迎战 Boss，停留锁定促走位；无尽飞行与暂停保留",
+      "desc": "直射升级与满级限时扩散，敌机组合弹幕；两分钟 Boss 与暂停保留",
       "type": "game",
       "tags": [
         "射击",
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.plane.PlaneWarsApp",
       "capabilities": [
