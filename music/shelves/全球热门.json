@@ -1,0 +1,226 @@
+{
+  "shelf": "全球热门",
+  "count": 20,
+  "stations": [
+    {
+      "name": "CAPITAL - The UK's No.1 Hit Music Station",
+      "url_resolved": "https://media-ssl.musicradio.com/CapitalUK",
+      "codec": "AAC",
+      "bitrate": 48,
+      "language": "english",
+      "homepage": "https://www.capitalfm.com/",
+      "stationuuid": "4ad5bdc7-01e5-47c9-a1f9-751671b4707e",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:09:40Z"
+    },
+    {
+      "name": "Virgin Radio Türkiye",
+      "url_resolved": "http://25503.live.streamtheworld.com/VIRGIN_RADIO_SC",
+      "codec": "MP3",
+      "bitrate": 64,
+      "language": "turkish",
+      "homepage": "http://www.virginradioturkiye.com/",
+      "stationuuid": "960969eb-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T05:27:10Z"
+    },
+    {
+      "name": "Virgin Radio Italy",
+      "url_resolved": "https://icy.unitedradio.it/Virgin.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "italian",
+      "homepage": "https://www.virginradio.it/web-radio/virgin-radio-on-air/",
+      "stationuuid": "6623c04a-8c8d-4ef7-aa6a-d14361fbb0be",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T06:54:17Z"
+    },
+    {
+      "name": "Capital FM London",
+      "url_resolved": "http://media-ice.musicradio.com/CapitalMP3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "http://www.capitalfm.com/london/",
+      "stationuuid": "96200095-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T05:22:02Z"
+    },
+    {
+      "name": "Energy NRJ Bulgaria",
+      "url_resolved": "http://play.global.audio/nrj128",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "bulgarian",
+      "homepage": "https://radioenergy.bg/",
+      "stationuuid": "963559d7-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:59:50Z"
+    },
+    {
+      "name": "BBC Radio 1",
+      "url_resolved": "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/pc_hd_abr_v2/ak/bbc_radio_one.m3u8",
+      "codec": "AAC+",
+      "bitrate": 101,
+      "language": "",
+      "homepage": "http://www.bbc.co.uk/radio1",
+      "stationuuid": "f30d2b8b-7206-48ae-a83d-d0145ae18468",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:07:21Z"
+    },
+    {
+      "name": "NRJ Paris",
+      "url_resolved": "https://streaming.nrjaudio.fm/ou5k6tirv93h",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "french",
+      "homepage": "https://www.nrj.fr/",
+      "stationuuid": "ecfd9b84-8d6d-4d67-908b-6ec836cafb02",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T17:24:10Z"
+    },
+    {
+      "name": "BBC RADIO 1 UK: The biggest new pop and all-day vibes. Londres, Inglaterra",
+      "url_resolved": "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/pc_hd_abr_v2/cf/bbc_radio_one.m3u8",
+      "codec": "AAC+",
+      "bitrate": 101,
+      "language": "english",
+      "homepage": "https://www.bbc.co.uk/sounds/play/live/bbc_radio_one",
+      "stationuuid": "34e22e2e-bf26-4314-b9b5-93fb33d25e72",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T06:47:58Z"
+    },
+    {
+      "name": "BBC RADIO 1 ANTHEMS: All-day anthems from the 00s to now",
+      "url_resolved": "https://as-hls-ww.live.cf.md.bbci.co.uk/pool_11351741/live/ww/bbc_radio_one_anthems/bbc_radio_one_anthems.isml/bbc_radio_one_anthems-audio%3d96000.norewind.m3u8",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "english",
+      "homepage": "https://www.bbc.co.uk/sounds/play/live/bbc_radio_one_anthems",
+      "stationuuid": "87b30b2a-3c14-4e15-9fbb-0660dd99d7cc",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:30:14Z"
+    },
+    {
+      "name": "Radio Capital",
+      "url_resolved": "https://nmcdn-4c4b867c89244861ac216426883d1ad0.msvdn.net/icecastRelay/S27527655/PgDUwbWSoFKn/icecast",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "italian",
+      "homepage": "https://www.capital.it/",
+      "stationuuid": "ddf4aa37-bdb4-44b1-acdf-e1eb5482b767",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T05:17:00Z"
+    },
+    {
+      "name": "BBC Radio 1Xtra (128k)",
+      "url_resolved": "http://as-hls-ww-live.akamaized.net/pool_92079267/live/ww/bbc_1xtra/bbc_1xtra.isml/bbc_1xtra-audio%3d128000.norewind.m3u8",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "english",
+      "homepage": "https://www.bbc.co.uk/1xtra",
+      "stationuuid": "308d38c6-e8a4-41e9-8ffe-9be2623826a4",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:41:51Z"
+    },
+    {
+      "name": "Pulse 102.7 FM (The Hits)",
+      "url_resolved": "https://a10.asurahosting.com:7100/radio.mp3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english",
+      "homepage": "https://pulselinks.pro/pulse-1027fm-official-hub",
+      "stationuuid": "2b01f54c-3e79-4bda-b1f5-eb7563f81362",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T01:52:50Z"
+    },
+    {
+      "name": "Power POP",
+      "url_resolved": "https://listen.powerapp.com.tr/powerpop/128/chunks.m3u8",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "turkish",
+      "homepage": "https://www.powerapp.com.tr/powerpop/",
+      "stationuuid": "fb1fd397-78fd-11ea-8a3b-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T21:16:18Z"
+    },
+    {
+      "name": "ORF Hitradio Ö3 | HQ",
+      "url_resolved": "https://orf-live.ors-shoutcast.at/oe3-q2a",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "german",
+      "homepage": "http://oe3.orf.at/",
+      "stationuuid": "e723f7f8-0db1-4bc5-a64c-64d8377f9f9a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T22:59:49Z"
+    },
+    {
+      "name": "Top Hits",
+      "url_resolved": "https://api.onlyhit.us/tophits",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://onlyhit.us/en/radio/tophits",
+      "stationuuid": "01042cd5-5fa0-4667-a023-283cb8aafc92",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T06:03:06Z"
+    },
+    {
+      "name": "KISS (UK)",
+      "url_resolved": "https://live-bauerkiss.sharp-stream.com/kissnational.mp3?direct=true&aw_0_1st.skey=1602676850",
+      "codec": "MP3",
+      "bitrate": 112,
+      "language": "english",
+      "homepage": "https://www.hellorayo.co.uk/kiss",
+      "stationuuid": "c781e30d-aa66-42ff-a83e-07451feaecd1",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T20:39:52Z"
+    },
+    {
+      "name": "90s90s Hits",
+      "url_resolved": "http://streams.90s90s.de/pop/mp3-192/streams.90s90s.de/",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "german",
+      "homepage": "http://www.90s90s.de/",
+      "stationuuid": "9637a1b2-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:44:29Z"
+    },
+    {
+      "name": "Radio Kiss Kiss",
+      "url_resolved": "http://wma08.fluidstream.net:4610/",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "italian",
+      "homepage": "http://www.kisskiss.it/",
+      "stationuuid": "961756e4-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T09:53:33Z"
+    },
+    {
+      "name": "BOX : Japan City Pop - 日本のシティポップ",
+      "url_resolved": "https://play.streamafrica.net/japancitypop",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english,japanese",
+      "homepage": "https://boxradio.net/",
+      "stationuuid": "90cbb60b-5a04-4e3a-aa30-5dc9307070e7",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T17:29:37Z"
+    },
+    {
+      "name": "Only Hits K-Pop",
+      "url_resolved": "https://kpop.onlyhit.us/play",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english,korean",
+      "homepage": "https://onlyhit.us/en/radio/kpop",
+      "stationuuid": "2e53ff8e-1d21-4e04-b0e9-f68257c4e7e9",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T02:08:06Z"
+    }
+  ]
+}

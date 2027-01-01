@@ -1,0 +1,59 @@
+{
+  "version": "20270101",
+  "generated": "2027-01-01",
+  "shelves": [
+    {
+      "shelf": "华语流行",
+      "count": 20
+    },
+    {
+      "shelf": "全球热门",
+      "count": 20
+    },
+    {
+      "shelf": "老歌怀旧",
+      "count": 20
+    },
+    {
+      "shelf": "爵士",
+      "count": 20
+    },
+    {
+      "shelf": "古典",
+      "count": 20
+    },
+    {
+      "shelf": "电子",
+      "count": 20
+    },
+    {
+      "shelf": "摇滚",
+      "count": 20
+    },
+    {
+      "shelf": "轻音乐",
+      "count": 20
+    },
+    {
+      "shelf": "儿童音乐（多语）",
+      "count": 20
+    },
+    {
+      "shelf": "助眠",
+      "count": 20
+    },
+    {
+      "shelf": "钢琴",
+      "count": 20
+    },
+    {
+      "shelf": "Lo-Fi 陪伴",
+      "count": 20
+    },
+    {
+      "shelf": "自然环境",
+      "count": 20
+    }
+  ],
+  "provenance": "Radio Browser community metadata; curated selection; no audio files"
+}

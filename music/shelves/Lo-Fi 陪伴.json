@@ -1,0 +1,226 @@
+{
+  "shelf": "Lo-Fi 陪伴",
+  "count": 20,
+  "stations": [
+    {
+      "name": "Lofi 24/7",
+      "url_resolved": "http://usa9.fastcast4u.com/proxy/jamz?mp=/1",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "",
+      "homepage": "https://lofi247.com/",
+      "stationuuid": "4260f1f5-d5b3-44d5-9666-355da4da0b21",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T23:24:57Z"
+    },
+    {
+      "name": "I Love Music - I Love Chillhop",
+      "url_resolved": "https://streams.ilovemusic.de/iloveradio17.mp3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "german",
+      "homepage": "https://www.ilovemusic.de/ilovechillhop/",
+      "stationuuid": "c1484aa5-b758-47a1-b098-69db58d6fb78",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T15:56:34Z"
+    },
+    {
+      "name": "LOFI BEATS",
+      "url_resolved": "https://lofi-beats.stream.laut.fm/lofi-beats",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english,german",
+      "homepage": "https://laut.fm/lofi-beats",
+      "stationuuid": "93bc647b-4641-48ff-962e-6e43783f2679",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T09:23:35Z"
+    },
+    {
+      "name": "Retro Lofi Chiptune Radio",
+      "url_resolved": "https://a5.asurahosting.com:8150/radio.mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "english,german",
+      "homepage": "https://a5.asurahosting.com/public/pixelnaturewave__chiptune_adventures_radio",
+      "stationuuid": "bad4945f-cd86-42be-8ef4-72e0db167b45",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:52:39Z"
+    },
+    {
+      "name": "Hunter.FM Lo-Fi",
+      "url_resolved": "https://live.hunter.fm/lofi_normal",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "",
+      "homepage": "https://hunter.fm/lofi/",
+      "stationuuid": "e44b3091-c21e-435a-aaef-88bbbe2a6ce5",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:22:42Z"
+    },
+    {
+      "name": "LITT Live - Lofi - Chill & Instrumental Jazz Beats",
+      "url_resolved": "https://das-sa39.cdnstream1.com/5582_128",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://littlive.com/",
+      "stationuuid": "37404e52-c3de-497d-b528-8a7ea897f266",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:27:51Z"
+    },
+    {
+      "name": "North LoFi FM",
+      "url_resolved": "https://lofifm.ru/listen/north_lofi_fm/radio.mp3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english,french,russian,spanish",
+      "homepage": "https://lofifm.ru/",
+      "stationuuid": "d6771328-2529-4893-a8ed-1c0e1dda6db7",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T10:49:12Z"
+    },
+    {
+      "name": "france info (lofi)",
+      "url_resolved": "http://direct.franceinfo.fr/live/franceinfo-lofi.mp3",
+      "codec": "MP3",
+      "bitrate": 32,
+      "language": "french",
+      "homepage": "http://direct.franceinfo.fr/",
+      "stationuuid": "c603e84e-47b8-44cb-bd23-f0f007e8d812",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:53:31Z"
+    },
+    {
+      "name": "PAX LO-FI",
+      "url_resolved": "https://das-edge16-live365-dal02.cdnstream.com/a24494",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://live365.com/station/PAX-LO-FI-a24494",
+      "stationuuid": "6b2eafdd-ce30-4e3c-b25b-161b546aa2f3",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T15:46:11Z"
+    },
+    {
+      "name": "HearMe - Lofi HipHop Radio",
+      "url_resolved": "https://radio.hearme.fm:8366/stream",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "english",
+      "homepage": "https://hearme.fm/radio/lofi-hiphop/",
+      "stationuuid": "3487e1ab-2455-4e2e-a22c-9000bd5613c5",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T10:19:05Z"
+    },
+    {
+      "name": "[laut.fm] lofi",
+      "url_resolved": "https://stream.laut.fm/lofi",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "",
+      "homepage": "https://laut.fm/",
+      "stationuuid": "ef52b56c-6830-4346-b4d3-e42e5ae5d928",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T10:09:22Z"
+    },
+    {
+      "name": "MoE Lofi",
+      "url_resolved": "http://stream.zeno.fm/3u1qndyk8rhvv",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://zeno.fm/radio/moe-lofi/",
+      "stationuuid": "526b6bad-68f3-4197-9cfa-fa8b341830bb",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T04:56:30Z"
+    },
+    {
+      "name": "RadioTEDU Lo-Fi",
+      "url_resolved": "https://stream.radiotedu.com/lofi",
+      "codec": "AAC",
+      "bitrate": 320,
+      "language": "turkish",
+      "homepage": "https://radiotedu.com/radyolar/lo-fi/",
+      "stationuuid": "e8aebee3-aeb9-4d6c-afea-a830bd006cac",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:32:07Z"
+    },
+    {
+      "name": "REYFM -#LOFI",
+      "url_resolved": "https://listen.reyfm.de/lofi_320kbps.mp3",
+      "codec": "MP3",
+      "bitrate": 320,
+      "language": "",
+      "homepage": "http://reyfm.de/",
+      "stationuuid": "4e681355-3ebb-4b6c-a79a-d7cc81a0afd5",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T11:00:06Z"
+    },
+    {
+      "name": "NIA Radio Lo-Fi",
+      "url_resolved": "https://radio.nia.nc/radio/8020/lofi-hq-stream.aac",
+      "codec": "AAC",
+      "bitrate": 128,
+      "language": "french",
+      "homepage": "https://nia.nc/",
+      "stationuuid": "ab9697c4-f1cf-48bc-b4d8-4d15ad5618fa",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T01:42:32Z"
+    },
+    {
+      "name": "Music Radio Lo-Fi",
+      "url_resolved": "https://radio.musicradio.ai/listen/music_radio_lo-fi/radio.mp3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english",
+      "homepage": "https://musicradio.ai/",
+      "stationuuid": "a58da318-7924-400f-a076-a5081c462906",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T17:04:02Z"
+    },
+    {
+      "name": "Hotmix Lo-Fi",
+      "url_resolved": "https://streaming.hotmixradio.com/hotmix-lofi-en-mp3?provider=radiobrowser",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "",
+      "homepage": "https://hotmixradio.com/",
+      "stationuuid": "658d23e7-8a2e-4221-a8f0-cb4b7e406b8f",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T09:47:07Z"
+    },
+    {
+      "name": "0nlineradio LO-FI",
+      "url_resolved": "https://stream.0nlineradio.com/lo-fi?ref=radiobrowser",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english,german",
+      "homepage": "https://0nlineradio.com/",
+      "stationuuid": "22ed63fd-57bf-469a-9c71-4524834b74d0",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2027-01-01T00:24:05Z"
+    },
+    {
+      "name": "Desert Lo-Fi Radio",
+      "url_resolved": "https://a1.asurahosting.com/listen/deez_world/radio.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "",
+      "homepage": "https://desertlofi.com/",
+      "stationuuid": "13d53d6e-0166-4558-8d7e-a76fb909d33b",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T05:24:41Z"
+    },
+    {
+      "name": "Emergent.FM Lo-fi Coding Radio",
+      "url_resolved": "https://stream.emergent.fm/stream",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://emergent.fm/listen",
+      "stationuuid": "b59d8fc7-61c9-40d1-ad2a-764958cedbd7",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:11:07Z"
+    }
+  ]
+}

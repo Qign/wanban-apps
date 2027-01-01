@@ -643,8 +643,13 @@ public final class HexTdGame {
     public void start(long now) {
         reset(now);
         // 操作提示只在进入游戏时借宿主 toast 弹一次，不再常驻底部
-        ctx.toast("方向键移动 · OK 扩张/建造/升级 · 返回暂停");
+        int visits = 0;
+        try { visits = Integer.parseInt(ctx.saveGet("visits")); } catch (NumberFormatException ignored) { }
+        visits = Math.max(0, Math.min(Integer.MAX_VALUE - 1, visits)) + 1;
+        ctx.savePut("visits", String.valueOf(visits));
+        ctx.toast("第" + visits + "次出阵 · 方向键移动 · OK 扩张/建造/升级 · 返回暂停");
     }
+
 
     private void reset(long now) {
         // 仅每局开始/重开时定种子，地形与主将完全由 now 决定，热路径零分配

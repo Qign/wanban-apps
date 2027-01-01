@@ -99,7 +99,7 @@ def run(cmd: list[str], **kwargs) -> None:
 
 def assemble_dex(app_name: str) -> Path:
     sdk = find_android_sdk()
-    run([gradle_command(), f":apps:{app_name}:assembleRelease", "--console=plain"])
+    run([gradle_command(), f":apps:{app_name}:assembleRelease", ":sdk:assembleRelease", "--console=plain"])
     aar = ROOT / "apps" / app_name / "build" / "outputs" / "aar" / f"{app_name}-release.aar"
     if not aar.is_file():
         fail(f"AAR not found: {aar}")
@@ -110,11 +110,16 @@ def assemble_dex(app_name: str) -> Path:
     with zipfile.ZipFile(aar) as zf:
         jar = work / "classes.jar"
         jar.write_bytes(zf.read("classes.jar"))
+    # Resolve default interface methods against the public SDK without bundling it.
+    with zipfile.ZipFile(ROOT / "sdk/build/outputs/aar/sdk-release.aar") as zf:
+        sdk_jar = work / "sdk-classpath.jar"
+        sdk_jar.write_bytes(zf.read("classes.jar"))
     dex_out = work / "dex"
     dex_out.mkdir()
     run([
         find_d8(sdk), "--release",
         "--lib", compile_options(sdk),
+        "--classpath", sdk_jar,
         "--min-api", "23",
         "--output", dex_out,
         jar,

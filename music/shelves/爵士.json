@@ -1,0 +1,226 @@
+{
+  "shelf": "爵士",
+  "count": 20,
+  "stations": [
+    {
+      "name": "101 SMOOTH JAZZ",
+      "url_resolved": "http://jking.cdnstream1.com/b22139_128mp3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english",
+      "homepage": "http://101smoothjazz.com/",
+      "stationuuid": "d28420a4-eccf-47a2-ace1-088c7e7cb7e0",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:43:15Z"
+    },
+    {
+      "name": "Radio Swiss Jazz (AAC 192)",
+      "url_resolved": "https://stream.srg-ssr.ch/srgssr/rsj/aac/192",
+      "codec": "AAC",
+      "bitrate": 176,
+      "language": "",
+      "homepage": "https://www.radioswissjazz.ch/de",
+      "stationuuid": "766a0b33-3936-458b-ab92-db8500dccaf9",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:55:55Z"
+    },
+    {
+      "name": "Jazz FM",
+      "url_resolved": "https://stream-al.hellorayo.co.uk/jazzhigh.aac?direct=true&aw_0_1st.skey=1602676850",
+      "codec": "AAC",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://www.hellorayo.co.uk/jazz-fm",
+      "stationuuid": "ac80d266-8184-48bd-b227-4cff08c72886",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T15:34:17Z"
+    },
+    {
+      "name": "Jazz Sakura (asia dream radio)",
+      "url_resolved": "http://kathy.torontocast.com:3330/stream/1/?esPlayer&cb=82181.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "japanese",
+      "homepage": "https://asiadreamradio.torontocast.stream/stations/en/index.html",
+      "stationuuid": "9766d47a-68a3-4a30-8aec-c026f1ec6020",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:28:14Z"
+    },
+    {
+      "name": "101 SMOOTH JAZZ MELLOW MIX",
+      "url_resolved": "http://streaming.live365.com/b48071_128mp3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english",
+      "homepage": "http://www.101smoothjazz.com/mellow.html",
+      "stationuuid": "934d1811-3412-4d2d-86c8-dd1d8fbb51a7",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T22:49:36Z"
+    },
+    {
+      "name": "Smooth Jazz Lounge",
+      "url_resolved": "https://radio4.vip-radios.fm:18060/stream-128kmp3-SmoothJazzLounge",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "american english,english",
+      "homepage": "https://www.vip-radios.fm/station/smooth-jazz-lounge",
+      "stationuuid": "ef07dbb2-1176-4b09-bb87-9e841300c3cf",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T21:57:25Z"
+    },
+    {
+      "name": "Cafe Roma Lounge | Music Jazz, Ambient, Lounge and Chillout 24/7 From Rome",
+      "url_resolved": "https://cafe-roma-lounge.stream.laut.fm/cafe-roma-lounge",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "italian",
+      "homepage": "https://info201774.wixsite.com/caferomalounge",
+      "stationuuid": "31044e47-bc49-47d4-9b17-5262a88cb113",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:21:23Z"
+    },
+    {
+      "name": "Instrumental Jazz",
+      "url_resolved": "https://jfm1.hostingradio.ru:14536/ijstream.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "russian",
+      "homepage": "https://radiojazzfm.ru/",
+      "stationuuid": "518d02e0-9301-4358-bf25-4ed57372fd2d",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:19:58Z"
+    },
+    {
+      "name": "SMOOTH JAZZ 24/7",
+      "url_resolved": "http://jking.cdnstream1.com/b75154_128mp3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english",
+      "homepage": "http://www.smoothjazz247.com/",
+      "stationuuid": "3e2183ea-6fa4-40ec-93b3-887ce68ae67a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:11:07Z"
+    },
+    {
+      "name": "Jazz Radio",
+      "url_resolved": "https://jazzradio.ice.infomaniak.ch/jazzradio-high.aac?i=84509",
+      "codec": "AAC+",
+      "bitrate": 64,
+      "language": "",
+      "homepage": "https://www.jazzradio.fr/",
+      "stationuuid": "42dde628-c031-4090-a586-23c32a73496b",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:51:55Z"
+    },
+    {
+      "name": "SOFT JAZZ: Sax, piano, guitarra y voz: cool jazz",
+      "url_resolved": "https://playerservices.streamtheworld.com/api/livestream-redirect/ACIR22_s01AAC.aac",
+      "codec": "AAC+",
+      "bitrate": 48,
+      "language": "spanish",
+      "homepage": "https://www.iheart.com/live/soft-jazz-8063/",
+      "stationuuid": "9c62a188-6155-486c-adb9-6b1744b32cc0",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:54:37Z"
+    },
+    {
+      "name": "Christmas Soul & Jazz | G-Tunes",
+      "url_resolved": "https://radio.g-tunes.app/christmas.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://g-tunes.app/radio",
+      "stationuuid": "ba0b5e3a-825b-426e-8322-cb8949957863",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T00:10:47Z"
+    },
+    {
+      "name": "WBGO Jazz 88.3 FM",
+      "url_resolved": "https://ais-sa8.cdnstream1.com/3629_128.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://www.wbgo.org/",
+      "stationuuid": "3487079b-91b1-4fb8-b315-c4150e705b7a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T01:42:32Z"
+    },
+    {
+      "name": "JFSR - Jazz Funk Soul Radio",
+      "url_resolved": "https://s2.radio.co/s22ae5a8a6/listen",
+      "codec": "AAC",
+      "bitrate": 320,
+      "language": "english",
+      "homepage": "https://jfsr.co.uk/",
+      "stationuuid": "e392aeac-2fb8-4f34-9543-6f4c8209d3a7",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T00:05:46Z"
+    },
+    {
+      "name": "Jazz Radio Blues",
+      "url_resolved": "http://jazzblues.ice.infomaniak.ch/jazzblues-high.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "french",
+      "homepage": "http://www.jazzradio.fr/radio/webradio/3/blues",
+      "stationuuid": "897176f2-007c-430b-bdb4-b8032c03d9e4",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:48:20Z"
+    },
+    {
+      "name": "SmoothJazz.com.pl",
+      "url_resolved": "https://bcast.vigormultimedia.com:48888/sjcompl320mp3",
+      "codec": "MP3",
+      "bitrate": 320,
+      "language": "english",
+      "homepage": "https://www.smoothjazz.com.pl/",
+      "stationuuid": "53241c38-4a74-4beb-9514-1033913d1ede",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:02:08Z"
+    },
+    {
+      "name": "Jazz London Radio",
+      "url_resolved": "http://radio.canstream.co.uk:8075/live.mp3",
+      "codec": "MP3",
+      "bitrate": 256,
+      "language": "",
+      "homepage": "http://www.jazzlondonradio.com/",
+      "stationuuid": "961f9f7f-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:42:25Z"
+    },
+    {
+      "name": "FIP Jazz",
+      "url_resolved": "http://icecast.radiofrance.fr/fipjazz-hifi.aac",
+      "codec": "AAC",
+      "bitrate": 192,
+      "language": "french",
+      "homepage": "https://www.fip.fr/jazz/webradio",
+      "stationuuid": "5b9ceedf-eb85-11e9-a96c-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T02:05:00Z"
+    },
+    {
+      "name": "- 0 N - Smooth Jazz on Radio",
+      "url_resolved": "https://0n-smoothjazz.radionetz.de/0n-smoothjazz.aac",
+      "codec": "AAC+",
+      "bitrate": 64,
+      "language": "german",
+      "homepage": "http://www.0nradio.com/",
+      "stationuuid": "389011a1-3a96-11e9-9b4e-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T21:52:15Z"
+    },
+    {
+      "name": "100% ACID JAZZ",
+      "url_resolved": "https://mpc1.mediacp.eu:8356/stream",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://radiosuitenetwork.torontocast.stream/100-acid-jazz/",
+      "stationuuid": "34a15ee8-a71b-4004-8fce-83650b46af66",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:21:18Z"
+    }
+  ]
+}

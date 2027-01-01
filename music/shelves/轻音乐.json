@@ -1,0 +1,226 @@
+{
+  "shelf": "轻音乐",
+  "count": 20,
+  "stations": [
+    {
+      "name": "雨声轻音乐",
+      "url_resolved": "https://stream.zeno.fm/689zc32y4x8uv",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "chinese",
+      "homepage": "https://zeno.fm/radio/rain-songs/",
+      "stationuuid": "72fa86ec-a990-43d6-98f8-ecc6236ea61e",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:43:10Z"
+    },
+    {
+      "name": "Easy 80s",
+      "url_resolved": "http://procyon.shoutca.st:8032/;",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://www.auckland80s.com/easy-80s.html",
+      "stationuuid": "4889d4ef-a405-11e8-abb8-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T00:05:42Z"
+    },
+    {
+      "name": "Instrumentals Forever [AAC 64 kbit]",
+      "url_resolved": "https://quincy.torontocast.com:1925/stream",
+      "codec": "AAC",
+      "bitrate": 64,
+      "language": "",
+      "homepage": "https://instrumentalsforever.eu/",
+      "stationuuid": "791c5785-c2d6-4a44-83d2-6217f23f7d8f",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T17:14:08Z"
+    },
+    {
+      "name": "GOLD INSTRUMENTAL",
+      "url_resolved": "https://centova2.svdns.com.br:20038/stream",
+      "codec": "MP3",
+      "bitrate": 160,
+      "language": "english,portugues do brasil",
+      "homepage": "https://www.goldinstrumental.com.br/",
+      "stationuuid": "f7ff2097-abdc-4187-b2b1-72308efc711c",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T10:39:29Z"
+    },
+    {
+      "name": "Lighthouse Christian Radio - Instrumentals",
+      "url_resolved": "https://lighthouseradio.network/proxy/instrumental/stream",
+      "codec": "AAC+",
+      "bitrate": 256,
+      "language": "english",
+      "homepage": "https://www.lighthouse.radio/",
+      "stationuuid": "d73327bb-116a-4b6b-a11f-9bfcde8a9954",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:33:27Z"
+    },
+    {
+      "name": "Easy Radio",
+      "url_resolved": "https://listen-nation.sharp-stream.com/breezyradiouk.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://www.nationplayer.com/easy-radio-south/",
+      "stationuuid": "43e0dd7d-4d78-4355-9261-6b1f8042796a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T03:45:48Z"
+    },
+    {
+      "name": "Radio Caprice - Easy Listening",
+      "url_resolved": "http://79.111.14.76:8000/easylistening",
+      "codec": "AAC+",
+      "bitrate": 320,
+      "language": "english",
+      "homepage": "http://radcap.ru/",
+      "stationuuid": "237e1d1c-25c4-4f9a-9a56-2b8e0baabbda",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:33:27Z"
+    },
+    {
+      "name": "Radyo Odtu Easy",
+      "url_resolved": "https://stream3.radyoodtu.com.tr:8000/easy",
+      "codec": "AAC+",
+      "bitrate": 128,
+      "language": "",
+      "homepage": "https://radyoodtu.com.tr/",
+      "stationuuid": "e15a3233-3781-4056-831e-c07dd5fc60be",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2027-01-01T00:29:11Z"
+    },
+    {
+      "name": "You.Radio Easy Instrumentals",
+      "url_resolved": "https://live.mystreaming.net/uber/easyinstrumentals/playlist.m3u8",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "",
+      "homepage": "https://you.radio/station/easy-easy-instrumentals",
+      "stationuuid": "25c3e48d-14d7-46d3-8086-37ec1df18e82",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:38:31Z"
+    },
+    {
+      "name": "Positively Easy -om",
+      "url_resolved": "https://streaming.positivity.radio/pr/posieasy/icecast.audio",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://play.you.radio/station/1166",
+      "stationuuid": "ccb297fd-78d9-40e8-93b5-971624ff672b",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T10:54:57Z"
+    },
+    {
+      "name": "New Easy Rádio Internacional",
+      "url_resolved": "https://stream1.svrdedicado.org/8060/stream",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "portuguese",
+      "homepage": "https://neweasyradio.com.br/",
+      "stationuuid": "2d16e620-969f-4af6-a267-b784a83dd72b",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T01:37:29Z"
+    },
+    {
+      "name": "Easy Listening Stereo",
+      "url_resolved": "https://streaming.live365.com/a57978",
+      "codec": "MP3",
+      "bitrate": 320,
+      "language": "english",
+      "homepage": "https://live365.com/station/EASY-LISTENING-STEREO-a57978",
+      "stationuuid": "c67b7a86-18e5-48fa-af00-bb74237ad6ff",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:06:12Z"
+    },
+    {
+      "name": "Relax FM Latvija",
+      "url_resolved": "https://live.relaxfm.lv/01",
+      "codec": "AAC",
+      "bitrate": 96,
+      "language": "latvian",
+      "homepage": "https://relaxfm.lv/",
+      "stationuuid": "2d23cef3-afc5-411c-8689-c6e7fb230dda",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T09:07:17Z"
+    },
+    {
+      "name": "Radio S Easy",
+      "url_resolved": "https://stream.radios.rs:9044/stream",
+      "codec": "AAC+",
+      "bitrate": 36,
+      "language": "english,serbian",
+      "homepage": "https://www.radios.rs/digitalni-radio/41/easy",
+      "stationuuid": "0dffe4b6-e72f-4ce7-b8b1-d08d743fda9f",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:26:34Z"
+    },
+    {
+      "name": "101 SMOOTH JAZZ",
+      "url_resolved": "http://jking.cdnstream1.com/b22139_128mp3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english",
+      "homepage": "http://101smoothjazz.com/",
+      "stationuuid": "d28420a4-eccf-47a2-ace1-088c7e7cb7e0",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:43:15Z"
+    },
+    {
+      "name": "Cafe Roma Lounge | Music Jazz, Ambient, Lounge and Chillout 24/7 From Rome",
+      "url_resolved": "https://cafe-roma-lounge.stream.laut.fm/cafe-roma-lounge",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "italian",
+      "homepage": "https://info201774.wixsite.com/caferomalounge",
+      "stationuuid": "31044e47-bc49-47d4-9b17-5262a88cb113",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:21:23Z"
+    },
+    {
+      "name": "SMOOTH JAZZ 24/7",
+      "url_resolved": "http://jking.cdnstream1.com/b75154_128mp3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english",
+      "homepage": "http://www.smoothjazz247.com/",
+      "stationuuid": "3e2183ea-6fa4-40ec-93b3-887ce68ae67a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:11:07Z"
+    },
+    {
+      "name": "Christmas Lounge | Stupid Potato",
+      "url_resolved": "https://stupidpotato.com/christmas-lounge/live",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://stupidpotato.com/christmas-lounge/",
+      "stationuuid": "7576e960-e7e5-46a8-90da-e9da4ff84da1",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T17:55:09Z"
+    },
+    {
+      "name": "Smooth Radio (London, UK) 48k aac+",
+      "url_resolved": "http://media-the.musicradio.com/SmoothLondon",
+      "codec": "AAC",
+      "bitrate": 48,
+      "language": "english",
+      "homepage": "https://www.smoothradio.com/london",
+      "stationuuid": "f7986bb3-8584-4aae-933b-2d6ccf8369e1",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:06:12Z"
+    },
+    {
+      "name": "- 0 N - Smooth Jazz on Radio",
+      "url_resolved": "https://0n-smoothjazz.radionetz.de/0n-smoothjazz.aac",
+      "codec": "AAC+",
+      "bitrate": 64,
+      "language": "german",
+      "homepage": "http://www.0nradio.com/",
+      "stationuuid": "389011a1-3a96-11e9-9b4e-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T21:52:15Z"
+    }
+  ]
+}

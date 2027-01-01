@@ -11,13 +11,15 @@
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.2",
+      "version": "0.1.4",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.plane.PlaneWarsApp",
       "capabilities": [
         "input.dpad",
         "bestscore",
-        "pause"
+        "pause",
+        "toast",
+        "save"
       ],
       "input": {
         "actions": [

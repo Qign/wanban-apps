@@ -88,6 +88,13 @@ public final class PlaneWarsGame {
     void releaseInputs(){ movementX = movementY = 0; }
 
     public void start(long now){
+        if (ctx != null) {
+            int visits = 0;
+            try { visits = Integer.parseInt(ctx.saveGet("visits")); } catch (NumberFormatException ignored) { }
+            visits = Math.max(0, Math.min(Integer.MAX_VALUE - 1, visits)) + 1;
+            ctx.savePut("visits", String.valueOf(visits));
+            ctx.toast("第" + visits + "次出击 · 方向键移动 · OK 炸弹 · 返回暂停");
+        }
         best = ctx == null ? 0 : ctx.bestScore();
         x = 180; y = 360;
         score = 0; lives = 3; bombs = 3; weapon = 1;
@@ -760,6 +767,7 @@ public final class PlaneWarsGame {
         return key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER
                 || key == KeyEvent.KEYCODE_BUTTON_A;
     }
+
 
     private void saveBest(){
         if(score > best){

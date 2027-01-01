@@ -1,0 +1,226 @@
+{
+  "shelf": "钢琴",
+  "count": 20,
+  "stations": [
+    {
+      "name": "Calm Radio - Solo Piano",
+      "url_resolved": "http://streams.calmradio.com:1228/",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "english",
+      "homepage": "https://www.calmradio.com/",
+      "stationuuid": "963b8a47-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T17:49:56Z"
+    },
+    {
+      "name": "Whisperings: Solo Piano Radio (AAC 48)",
+      "url_resolved": "https://pianosolo.streamguys1.com/pianosolo48.aac",
+      "codec": "AAC+",
+      "bitrate": 48,
+      "language": "english",
+      "homepage": "https://www.solopianoradio.com/",
+      "stationuuid": "f92c89e2-5fbd-41f4-a890-631e63f19163",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:07:16Z"
+    },
+    {
+      "name": "Radio Art - Piano for Sleep",
+      "url_resolved": "http://air.radioart.com/fPiano_for_sleep.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "english",
+      "homepage": "https://www.radioart.com/",
+      "stationuuid": "9f57367e-96b1-4e52-97a0-0bc37cf6957a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T02:50:02Z"
+    },
+    {
+      "name": "Radio Art - Relaxing (Violin, Piano & Cello)",
+      "url_resolved": "http://air.radioart.com/fRelaxing.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "english",
+      "homepage": "https://www.radioart.com/",
+      "stationuuid": "b27543a7-e09d-42ce-a6f8-2c7da0c75f56",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T16:58:46Z"
+    },
+    {
+      "name": "Radio Art - Mellow Piano Jazz",
+      "url_resolved": "https://live.radioart.com/fMellow_piano_jazz.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "english",
+      "homepage": "https://www.radioart.com/",
+      "stationuuid": "12a8d308-d70b-4ccc-ade3-81155c8a7ab8",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T00:41:24Z"
+    },
+    {
+      "name": "Radio Art - Jazz Piano",
+      "url_resolved": "https://live.radioart.com/fJazz_piano.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "english",
+      "homepage": "https://www.radioart.com/",
+      "stationuuid": "cabd4859-ac2b-4d27-b1ba-a29ddf7e8c58",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:31:39Z"
+    },
+    {
+      "name": "Radio Art - Piano & Guitar",
+      "url_resolved": "http://air-tunein.radioart.com/fPiano_and_guitar.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "english",
+      "homepage": "https://www.radioart.com/",
+      "stationuuid": "3726ce71-ae38-11e8-aa67-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T09:12:24Z"
+    },
+    {
+      "name": "Radio Art - Solo Piano",
+      "url_resolved": "http://live.radioart.com/fSolo_piano.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "greek",
+      "homepage": "https://www.radioart.com/",
+      "stationuuid": "96c2b150-1cad-11e8-a334-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T01:47:38Z"
+    },
+    {
+      "name": "SOLO PIANO by Epic Piano",
+      "url_resolved": "https://stream.epic-piano.com/solo-piano?ref=radiobrowser",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "american english,deutsch fränkisch,english,german,low german",
+      "homepage": "https://epic-piano.com/",
+      "stationuuid": "26bcf620-4738-4778-acec-e64d19b4335f",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T16:11:53Z"
+    },
+    {
+      "name": "Radio Art - Ambient Piano",
+      "url_resolved": "http://air.radioart.com/fAmbient_piano.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "english",
+      "homepage": "https://www.radioart.com/",
+      "stationuuid": "c04ed475-b85a-4b99-ba69-c7edbedebdaf",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T07:35:00Z"
+    },
+    {
+      "name": "HearMe - Classical Solo Piano Radio",
+      "url_resolved": "https://radio.hearme.fm:9140/stream",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "english",
+      "homepage": "https://hearme.fm/radio/classical-solo-piano/",
+      "stationuuid": "77a37800-9fa8-452b-8b17-d343eb2176c8",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T18:07:39Z"
+    },
+    {
+      "name": "Radio Art - Piano",
+      "url_resolved": "http://air.radioart.com/fPiano.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "english",
+      "homepage": "http://www.radioart.com/",
+      "stationuuid": "f447e810-a691-4c16-aabb-b98bf2842952",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:53:31Z"
+    },
+    {
+      "name": "HearMe - Solo Piano",
+      "url_resolved": "https://radio.hearme.fm:8110/stream",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "english",
+      "homepage": "https://hearme.fm/radio/solo-piano/",
+      "stationuuid": "bc50f09a-30c3-4b4e-ad28-e4d7279d2fc6",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T18:07:39Z"
+    },
+    {
+      "name": "Radio Art - Piano Trios",
+      "url_resolved": "http://air.radioart.com/fPiano_trios.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "english",
+      "homepage": "https://www.radioart.com/",
+      "stationuuid": "3d884cfd-56d8-4b05-a75c-749c9ea2507e",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T03:30:23Z"
+    },
+    {
+      "name": "SOFT JAZZ: Sax, piano, guitarra y voz: cool jazz",
+      "url_resolved": "https://playerservices.streamtheworld.com/api/livestream-redirect/ACIR22_s01AAC.aac",
+      "codec": "AAC+",
+      "bitrate": 48,
+      "language": "spanish",
+      "homepage": "https://www.iheart.com/live/soft-jazz-8063/",
+      "stationuuid": "9c62a188-6155-486c-adb9-6b1744b32cc0",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:54:37Z"
+    },
+    {
+      "name": "Beethoven Piano Sonatas",
+      "url_resolved": "https://mpc1.mediacp.eu/stream/globaltopcharts",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://cdn.radoxo.com/images/japan/all-classical-new-releases.webp?v=1791194402",
+      "stationuuid": "a3923012-3b2c-4930-87b2-00058121709c",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:14:54Z"
+    },
+    {
+      "name": "Jazz Radio Piano Jazz",
+      "url_resolved": "http://jzr-piano.ice.infomaniak.ch/jzr-piano.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "french",
+      "homepage": "http://www.jazzradio.fr/radio/webradio/38/piano-jazz",
+      "stationuuid": "96135c57-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T09:26:31Z"
+    },
+    {
+      "name": "PIANO LANDSCAPES: Música instrumental para relajarte",
+      "url_resolved": "https://playerservices.streamtheworld.com/api/livestream-redirect/ACIR23_s01AAC.aac",
+      "codec": "AAC+",
+      "bitrate": 48,
+      "language": "spanish",
+      "homepage": "https://www.iheart.com/live/piano-landscapes-8064/",
+      "stationuuid": "0b7755a2-fc2b-4cc0-beff-f0af12b6b3c5",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T15:46:10Z"
+    },
+    {
+      "name": "CHILLOUT PIANO by Epic Piano",
+      "url_resolved": "https://stream.epic-piano.com/chillout-piano?ref=radiobrowser",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "american english,deutsch fränkisch,english,german",
+      "homepage": "https://epic-piano.com/",
+      "stationuuid": "5143bb9a-3c5e-4c53-a6ec-0108435caf5a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:30:14Z"
+    },
+    {
+      "name": "YourClassical Peaceful Piano",
+      "url_resolved": "https://peacefulpiano.stream.publicradio.org/peacefulpiano.aac",
+      "codec": "AAC",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://www.yourclassical.org/",
+      "stationuuid": "fb8c37c6-6c5a-4252-9b74-87b868783ca5",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T04:06:00Z"
+    }
+  ]
+}

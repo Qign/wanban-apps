@@ -1,0 +1,226 @@
+{
+  "shelf": "自然环境",
+  "count": 20,
+  "stations": [
+    {
+      "name": "NATURE RADIO SLEEP",
+      "url_resolved": "https://az1.mediacp.eu/listen/natureradiosleep/radio.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english,italian",
+      "homepage": "https://natureradiosleep.weebly.com/",
+      "stationuuid": "77eaf32d-241f-4f25-b7d6-347783cd4471",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T09:40:48Z"
+    },
+    {
+      "name": "Nature Radio Rain",
+      "url_resolved": "https://maggie.torontocast.com:2020/stream/natureradiorain",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://radiosuitenetwork.torontocast.stream/nature-radio-rain/",
+      "stationuuid": "95277bca-2c9a-4c08-b2e7-0854e5793f8e",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2027-01-01T00:24:05Z"
+    },
+    {
+      "name": "Ambi Nature Radio",
+      "url_resolved": "https://nature-rex.radioca.st/stream",
+      "codec": "MP3",
+      "bitrate": 320,
+      "language": "",
+      "homepage": "https://www.ambinature.xyz/",
+      "stationuuid": "fb1add5d-4b7b-45cf-9be4-a1e8df712553",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:12:25Z"
+    },
+    {
+      "name": "MyNoise Pure Nature",
+      "url_resolved": "https://purenature-mynoise.radioca.st/stream",
+      "codec": "MP3",
+      "bitrate": 160,
+      "language": "english",
+      "homepage": "https://mynoise.net/",
+      "stationuuid": "4dad0ae3-720a-434e-b350-7186e4c5ea6f",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:01:04Z"
+    },
+    {
+      "name": "24/7 Nature Radio",
+      "url_resolved": "https://ec3.yesstreaming.net:3545/stream",
+      "codec": "MP3",
+      "bitrate": 64,
+      "language": "english",
+      "homepage": "https://www.247natureradio.com/",
+      "stationuuid": "8a4f4537-5231-4d3e-864e-e834ca2c4732",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T21:01:14Z"
+    },
+    {
+      "name": "鸟鸣电台",
+      "url_resolved": "https://rscdn.ajmide.com/r_3165/nglive_3165.m3u8",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://m.ajmide.com/m/hotradio/player?id=1354",
+      "stationuuid": "65bed753-1e7a-4927-9215-e14082d447e1",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T15:41:03Z"
+    },
+    {
+      "name": "24/7 Seawaves Radio",
+      "url_resolved": "https://ec6.yesstreaming.net:1505/stream",
+      "codec": "MP3",
+      "bitrate": 64,
+      "language": "english",
+      "homepage": "https://www.247natureradio.com/24-7-seawaves-radio/",
+      "stationuuid": "04c6c260-eafc-419c-b374-f061080bfd81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T00:05:46Z"
+    },
+    {
+      "name": "24/7 Country Walks Radio",
+      "url_resolved": "https://ec6.yesstreaming.net:1585/stream",
+      "codec": "MP3",
+      "bitrate": 64,
+      "language": "english",
+      "homepage": "https://www.247onlineradio.com/24-7-online-radio-group-stations/24-7-country-walks-radio/",
+      "stationuuid": "9db7f22c-3997-40e6-a039-c045069ec42f",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T08:13:57Z"
+    },
+    {
+      "name": "HearMe - Nature Radio",
+      "url_resolved": "https://radio.hearme.fm:8950/stream",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "english",
+      "homepage": "https://hearme.fm/radio/nature/",
+      "stationuuid": "c7072ef2-530c-41af-a9a9-93977b5d5e0f",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T18:07:39Z"
+    },
+    {
+      "name": "流水潺潺",
+      "url_resolved": "https://rscdn.ajmide.com/r_3141/nglive_3141.m3u8",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://m.ajmide.com/m/hotradio?id=1346&ajmdShareChannel=8",
+      "stationuuid": "014c4e47-3d35-47e8-b4a8-1ab9aa43544b",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:09:40Z"
+    },
+    {
+      "name": "MyNoise Ocean Waves",
+      "url_resolved": "http://oceanwaves-mynoise.radioca.st/stream",
+      "codec": "MP3",
+      "bitrate": 160,
+      "language": "",
+      "homepage": "https://mynoise.net/",
+      "stationuuid": "0d38f494-f5ea-43a3-88b2-8ffa7ff218ad",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T00:41:24Z"
+    },
+    {
+      "name": "Sleepscapes |Rain",
+      "url_resolved": "https://stream.willstare.com:8850/;",
+      "codec": "MP3",
+      "bitrate": 64,
+      "language": "",
+      "homepage": "https://www.willstare.com/sleep/",
+      "stationuuid": "eca094c6-8bf7-46a7-a958-233e290272d4",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:06:27Z"
+    },
+    {
+      "name": "Klassik Radio - Nature",
+      "url_resolved": "http://stream.klassikradio.de/nature/mp3-128/www.klassikradio.de/",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "",
+      "homepage": "http://www.klassikradio.de/",
+      "stationuuid": "961f3c53-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:53:35Z"
+    },
+    {
+      "name": "Australia Forest Sounds - Dereel VIC (3h)",
+      "url_resolved": "https://dn721903.ca.archive.org/0/items/australian-forest-sounds/08%20Calm%20creek%20flowing%2C%20frogs%20and%20birds%20_Dereel%20VIC.mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "australian,british english",
+      "homepage": "https://archive.org/details/australian-forest-sounds",
+      "stationuuid": "36adafc9-18f9-40af-a3ad-e608e313786c",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:35:19Z"
+    },
+    {
+      "name": "Radio Nature",
+      "url_resolved": "https://stream.zeno.fm/3ac97ysh6f0uv.aac",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "",
+      "homepage": "https://radionature.weebly.com/",
+      "stationuuid": "bf5b804b-45ba-41ed-a1a7-41e0544e08e9",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T06:01:59Z"
+    },
+    {
+      "name": "Radio Relax - Nature",
+      "url_resolved": "https://radio8.dixi.md/listen/relax_ice_arena/relaxicearena128.aac",
+      "codec": "AAC",
+      "bitrate": 128,
+      "language": "",
+      "homepage": "https://radiorelax.md/",
+      "stationuuid": "0d4f0702-c2c4-48c9-9343-9f7b9ccafe47",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:48:20Z"
+    },
+    {
+      "name": "Longwave Rain - rain sounds only, no music",
+      "url_resolved": "https://radio.errata.page/rain.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "",
+      "homepage": "https://radio.errata.page/",
+      "stationuuid": "6959cdc4-5ca4-4f7b-bef7-c2fe188e2fd5",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T09:17:41Z"
+    },
+    {
+      "name": "Epic Lounge - NATURE SOUNDS",
+      "url_resolved": "https://stream.epic-lounge.com/nature-sounds?ref=radiobrowser",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english,german",
+      "homepage": "https://epic-lounge.com/",
+      "stationuuid": "23cbcb6f-64cb-4589-a462-9aceaeab8e52",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T17:29:42Z"
+    },
+    {
+      "name": "HearMe - Sounds of Rain Radio",
+      "url_resolved": "https://radio.hearme.fm:8192/stream",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "english",
+      "homepage": "https://hearme.fm/radio/sounds-of-rain/",
+      "stationuuid": "2a26170e-7fb7-495b-9d12-061c20833c5d",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2027-01-01T00:13:51Z"
+    },
+    {
+      "name": "Otanomo Soundscape - Shiga Heights (Cyberforest)",
+      "url_resolved": "https://mp3s.nc.u-tokyo.ac.jp/OTANOMO_CyberForest.mp3",
+      "codec": "MP3",
+      "bitrate": 185,
+      "language": "",
+      "homepage": "http://cyberforest.nenv.k.u-tokyo.ac.jp/",
+      "stationuuid": "345e490d-a18c-4661-9192-9a92c8c2eff5",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T04:10:56Z"
+    }
+  ]
+}

@@ -59,7 +59,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | id | 名称 | 版本 | 包 |
 | --- | --- | --- | --- |
 | `tv.wanban.maze` | 迷宫追逐 | 0.1.1 | `apps/tv.wanban.maze/0.1.1.wba` |
-| `tv.wanban.plane` | 飞机大战 | 0.1.1 | `apps/tv.wanban.plane/0.1.1.wba` |
+| `tv.wanban.plane` | 飞机大战 | 0.1.4 | `apps/tv.wanban.plane/0.1.4.wba` |
 | `tv.wanban.rhythmcatch` | 节奏接物 | 0.1.1 | `apps/tv.wanban.rhythmcatch/0.1.1.wba` |
 | `tv.wanban.ironoutpost` | 铁甲据点 | 0.1.2 | `apps/tv.wanban.ironoutpost/0.1.2.wba` |
 | `tv.wanban.petrush` | 萌宠大暴走 | 0.1.4 | `apps/tv.wanban.petrush/0.1.4.wba` |
@@ -69,7 +69,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.kitchenclash` | 厨房大乱斗 | 0.1.1 | `apps/tv.wanban.kitchenclash/0.1.1.wba` |
 | `tv.wanban.dianbing` | 点兵三国 | 0.1.2 | `apps/tv.wanban.dianbing/0.1.2.wba` |
 | `tv.wanban.etching` | 蚀刻：流失的形状 | 0.1.1 | `apps/tv.wanban.etching/0.1.1.wba` |
-| `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.5 | `apps/tv.wanban.hextd/0.1.5.wba` |
+| `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.7 | `apps/tv.wanban.hextd/0.1.7.wba` |
 | `tv.wanban.memorywarehouse` | 记忆仓库 | 0.1.3 | `apps/tv.wanban.memorywarehouse/0.1.3.wba` |
 | `tv.wanban.frozenwinter` | 残冬争霸 | 0.1.3 | `apps/tv.wanban.frozenwinter/0.1.3.wba` |
 | `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.4.0 | `apps/tv.wanban.zizhenmozhan/0.4.0.wba` |
@@ -180,4 +180,14 @@ https://raw.githubusercontent.com/Qign/wanban-apps/main/ + apps/ + tv.wanban.iro
 
 ## sdk/ 说明
 
+宿主平台基础一期：塔防 0.1.7 与飞机 0.1.4 通过公开 SDK 复用 save、bestscore 和 toast。同名 visits 键由宿主按 id 隔离；更新保留存档，移除只影响当前应用。根据试听反馈，两款新包已撤回全部六个音效文件、audio 声明和播放调用。
+
+SDK v1 新增 supportsCapability(name) 查询宿主实现、canIUse(name) 查询实现且本包声明。查询及实际短音效要求宿主至少 0.5.5.11；新包两款试点已无音效查询或调用，其他应用查询旧宿主需捕获 NoSuchMethodError / AbstractMethodError。toast 要求宿主至少 0.5.2.9。静音不改变查询结果。
+
+音效支持 WAV / OGG，每文件最多 256 KiB，每次运行最多 16 样本与 4 路并播。缺失或解码失败静默，宿主管理总开关、暂停和退出释放，与用户主动选择的背景音乐混音。打包时 D8 使用 SDK classpath，SDK 类不进入 dex。
+
 `sdk/` 是 C-02 冻结的 SDK v1 公开面（`GameApp`/`AppContext`/`AppMeta`/`AppPalette`/`Capabilities`/`BackPolicy`/`Input*`），供本仓库小应用编译期依赖。宿主 `wanban-tv` 的 `:sdk` 模块落地后以其为唯一源同步，本目录不单独演进。
+
+## 音乐目录
+
+宿主 0.5.5.12 起默认从本仓库 music/shelves/index.json 读取电台分组，当前 13 类、每类 20 条，共 260 个分类条目。目录只含名称、元数据和直链，不包含音频文件。分类和电台更新只推送本仓库即可；维护与校验见 [music/README.md](music/README.md)。

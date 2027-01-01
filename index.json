@@ -191,7 +191,7 @@
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.5",
+      "version": "0.1.7",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.hextd.HexTdApp",
       "cover": "covers/tv.wanban.hextd.jpg",
@@ -199,7 +199,8 @@
         "input.dpad",
         "pause",
         "bestscore",
-        "toast"
+        "toast",
+        "save"
       ],
       "input": {
         "actions": [
@@ -224,9 +225,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.hextd/0.1.5.wba",
-      "size": 25668,
-      "sha256": "9d21eb7a846d670b452e1b63f0e948aa1afca3383d58f580ff69b0311cd615e6"
+      "file": "tv.wanban.hextd/0.1.7.wba",
+      "size": 27188,
+      "sha256": "957995f252273dca2653966c4bfe32ffb0ad0f5a265dec799bd093d4d99db9c0"
     },
     {
       "id": "tv.wanban.hextris",
@@ -546,13 +547,15 @@
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.2",
+      "version": "0.1.4",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.plane.PlaneWarsApp",
       "capabilities": [
         "input.dpad",
         "bestscore",
-        "pause"
+        "pause",
+        "toast",
+        "save"
       ],
       "input": {
         "actions": [
@@ -572,9 +575,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.plane/0.1.2.wba",
-      "size": 14228,
-      "sha256": "79000c8b666da1907d8ad7672ba38e42c28cd930c896e3997a04c809048f8e9a"
+      "file": "tv.wanban.plane/0.1.4.wba",
+      "size": 14521,
+      "sha256": "6712fd84671c29d107b3cf20352fdfed51edff648b6dff8b6f2ebeec79c42922"
     },
     {
       "id": "tv.wanban.rhythmcatch",

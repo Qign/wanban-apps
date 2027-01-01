@@ -1,0 +1,226 @@
+{
+  "shelf": "古典",
+  "count": 20,
+  "stations": [
+    {
+      "name": "Classic FM HD",
+      "url_resolved": "https://ice-sov.musicradio.com/ClassicFMHD?hdauth=:2000000000:a290d4b39a16153061d4c743008b9fe8d424a7e5ec6469d40acf51fdcd336e80",
+      "codec": "AAC",
+      "bitrate": 192,
+      "language": "english",
+      "homepage": "https://www.classicfm.com/",
+      "stationuuid": "bd1c441c-132a-4d48-a3f3-bdb386f4b09a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:12:25Z"
+    },
+    {
+      "name": "BBC Radio 3 (128k)",
+      "url_resolved": "http://as-hls-ww-live.akamaized.net/pool_23461179/live/ww/bbc_radio_three/bbc_radio_three.isml/bbc_radio_three-audio%3d128000.norewind.m3u8",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "english",
+      "homepage": "https://www.bbc.co.uk/radio3",
+      "stationuuid": "03e68f6d-1ca3-459f-891a-c55d84711646",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:26:29Z"
+    },
+    {
+      "name": "BR-Klassik",
+      "url_resolved": "https://dispatcher.rndfnk.com/br/brklassik/live/mp3/high",
+      "codec": "MP3",
+      "bitrate": 256,
+      "language": "german",
+      "homepage": "https://www.br-klassik.de/index.html",
+      "stationuuid": "29010f42-faef-4a9e-b15c-3ad1613b45cb",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:45:42Z"
+    },
+    {
+      "name": "France Musique",
+      "url_resolved": "http://direct.francemusique.fr/live/francemusique-midfi.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "french",
+      "homepage": "https://www.francemusique.fr/",
+      "stationuuid": "81440088-0a76-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T23:14:53Z"
+    },
+    {
+      "name": "Radio Swiss Classic DE (AAC 192)",
+      "url_resolved": "https://stream.srg-ssr.ch/srgssr/rsc_de/aac/192",
+      "codec": "AAC",
+      "bitrate": 184,
+      "language": "german",
+      "homepage": "https://www.radioswissclassic.ch/de",
+      "stationuuid": "8e026737-4219-4681-aba8-77db205024da",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:25:05Z"
+    },
+    {
+      "name": "Radi.fm 中文古典音乐",
+      "url_resolved": "https://live.radi.fm/stream/zh.aac",
+      "codec": "AAC",
+      "bitrate": 128,
+      "language": "chinese",
+      "homepage": "https://radi.fm/ZhongwenGudianYinyue/",
+      "stationuuid": "836b2af3-7941-4c02-b5bc-ed28e46cda43",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:25:05Z"
+    },
+    {
+      "name": "BBC Radio 3 Unwind (128k)",
+      "url_resolved": "http://as-hls-ww-live.akamaized.net/pool_30624046/live/ww/bbc_radio_three_unwind/bbc_radio_three_unwind.isml/bbc_radio_three_unwind-audio%3d128000.norewind.m3u8",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "english",
+      "homepage": "https://www.bbc.co.uk/radio3unwind",
+      "stationuuid": "35773c40-a6d0-4316-bc39-18477a8c63d0",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2027-01-01T00:29:06Z"
+    },
+    {
+      "name": "上海经典音乐广播 FM94.7",
+      "url_resolved": "https://lhttp-hw.qtfm.cn/live/267/64k.mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://www.smg.cn/review/index.html",
+      "stationuuid": "0c2da55a-4ea0-45a6-b3a9-b8281dca1b2f",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T07:04:34Z"
+    },
+    {
+      "name": "KBS Classic FM",
+      "url_resolved": "https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTg5Mjk1OTR9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=K3kNFO1IiObk64DUorvqEvn~juEkh5xWTO8uuVyz23No-xa9kIdy-ZYd0UUsyw7Liz68vIOwLsCAognIxv1PfhhN6yeldrDTrOin5zCaL69UWgKgFwB7aWX3~RyUt5uWSEGlbqp1dFgXsmMo3vGxH1grvsD0awB3GHpv4qC4hCnKPZ8VqUPwsPrU8kWF0JON9u7Av-oSvFzQ07kIyVcDG4YFe5-WTxDrk~7Fkz~8Rao6-CfzMxrgVq0AwQ8PxF7jmAilQ7C~nrmTatouygNo6Dj3jqGdwoDcc9O0sER95Tgm~dCcy~pJdmmu5epZEChpabYIBEEBJHgeftCNgtroYA__",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "korean",
+      "homepage": "http://www.kbs.co.kr/",
+      "stationuuid": "c038a859-7be1-11e9-aa30-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:57:05Z"
+    },
+    {
+      "name": "Your Classical - Relax",
+      "url_resolved": "http://relax.stream.publicradio.org/relax.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "http://www.yourclassical.org/",
+      "stationuuid": "960ac54b-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:38:02Z"
+    },
+    {
+      "name": "Radio Classique",
+      "url_resolved": "https://radioclassique.ice.infomaniak.ch/radioclassique-high.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "",
+      "homepage": "",
+      "stationuuid": "8890f793-36f4-4218-8f53-3d34a75db66a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T01:32:32Z"
+    },
+    {
+      "name": "Klassik Radio - Live",
+      "url_resolved": "https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "german",
+      "homepage": "https://klassikradio.de/",
+      "stationuuid": "ffd351fe-219e-4c6e-b14f-9c2e02fbe45e",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T05:57:58Z"
+    },
+    {
+      "name": "NPO Klassiek",
+      "url_resolved": "https://icecast.omroep.nl/radio4-bb-mp3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "",
+      "homepage": "https://www.npoklassiek.nl/",
+      "stationuuid": "383f2ed8-96ad-4820-be03-dd2880707831",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:24:59Z"
+    },
+    {
+      "name": "Classic FM Calm",
+      "url_resolved": "https://media-ice.musicradio.com/ClassicFMCalmMP3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://www.classicfm.com/calm/",
+      "stationuuid": "2babf29a-811c-4a51-93c3-9f3531ef2e97",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T17:55:09Z"
+    },
+    {
+      "name": "RMF Classic",
+      "url_resolved": "http://31.192.216.8/RMFCLASSIC48",
+      "codec": "AAC+",
+      "bitrate": 48,
+      "language": "polish",
+      "homepage": "http://www.rmfclassic.pl/",
+      "stationuuid": "960dc513-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:02:13Z"
+    },
+    {
+      "name": "ABC Classic (NSW)",
+      "url_resolved": "https://streaming.abc-cdn.net.au/audio/hls/classicfmnsw.m3u8?source=web",
+      "codec": "AAC",
+      "bitrate": 238,
+      "language": "english",
+      "homepage": "https://www.abc.net.au/listen/classic/",
+      "stationuuid": "108aa26e-5523-4ebd-9ebc-ffa8b411fab7",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:19:58Z"
+    },
+    {
+      "name": "Classic FM Movies",
+      "url_resolved": "https://media-ice.musicradio.com/ClassicFMMoviesMP3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://www.classicfm.com/movies/",
+      "stationuuid": "7cc0c486-92cb-4509-9b93-775e41950ed3",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:06:06Z"
+    },
+    {
+      "name": "Classical King FM - Evergreen Channel",
+      "url_resolved": "https://classicalking.streamguys1.com/evergreen-aac-128k",
+      "codec": "AAC",
+      "bitrate": 256,
+      "language": "american english,english",
+      "homepage": "https://www.king.org/",
+      "stationuuid": "a2bdf19f-b5b8-4ab6-b12b-591d415897d6",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:38:36Z"
+    },
+    {
+      "name": "50首经典古典音乐",
+      "url_resolved": "https://lhttp-hw.qtfm.cn/live/5022308/64k.mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://www.qtfm.cn/",
+      "stationuuid": "714279f8-7e0e-4ebd-9152-215d3a6164f9",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:32:07Z"
+    },
+    {
+      "name": "Chinese Classical Music Online Radio",
+      "url_resolved": "https://radio.chinesemusicworld.com/chinesemusic.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "",
+      "homepage": "https://chinesemusicworld.com/",
+      "stationuuid": "d396c819-ee14-4b79-8005-00545f225c6f",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T16:48:40Z"
+    }
+  ]
+}

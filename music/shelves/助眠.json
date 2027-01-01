@@ -1,0 +1,226 @@
+{
+  "shelf": "助眠",
+  "count": 20,
+  "stations": [
+    {
+      "name": "Ambient Sleeping Pill",
+      "url_resolved": "http://radio.stereoscenic.com/asp-h",
+      "codec": "MP3",
+      "bitrate": 256,
+      "language": "english",
+      "homepage": "http://ambientsleepingpill.com/",
+      "stationuuid": "961fa288-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T06:08:12Z"
+    },
+    {
+      "name": "dinamo.fm sleep",
+      "url_resolved": "http://channels.dinamo.fm/sleep-mp3",
+      "codec": "MP3",
+      "bitrate": 320,
+      "language": "english,turkish",
+      "homepage": "http://www.dinamo.fm/",
+      "stationuuid": "1111c128-3215-49dd-9741-7858967455c4",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:06:27Z"
+    },
+    {
+      "name": "Sleep Radio",
+      "url_resolved": "http://65.109.81.84:9851/stream",
+      "codec": "MP3",
+      "bitrate": 256,
+      "language": "english",
+      "homepage": "https://www.sleepradio.co.nz/",
+      "stationuuid": "92ff577b-9ab5-49c6-b6c9-d7fe93495607",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T22:49:36Z"
+    },
+    {
+      "name": "PINEDROP - Night Pine Forest & Brook Sleep Radio",
+      "url_resolved": "https://r7ai.xyz/rainport/forest/stream.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://r7ai.xyz/rainport/forest/",
+      "stationuuid": "04c7dc4a-05ab-4957-8657-c9d406687399",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T13:21:09Z"
+    },
+    {
+      "name": "DEEPVOID - Deep Space Cabin & Nebula Sleep Radio",
+      "url_resolved": "https://r7ai.xyz/rainport/space/stream.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://r7ai.xyz/rainport/space/",
+      "stationuuid": "7e9ca426-9184-49e3-857c-532a4c21c0d0",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T13:21:09Z"
+    },
+    {
+      "name": "NATURE RADIO SLEEP",
+      "url_resolved": "https://az1.mediacp.eu/listen/natureradiosleep/radio.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english,italian",
+      "homepage": "https://natureradiosleep.weebly.com/",
+      "stationuuid": "77eaf32d-241f-4f25-b7d6-347783cd4471",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T09:40:48Z"
+    },
+    {
+      "name": "Positively Sleep Classical -om",
+      "url_resolved": "https://streaming.positivity.radio/pr/sleepclassical/icecast.audio",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://play.you.radio/station/1149",
+      "stationuuid": "df780cad-9144-4ee2-85fb-4ab6bac84ce2",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T09:35:21Z"
+    },
+    {
+      "name": "Old Time Radio for Sleep - Gentle Classic Radio Shows 24/7 (Stupid Potato)",
+      "url_resolved": "https://stupidpotato.com/old-time-radio-for-sleep/live",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://stupidpotato.com/old-time-radio-for-sleep/",
+      "stationuuid": "d61c0607-3460-4c91-8393-d645e4f9d923",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:11:07Z"
+    },
+    {
+      "name": "Epic Lounge - SLEEP & MEDITATION",
+      "url_resolved": "https://stream.epic-lounge.com/sleep-meditation?ref=radiobrowser",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english,german",
+      "homepage": "https://epic-lounge.com/",
+      "stationuuid": "4c0118e7-97d9-4657-9bb8-427758a4aa85",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2027-01-01T00:13:51Z"
+    },
+    {
+      "name": "Luxury Lounge Radio - Late Night, Deep Sleep and Meditation",
+      "url_resolved": "http://188.40.109.114:8000/ices3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "",
+      "homepage": "https://lounge.luxury/",
+      "stationuuid": "4120add1-a8d9-414d-ab0c-2a4d2163c571",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2027-01-01T00:29:11Z"
+    },
+    {
+      "name": "Radio Art - Piano for Sleep",
+      "url_resolved": "http://air.radioart.com/fPiano_for_sleep.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "english",
+      "homepage": "https://www.radioart.com/",
+      "stationuuid": "9f57367e-96b1-4e52-97a0-0bc37cf6957a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T02:50:02Z"
+    },
+    {
+      "name": "HearMe - Sleep Relaxation Radio",
+      "url_resolved": "https://radio.hearme.fm:9000/stream",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "english",
+      "homepage": "https://hearme.fm/radio/sleep-relaxation/",
+      "stationuuid": "6b91d2b1-a57e-4648-9873-571f08b51ccc",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T18:07:39Z"
+    },
+    {
+      "name": "Positively Sleep Kids -om",
+      "url_resolved": "https://streaming.positivity.radio/pr/sleepkids/icecast.audio",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://play.you.radio/station/1147",
+      "stationuuid": "61b6e243-d770-4811-9a1c-19a4f951179b",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:43:41Z"
+    },
+    {
+      "name": "Longwave Sleep - generative ambient radio",
+      "url_resolved": "https://radio.errata.page/sleep.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "",
+      "homepage": "https://radio.errata.page/",
+      "stationuuid": "04f33fd0-5e73-4cd3-9dc0-3a9e9960ef78",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T17:44:55Z"
+    },
+    {
+      "name": "Calm N Chill Radio",
+      "url_resolved": "https://stream.zeno.fm/yvcddifycietv",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://theresmarty.pages.dev/",
+      "stationuuid": "108a36e8-75b9-4b4d-8893-1ea2bda3d0fa",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:26:34Z"
+    },
+    {
+      "name": "Radio Art - Guitar for Sleep",
+      "url_resolved": "https://air.radioart.online/fGuitar_for_sleep.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "english",
+      "homepage": "https://www.radioart.com/",
+      "stationuuid": "0e14eb3e-a217-421a-ba6a-133bf5c3f95b",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:52:39Z"
+    },
+    {
+      "name": "RAINPORT - 2:17 AM Rainy Airport Sleep & Focus Radio",
+      "url_resolved": "https://r7ai.xyz/rainport/stream.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "english",
+      "homepage": "https://r7ai.xyz/rainport/",
+      "stationuuid": "7f79f7e0-7aed-4d10-bc12-352709e85b3b",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T21:21:28Z"
+    },
+    {
+      "name": "Positively Sleepy -om",
+      "url_resolved": "https://streaming.positivity.radio/pr/posisleepy/icecast.audio",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://play.you.radio/station/1151",
+      "stationuuid": "a36e9159-c20d-4c35-9459-739dc6132c4a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:30:09Z"
+    },
+    {
+      "name": "Radio Art - Jazz for Sleep",
+      "url_resolved": "http://air.radioart.com/fJazz_for_sleep.mp3",
+      "codec": "MP3",
+      "bitrate": 96,
+      "language": "english",
+      "homepage": "https://www.radioart.com/",
+      "stationuuid": "c7ff0e18-52d5-4d2c-bce8-d88d784b2ffe",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:14:49Z"
+    },
+    {
+      "name": "Photeo Thermal Spa & Sleep FM",
+      "url_resolved": "https://photeo.fm/api/stream/photeo-spa.mp3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english,french,german,italian,japanese,korean,portuguese,spanish",
+      "homepage": "https://photeo.fm/radio/photeo-spa",
+      "stationuuid": "72616e62-7d35-4d5b-a0e0-a49be84c302c",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:01:22Z"
+    }
+  ]
+}
