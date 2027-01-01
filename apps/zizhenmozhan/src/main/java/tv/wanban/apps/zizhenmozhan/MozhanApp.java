@@ -672,7 +672,7 @@ public final class MozhanApp implements GameApp {
     }
 
     private Bitmap loadImage(String name) {
-        try (InputStream in = ctx.openAsset(name + ".png")) {
+        try (InputStream in = ctx.openAsset(name + ".webp")) {
             return BitmapFactory.decodeStream(in);
         } catch (IOException missing) {
             return null;

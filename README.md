@@ -68,11 +68,11 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.hexwar` | 六角战棋 | 0.1.0 | `apps/tv.wanban.hexwar/0.1.0.wba` |
 | `tv.wanban.kitchenclash` | 厨房大乱斗 | 0.1.1 | `apps/tv.wanban.kitchenclash/0.1.1.wba` |
 | `tv.wanban.dianbing` | 点兵三国 | 0.1.2 | `apps/tv.wanban.dianbing/0.1.2.wba` |
-| `tv.wanban.etching` | 蚀刻：流失的形状 | 0.1.1 | `apps/tv.wanban.etching/0.1.1.wba` |
+| `tv.wanban.etching` | 蚀刻：流失的形状 | 0.1.2 | `apps/tv.wanban.etching/0.1.2.wba` |
 | `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.7 | `apps/tv.wanban.hextd/0.1.7.wba` |
 | `tv.wanban.memorywarehouse` | 记忆仓库 | 0.1.3 | `apps/tv.wanban.memorywarehouse/0.1.3.wba` |
 | `tv.wanban.frozenwinter` | 关山争雄 | 0.2.0 | `apps/tv.wanban.frozenwinter/0.2.0.wba` |
-| `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.4.0 | `apps/tv.wanban.zizhenmozhan/0.4.0.wba` |
+| `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.4.1 | `apps/tv.wanban.zizhenmozhan/0.4.1.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
 
@@ -95,6 +95,18 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 - **电视反馈**：可夺取与危险城镇描边、行动连线、前线战报、季节预告、规则手册和完整结算。菜单、规则页及宿主暂停均冻结敌军行动，结束回合与换局需要确认。
 
 验证：运行 python tools/tests/test_frozenwinter.py，使用 JDK 17 检查战斗预览、资源、联盟、270局模拟、遥控器流程和暂停恢复，并在 build/frozenwinter-check/ 生成十张1280×720桌面渲染预览；图形适配器仅供测试，不进入小应用包。
+
+### 字阵：墨战 0.4.1 无损素材压缩
+
+七张运行时 PNG 全部改为无损 WebP，分辨率保持原样，逐张解码验证 RGBA 像素完全一致。图片合计从 709,520 B 降至 404,434 B，减少 43.0%；小应用包从 728,258 B 降至 432,026 B，减少 40.7%。玩法和存档沿用 0.4.0。原始 PNG 保留在 Git 历史与正式设计目录，安装包仅带 WebP，无新增运行时依赖。
+
+复现与校验：`python tools/optimize_mozhan_webp.py --archive <正式设计版本目录> --install`，需要带 libwebp 的 FFmpeg；该工具先校验七张图片的可见像素、透明度及压缩后大小，全部通过后才安装。压缩报告、原图和新素材归档于 `D:/AI/Codex/wanban/design/字阵墨战/字阵墨战-WebP压缩-v0.4.1/`。
+
+验证：Release 构建和 Android Lint 通过；桌面适配器读取七张 WebP，存档、暂停、六种阵法、兵法与夺墨流程回归通过，16 张回归截图与原版逐字节一致。桌面 WebP 解码使用 FFmpeg；未连接电视，Android 实机显示尚未验证。
+
+### 蚀刻：流失的形状 0.1.2 宿主公共能力接入
+
+支持宿主暂停菜单中的操作说明、图案与工具选择、网格和目标显示、本局统计、在线图案库与缓存管理。SDK v1 以默认方法增加 `pause.menu`、`network`、`files`、`ui` 可选能力，使用前查询能力；旧宿主保留原有游戏流程。
 
 ### 字阵：墨战 0.4.0 兵法谋略
 
@@ -145,11 +157,11 @@ python tools/pack.py --app embertrain --version 0.1.3
 python tools/pack.py --app kitchenclash --version 0.1.1
 python tools/pack.py --app hexwar --version 0.1.0
 python tools/pack.py --app dianbing --version 0.1.2
-python tools/pack.py --app etching --version 0.1.1
+python tools/pack.py --app etching --version 0.1.2
 python tools/pack.py --app hextd --version 0.1.5
 python tools/pack.py --app memorywarehouse --version 0.1.3
 python tools/pack.py --app frozenwinter --version 0.1.3
-python tools/pack.py --app zizhenmozhan --version 0.4.0
+python tools/pack.py --app zizhenmozhan --version 0.4.1
 ```
 
 脚本会：`assembleRelease` → 从 AAR 取 `classes.jar` → `d8` 生成 `app.dex` → 校验（id 命名空间、entry 存在于 dex、dex 内不得含 `Ltv/wanban/sdk/` 类）→ 打包 `.wba` → 计算 `size`/`sha256` 并回写根 `index.json`。

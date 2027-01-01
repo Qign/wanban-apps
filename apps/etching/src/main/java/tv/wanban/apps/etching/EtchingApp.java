@@ -127,6 +127,11 @@ public final class EtchingApp implements GameApp {
     };
 
     private final AppContext ctx;
+    private EtchingPlatform platform;
+    boolean showGrid = true, showTarget = true;
+    String[][] templates = TARGET_TEMPLATES;
+    String[] templateNames = TEMPLATE_NAMES;
+    private int preferredTemplate = -1;
 
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -269,11 +274,12 @@ public final class EtchingApp implements GameApp {
 
         rng = now ^ 0x9E3779B97F4A7C15L;
 
-        currentTemplate = nextInt(TARGET_TEMPLATES.length);
+        currentTemplate = preferredTemplate >= 0 && preferredTemplate < templates.length
+                ? preferredTemplate : nextInt(templates.length);
         currentFlip = nextInt(2) == 1;
         currentOffsetX = 9 + nextInt(3);
         currentOffsetY = 3 + nextInt(3);
-        templateName = TEMPLATE_NAMES[currentTemplate];
+        templateName = templateNames[currentTemplate];
 
         for (int y = SANDBOX_Y; y < SANDBOX_Y + SANDBOX_H; y++) {
             for (int x = SANDBOX_X; x < SANDBOX_X + SANDBOX_W; x++) {
@@ -282,7 +288,7 @@ public final class EtchingApp implements GameApp {
         }
 
         targetTotal = 0;
-        String[] shape = TARGET_TEMPLATES[currentTemplate];
+        String[] shape = templates[currentTemplate];
         int w = shape[0].length();
         int h = shape.length;
 
@@ -350,6 +356,12 @@ public final class EtchingApp implements GameApp {
     @Override
     public void start(long now) {
         resetGame(now);
+        try {
+            if (ctx.canIUse("pause.menu")) {
+                platform = new EtchingPlatform(this, ctx);
+                platform.start();
+            }
+        } catch (LinkageError oldHost) { platform = null; }
     }
 
     @Override
@@ -539,7 +551,7 @@ public final class EtchingApp implements GameApp {
                 fillPaint
         );
 
-        c.drawLines(gridLines, gridPaint);
+        if (showGrid) c.drawLines(gridLines, gridPaint);
 
         fillPaint.setColor(AppPalette.SURFACE);
         c.drawRect(0f, 0f, 8f * CELL, 2f * CELL, fillPaint);
@@ -575,7 +587,7 @@ public final class EtchingApp implements GameApp {
         for (int y = SANDBOX_Y; y < SANDBOX_Y + SANDBOX_H; y++) {
             for (int x = SANDBOX_X; x < SANDBOX_X + SANDBOX_W; x++) {
                 int i = idx(x, y);
-                if (target[i]) {
+                if (showTarget && target[i]) {
                     c.drawRect(
                             x * CELL + 2f,
                             y * CELL + 2f,
@@ -735,7 +747,7 @@ public final class EtchingApp implements GameApp {
 
     @Override
     public void pause(long now) {
-        // 本 MVP 不使用按住状态
+        if (platform != null) platform.refreshMenu();
     }
 
     @Override
@@ -747,5 +759,18 @@ public final class EtchingApp implements GameApp {
     @Override
     public void stop() {
         // 最高分已在结束时提交
+    }
+
+    void chooseTemplate(int index) {
+        preferredTemplate = index;
+        resetGame(android.os.SystemClock.uptimeMillis());
+    }
+    void chooseTool(int value) { tool = value; updateHudText(true); }
+    int currentTool() { return tool; }
+    int currentTemplate() { return currentTemplate; }
+    String statistics() {
+        return "当前图案：" + templateName + "\n目标保留：" + (targetTotal - targetLost) + "/" + targetTotal
+                + "\n非目标清除：" + nonTargetLost + "/" + nonTargetTotal
+                + "\n剩余固化钉：" + solidLeft + "\n剩余导流板：" + flowLeft + "\n最高分：" + best;
     }
 }

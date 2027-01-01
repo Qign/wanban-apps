@@ -97,14 +97,18 @@
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.etching.EtchingApp",
       "capabilities": [
         "input.dpad",
         "pause",
         "bestscore",
-        "toast"
+        "toast",
+        "pause.menu",
+        "network",
+        "files",
+        "ui"
       ],
       "input": {
         "actions": [
@@ -131,9 +135,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.etching/0.1.1.wba",
-      "size": 7314,
-      "sha256": "30d01532ac8093e3e0b94224ecac2a27031f2838000e00da797cfc3a47e37dfe"
+      "file": "tv.wanban.etching/0.1.2.wba",
+      "size": 14806,
+      "sha256": "e441e7ba34f41ebf4db6244020c77076058e9a70e3dd05d5f06cf15be95b3edd"
     },
     {
       "id": "tv.wanban.frozenwinter",
@@ -630,7 +634,7 @@
         "文字"
       ],
       "kind": "DEX",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "cover": "covers/tv.wanban.zizhenmozhan.png",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.zizhenmozhan.MozhanApp",
@@ -664,9 +668,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.zizhenmozhan/0.4.0.wba",
-      "size": 728258,
-      "sha256": "f98eaf142d7fd4706e93008f374024ee3b0ebf666401d320ccd755a9bb623419"
+      "file": "tv.wanban.zizhenmozhan/0.4.1.wba",
+      "size": 432026,
+      "sha256": "1b19da3c51cee8394677b6198f8b9fd8ac84582153588d4a9cf7f2443accfc25"
     }
   ]
 }

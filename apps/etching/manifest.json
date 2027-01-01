@@ -11,14 +11,18 @@
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.etching.EtchingApp",
       "capabilities": [
         "input.dpad",
         "pause",
         "bestscore",
-        "toast"
+        "toast",
+        "pause.menu",
+        "network",
+        "files",
+        "ui"
       ],
       "input": {
         "actions": [
