@@ -71,11 +71,17 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.dianbing` | 点兵三国 | 0.1.5 | `apps/tv.wanban.dianbing/0.1.5.wba` |
 | `tv.wanban.etching` | 蚀刻：流失的形状 | 0.1.2 | `apps/tv.wanban.etching/0.1.2.wba` |
 | `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.7 | `apps/tv.wanban.hextd/0.1.7.wba` |
-| `tv.wanban.memorywarehouse` | 记忆仓库 | 0.1.3 | `apps/tv.wanban.memorywarehouse/0.1.3.wba` |
+| `tv.wanban.memorywarehouse` | 记忆仓库 | 0.2.0 | `apps/tv.wanban.memorywarehouse/0.2.0.wba` |
 | `tv.wanban.frozenwinter` | 关山争雄 | 0.2.1 | `apps/tv.wanban.frozenwinter/0.2.1.wba` |
 | `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.4.1 | `apps/tv.wanban.zizhenmozhan/0.4.1.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
+
+### 记忆仓库 0.2.0 图案与故事记忆
+
+图案先看完 3／4／5 个盒子，再从第一个盒子开始四选一；新增五篇故事，每篇四段、十二题，人名、关系、物品归属和地点等随机。保留五十条成语与三种题型。全部模式不限时，答完统一揭晓，支持原文回顾、同局重练与自动续玩，旧版最高分保留。
+
+127,830 项规则、输入、存档与排版断言通过，覆盖 450 个图案局、640 篇随机故事和 128 个成语局；Android Release、Lint 与宿主 0.5.6.4／0.5.6.5 实际 APK 的 SDK 引用核对通过。桌面试玩、预览、分包和源码归档于正式设计目录。尚未连接电视实测。[模块说明](apps/memorywarehouse/README.md)
 
 ### 点兵三国 0.1.5 箭雨与追击玩法验证
 
@@ -200,7 +206,7 @@ python tools/pack.py --app hexwar --version 0.1.0
 python tools/pack.py --app dianbing --version 0.1.5
 python tools/pack.py --app etching --version 0.1.2
 python tools/pack.py --app hextd --version 0.1.5
-python tools/pack.py --app memorywarehouse --version 0.1.3
+python tools/pack.py --app memorywarehouse --version 0.2.0
 python tools/pack.py --app frozenwinter --version 0.2.1
 python tools/pack.py --app zizhenmozhan --version 0.4.1
 ```
