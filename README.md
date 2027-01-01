@@ -63,7 +63,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.plane` | 飞机大战 | 0.1.4 | `apps/tv.wanban.plane/0.1.4.wba` |
 | `tv.wanban.rhythmcatch` | 节奏接物 | 0.1.1 | `apps/tv.wanban.rhythmcatch/0.1.1.wba` |
 | `tv.wanban.ironoutpost` | 铁甲防线 | 0.2.0 | `apps/tv.wanban.ironoutpost/0.2.0.wba` |
-| `tv.wanban.petrush` | 萌宠大暴走 | 0.1.5 | `apps/tv.wanban.petrush/0.1.5.wba` |
+| `tv.wanban.petrush` | 萌宠大暴走 | 0.1.6 | `apps/tv.wanban.petrush/0.1.6.wba` |
 | `tv.wanban.embertrain` | 余烬列车 | 0.1.3 | `apps/tv.wanban.embertrain/0.1.3.wba` |
 | `tv.wanban.hextris` | 六边消消 | 0.1.5 | `apps/tv.wanban.hextris/0.1.5.wba` |
 | `tv.wanban.hexwar` | 六角战棋 | 0.1.0 | `apps/tv.wanban.hexwar/0.1.0.wba` |
@@ -91,7 +91,13 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 
 116,951 项回归断言、512 个委托实际交付回放、150 局随机操作、20 次暂停复位、原始已发布 SDK v1 兼容回归、桌面 JAR 自检、Android Release 与 Lint 通过。WBA 19,241 字节；尚未连接电视实测。桌面试玩、历史包、源码与 F-01 交接记录归档于正式设计目录。[模块说明](apps/cavetreasure/README.md)
 
-### 萌宠大暴走 0.1.5 连躲奖励与操作反馈
+### 萌宠大暴走 0.1.6 九十秒高压箱阵
+
+20 / 45 / 70 / 90 秒逐段加压，45 秒起每组切换安全车道，70 秒连续双箱，90 秒起双路连续三箱；补给同步收紧，70 秒两条鱼补一猫，90 秒三条鱼补一猫。保留连躲奖励与全部操作反馈，每组仍有可通过的路线。
+
+527,523 项规则与路线断言、5 项新旧难度对照断言通过。384 次合成输入模拟中，从 90 秒满编 20 猫开始、每五组固定看错一组，新版中位结束时刻为局内 125.6 秒，旧版多数到 300 秒上限仍未结束；这是数值对照，并非真人试玩结论。Release、Lint 和当前新宿主 SDK 验证通过，分包 12,771 字节，未电视实测。[模块说明](apps/petrush/README.md)
+
+### 萌宠大暴走 0.1.5 连躲奖励与操作反馈（历史版本）
 
 障碍每组保留安全车道，相邻组之间留足跨两条车道的时间；无伤通过整组累积连躲，每五组额外加 5 分，受撞断连但保留已得分数。新增吃鱼跳动、换道拉伸、受撞闪白与轻震、连躲庆祝，结算分别显示总分、鱼干和最高连躲。沿用上下键和原有最高分，未增加按键。
 
@@ -182,7 +188,7 @@ python tools/pack.py --app maze --version 0.1.1
 python tools/pack.py --app plane --version 0.1.1
 python tools/pack.py --app rhythmcatch --version 0.1.1
 python tools/pack.py --app ironoutpost --version 0.2.0
-python tools/pack.py --app petrush --version 0.1.5
+python tools/pack.py --app petrush --version 0.1.6
 python tools/pack.py --app hextris --version 0.1.5
 python tools/pack.py --app embertrain --version 0.1.3
 python tools/pack.py --app kitchenclash --version 0.1.1

@@ -9,7 +9,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build/petrush-check"
-PREVIEW = Path("D:/AI/Codex/wanban/design/萌宠大暴走/萌宠大暴走-运行预览-v0.1.5")
+PREVIEW = Path("D:/AI/Codex/wanban/design/萌宠大暴走/萌宠大暴走-运行预览-v0.1.6")
 OUT.mkdir(parents=True, exist_ok=True)
 PREVIEW.mkdir(parents=True, exist_ok=True)
 tree = ast.parse((ROOT / "tools/tests/test_frozenwinter.py").read_text(encoding="utf-8"))
@@ -53,7 +53,13 @@ for name, content in sources.items():
     path.write_text(content, encoding="utf-8")
     files.append(str(path))
 files += [str(p) for p in (ROOT / "apps/petrush/src/main/java").rglob("*.java")]
-files.append(str(ROOT / "tools/tests/PetRushChecks.java"))
+files += [str(ROOT / "tools/tests/PetRushChecks.java"), str(ROOT / "tools/tests/PetRushBalanceChecks.java")]
+baseline = subprocess.check_output(["git", "-c", "safe.directory=" + ROOT.as_posix(), "-C", str(ROOT),
+    "show", "f4ab9b0:apps/petrush/src/main/java/tv/wanban/apps/petrush/PetRushGame.java"], text=True, encoding="utf-8")
+baseline_path = OUT / "src/tv/wanban/apps/petrush/PetRushPreviousGame.java"
+baseline_path.parent.mkdir(parents=True, exist_ok=True)
+baseline_path.write_text(baseline.replace("PetRushGame", "PetRushPreviousGame"), encoding="utf-8")
+files.append(str(baseline_path))
 java_bin = Path(os.environ.get("JAVA_HOME", "")) / "bin"
 def tool(name):
     exe = java_bin / (name + ".exe")
@@ -65,8 +71,15 @@ result = subprocess.run([tool("java"), "-Djava.awt.headless=true", "-Dpreview.di
 print(result.stdout, end="")
 print(result.stderr, end="")
 result.check_returncode()
+balance = subprocess.run([tool("java"), "-Djava.awt.headless=true", "-Dbalance.dir=" + str(OUT),
+                         "-cp", str(OUT / "classes"), "tv.wanban.apps.petrush.PetRushBalanceChecks"],
+                        capture_output=True, text=True, encoding="utf-8")
+print(balance.stdout, end="")
+print(balance.stderr, end="")
+balance.check_returncode()
 asset = json.loads((ROOT / "apps/petrush/src/main/assets/petrush/strings.json").read_text(encoding="utf-8"))
 assert asset["ready"]["hint"] == "上下换道吃鱼干，连躲 5 组额外 +5 分"
-(OUT / "test-report.json").write_text(json.dumps({"version": "0.1.5", "sdk": "current host SDK (0.5.6.4)",
+(OUT / "test-report.json").write_text(json.dumps({"version": "0.1.6", "sdk": "current host SDK (0.5.6.4)",
     "televisionTested": False, "desktopJson": "fallback copy; packaged JSON validated separately",
+    "balance": json.loads((OUT / "balance-report.json").read_text(encoding="utf-8")),
     "stdout": result.stdout}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

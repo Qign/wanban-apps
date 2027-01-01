@@ -41,14 +41,16 @@ public final class PetRushChecks {
             int n=num(g,"obsCount"),mask=0;float tail=1340f;
             int[] lanes=(int[])get(g,"obsLane");float[] xs=(float[])get(g,"obsX");
             for(int i=0;i<n;i++){mask|=1<<lanes[i];tail=Math.max(tail,xs[i]);}
-            check(n>0&&n<=4,"bounded whole group");check(mask!=7,"every group has a full safe lane");
+            check(n>0&&n<=6,"bounded whole group");check(mask!=7,"every group has a full safe lane");
             float interval=(float)call(g,"boxIntervalForLevel",new Class<?>[]{int.class},level);
             float free=interval-0.05f-(tail-1340f+96f)/280f;
-            check(free>320f/900f+0.25f,"two-lane travel plus reaction margin");
+            float travel=(level>=2?160f:320f)/900f;
+            check(free>travel+0.02f,"safe transition including 50ms frame margin");
+            if(level==4)check(n==6,"90 second groups contain two triple-box chains");
             patterns.add(n+":"+mask);
         }
         check(patterns.size()>=9,"multiple actual pattern variants");
-        set(g,"obsCount",30);int before=num(g,"obsCount");spawn(g,4);
+        set(g,"obsCount",60);int before=num(g,"obsCount");spawn(g,4);
         check(num(g,"obsCount")==before,"full pool skips entire group");
     }
     static void rewards()throws Exception {
@@ -86,6 +88,29 @@ public final class PetRushChecks {
         PetRushGame other=game();set(g,"rngState",734);set(other,"rngState",734);
         call(g,"spawnParticles",new Class<?>[]{float.class,float.class,int.class},400f,405f,70);
         check(num(g,"rngState")==num(other,"rngState"),"cosmetic RNG cannot alter future obstacles");
+        g=game();set(g,"elapsed",70f);fish(g);
+        check(num(g,"teamSize")==1&&num(g,"fishStreak")==1,"70s low-health recovery needs two fish");
+        fish(g);check(num(g,"teamSize")==2&&num(g,"fishStreak")==0,"70s second fish recruits cat");
+        set(g,"elapsed",90f);fish(g);fish(g);
+        check(num(g,"teamSize")==2&&num(g,"fishStreak")==2,"90s recovery needs three fish even near death");
+        fish(g);check(num(g,"teamSize")==3&&num(g,"fishStreak")==0,"90s third fish recruits cat");
+    }
+    static void phases()throws Exception {
+        PetRushGame g=game();
+        float[] times={0,19.99f,20,44.99f,45,69.99f,70,89.99f,90,120,9999};
+        int[] levels={0,0,1,1,2,2,3,3,4,4,4};
+        for(int i=0;i<times.length;i++){
+            set(g,"elapsed",times[i]);check((int)call(g,"getBoxLevel",new Class<?>[0])==levels[i],"obstacle phase boundary");
+            check((int)call(g,"getFishLevel",new Class<?>[0])==levels[i],"supply follows obstacle phase");
+        }
+        set(g,"elapsed",90f);tick(g,0.01f);
+        check(val(g,"pressurePulse")>0&&num(g,"pressureLevel")==4,"90s pressure warning");
+        int previous=1;
+        for(int level=2;level<=4;level++)for(int i=0;i<1000;i++){
+            set(g,"obsCount",0);Arrays.fill((boolean[])get(g,"groupActive"),false);
+            spawn(g,level);int next=num(g,"lastSafeLane");
+            check(Math.abs(previous-next)==1,"dense groups always change to an adjacent safe lane");previous=next;
+        }
     }
     // Controller follows only the next visible obstacle group, using real input
     // and production interpolation. One cat, no food: any unfair hit fails the run.
@@ -107,7 +132,7 @@ public final class PetRushChecks {
                 steer(g);set(g,"fishCount",0);set(g,"fishTimer",10000f);
                 tick(g,0.016f+r.nextFloat()*0.034f);
                 check(!g.isGameOver()&&num(g,"teamSize")==1,"five-minute safe route seed "+seed);
-                check(num(g,"obsCount")<=32,"bounded obstacles");
+                check(num(g,"obsCount")<=64,"bounded obstacles");
             }
             check(num(g,"bestStreak")>100,"sustained clean passes seed "+seed);
         }
@@ -151,25 +176,29 @@ public final class PetRushChecks {
         g.setHostPaused(true);g.draw(c,now);c.save(name);g.setHostPaused(false);
     }
     static void previews()throws Exception {
-        PetRushGame g=game();set(g,"state",0);shot(g,"萌宠大暴走-01-首页-v0.1.5");
+        PetRushGame g=game();set(g,"state",0);shot(g,"萌宠大暴走-01-首页-v0.1.6");
         g.onKeyDown(23);set(g,"teamSize",16);spawn(g,4);
         float[] xs=(float[])get(g,"obsX");for(int i=0;i<num(g,"obsCount");i++)xs[i]-=500;
         set(g,"fishCount",3);float[] fx=(float[])get(g,"fishX");int[] fl=(int[])get(g,"fishLane");
         for(int i=0;i<3;i++){fx[i]=620+i*160;fl[i]=i;}
         set(g,"score",42);set(g,"fishCollected",32);set(g,"dodgeStreak",9);set(g,"bestStreak",9);
-        shot(g,"萌宠大暴走-02-猫群换道-v0.1.5");
+        shot(g,"萌宠大暴走-02-猫群换道-v0.1.6");
         set(g,"dodgeStreak",10);set(g,"bestStreak",10);set(g,"rewardPulse",1.2f);
-        shot(g,"萌宠大暴走-03-连躲奖励-v0.1.5");
+        shot(g,"萌宠大暴走-03-连躲奖励-v0.1.6");
         set(g,"rewardPulse",0f);set(g,"eatPulse",0.4f);set(g,"fishPopY",405f);
-        shot(g,"萌宠大暴走-04-吃鱼反馈-v0.1.5");
+        shot(g,"萌宠大暴走-04-吃鱼反馈-v0.1.6");
         set(g,"eatPulse",0f);set(g,"hitPulse",0.22f);set(g,"hitY",405f);set(g,"dodgeStreak",0);
-        shot(g,"萌宠大暴走-05-受撞反馈-v0.1.5");
+        shot(g,"萌宠大暴走-05-受撞反馈-v0.1.6");
         set(g,"hitPulse",0f);set(g,"state",3);set(g,"elapsed",164f);set(g,"bestScore",77);
-        shot(g,"萌宠大暴走-06-结算-v0.1.5");
+        shot(g,"萌宠大暴走-06-结算-v0.1.6");
+        g=game();set(g,"elapsed",90f);set(g,"teamSize",10);set(g,"fishStreak",2);
+        set(g,"pressureLevel",4);set(g,"pressurePulse",2f);
+        spawn(g,4);for(int i=0;i<num(g,"obsCount");i++)((float[])get(g,"obsX"))[i]-=500;
+        shot(g,"萌宠大暴走-07-90秒高压箱阵-v0.1.6");
         check(Canvas.overflows==0,"all rendered text fits television viewport");
     }
     public static void main(String[] args)throws Exception {
-        patterns();rewards();food();simulations();lifecycle();previews();
-        System.out.println("PASS: "+checks+" assertions; patterns, reachability, rewards, food, current host SDK input/lifecycle and six previews");
+        patterns();rewards();food();phases();simulations();lifecycle();previews();
+        System.out.println("PASS: "+checks+" assertions; patterns, reachability, rewards, recovery phases, current host SDK input/lifecycle and seven previews");
     }
 }

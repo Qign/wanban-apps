@@ -4,14 +4,14 @@
     {
       "id": "tv.wanban.petrush",
       "name": "萌宠大暴走",
-      "desc": "带领猫群三路奔跑：换道吃鱼干，无伤连躲五组赢奖励",
+      "desc": "三路带队吃鱼、换道躲箱：连躲有奖，90秒迎战高压箱阵",
       "type": "game",
       "tags": [
         "跑酷",
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.petrush.PetRushApp",
       "capabilities": [

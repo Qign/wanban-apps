@@ -17,7 +17,7 @@ import java.nio.charset.StandardCharsets;
 import tv.wanban.sdk.AppContext;
 
 /**
- * 萌宠大暴走 0.1.5 —— 可通过的障碍编排、整组连躲奖励、事件反馈
+ * 萌宠大暴走 0.1.6 —— 70秒连续换道、90秒高压箱阵、递减补给
  * 剪纸风 / 3车道 / 无尽 / 纸箱组 / 小鱼干 / 无音效 / 无道具
  * 逻辑视口 1280x720，纯 Canvas 程序化绘制，无贴图
  */
@@ -33,7 +33,7 @@ public class PetRushGame {
 
     // ===== 数值 =====
     private static final int MAX_TEAM = 20;
-    private static final int MAX_OBSTACLES = 32;
+    private static final int MAX_OBSTACLES = 64;
     private static final int MAX_FISH = 16;
     private static final int MAX_PARTICLES = 80;
     private static final int BUF_SIZE = 128;
@@ -101,6 +101,8 @@ public class PetRushGame {
     private int score;
     private int fishCollected, dodgeStreak, bestStreak;
     private float eatPulse, hitPulse, lanePulse, rewardPulse;
+    private float pressurePulse;
+    private int pressureLevel, lastSafeLane = 1;
     private float fishPopY, hitY;
     private int effectRng = 7391;
     private int bestScore;
@@ -311,6 +313,9 @@ public class PetRushGame {
         hitPulse = Math.max(0f, hitPulse - dt);
         lanePulse = Math.max(0f, lanePulse - dt);
         rewardPulse = Math.max(0f, rewardPulse - dt);
+        pressurePulse = Math.max(0f, pressurePulse - dt);
+        int level = getBoxLevel();
+        if (level > pressureLevel) { pressureLevel = level; pressurePulse = 2f; }
         if (leadY != targetLeadY) lanePulse = 0.12f;
         for (int i = 0; i < groupActive.length; i++) {
             if (groupActive[i]) groupEndX[i] -= speed * dt;
@@ -377,40 +382,46 @@ public class PetRushGame {
         }
     }
 
-    /** 盒子档：30s 起每 30s +1，120s 封顶 4 */
+    /** Short warm-up, sustained switching at 70s, high-pressure chains at 90s. */
     private int getBoxLevel() {
-        if (elapsed < 30f) return 0;
-        int lv = 1 + (int) ((elapsed - 30f) / 30f);
-        return lv > 4 ? 4 : lv;
+        if (elapsed < 20f) return 0;
+        if (elapsed < 45f) return 1;
+        if (elapsed < 70f) return 2;
+        if (elapsed < 90f) return 3;
+        return 4;
     }
 
     private float boxIntervalForLevel(int level) {
         switch (level) {
-            // At maximum width 112, even a 50ms late frame leaves >0.65s
-            // between hit windows: enough for two lane changes (0.356s).
-            case 0: return 1.8f;
-            case 1: return 1.7f;
-            case 2: return 1.6f;
-            case 3: return 1.55f;
-            default: return 1.5f;
+            case 0: return 1.65f;
+            case 1: return 1.35f;
+            case 2: return 1.10f;
+            case 3: return 0.90f;
+            // Triple-box chains need a slightly longer group interval than
+            // doubles. Adjacent safe lanes remain reachable at 20fps.
+            default: return 1.0f;
         }
     }
 
-    /** 食物档：45s 起每 30s +1，135s 封顶 4 */
+    /** Supply tightens with the obstacle phase, rather than waiting until 135s. */
     private int getFishLevel() {
-        if (elapsed < 45f) return 0;
-        int lv = 1 + (int) ((elapsed - 45f) / 30f);
-        return lv > 4 ? 4 : lv;
+        return getBoxLevel();
     }
 
     private float fishIntervalForLevel(int level) {
         switch (level) {
             case 0: return 0.55f;
-            case 1: return 0.75f;
-            case 2: return 1.0f;
-            case 3: return 1.35f;
-            default: return 1.8f;
+            case 1: return 0.85f;
+            case 2: return 1.35f;
+            case 3: return 2.10f;
+            default: return 3.0f;
         }
+    }
+
+    private int fishCost() {
+        if (elapsed >= 90f) return 3;
+        if (elapsed >= 70f || teamSize >= FISH_THRESHOLD) return 2;
+        return 1;
     }
 
     /** 按盒子档生成组型 */
@@ -420,7 +431,7 @@ public class PetRushGame {
             if (!groupActive[i]) { spawningGroup = i; break; }
         }
         // Never emit a partial pattern if a pool is exhausted.
-        if (spawningGroup < 0 || obsCount > MAX_OBSTACLES - 4) return;
+        if (spawningGroup < 0 || obsCount > MAX_OBSTACLES - 6) return;
         groupActive[spawningGroup] = true;
         groupHit[spawningGroup] = false;
         groupEndX[spawningGroup] = 0f;
@@ -434,31 +445,27 @@ public class PetRushGame {
                 else groupType = 3;
                 break;
             case 1:
-                if (r < 40) groupType = 0;
-                else if (r < 70) groupType = 1;
-                else if (r < 85) groupType = 2;
+                if (r < 25) groupType = 0;
+                else if (r < 50) groupType = 1;
+                else if (r < 60) groupType = 2;
                 else groupType = 3;
                 break;
             case 2:
-                if (r < 25) groupType = 1;
-                else if (r < 50) groupType = 2;
-                else if (r < 80) groupType = 3;
-                else groupType = 4;
+                groupType = r < 65 ? 3 : 5;
                 break;
             case 3:
-                if (r < 20) groupType = 2;
-                else if (r < 50) groupType = 3;
-                else if (r < 80) groupType = 4;
-                else groupType = 5;
+                groupType = 5;
                 break;
             default:
-                if (r < 20) groupType = 2;
-                else if (r < 60) groupType = 4;
-                else groupType = 5;
+                groupType = 6;
                 break;
         }
 
         float startX = W + 60f;
+        // From 45s onward, each group changes the safe lane. Keep transitions
+        // adjacent so the tighter spacing never requires an impossible jump.
+        int safeLane = level >= 2 ? (lastSafeLane == 1 ? nextRand(2) * 2 : 1) : nextRand(LANE_COUNT);
+        lastSafeLane = safeLane;
         switch (groupType) {
             case 0:
                 addBox(startX, nextRand(LANE_COUNT));
@@ -477,26 +484,33 @@ public class PetRushGame {
                 break;
             }
             case 3: {
-                int skip = nextRand(LANE_COUNT);
+                int skip = safeLane;
                 for (int l = 0; l < LANE_COUNT; l++) {
                     if (l != skip) addBox(startX, l);
                 }
                 break;
             }
             case 4: {
-                int skip = nextRand(LANE_COUNT);
+                int skip = safeLane;
                 for (int l = 0; l < LANE_COUNT; l++) {
                     if (l != skip) addBox(startX, l);
                 }
                 break;
             }
             case 5: {
-                int skip = nextRand(LANE_COUNT);
+                int skip = safeLane;
                 for (int l = 0; l < LANE_COUNT; l++) {
                     if (l != skip) {
                         addBox(startX, l);
                         addBox(startX + BOX_STEP, l);
                     }
+                }
+                break;
+            }
+            case 6: {
+                for (int l = 0; l < LANE_COUNT; l++) {
+                    if (l == safeLane) continue;
+                    for (int i = 0; i < 3; i++) addBox(startX + BOX_STEP * i, l);
                 }
                 break;
             }
@@ -532,20 +546,15 @@ public class PetRushGame {
     }
 
     private void checkCollisions() {
-        // 小鱼干：只判队首；>=12 只时 2:1 收益
+        // Fish always scores; the visible phase-dependent cost controls recovery.
         for (int i = 0; i < fishCount; ) {
             float fy = LANE_Y[fishLane[i]];
             if (Math.abs(fishX[i] - LEAD_X) < HIT_X && Math.abs(fy - leadY) < HIT_Y) {
                 if (teamSize < MAX_TEAM) {
-                    if (teamSize < FISH_THRESHOLD) {
-                        teamSize++;
+                    fishStreak++;
+                    if (fishStreak >= fishCost()) {
                         fishStreak = 0;
-                    } else {
-                        fishStreak++;
-                        if (fishStreak >= 2) {
-                            fishStreak = 0;
-                            teamSize++;
-                        }
+                        teamSize++;
                     }
                 } else {
                     fishStreak = 0;
@@ -703,6 +712,13 @@ public class PetRushGame {
             p.setColor(C_FISH); p.setTextSize(34f);
             c.drawText("漂亮！连躲奖励 +5", W / 2f, 170, p);
         }
+        if (pressurePulse > 0f) {
+            p.setColor(C_ACCENT); p.setTextSize(30f);
+            String text = pressureLevel == 4 ? "90秒 · 高压箱阵！3条鱼补1只猫" :
+                    pressureLevel == 3 ? "连续穿行！2条鱼补1只猫" :
+                    pressureLevel == 2 ? "双路箱阵 · 看准空道" : "热身结束 · 箱阵升级";
+            c.drawText(text, W / 2f, 122, p);
+        }
     }
 
     private void drawLeader(Canvas c, float x, float y) {
@@ -786,8 +802,9 @@ public class PetRushGame {
         p.setColor(C_FISH);
         sb.setLength(0);
         sb.append(teamLabel).append(" ").append(teamSize);
-        if (teamSize >= FISH_THRESHOLD && teamSize < MAX_TEAM) {
-            sb.append(" (").append(fishStreak).append("/2)");
+        int cost = fishCost();
+        if (cost > 1 && teamSize < MAX_TEAM) {
+            sb.append(" (").append(fishStreak).append('/').append(cost).append(')');
         } else if (teamSize == MAX_TEAM) {
             sb.append(" 满队");
         }
@@ -958,6 +975,9 @@ public class PetRushGame {
         score = 0;
         fishCollected = dodgeStreak = bestStreak = 0;
         eatPulse = hitPulse = lanePulse = rewardPulse = 0f;
+        pressurePulse = 0f;
+        pressureLevel = 0;
+        lastSafeLane = 1;
         effectRng = 7391;
         for (int i = 0; i < groupActive.length; i++) {
             groupActive[i] = groupHit[i] = false;
