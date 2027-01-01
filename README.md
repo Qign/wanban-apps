@@ -68,7 +68,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.hextris` | 六边消消 | 0.1.5 | `apps/tv.wanban.hextris/0.1.5.wba` |
 | `tv.wanban.hexwar` | 六角战棋 | 0.1.0 | `apps/tv.wanban.hexwar/0.1.0.wba` |
 | `tv.wanban.kitchenclash` | 厨房大乱斗 | 0.1.1 | `apps/tv.wanban.kitchenclash/0.1.1.wba` |
-| `tv.wanban.dianbing` | 点兵三国 | 0.1.2 | `apps/tv.wanban.dianbing/0.1.2.wba` |
+| `tv.wanban.dianbing` | 点兵三国 | 0.1.3 | `apps/tv.wanban.dianbing/0.1.3.wba` |
 | `tv.wanban.etching` | 蚀刻：流失的形状 | 0.1.2 | `apps/tv.wanban.etching/0.1.2.wba` |
 | `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.7 | `apps/tv.wanban.hextd/0.1.7.wba` |
 | `tv.wanban.memorywarehouse` | 记忆仓库 | 0.1.3 | `apps/tv.wanban.memorywarehouse/0.1.3.wba` |
@@ -76,6 +76,10 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.4.1 | `apps/tv.wanban.zizhenmozhan/0.4.1.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
+
+### 点兵三国 0.1.3 派遣玩法验证
+
+90 秒一局，一支主队加临时援队。上下换道收兵，OK 派出约三分之一兵力救援侧路，4 秒自动归队；取消自动拆合与随机树林，增加明确人数、派遣目标、战斗净结果预判。合兵和派遣都能完成一局，救援与带兵突围计分。本版优先验证玩法，尚未连接电视实测。详见 [模块说明](apps/dianbing/README.md)。
 
 ### 矿洞探宝 0.2.2 暖色格道与可选委托
 
@@ -173,7 +177,7 @@ python tools/pack.py --app hextris --version 0.1.5
 python tools/pack.py --app embertrain --version 0.1.3
 python tools/pack.py --app kitchenclash --version 0.1.1
 python tools/pack.py --app hexwar --version 0.1.0
-python tools/pack.py --app dianbing --version 0.1.2
+python tools/pack.py --app dianbing --version 0.1.3
 python tools/pack.py --app etching --version 0.1.2
 python tools/pack.py --app hextd --version 0.1.5
 python tools/pack.py --app memorywarehouse --version 0.1.3
