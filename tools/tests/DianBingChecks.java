@@ -18,6 +18,8 @@ public final class DianBingChecks {
             }
             java.lang.reflect.Field gate = TroopGame.class.getDeclaredField("gateSpawned");
             gate.setAccessible(true); gate.setBoolean(g, true);
+            java.lang.reflect.Field arrowStep = TroopGame.class.getDeclaredField("arrowStep");
+            arrowStep.setAccessible(true); arrowStep.setInt(g, 4);
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
         return g;
     }
@@ -25,6 +27,7 @@ public final class DianBingChecks {
     static void clean(TroopGame g) {
         for (TroopGame.Enemy e : g.enemies) e.alive = false;
         for (TroopGame.Rescue r : g.rescues) if (!r.reserved) r.alive = false;
+        for (TroopGame.Arrow a : g.arrows) a.alive = false;
     }
     static TroopGame.Rescue rescue(TroopGame g, int lane, int count, float x) {
         for (TroopGame.Rescue r : g.rescues) if (!r.alive && !r.reserved) {
@@ -42,7 +45,7 @@ public final class DianBingChecks {
         check(g.mainCount >= 0 && g.partyCount >= 0 && g.total() <= GameConfig.TOTAL_CAP, "troops bounded");
         check(g.lane >= 0 && g.lane < 5 && g.mainY >= 140 && g.mainY <= 580, "lane bounds");
         check(g.partyActive == (g.partyCount > 0), "one temporary party");
-        check(!g.over || g.escaped || g.total() == 0, "only full army loss ends early");
+        check(!g.over || g.total() == 0, "only full army loss ends the run");
         int reserved = 0; for (TroopGame.Rescue r : g.rescues) if (r.reserved) reserved++;
         check(reserved <= 1 && (g.partyActive || reserved == 0), "reservations bounded and released");
     }
@@ -91,7 +94,9 @@ public final class DianBingChecks {
         g = fresh(); g.elapsed = 89.99f; g.mainCount = 0; g.update(.025f);
         check(g.over && !g.escaped, "defeat wins priority over deadline success");
         g = fresh(); g.mainCount = 18; rescue(g, 0, 7, 1000); g.dispatch(); g.elapsed = 89.99f; g.update(.025f);
-        check(g.over && g.escaped && g.mainCount == 18 && !g.partyActive, "finish returns original party without unearned rescue");
+        check(!g.over && g.escaped && g.mainCount == 12 && g.partyActive && g.breakoutCount == 18,
+                "90 seconds records milestone and preserves active rescue rather than ending or returning it");
+        g.mainCount = g.partyCount = 0; g.partyActive = false; g.update(.025f);
         int saved = g.best; g.confirm();
         check(g.started && !g.over && g.mainCount == 1 && g.rescued == 0 && g.sorties == 0 && g.best == saved,
                 "retry resets all round state and preserves record");
@@ -171,8 +176,11 @@ public final class DianBingChecks {
         check(b.game.started && b.game.mainCount == 1 && b.game.elapsed == 0, "OK on ready starts a genuinely new round");
         check(TroopGame.restore(ctx.data.get(DianBingApp.ROUND), 0).mainCount == 1, "new round replaces old progress immediately");
         b.game.mainCount = 20; b.game.elapsed = 89.99f; b.draw(c, 200025);
-        check(b.game.over && !ctx.data.containsKey(DianBingApp.ROUND), "completed round removes resumable progress");
-        check(ctx.data.get(DianBingApp.REPORT).contains("突围成功") && ctx.saved == b.game.best, "completion records host best and battle report immediately");
+        check(!b.game.over && b.game.escaped && ctx.data.containsKey(DianBingApp.ROUND), "90-second checkpoint saves pursuit instead of finishing");
+        check(ctx.saved == b.game.best, "checkpoint submits host best immediately");
+        b.game.mainCount = 0; b.draw(c, 200050);
+        check(b.game.over && !ctx.data.containsKey(DianBingApp.ROUND), "pursuit defeat removes resumable progress");
+        check(ctx.data.get(DianBingApp.REPORT).contains("追击战结束") && ctx.saved == b.game.best, "pursuit ending records battle report and best");
         b.stop(); b.start(300000); b.onKeyDown("confirm", 300000); b.game.mainCount = 0; b.draw(c, 300025);
         check(b.game.over && !ctx.data.containsKey(DianBingApp.ROUND) && ctx.data.get(DianBingApp.REPORT).contains("全军失散"), "defeat also clears progress and stores report");
         b.stop(); ctx.data.put(DianBingApp.ROUND, "corrupt"); b.start(400000);
@@ -182,8 +190,8 @@ public final class DianBingChecks {
         check(limited.data.isEmpty(), "missing optional capabilities still permits basic play");
         TroopGame preview = TroopGame.restore(snapshot, 0);
         GameRenderer renderer = new GameRenderer(); renderer.hasSavedRound = true;
-        TroopGame ready = new TroopGame(); ready.reset(0); renderer.render(c, ready); c.save("点兵三国-宿主续局入口-v0.1.4");
-        renderer.showPreview = false; renderer.render(c, preview); c.save("点兵三国-关闭预判-v0.1.4");
+        TroopGame ready = new TroopGame(); ready.reset(0); renderer.render(c, ready); c.save("点兵三国-宿主续局入口-v0.1.5");
+        renderer.showPreview = false; renderer.render(c, preview); c.save("点兵三国-关闭预判-v0.1.5");
     }
     static void saves() {
         check(new TroopGame().snapshot() == null, "ready is not an active save");
@@ -212,12 +220,12 @@ public final class DianBingChecks {
                 check(g.over == copy.over && g.score() == copy.score() && g.total() == copy.total(), "restored ending matches original");
                 if (!g.over && frame % 37 == 0) { copy = TroopGame.restore(g.snapshot(), 0); check(copy != null, "all random live states restorable"); }
             }
-            check(g.snapshot() == null && copy.over, "finished games cannot be resumed");
+            check(g.over ? g.snapshot() == null && copy.over : copy.snapshot() != null, "ended rounds clear progress; live pursuit remains resumable");
         }
     }
     static int[] runPolicy(boolean useParty) {
         TroopGame g = live();
-        while (!g.over) {
+        while (!g.over && !g.escaped) {
             if (g.elapsed < 7) { while (g.lane < 2) g.shift(1); while (g.lane > 2) g.shift(-1); }
             else {
                 if (useParty && g.dispatchTarget() != null) g.dispatch();
@@ -236,6 +244,17 @@ public final class DianBingChecks {
                     }
                     desired = safest;
                 }
+                for (TroopGame.Arrow a : g.arrows) if (a.alive && !a.resolved && a.lane == desired && a.x > 400 && a.x < 800) {
+                    int safest = -1, best = -999;
+                    for (int candidate = 0; candidate < 5; candidate++) {
+                        int value = 100 - Math.abs(candidate - g.lane);
+                        for (TroopGame.Arrow other : g.arrows) if (other.alive && !other.resolved && other.lane == candidate && other.x > 400 && other.x < 850) value -= 200;
+                        for (TroopGame.Enemy e : g.enemies) if (e.alive && !e.resolved && e.lane == candidate && e.x > 400 && e.x < 850)
+                            value -= Math.max(0, g.mainCount - g.collisionAfter(g.mainCount, e.count)) * 20;
+                        if (value > best) { best = value; safest = candidate; }
+                    }
+                    desired = safest;
+                }
                 if (desired != g.lane) g.shift(desired > g.lane ? 1 : -1);
             }
             g.update(.025f); integrity(g);
@@ -245,7 +264,7 @@ public final class DianBingChecks {
     static void simulation() {
         int[] held = runPolicy(false), sent = runPolicy(true);
         System.out.println("POLICIES consolidated=" + java.util.Arrays.toString(held) + " dispatch=" + java.util.Arrays.toString(sent));
-        check(held[0] == 1 && sent[0] == 1, "both consolidated and dispatch play can finish");
+        check(held[0] == 1 && sent[0] == 1, "both consolidated and dispatch play reach first breakout");
         check(sent[1] > held[1] && sent[3] > held[3] && sent[4] > 0, "dispatch has observable rescue and score benefit");
         Random random = new Random(1337);
         for (int run = 0; run < 100; run++) {
@@ -254,19 +273,19 @@ public final class DianBingChecks {
                 if (frame % 7 == 0) { int key = random.nextInt(4); if (key < 2) g.shift(key == 0 ? -1 : 1); else if (key == 2) g.dispatch(); }
                 g.update(.025f); integrity(g);
             }
-            check(g.over, "random round terminates");
+            check(g.over || g.escaped, "random run either loses or enters pursuit after 90 seconds");
         }
     }
     static void shot(TroopGame g, String name) throws Exception {
         Canvas c = new Canvas(); new GameRenderer().render(c, g); c.save(name);
     }
     static void previews() throws Exception {
-        TroopGame g = new TroopGame(); g.reset(0); shot(g, "点兵三国-玩法说明-v0.1.4");
-        g.confirm(); tick(g, 7.8f); shot(g, "点兵三国-派遣目标-v0.1.4");
-        check(g.dispatch(), "opening permits dispatch preview"); tick(g, .5f); shot(g, "点兵三国-援队出发-v0.1.4");
-        tick(g, 1.1f); shot(g, "点兵三国-侧路收兵-v0.1.4");
-        tick(g, 2.5f); shot(g, "点兵三国-援队归来-v0.1.4");
-        clean(g); g.mainCount = 30; g.elapsed = 89.99f; g.update(.025f); shot(g, "点兵三国-突围结算-v0.1.4");
+        TroopGame g = new TroopGame(); g.reset(0); shot(g, "点兵三国-玩法说明-v0.1.5");
+        g.confirm(); tick(g, 7.8f); shot(g, "点兵三国-派遣目标-v0.1.5");
+        check(g.dispatch(), "opening permits dispatch preview"); tick(g, .5f); shot(g, "点兵三国-援队出发-v0.1.5");
+        tick(g, 1.1f); shot(g, "点兵三国-侧路收兵-v0.1.5");
+        tick(g, 2.5f); shot(g, "点兵三国-援队归来-v0.1.5");
+        clean(g); g.mainCount = 30; g.elapsed = 89.99f; g.update(.025f); shot(g, "点兵三国-进入追击-v0.1.5");
         check(Canvas.overflows == 0, "all rendered labels stay within 1280x720");
     }
     public static void main(String[] args) throws Exception {

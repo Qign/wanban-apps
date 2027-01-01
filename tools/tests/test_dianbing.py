@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = ROOT / 'build/dianbing-check'
 FORMAL = Path('D:/AI/Codex/wanban/design/点兵三国')
-PREVIEW = FORMAL / '点兵三国-玩法验证-v0.1.4'
+PREVIEW = FORMAL / '点兵三国-玩法验证-v0.1.5'
 OUT.mkdir(parents=True, exist_ok=True)
 PREVIEW.mkdir(parents=True, exist_ok=True)
 tree = ast.parse((ROOT / 'tools/tests/test_frozenwinter.py').read_text(encoding='utf-8'))
@@ -33,8 +33,12 @@ for path in sdk.rglob('*.java'):
     files.append(str(path))
 files += [str(p) for p in (ROOT / 'apps/dianbing/src/main/java').rglob('*.java')]
 files.append(str(HERE / 'DianBingChecks.java'))
+files.append(str(HERE / 'DianBingPursuitChecks.java'))
 javabin = Path(os.environ.get('JAVA_HOME', 'D:/Developer/DevTools/jdk-17')) / 'bin'
 subprocess.run([str(javabin / 'javac.exe'), '-encoding', 'UTF-8', '-d', str(OUT / 'classes'), *files], check=True)
 subprocess.run([str(javabin / 'java.exe'), '-Djava.awt.headless=true', '-Dpreview.dir=' + str(PREVIEW),
                 '-cp', str(OUT / 'classes'), 'tv.wanban.apps.dianbing.DianBingChecks'], check=True)
+subprocess.run([str(javabin / 'java.exe'), '-Djava.awt.headless=true', '-Dpreview.dir=' + str(PREVIEW),
+                '-Dlegacy.fixtures=' + str(HERE / 'fixtures/dianbing-014-saves.txt'),
+                '-cp', str(OUT / 'classes'), 'tv.wanban.apps.dianbing.DianBingPursuitChecks'], check=True)
 print('Formal previews:', PREVIEW)

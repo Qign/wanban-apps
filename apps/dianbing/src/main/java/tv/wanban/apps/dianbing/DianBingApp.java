@@ -36,12 +36,14 @@ public final class DianBingApp implements GameApp {
     @Override public void draw(Canvas canvas, long now) {
         float dt = Math.min(.05f, Math.max(0f, (now - lastFrame) / 1000f)); lastFrame = now;
         if (active && !paused) {
+            boolean crossed = game.escaped;
             game.update(dt);
             if (game.over && !reported) {
                 reported = true; ctx.submitScore(game.best);
                 if (saveAvailable) ctx.savePut(REPORT, report());
                 saveRound();
-            } else if (game.started && !game.over && game.elapsed >= nextSave) saveRound();
+            } else if (!crossed && game.escaped) { ctx.submitScore(game.best); saveRound(); }
+            else if (game.started && !game.over && game.elapsed >= nextSave) saveRound();
         }
         renderer.render(canvas, game);
     }
@@ -88,10 +90,12 @@ public final class DianBingApp implements GameApp {
         nextSave = game.elapsed + 1f;
     }
     private String report() {
-        return (game.over ? (game.escaped ? "突围成功" : "全军失散") : "突围进行中")
-                + "\n已行进 " + (int) game.elapsed + " / 90 秒"
+        return (game.over ? (game.escaped ? "追击战结束" : "全军失散") : game.escaped ? "追击战进行中" : "突围进行中")
+                + "\n坚持 " + TroopGame.clock(game.elapsed) + " · " + game.stageName()
+                + (game.escaped ? "\n90 秒突围带出 " + game.breakoutCount + " 人" : "\n到达 90 秒后进入追击战")
                 + "\n主队 " + game.mainCount + " 人，外派 " + game.partyCount + " 人"
                 + "\n救援 " + game.rescued + " 人，派遣 " + game.sorties + " 次，击溃 " + game.kills + " 队"
+                + "\n箭雨命中 " + game.arrowHits + " 次，损失 " + game.arrowLoss + " 人"
                 + "\n本局 " + game.score() + " 分，最高 " + game.best + " 分";
     }
     private void registerMenu() {
@@ -112,7 +116,7 @@ public final class DianBingApp implements GameApp {
                     if (ctx.canIUse("toast")) ctx.toast("进度已载入，选择继续开始突围");
                 }
             } else if (uiAvailable && "help".equals(id)) {
-                ctx.showMessage("点兵三国 · 操作说明", "上下换道，经过绿色散兵直接收编。\n金框出现时按 OK 派出约三分之一兵力（3—12 人），一次一队。\n援队走安全侧路，4 秒后回到主队当前车道；外派期间主队会变弱。\n敌队下方显示当前兵力的战斗净变化，可在显示设置关闭。\n主力上限 45 人，满编后多救的人仍计分。坚持 90 秒且有人存活即成功。\n救援×10 + 击溃×15；成功另加带出人数×10 +300。\n返回键打开宿主暂停菜单。回到大厅会保留进度；再次进入后在此菜单选择继续已存突围。\n按 OK 出发或宿主重新开始后出发，会开始新局。");
+                ctx.showMessage("点兵三国 · 操作说明", "上下换道，经过绿色散兵直接收编。\n金框出现时按 OK 派出约三分之一兵力（3—12 人），一次一队。\n援队走安全侧路，4 秒后回到主队当前车道；外派期间主队会变弱。\n橙色箭雨区标出位置，主队经过时落箭，扣当前人数的 25%，向上取整，至少 1 人；每处只扣一次。看区域和预计损失，换道躲开或派兵减少损失。\n敌队下方显示当前兵力的战斗净变化，可在显示设置关闭；箭雨预警始终保留。\n主力上限 45 人，满编后多救的人护送撤离仍计分。90 秒首次突围后继续追击，每 60 秒提升强度，追击 3 阶封顶。只在全军失散时结束。\n得分：救援×10 + 击溃×15 + 坚持秒数×2；90 秒另加当时总兵力×10 +300，一次入账。旧版最高分保留，计分口径已有变化。\n返回键打开宿主暂停菜单。回大厅保留进度；再次进入后在此菜单选择继续已存突围。\n按准备页 OK 或宿主重新开始后出发，会开始新局。");
             } else if (uiAvailable && "stats".equals(id)) {
                 String previous = saveAvailable ? ctx.saveGet(REPORT) : null;
                 ctx.showMessage("本局与上次战报", report() + "\n\n上次完成的突围\n" + (previous == null ? "暂无战报" : previous));

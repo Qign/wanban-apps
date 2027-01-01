@@ -50,14 +50,14 @@
     {
       "id": "tv.wanban.dianbing",
       "name": "点兵三国",
-      "desc": "90 秒带队突围：上下换道收兵，OK 派援队救侧路，4 秒自动归队",
+      "desc": "换道避箭雨，派兵救侧路；90 秒突围后迎战追兵，挑战生存纪录",
       "type": "game",
       "tags": [
         "策略",
         "街机"
       ],
       "kind": "DEX",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.dianbing.DianBingApp",
       "cover": "covers/tv.wanban.dianbing.jpg",
@@ -89,9 +89,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.dianbing/0.1.4.wba",
-      "size": 17064,
-      "sha256": "488888aa80821d2a23c5453e95a50035ff8b6b045eb9a9ed3b0bdcf3e74af0af"
+      "file": "tv.wanban.dianbing/0.1.5.wba",
+      "size": 20320,
+      "sha256": "758d0bc4c23549d252477988d77da739ebe11ed823999e5dd29e8d6e3ff12cbe"
     },
     {
       "id": "tv.wanban.embertrain",

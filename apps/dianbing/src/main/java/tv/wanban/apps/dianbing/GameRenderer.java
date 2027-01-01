@@ -36,6 +36,20 @@ public final class GameRenderer {
             line(c, 0, y + 54, 1280, y + 54, GameConfig.LINE, 2f);
             label(c, numbers[i + 1], 24, y + 10, 20, GameConfig.TEXT_DIM, Paint.Align.LEFT);
         }
+        line(c, GameConfig.SQUAD_X, 94, GameConfig.SQUAD_X, 632, GameConfig.LINE, 2f);
+        for (TroopGame.Arrow a : g.arrows) if (a.alive) {
+            float x = Math.min(a.x + 100f, 1180f), y = GameConfig.LANE_Y[a.lane];
+            int color = a.resolved ? GameConfig.TEXT_DIM : GameConfig.ARROW;
+            fill(c, a.x - 14, y - 50, a.x + 14, y + 50, GameConfig.ARROW_DARK);
+            for (int i = 0; i < 4; i++) {
+                float yy = y - 30 + i * 20;
+                line(c, a.x + 9, yy - 10, a.x - 10, yy + 6, color, 3f);
+                line(c, a.x - 10, yy + 6, a.x - 1, yy + 5, color, 2f);
+            }
+            label(c, a.resolved ? (a.loss == 0 ? "已避开" : "箭雨落下") : "箭雨 25%", x, y - 10, 23, color, Paint.Align.CENTER);
+            label(c, a.resolved ? (a.loss == 0 ? "" : "−" + a.loss + " 人") : "预计 −" + TroopGame.arrowDamage(g.mainCount) + " 人",
+                    x, y + 29, 24, color, Paint.Align.CENTER);
+        }
         // Route feedback connects the source army and the selected rescue.
         TroopGame.Rescue target = g.dispatchTarget();
         if (target != null) {
@@ -94,12 +108,14 @@ public final class GameRenderer {
     private void drawHud(Canvas c, TroopGame g) {
         fill(c, 0, 0, 1280, 88, GameConfig.HUD_BG);
         label(c, g.mainText, 28, 35, 29, GameConfig.TEXT, Paint.Align.LEFT);
-        label(c, "点兵三国 · 0.1.4 玩法验证", 680, 32, 22, GameConfig.TEXT_DIM, Paint.Align.CENTER);
+        label(c, g.bannerUntil > g.elapsed ? g.bannerText : "点兵三国 0.1.5 · " + g.stageText, 680, 32, 22,
+                g.bannerUntil > g.elapsed ? GameConfig.GOLD : GameConfig.TEXT_DIM, Paint.Align.CENTER);
         label(c, g.timeText, 1245, 35, 30, GameConfig.GOLD, Paint.Align.RIGHT);
         label(c, g.scoreText, 28, 73, 24, GameConfig.TEXT_DIM, Paint.Align.LEFT);
         if (g.partyActive) label(c, g.partyText, 680, 72, 25, GameConfig.GOLD, Paint.Align.CENTER);
         label(c, g.bestText, 1245, 72, 23, GameConfig.TEXT_DIM, Paint.Align.RIGHT);
-        fill(c, 0, 88, 1280 * Math.min(1f, g.elapsed / GameConfig.ROUND_SECONDS), 92, GameConfig.GOLD);
+        float progress = g.escaped ? ((g.elapsed - 90f) % 60f) / 60f : g.elapsed / GameConfig.ROUND_SECONDS;
+        fill(c, 0, 88, 1280 * Math.min(1f, progress), 92, g.escaped ? GameConfig.ARROW : GameConfig.GOLD);
         fill(c, 0, 636, 1280, 720, GameConfig.HUD_BG);
         label(c, g.statusText, 640, 668, 27, GameConfig.GOLD, Paint.Align.CENTER);
         label(c, g.hintText, 640, 704, 23, GameConfig.TEXT_DIM, Paint.Align.CENTER);
@@ -108,19 +124,21 @@ public final class GameRenderer {
         fill(c, 0, 0, 1280, 720, GameConfig.SCRIM);
         panel(c);
         label(c, "收拢散兵 · 带队突围", 640, 230, 40, GameConfig.GOLD, Paint.Align.CENTER);
-        label(c, "上下换道，经过绿色散兵直接收编", 640, 300, 29, GameConfig.TEXT, Paint.Align.CENTER);
-        label(c, "金框出现时按 OK，派出约三分之一兵力救援", 640, 352, 28, GameConfig.TEXT, Paint.Align.CENTER);
-        label(c, "援队 4 秒自动归队；期间主队变弱，小心迎敌", 640, 401, 27, GameConfig.TEXT, Paint.Align.CENTER);
-        label(c, hasSavedRound ? "已有进度：按返回，在暂停菜单继续已存突围" : "90 秒一局 · 多救人，多带兵突围 · 返回键暂停", 640, 453, 25, GameConfig.TEXT_DIM, Paint.Align.CENTER);
+        label(c, "上下换道收兵 · 金框出现时 OK 派兵救援", 640, 289, 28, GameConfig.TEXT, Paint.Align.CENTER);
+        label(c, "箭雨扣主队 25%：看预计损失，换道或派兵避险", 640, 335, 27, GameConfig.ARROW, Paint.Align.CENTER);
+        label(c, "援队 4 秒归队；派出期间主队变弱，小心迎敌", 640, 381, 26, GameConfig.TEXT, Paint.Align.CENTER);
+        label(c, "90 秒突围后进入追击战 · 挑战坚持时间与得分", 640, 427, 26, GameConfig.TEXT, Paint.Align.CENTER);
+        label(c, hasSavedRound ? "已有进度：按返回，在暂停菜单继续已存突围" : "满编 45 人，多救的人护送撤离仍计分 · 返回暂停", 640, 469, 23, GameConfig.TEXT_DIM, Paint.Align.CENTER);
         label(c, hasSavedRound ? "按 OK 开始新局" : "按 OK 出发", 640, 523, 33, GameConfig.GOLD, Paint.Align.CENTER);
     }
     private void drawOver(Canvas c, TroopGame g) {
         fill(c, 0, 0, 1280, 720, GameConfig.SCRIM); panel(c);
-        label(c, g.escaped ? "突围成功" : "全军失散", 640, 236, 44, GameConfig.GOLD, Paint.Align.CENTER);
-        label(c, "带出 " + g.total() + " 人", 640, 302, 36, GameConfig.TEXT, Paint.Align.CENTER);
+        label(c, g.escaped ? "追击战结束" : "全军失散", 640, 236, 44, GameConfig.GOLD, Paint.Align.CENTER);
+        label(c, "坚持 " + TroopGame.clock(g.elapsed) + " · " + g.stageName(), 640, 302, 34, GameConfig.TEXT, Paint.Align.CENTER);
         label(c, g.resultText, 640, 362, 27, GameConfig.TEXT_DIM, Paint.Align.CENTER);
         label(c, "本局 " + g.score() + " 分   最高 " + g.best + " 分", 640, 422, 30, GameConfig.TEXT, Paint.Align.CENTER);
-        label(c, "试试另一种派遣时机，比较带出人数与得分", 640, 471, 24, GameConfig.TEXT_DIM, Paint.Align.CENTER);
+        label(c, g.escaped ? "90 秒带出 " + g.breakoutCount + " 人 · 箭雨命中 " + g.arrowHits + " 次，损失 " + g.arrowLoss + " 人"
+                : "看箭雨预警，试试换道或把握派兵时机", 640, 471, 24, GameConfig.TEXT_DIM, Paint.Align.CENTER);
         label(c, "按 OK 再试一次", 640, 529, 32, GameConfig.GOLD, Paint.Align.CENTER);
     }
     private void panel(Canvas c) {
