@@ -1,0 +1,17 @@
+name: Source catalog consistency
+on: [push, pull_request]
+jobs:
+  source-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/source_catalog.py --check
+      - run: python tools/app_layout.py
+      - run: python -m unittest discover -s tools/tests -p test_app_layout.py
+      - run: python tools/app_layout.py
+      - run: python -m unittest discover -s tools/tests -p test_app_layout.py
+      - run: python tools/music_catalog.py
+      - run: python -m unittest discover -s tools/tests -p test_source_catalog.py

@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.frozenwinter",
+      "name": "关山争雄",
+      "icon": "covers/apps/frozenwinter/icon-uiv2.1-v1.png",
+      "desc": "在宋辽界河沿岸争夺十二座据点。调兵守关，夺取粮仓，趁寒潮踏冰过河。速战十回合决胜，常规战局占七城后将遭两军合围。",
+      "type": "game",
+      "tags": [
+        "策略",
+        "回合制",
+        "休闲"
+      ],
+      "kind": "DEX",
+      "version": "0.2.1",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.frozenwinter.FrozenWinterApp",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "pause.menu",
+        "ui"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm",
+          "cancel",
+          "menu"
+        ],
+        "labels": {
+          "confirm": "选城 / 执行 / 快进",
+          "cancel": "取消选城 / 暂停",
+          "menu": "结束回合",
+          "move.up": "上移 / 上一方案",
+          "move.down": "下移 / 下一方案",
+          "move.left": "左移 / 上一目标",
+          "move.right": "右移 / 下一目标"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "category": "strategy",
+      "instructions": "左右切换速战与常规，下键换开局，OK 出征。\n\n方向键选城，OK 锁定己城。原地再按 OK 花 3 军资补至多 2 兵，每城每回合一次。指向邻城即可调兵或进攻，左右换目标，上下换方案，OK 执行。返回取消选择，再按返回打开暂停。菜单键或地图底行再按下结束回合。敌军行动时 OK 快进。\n\n出征留 1 兵，战力必须高于守军。稳进按兵力，强攻战力 +2，攻下后多损 1 兵，至少留 1 兵。关隘防守 +2，迂回多花 1 军粮绕过关防。感叹号表示当前敌兵可攻下该城。\n\n每城产 1 军资，军营另产 1 军资并补 1 兵。军粮每轮基础 1，粮仓各加 1。后方自动向前线调兵。平时两次进攻耗粮 1、2，偶数回合冰道开放，三次进攻耗粮 0、1、1。\n\n占 8 城获胜。速战十回合比城数，再比兵力。常规占 7 城触发敌军联合，完整十回合后可在暂停面板结算。",
+      "releaseNotes": "地图直接下令，侧栏预览进攻与调兵。三方使用相同战力规则，取消阵营克制。返回打开大厅暂停，支持战报、统计与敌军快进。"
+    }
+  ]
+}

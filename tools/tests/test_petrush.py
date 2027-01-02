@@ -52,7 +52,7 @@ for name, content in sources.items():
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
     files.append(str(path))
-files += [str(p) for p in (ROOT / "apps/petrush/src/main/java").rglob("*.java")]
+files += [str(p) for p in (ROOT / "src/apps/petrush/src/main/java").rglob("*.java")]
 files += [str(ROOT / "tools/tests/PetRushChecks.java"), str(ROOT / "tools/tests/PetRushBalanceChecks.java")]
 baseline = subprocess.check_output(["git", "-c", "safe.directory=" + ROOT.as_posix(), "-C", str(ROOT),
     "show", "f4ab9b0:apps/petrush/src/main/java/tv/wanban/apps/petrush/PetRushGame.java"], text=True, encoding="utf-8")
@@ -77,7 +77,7 @@ balance = subprocess.run([tool("java"), "-Djava.awt.headless=true", "-Dbalance.d
 print(balance.stdout, end="")
 print(balance.stderr, end="")
 balance.check_returncode()
-asset = json.loads((ROOT / "apps/petrush/src/main/assets/petrush/strings.json").read_text(encoding="utf-8"))
+asset = json.loads((ROOT / "src/apps/petrush/src/main/assets/petrush/strings.json").read_text(encoding="utf-8"))
 assert asset["ready"]["hint"] == "上下换道吃鱼干，连躲 5 组额外 +5 分"
 (OUT / "test-report.json").write_text(json.dumps({"version": "0.1.6", "sdk": "current host SDK (0.5.6.4)",
     "televisionTested": False, "desktopJson": "fallback copy; packaged JSON validated separately",

@@ -1,0 +1,226 @@
+{
+  "shelf": "华语流行",
+  "count": 20,
+  "stations": [
+    {
+      "name": "CNR-3 音乐之声",
+      "url_resolved": "https://ngcdn001.cnr.cn/live/yyzs/index.m3u8",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "http://www.cnr.cn/",
+      "stationuuid": "a09db942-832d-4932-8c05-494e17dc37e0",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:44:29Z"
+    },
+    {
+      "name": "清晨音乐台(AAC)",
+      "url_resolved": "https://ls-hw.qtfm.cn/live/4915/64k.m3u8?format=aac",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://www.qtfm.cn/radios/4915/",
+      "stationuuid": "77f888ca-f6fd-464b-8f87-3dec255f65c6",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T15:41:03Z"
+    },
+    {
+      "name": "AsiaFM亚洲音乐台(新)",
+      "url_resolved": "https://live.xmcdn.com/live/764/64.m3u8",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://www.radiotaiwan.tw/asia-fm-ya-zhou-dian-tai-wei-xing-liu-xing-yin-le-tai",
+      "stationuuid": "1328e18b-ab1a-4471-a7c4-99bf68d34dbc",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:38:02Z"
+    },
+    {
+      "name": "MY FM",
+      "url_resolved": "https://stream.rcs.revma.com/hc3unrtbv4uvv/hls.m3u8",
+      "codec": "AAC",
+      "bitrate": 22,
+      "language": "chinese",
+      "homepage": "https://my.com.my/",
+      "stationuuid": "8bd615ed-f8a5-4f27-8521-4213a12c2574",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:28:14Z"
+    },
+    {
+      "name": "怀集音乐之声",
+      "url_resolved": "https://lhttp.qingting.fm/live/4804/64k.mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "http://www.hj0758.cn/",
+      "stationuuid": "24711f7f-8ff5-4141-8e0f-ab17f3da1b89",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T06:38:55Z"
+    },
+    {
+      "name": "891线上音乐台 高清",
+      "url_resolved": "https://live.fm891.net/192k.aac",
+      "codec": "AAC+",
+      "bitrate": 2,
+      "language": "chinese",
+      "homepage": "https://www.fm891.net/",
+      "stationuuid": "dfdabc8c-8a41-4d62-889f-9757c39c5758",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T02:54:42Z"
+    },
+    {
+      "name": "中廣音樂網",
+      "url_resolved": "https://n03.rcs.revma.com/ndk05tyy2tzuv",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://www.bcc.com.tw/",
+      "stationuuid": "c82665f5-e3b2-4ffe-aac4-9d2677c53fbb",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T23:25:02Z"
+    },
+    {
+      "name": "LOVE 972",
+      "url_resolved": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOVE972FM_PREM.aac",
+      "codec": "AAC+",
+      "bitrate": 64,
+      "language": "chinese",
+      "homepage": "https://www.melisten.sg/radio/love-972",
+      "stationuuid": "8153ae5a-0cb6-4ed2-b54d-6e24ca5be5b6",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:25:05Z"
+    },
+    {
+      "name": "台北流行音樂廣播",
+      "url_resolved": "http://202.39.43.67:1935/live/RA000080/chunklist.m3u8",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://www.pop917.com/home.aspx",
+      "stationuuid": "4a3ee109-91b6-4224-89b5-a93284d1add4",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T05:57:58Z"
+    },
+    {
+      "name": "AsiaFM 亚洲粤语台【2023.10.18】",
+      "url_resolved": "http://yyt.asiafm.net:8000/asiafm",
+      "codec": "AAC+",
+      "bitrate": 96,
+      "language": "chinese",
+      "homepage": "http://www.asiafm.hk/",
+      "stationuuid": "fb1a81c7-cdf2-4ed8-912c-796918d0fa08",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:48:20Z"
+    },
+    {
+      "name": "AsiaFM HD音樂臺",
+      "url_resolved": "http://asiafm.hk:8000/asiahd",
+      "codec": "AAC+",
+      "bitrate": 96,
+      "language": "chinese",
+      "homepage": "http://www.asiafm.hk/",
+      "stationuuid": "ea5e18e6-8897-417f-bf9c-d696c9d8f887",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T03:55:54Z"
+    },
+    {
+      "name": "Melody FM",
+      "url_resolved": "https://stream.rcs.revma.com/2u1n6dtbv4uvv/hls.m3u8",
+      "codec": "AAC",
+      "bitrate": 22,
+      "language": "chinese",
+      "homepage": "https://melody.my/",
+      "stationuuid": "4a130805-05a4-4f44-8e0d-cb8526d13310",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T23:55:37Z"
+    },
+    {
+      "name": "AsiaFM 亞洲電台",
+      "url_resolved": "https://n13.rcs.revma.com/xpgtqc74hv8uv",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://www.asiafm.com.tw/",
+      "stationuuid": "ca368d8d-6f1e-4b5c-bab2-70e84fefe8ea",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T05:22:07Z"
+    },
+    {
+      "name": "BRTV北京音乐广播",
+      "url_resolved": "https://brtv-radiolive.rbc.cn/alive/fm974.m3u8",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://www.brtv.org.cn/",
+      "stationuuid": "ecbe92bf-a35b-439f-8bcf-55da0ece14ee",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T03:30:23Z"
+    },
+    {
+      "name": "江苏经典流行音乐广播",
+      "url_resolved": "https://lhttp.qtfm.cn/live/4938/64k.mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://www.vojs.cn/2014new/c/g/",
+      "stationuuid": "d3eda505-e9d9-4c43-bb42-dae83d9566f6",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:39:03Z"
+    },
+    {
+      "name": "上海流行音乐广播 动感101 FM101.7(AAC)",
+      "url_resolved": "https://ls-hw.qtfm.cn/live/274/64k.m3u8?format=aac",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://www.smg.cn/review/index.html",
+      "stationuuid": "7dc7dea1-87ab-4648-a95f-ed2d05e0f323",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:54:37Z"
+    },
+    {
+      "name": "REDfm",
+      "url_resolved": "https://22273.live.streamtheworld.com/RED_FMAAC.aac",
+      "codec": "AAC+",
+      "bitrate": 64,
+      "language": "chinese,english",
+      "homepage": "https://radio.rtm.gov.my/station/red-fm",
+      "stationuuid": "578d9dae-2168-40a1-a9a2-cb18e84700b2",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T16:58:46Z"
+    },
+    {
+      "name": "Big B Radio亚洲音乐台",
+      "url_resolved": "https://antares.dribbcast.com/proxy/apop?mp=/s",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "chinese,japanese,korean",
+      "homepage": "https://bigbradio.net/",
+      "stationuuid": "751de35b-f169-45fa-9fd5-ef4284fbe91e",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T02:10:37Z"
+    },
+    {
+      "name": "AsiaFM 亞太電台",
+      "url_resolved": "https://n13.rcs.revma.com/kydend74hv8uv",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://www.asiafm.com.tw/",
+      "stationuuid": "39619832-dd03-4dc3-9ddb-fca5d9a31dac",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T05:32:22Z"
+    },
+    {
+      "name": "听云音乐台",
+      "url_resolved": "https://m.tyradio.uk/radio.mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://m.tyradio.uk/",
+      "stationuuid": "ce451760-eb9e-47d5-a8f4-613ca3704b93",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T02:48:48Z"
+    }
+  ]
+}

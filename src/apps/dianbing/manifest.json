@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.dianbing",
+      "name": "点兵三国",
+      "icon": "covers/apps/dianbing/icon-uiv2.1-v1.png",
+      "desc": "换道避箭雨，派兵救侧路；90 秒突围后迎战追兵，挑战生存纪录",
+      "type": "game",
+      "tags": [
+        "策略",
+        "街机"
+      ],
+      "kind": "DEX",
+      "version": "0.1.5",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.dianbing.DianBingApp",
+      "cover": "covers/tv.wanban.dianbing.jpg",
+      "capabilities": [
+        "input.dpad",
+        "overlay.pad",
+        "bestscore",
+        "save",
+        "pause",
+        "pause.menu",
+        "ui",
+        "toast"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "confirm"
+        ],
+        "labels": {
+          "move.up": "主队上移一道",
+          "move.down": "主队下移一道",
+          "confirm": "出发 / 派兵救援 / 重试"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}

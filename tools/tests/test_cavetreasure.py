@@ -12,7 +12,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'build/cavetreasure-check'
 FORMAL = Path('D:/AI/Codex/wanban/design/矿洞探宝')
-VERSION = json.loads((ROOT/'apps/cavetreasure/manifest.json').read_text(encoding='utf-8'))['items'][0]['version']
+VERSION = json.loads((ROOT/'src/apps/cavetreasure/manifest.json').read_text(encoding='utf-8'))['items'][0]['version']
 PREVIEW = FORMAL / f'矿洞探宝-运行预览-v{VERSION}'
 OUT.mkdir(parents=True, exist_ok=True)
 PREVIEW.mkdir(parents=True, exist_ok=True)
@@ -34,7 +34,7 @@ for name, content in sources.items():
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content, encoding='utf-8')
     files.append(str(p))
-files += [str(p) for p in (ROOT / 'apps/cavetreasure/src/main/java').rglob('*.java')]
+files += [str(p) for p in (ROOT / 'src/apps/cavetreasure/src/main/java').rglob('*.java')]
 files += [str(p) for p in (ROOT / 'sdk/src/main/java').rglob('*.java')]
 files += [str(ROOT / 'tools/tests/CaveTreasureChecks.java'),str(ROOT / 'tools/desktop/CaveTreasureDesktop.java')]
 java_bin = Path(os.environ.get('JAVA_HOME', '')) / 'bin'

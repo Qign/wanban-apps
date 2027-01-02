@@ -1,0 +1,226 @@
+{
+  "shelf": "电子",
+  "count": 20,
+  "stations": [
+    {
+      "name": "Dance Wave!",
+      "url_resolved": "https://dancewave.online/dance.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://dancewave.online/",
+      "stationuuid": "962cc6df-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:39:24Z"
+    },
+    {
+      "name": "SomaFM Space Station Soma (128k AAC)",
+      "url_resolved": "https://ice6.somafm.com/spacestation-128-aac",
+      "codec": "AAC",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://somafm.com/spacestation/",
+      "stationuuid": "960d3f6f-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T17:49:56Z"
+    },
+    {
+      "name": "SomaFM Deep Space One (128k MP3)",
+      "url_resolved": "https://ice6.somafm.com/deepspaceone-128-mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://somafm.com/deepspaceone/",
+      "stationuuid": "a807ecc5-8410-4704-bac4-aed64ba76742",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T10:34:22Z"
+    },
+    {
+      "name": "SomaFM Synphaera Radio",
+      "url_resolved": "https://ice6.somafm.com/synphaera-256-mp3",
+      "codec": "MP3",
+      "bitrate": 256,
+      "language": "english",
+      "homepage": "https://somafm.com/synphaera",
+      "stationuuid": "83accca7-b878-419d-a506-3d21ef2f250f",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:28:14Z"
+    },
+    {
+      "name": "SomaFM Fluid (128k MP3)",
+      "url_resolved": "https://ice6.somafm.com/fluid-128-mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://somafm.com/fluid/",
+      "stationuuid": "9614e0a1-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:58:40Z"
+    },
+    {
+      "name": "SomaFM DEF CON Radio (128k AAC)",
+      "url_resolved": "https://ice6.somafm.com/defcon-128-aac",
+      "codec": "AAC",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://somafm.com/defcon/",
+      "stationuuid": "5b59ea80-6ce9-11e8-b15b-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:32:07Z"
+    },
+    {
+      "name": "SomaFM Lush (128k MP3)",
+      "url_resolved": "https://ice6.somafm.com/lush-128-mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://somafm.com/lush/",
+      "stationuuid": "961173b5-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T02:13:18Z"
+    },
+    {
+      "name": "SomaFM Beat Blender (128k MP3)",
+      "url_resolved": "https://ice2.somafm.com/beatblender-128-mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://somafm.com/beatblender/",
+      "stationuuid": "960eb232-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:06:27Z"
+    },
+    {
+      "name": "EuroDance 90 radio",
+      "url_resolved": "https://stream-eurodance90.fr/radio/8000/128.mp3?1627933323",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "french",
+      "homepage": "https://eurodance90.fr/",
+      "stationuuid": "60ceaabd-4efd-4f47-b961-0dab6f475731",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:12:56Z"
+    },
+    {
+      "name": "90S DANCE by Mix: Dance de los 90",
+      "url_resolved": "https://playerservices.streamtheworld.com/api/livestream-redirect/ACIR11_s01AAC.aac",
+      "codec": "AAC+",
+      "bitrate": 48,
+      "language": "spanish",
+      "homepage": "https://www.iheart.com/live/90s-dance-by-mix-8052/",
+      "stationuuid": "85e0f258-1f07-4dcb-a776-20287579d460",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:06:27Z"
+    },
+    {
+      "name": "Los 40 Dance",
+      "url_resolved": "http://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_DANCE_SC",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "spanish",
+      "homepage": "https://los40.com/",
+      "stationuuid": "777d14b2-f344-11e9-a96c-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:41:46Z"
+    },
+    {
+      "name": "Intense Radio - We love Dance 256K",
+      "url_resolved": "https://secure.live-streams.nl/main",
+      "codec": "MP3",
+      "bitrate": 256,
+      "language": "belarusian,dutch,english",
+      "homepage": "https://www.intenseradio.net/",
+      "stationuuid": "af6f51b1-0ca9-11ea-a87e-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T11:10:13Z"
+    },
+    {
+      "name": "Radio Ibiza",
+      "url_resolved": "http://wma08.fluidstream.net:5010/;stream.aac",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "italian",
+      "homepage": "http://www.radioibiza.it/",
+      "stationuuid": "962c02bc-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:21:19Z"
+    },
+    {
+      "name": "TechnoBase.FM",
+      "url_resolved": "https://listener3.mp3.tb-group.fm/tb.mp3",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "",
+      "homepage": "",
+      "stationuuid": "6058ff93-ee55-407e-9221-c6ad07fd2531",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T16:11:53Z"
+    },
+    {
+      "name": "Mixadance FM",
+      "url_resolved": "https://stream.mixadance.fm/mixadance",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "",
+      "homepage": "http://www.mixadance.fm/",
+      "stationuuid": "d847db37-5f89-48a5-be32-b10e5406f0e6",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:33:23Z"
+    },
+    {
+      "name": "TranceBase.FM - AAC HD 256k",
+      "url_resolved": "http://listen.trancebase.fm/tunein-aac-hd-pls",
+      "codec": "AAC",
+      "bitrate": 256,
+      "language": "german",
+      "homepage": "https://www.trancebase.fm/",
+      "stationuuid": "342a0e53-ab9b-11e9-88f4-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:23:05Z"
+    },
+    {
+      "name": "Sunshine Live - Techno",
+      "url_resolved": "http://stream.sunshine-live.de/techno/mp3-192/stream.sunshine-live.de/",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "german",
+      "homepage": "http://www.sunshine-live.de/",
+      "stationuuid": "9627c2e6-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T10:14:30Z"
+    },
+    {
+      "name": "Ibiza Global Radio",
+      "url_resolved": "http://ibizaglobalradio.streaming-pro.com:8024/",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "spanish",
+      "homepage": "http://www.ibizaglobalradio.com/",
+      "stationuuid": "960e4940-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:15:37Z"
+    },
+    {
+      "name": "ElectroDanceWorld Radio",
+      "url_resolved": "http://stream.zeno.fm/s70bvdgqks8uv",
+      "codec": "AAC",
+      "bitrate": 128,
+      "language": "english,spanish",
+      "homepage": "https://linktr.ee/electrodanceworldradio",
+      "stationuuid": "77330159-8780-443b-b4dd-bcb519b49011",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:21:19Z"
+    },
+    {
+      "name": "Best Pro Electronic",
+      "url_resolved": "https://az1.sednastream.com/radio/8150/Live?1582297952",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "albanian,english",
+      "homepage": "https://bestproradio.com/",
+      "stationuuid": "d074385f-1061-486d-95ab-aeaa51b7778d",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2027-01-01T00:24:10Z"
+    }
+  ]
+}

@@ -12,7 +12,10 @@ from pathlib import Path
 import urllib.request
 from urllib.parse import urlsplit
 
-ROOT = Path(__file__).resolve().parents[1] / 'music' / 'shelves'
+from source_catalog import sync
+
+REPO = Path(__file__).resolve().parents[1]
+ROOT = REPO / 'sources/music/shelves'
 FIELDS = ('url_resolved', 'codec', 'bitrate', 'language', 'homepage',
           'lastcheckok', 'lastchecktime_iso8601')
 
@@ -82,6 +85,7 @@ def main():
         for name, shelf in shelves.items():
             write(ROOT / (name + '.json'), shelf)
         write(ROOT / 'index.json', index)
+        sync(REPO, only=["music"])
     print(f"catalog: {len(shelves)} shelves, {check(index, shelves)} entries; metadata only")
 
 

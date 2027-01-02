@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.etching",
+      "name": "蚀刻：流失的形状",
+      "icon": "covers/apps/etching/icon-uiv2.1-v1.png",
+      "desc": "沙盘持续流失无法阻止：菜单键切换固化钉/导流板，钉住目标沙格、加速非目标流走，限时留下接近目标剪影的沙盘",
+      "type": "game",
+      "tags": [
+        "益智",
+        "休闲"
+      ],
+      "kind": "DEX",
+      "version": "0.1.2",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.etching.EtchingApp",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "bestscore",
+        "toast",
+        "pause.menu",
+        "network",
+        "files",
+        "ui"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down",
+          "confirm",
+          "menu"
+        ],
+        "labels": {
+          "confirm": "放置 / 选择",
+          "menu": "切换工具（固化钉/导流板）"
+        },
+        "repeat": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down"
+        ],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}

@@ -11,10 +11,10 @@ import zipfile
 ROOT=Path(__file__).resolve().parents[1]
 FORMAL=Path('D:/AI/Codex/wanban/design/矿洞探宝')
 FORMAL.mkdir(parents=True,exist_ok=True)
-VERSION=json.loads((ROOT/'apps/cavetreasure/manifest.json').read_text(encoding='utf-8'))['items'][0]['version']
+VERSION=json.loads((ROOT/'src/apps/cavetreasure/manifest.json').read_text(encoding='utf-8'))['items'][0]['version']
 report=json.loads((ROOT/'build/cavetreasure-check/test-report.json').read_text(encoding='utf-8'))
 assert report['version']==VERSION
-lint=ROOT/'apps/cavetreasure/build/reports/lint-results-release.txt'
+lint=ROOT/'src/apps/cavetreasure/build/reports/lint-results-release.txt'
 assert lint.read_text(encoding='utf-8').strip()=='No issues found.'
 
 def keep(path,data):
@@ -86,7 +86,7 @@ notes=keep(FORMAL/f'矿洞探宝-试玩说明-v{VERSION}.md',doc.encode('utf-8')
 handoff_text=f'''# 矿洞探宝 {VERSION} · F-01 交接与验收
 
 应用 ID：tv.wanban.cavetreasure（沿用团队官方应用身份）；名称：矿洞探宝；版本：{VERSION}。
-入口：tv.wanban.apps.cavetreasure.CaveTreasureApp。单个 public GameApp，AppContext 构造，Java 8 语法 / minSdk 23 / compileSdk 35 / SDK v1 / 清单 v2。
+入口：tv.wanban.apps.cavetreasure.CaveTreasureApp。单个 public GameApp，AppContext 构造，Java 8 语法 / minSdk 26 / compileSdk 35 / SDK v1 / 清单 v2。
 源文件：CaveEngine.java、CaveMap.java、CaveCommission.java、CaveRenderer.java、CaveTreasureApp.java。
 素材：无；Canvas 矢量，无音频、第三方库、网络、位图或额外 dex。SDK compileOnly，包内不含 SDK。
 简介、操作、更新说明和 puzzle 分类见工程 manifest.json；图标与封面省略，使用宿主默认展示。
@@ -122,9 +122,9 @@ buffer=io.BytesIO()
 with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as z:
     def add(name,data):
         info=zipfile.ZipInfo(name,(2027,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,data)
-    files=list((ROOT/'apps/cavetreasure/src').rglob('*.java'))
+    files=list((ROOT/'src/apps/cavetreasure/src').rglob('*.java'))
     files += [ROOT/p for p in [
-        'apps/cavetreasure/README.md','apps/cavetreasure/build.gradle.kts','apps/cavetreasure/manifest.json',
+        'src/apps/cavetreasure/README.md','src/apps/cavetreasure/build.gradle.kts','src/apps/cavetreasure/manifest.json',
         'sdk/build.gradle.kts','build.gradle.kts','gradle.properties','gradlew','gradlew.bat',
         'gradle/wrapper/gradle-wrapper.jar','gradle/wrapper/gradle-wrapper.properties',
         'tools/tests/CaveTreasureChecks.java','tools/tests/test_cavetreasure.py','tools/tests/test_frozenwinter.py',
@@ -134,7 +134,7 @@ with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as z:
         if name.endswith('.java'):add(name,subprocess.check_output(['git','show','HEAD:'+name],cwd=ROOT))
     add('HANDOFF.md',handoff_text.encode('utf-8'))
     settings=(ROOT/'settings.gradle.kts').read_text(encoding='utf-8').split('include(":sdk")')[0]
-    add('settings.gradle.kts',(settings+'include(":sdk")\ninclude(":apps:cavetreasure")\n').encode('utf-8'))
+    add('settings.gradle.kts',(settings+'include(":sdk")\ninclude(":apps:cavetreasure")\nproject(":apps:cavetreasure").projectDir = file("src/apps/cavetreasure")\n').encode('utf-8'))
     add('README-试玩说明.md',doc.encode('utf-8'))
 source=keep(FORMAL/f'矿洞探宝-源码与回归-v{VERSION}.zip',buffer.getvalue())
 with zipfile.ZipFile(source) as z:assert z.testzip() is None
@@ -142,7 +142,7 @@ with zipfile.ZipFile(tv) as z:
     assert z.testzip() is None
     entry=json.loads(z.read('manifest.json'))['items'][0]
     assert entry['id']=='tv.wanban.cavetreasure' and entry['version']==VERSION
-row=next(i for i in json.loads((ROOT/'index.json').read_text(encoding='utf-8'))['items'] if i['id']=='tv.wanban.cavetreasure')
+row=next(i for i in json.loads((ROOT/'sources/apps/index.json').read_text(encoding='utf-8'))['items'] if i['id']=='tv.wanban.cavetreasure')
 assert row['sha256']==hashlib.sha256(tv.read_bytes()).hexdigest() and row['size']==tv.stat().st_size
 files=[cmd,desktop,tv,source,notes,handoff,verification]
 sha='\n'.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name for p in files)+'\n'

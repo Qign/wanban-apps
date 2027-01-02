@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "items": [{
+    "id": "tv.wanban.bombyard",
+    "name": "炸弹小院",
+    "publisher": "玩伴",
+    "type": "game",
+    "kind": "DEX",
+    "category": "action",
+    "tags": ["庭院", "闯关", "连锁爆炸"],
+    "version": "0.1.0",
+    "apiVersion": 1,
+    "entry": "tv.wanban.apps.bombyard.BombYardApp",
+    "desc": "在暖色小院里放炸弹、炸开木箱、躲开火焰，清掉小怪并找到钥匙后到院门过关。五座小院支持完整单人闯关与本地双人合作，能连锁引爆、拾取强化、扶起队友。",
+    "instructions": "首页选择单人闯关或双人合作，左右选择已解锁的小院，确定开始。方向键走格子，确定放炸弹，炸弹约2.4秒后沿十字爆炸；虚线格显示当前范围，木箱和陶盆挡住本次火焰，石墙和树篱不能炸毁。找到标记木箱里的钥匙、清光小怪后，全员靠近右下院门过关。自己的炸弹会扣血，队友炸弹只使你短暂眩晕；靠近眩晕队友可加快恢复，靠近倒地队友1.2秒消耗一次救援恢复1点生命，每关共两次。双人模式需要两个不同控制器，在加入画面各按一次确定绑定，不能只依靠宿主FC玩家设置；控制器断开后停止关卡计时并等待重新加入。直接触屏支持单人模式，使用下方方向与放炸弹按钮，也可在棋盘内滑动一步；双人模式使用两个独立控制器。返回交宿主暂停。关卡进度按单/双人分别保存；退出后从已解锁小院重新开局。",
+    "releaseNotes": "首个试玩候选：五座小院、单人与本地双人合作、炸箱找钥匙、两类小怪、连锁爆炸、三种补给与队友救援；沿用已确认的FigCraft庭院画风。",
+    "capabilities": ["input.dpad", "pause", "save", "bestscore", "players", "audio", "pause.menu"],
+    "input": {
+      "actions": ["move.up", "move.down", "move.left", "move.right", "confirm", "pointer.down", "pointer.move", "pointer.up"],
+      "labels": {"move.up": "向上 / 选择", "move.down": "向下 / 选择", "move.left": "向左 / 选关", "move.right": "向右 / 选关", "confirm": "放炸弹 / 确定"},
+      "repeat": ["move.up", "move.down", "move.left", "move.right"],
+      "pointer": {"mode": "drag"},
+      "pad": "auto"
+    },
+    "backPolicy": "hall"
+  }]
+}

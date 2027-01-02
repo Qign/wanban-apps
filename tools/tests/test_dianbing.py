@@ -31,7 +31,7 @@ for path in sdk.rglob('*.java'):
     if host_sdk.exists() and path.name not in ('InputSpec.java', 'InputActions.java'):
         assert path.read_bytes() == (host_sdk / path.relative_to(sdk)).read_bytes(), 'SDK mismatch: ' + str(path)
     files.append(str(path))
-files += [str(p) for p in (ROOT / 'apps/dianbing/src/main/java').rglob('*.java')]
+files += [str(p) for p in (ROOT / 'src/apps/dianbing/src/main/java').rglob('*.java')]
 files.append(str(HERE / 'DianBingChecks.java'))
 files.append(str(HERE / 'DianBingPursuitChecks.java'))
 javabin = Path(os.environ.get('JAVA_HOME', 'D:/Developer/DevTools/jdk-17')) / 'bin'

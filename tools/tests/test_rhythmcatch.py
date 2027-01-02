@@ -82,7 +82,7 @@ for name, content in sources.items():
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding='utf-8')
     files.append(str(path))
-files += [str(p) for p in (ROOT / 'apps/rhythmcatch/src/main/java').rglob('*.java')]
+files += [str(p) for p in (ROOT / 'src/apps/rhythmcatch/src/main/java').rglob('*.java')]
 files += [str(ROOT / 'tools/tests/RhythmCatchChecks.java')]
 java_bin = Path(os.environ.get('JAVA_HOME', '')) / 'bin'
 def tool(name):
@@ -94,8 +94,8 @@ result = subprocess.run([tool('java'), '-Djava.awt.headless=true', '-Dpreview.di
                         text=True, encoding='utf-8', capture_output=True)
 print(result.stdout, end=''); print(result.stderr, end=''); result.check_returncode()
 
-metadata = json.loads((ROOT / 'apps/rhythmcatch/audio-source.json').read_text(encoding='utf-8'))
-audio_dir = ROOT / 'apps/rhythmcatch/src/main/assets/audio'
+metadata = json.loads((ROOT / 'src/apps/rhythmcatch/audio-source.json').read_text(encoding='utf-8'))
+audio_dir = ROOT / 'src/apps/rhythmcatch/src/main/assets/audio'
 assert len(metadata['samples']) == 26
 assert len(list(audio_dir.glob('*.wav'))) == 26
 h5 = Path('D:/AI/wanban-tv/app/src/main/assets/webgame/rhythm_tv.html').read_bytes()

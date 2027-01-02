@@ -98,7 +98,7 @@ def main():
     assert '440 * Math.pow(2, (combo % 12) / 12)' in source
     assert 'exponentialRampToValueAtTime' in source
     assert 'playTone(220, 0.35' in source
-    dest = ROOT / 'apps/rhythmcatch/src/main/assets/audio'
+    dest = ROOT / 'src/apps/rhythmcatch/src/main/assets/audio'
     dest.mkdir(parents=True, exist_ok=True)
     rows = {}
     preview = bytearray()
@@ -113,7 +113,7 @@ def main():
                     sampleRate=RATE, channels=1, pcmBits=16,
                     note='H5 event parameters retained; PCM rendering approximates Web Audio timbre.',
                     samples=rows)
-    (ROOT / 'apps/rhythmcatch/audio-source.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + chr(10), encoding='utf-8')
+    (ROOT / 'src/apps/rhythmcatch/audio-source.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + chr(10), encoding='utf-8')
     if args.preview:
         args.preview.parent.mkdir(parents=True, exist_ok=True)
         assert not args.preview.exists(), 'Preview exists; choose a new version'

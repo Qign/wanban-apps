@@ -6,7 +6,7 @@ Implements E-07 §三 / C-01 (source format v2):
   2. convert classes.jar -> app.dex with d8
   3. validate manifest + dex (no tv.wanban.sdk classes bundled)
   4. zip manifest.json + app.dex + assets/ -> apps/<id>/<version>.wba
-  5. refresh repo-root index.json (FC-style envelope: version/repo/base/proxy/items,
+  5. refresh sources/apps/index.json and generate legacy index.json (version/repo/base/proxy/items,
      each item adds file / size / sha256)
 
 Usage:
@@ -27,6 +27,9 @@ import sys
 import zipfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from source_catalog import source_path, sync, APP_INDEX
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW_BASE_DEFAULT = "https://raw.githubusercontent.com/Qign/wanban-apps/main/"
 BASE_DEFAULT = "apps/"
@@ -37,6 +40,8 @@ ENTRY_RE = re.compile(r"^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)+$")
 SDK_PREFIX = "Ltv/wanban/sdk/"
 
 MAX_PACKAGE_BYTES = 8 * 1024 * 1024
+MAX_UNPACKED_BYTES = 16 * 1024 * 1024
+MAX_PACKAGE_ENTRIES = 512
 HOST_SDK_VERSION = 1
 
 
@@ -99,8 +104,9 @@ def run(cmd: list[str], **kwargs) -> None:
 
 def assemble_dex(app_name: str) -> Path:
     sdk = find_android_sdk()
-    run([gradle_command(), f":apps:{app_name}:assembleRelease", ":sdk:assembleRelease", "--console=plain"])
-    aar = ROOT / "apps" / app_name / "build" / "outputs" / "aar" / f"{app_name}-release.aar"
+    run([gradle_command(), f":apps:{app_name}:assembleRelease", ":sdk:assembleRelease",
+         ":sdk:verifyPublicApi", f"-PpythonExecutable={sys.executable}", "--console=plain"])
+    aar = ROOT / "src/apps" / app_name / "build" / "outputs" / "aar" / f"{app_name}-release.aar"
     if not aar.is_file():
         fail(f"AAR not found: {aar}")
     work = ROOT / "build" / "pack" / app_name
@@ -120,7 +126,7 @@ def assemble_dex(app_name: str) -> Path:
         find_d8(sdk), "--release",
         "--lib", compile_options(sdk),
         "--classpath", sdk_jar,
-        "--min-api", "23",
+        "--min-api", "26",
         "--output", dex_out,
         jar,
     ])
@@ -158,7 +164,7 @@ def dex_defined_classes(dex: bytes) -> list[str]:
 
 
 def load_app_manifest(app_name: str) -> dict:
-    path = ROOT / "apps" / app_name / "manifest.json"
+    path = ROOT / "src/apps" / app_name / "manifest.json"
     if not path.is_file():
         fail(f"manifest not found: {path}")
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -210,15 +216,23 @@ def build_wba(app_name: str, entry: dict, dex_path: Path) -> Path:
     ) + "\n"
 
     out = ROOT / "apps" / entry["id"] / f"{entry['version']}.wba"
+    if out.exists():
+        fail(f"published version already exists, refusing to overwrite: {out}")
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".wba.tmp")
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
         zip_add(zf, "manifest.json", package_manifest.encode("utf-8"))
         zip_add(zf, "app.dex", dex_bytes)
-        assets = ROOT / "apps" / app_name / "src" / "main" / "assets"
+        assets = ROOT / "src/apps" / app_name / "src" / "main" / "assets"
         if assets.is_dir():
             for file in sorted(p for p in assets.rglob("*") if p.is_file()):
                 zip_add(zf, "assets/" + file.relative_to(assets).as_posix(), file.read_bytes())
+    with zipfile.ZipFile(tmp, "r") as zf:
+        files = zf.infolist()
+        over_budget = len(files) > MAX_PACKAGE_ENTRIES or sum(f.file_size for f in files) > MAX_UNPACKED_BYTES
+    if over_budget:
+        tmp.unlink()
+        fail("package exceeds entry or unpacked-size budget")
     if tmp.stat().st_size > MAX_PACKAGE_BYTES:
         tmp.unlink()
         fail(f"package exceeds {MAX_PACKAGE_BYTES} bytes")
@@ -243,7 +257,12 @@ def load_items(index_path: Path, legacy_path: Path) -> list[dict]:
 
 
 def update_index(entry: dict, wba: Path, raw_base: str, base: str, proxy: str) -> Path:
-    index_path = ROOT / "index.json"
+    index_path = source_path(ROOT, "index.json")
+    if not index_path.exists() and (ROOT / "index.json").exists():
+        fail("Missing sources/apps/index.json; finish source migration before packing")
+    if index_path.exists() and (ROOT / "index.json").exists() and sync(ROOT, only=[APP_INDEX], check=True):
+        fail("Catalog outlets differ; edit sources/apps/index.json and run tools/source_catalog.py")
+    index_path.parent.mkdir(parents=True, exist_ok=True)
     legacy_path = ROOT / "manifest.json"
     data = wba.read_bytes()
     file_rel = wba.relative_to(ROOT / base.strip("/")).as_posix()
@@ -265,15 +284,14 @@ def update_index(entry: dict, wba: Path, raw_base: str, base: str, proxy: str) -
         "items": items,
     }
     index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    if legacy_path.is_file():
-        legacy_path.unlink()
+    sync(ROOT, only=[APP_INDEX])
     return index_path
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build and pack a Wanban mini-app (.wba)")
-    parser.add_argument("--app", required=True, help="module name under apps/ (e.g. maze)")
-    parser.add_argument("--version", required=True, help="must match apps/<app>/manifest.json version")
+    parser.add_argument("--app", required=True, help="module name under src/apps/ (e.g. maze)")
+    parser.add_argument("--version", required=True, help="must match src/apps/<app>/manifest.json version")
     parser.add_argument("--dex", help="use an existing classes.dex instead of building")
     parser.add_argument("--skip-build", action="store_true", help="skip gradle assemble (requires --dex)")
     parser.add_argument("--raw-base", default=RAW_BASE_DEFAULT, help="raw URL prefix written to index.json repo")

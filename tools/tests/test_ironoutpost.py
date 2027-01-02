@@ -70,7 +70,7 @@ for name, content in sources.items():
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content, encoding='utf-8')
     files.append(str(p))
-files += [str(p) for p in (ROOT / 'apps/ironoutpost/src/main/java').rglob('*.java')]
+files += [str(p) for p in (ROOT / 'src/apps/ironoutpost/src/main/java').rglob('*.java')]
 files += [str(p) for p in (ROOT / 'sdk/src/main/java').rglob('*.java')]
 files.append(str(ROOT / 'tools/tests/IronOutpostChecks.java'))
 java_bin = Path(os.environ.get('JAVA_HOME', '')) / 'bin'

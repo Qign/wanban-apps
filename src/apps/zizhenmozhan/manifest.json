@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.zizhenmozhan",
+      "name": "字阵：墨战",
+      "icon": "covers/apps/zizhenmozhan/icon-uiv2.1-v1.png",
+      "desc": "遥控器指挥盾、弓、骑、医四类汉字兵团，利用克制、六阵与关间兵法守住主营。征战山河首章包含六处战场，先读敌情再决定出兵顺序，也可继续挑战经典征战。",
+      "type": "game",
+      "category": "strategy",
+      "instructions": "标题页左右选择难度，上下选择征战山河或经典模式，OK 进入。山河图左右查看六关情报，OK 挑战已解锁关卡，返回回到标题。战斗中左右选兵、OK 召唤、上键施放蓄满的泼墨破阵；菜单打开军令，返回打开暂停。盾克骑、骑克弓、弓克盾，连续三次对应召唤可成阵。第 2、4、6 关前选兵法，分别覆盖 2—3、4—5、6 关；重试保留。夺墨与狂暴均预警 4 秒，可用破阵打断。章节需清完第三波和敌将才能通关。章节与经典进度独立，字片和永久强化共用。当前使用方向键操作，未接入直接触屏；无音效。",
+      "releaseNotes": "新增征战山河第一章“江南定墨”六关、山河图与三波敌情预览。新增重甲盾兵、急行骑兵、增援关卡及敌将霸的半血狂暴，狂暴可用破阵打断。章节关卡、兵法和单战纪录按难度独立保存；保留经典征战、旧档与永久强化。沿用静态 WebP 素材和两档特效。本地候选，待电视实测。",
+      "tags": [
+        "策略",
+        "塔防",
+        "文字"
+      ],
+      "kind": "DEX",
+      "version": "0.5.0",
+      "cover": "covers/tv.wanban.zizhenmozhan.png",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.zizhenmozhan.MozhanApp",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "save",
+        "bestscore",
+        "toast"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down",
+          "confirm",
+          "cancel",
+          "menu"
+        ],
+        "labels": {
+          "confirm": "召唤/确认",
+          "menu": "战术军令",
+          "cancel": "暂停/返回",
+          "move.up": "破阵/上移"
+        },
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}

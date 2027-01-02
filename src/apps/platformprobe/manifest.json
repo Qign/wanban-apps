@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.platformprobe",
+      "name": "平台能力验收",
+      "desc": "玩家 P1～P4 绑定、设备信息、后台任务与定时器联合验收",
+      "type": "app",
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.platformprobe.PlatformProbeApp",
+      "tags": [
+        "工具",
+        "测试"
+      ],
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "players",
+        "device.info",
+        "tasks"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down",
+          "confirm",
+          "menu"
+        ],
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}

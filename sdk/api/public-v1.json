@@ -1,0 +1,1501 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "baselineDate": "2027-01-02",
+  "classes": {
+    "tv/wanban/sdk/AppCallback": {
+      "class": {
+        "flags": 1537,
+        "super": "java/lang/Object",
+        "interfaces": [],
+        "signature": "<T:Ljava/lang/Object;>Ljava/lang/Object;"
+      },
+      "method onResult(Ljava/lang/Object;Ljava/lang/String;)V": {
+        "flags": 1025,
+        "descriptor": "(Ljava/lang/Object;Ljava/lang/String;)V",
+        "signature": "(TT;Ljava/lang/String;)V"
+      }
+    },
+    "tv/wanban/sdk/AppContext": {
+      "class": {
+        "flags": 1537,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "method supportsCapability(Ljava/lang/String;)Z": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)Z"
+      },
+      "method canIUse(Ljava/lang/String;)Z": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)Z"
+      },
+      "method players()Ltv/wanban/sdk/AppPlayers;": {
+        "flags": 1,
+        "descriptor": "()Ltv/wanban/sdk/AppPlayers;"
+      },
+      "method deviceInfo()Ltv/wanban/sdk/DeviceInfo;": {
+        "flags": 1,
+        "descriptor": "()Ltv/wanban/sdk/DeviceInfo;"
+      },
+      "method jobs()Ltv/wanban/sdk/AppJobs;": {
+        "flags": 1,
+        "descriptor": "()Ltv/wanban/sdk/AppJobs;"
+      },
+      "method designWidth()I": {
+        "flags": 1025,
+        "descriptor": "()I"
+      },
+      "method designHeight()I": {
+        "flags": 1025,
+        "descriptor": "()I"
+      },
+      "method openAsset(Ljava/lang/String;)Ljava/io/InputStream;": {
+        "flags": 1025,
+        "descriptor": "(Ljava/lang/String;)Ljava/io/InputStream;",
+        "throws": [
+          "java/io/IOException"
+        ]
+      },
+      "method saveGet(Ljava/lang/String;)Ljava/lang/String;": {
+        "flags": 1025,
+        "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"
+      },
+      "method savePut(Ljava/lang/String;Ljava/lang/String;)V": {
+        "flags": 1025,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;)V"
+      },
+      "method saveRemove(Ljava/lang/String;)V": {
+        "flags": 1025,
+        "descriptor": "(Ljava/lang/String;)V"
+      },
+      "method bestScore()I": {
+        "flags": 1025,
+        "descriptor": "()I"
+      },
+      "method submitScore(I)V": {
+        "flags": 1025,
+        "descriptor": "(I)V"
+      },
+      "method playAudio(Ljava/lang/String;)V": {
+        "flags": 1025,
+        "descriptor": "(Ljava/lang/String;)V"
+      },
+      "method toast(Ljava/lang/String;)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)V"
+      },
+      "method setPauseActions([Ltv/wanban/sdk/PauseAction;ILtv/wanban/sdk/AppCallback;)V": {
+        "flags": 1,
+        "descriptor": "([Ltv/wanban/sdk/PauseAction;ILtv/wanban/sdk/AppCallback;)V",
+        "signature": "([Ltv/wanban/sdk/PauseAction;ILtv/wanban/sdk/AppCallback<Ljava/lang/String;>;)V"
+      },
+      "method request(Ltv/wanban/sdk/HttpRequest;Ltv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;": {
+        "flags": 1,
+        "descriptor": "(Ltv/wanban/sdk/HttpRequest;Ltv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;",
+        "signature": "(Ltv/wanban/sdk/HttpRequest;Ltv/wanban/sdk/AppCallback<Ltv/wanban/sdk/HttpResponse;>;)Ltv/wanban/sdk/AppTask;"
+      },
+      "method files()Ltv/wanban/sdk/AppFiles;": {
+        "flags": 1,
+        "descriptor": "()Ltv/wanban/sdk/AppFiles;"
+      },
+      "method showMessage(Ljava/lang/String;Ljava/lang/String;)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;)V"
+      },
+      "method showConfirm(Ljava/lang/String;Ljava/lang/String;Ltv/wanban/sdk/AppCallback;)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ltv/wanban/sdk/AppCallback;)V",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Ltv/wanban/sdk/AppCallback<Ljava/lang/Boolean;>;)V"
+      },
+      "method showChoice(Ljava/lang/String;[Ljava/lang/String;ILtv/wanban/sdk/AppCallback;)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;[Ljava/lang/String;ILtv/wanban/sdk/AppCallback;)V",
+        "signature": "(Ljava/lang/String;[Ljava/lang/String;ILtv/wanban/sdk/AppCallback<Ljava/lang/Integer;>;)V"
+      }
+    },
+    "tv/wanban/sdk/AppController": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field PHONE_PADI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -3840
+      },
+      "field VIRTUAL_PADI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -777
+      },
+      "field deviceIdI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field playerI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field nameLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field sourceLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "method <init>(ILjava/lang/String;Ljava/lang/String;I)V": {
+        "flags": 1,
+        "descriptor": "(ILjava/lang/String;Ljava/lang/String;I)V"
+      }
+    },
+    "tv/wanban/sdk/AppFiles": {
+      "class": {
+        "flags": 1537,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field DATALjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "data"
+      },
+      "field CACHELjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "cache"
+      },
+      "method read(Ljava/lang/String;Ljava/lang/String;Ltv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;": {
+        "flags": 1025,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ltv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Ltv/wanban/sdk/AppCallback<[B>;)Ltv/wanban/sdk/AppTask;"
+      },
+      "method write(Ljava/lang/String;Ljava/lang/String;[BLtv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;": {
+        "flags": 1025,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;[BLtv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;[BLtv/wanban/sdk/AppCallback<Ljava/lang/Boolean;>;)Ltv/wanban/sdk/AppTask;"
+      },
+      "method delete(Ljava/lang/String;Ljava/lang/String;Ltv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;": {
+        "flags": 1025,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ltv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Ltv/wanban/sdk/AppCallback<Ljava/lang/Boolean;>;)Ltv/wanban/sdk/AppTask;"
+      },
+      "method size(Ljava/lang/String;Ltv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;": {
+        "flags": 1025,
+        "descriptor": "(Ljava/lang/String;Ltv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;",
+        "signature": "(Ljava/lang/String;Ltv/wanban/sdk/AppCallback<Ljava/lang/Long;>;)Ltv/wanban/sdk/AppTask;"
+      },
+      "method clearCache(Ltv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;": {
+        "flags": 1025,
+        "descriptor": "(Ltv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;",
+        "signature": "(Ltv/wanban/sdk/AppCallback<Ljava/lang/Boolean;>;)Ltv/wanban/sdk/AppTask;"
+      }
+    },
+    "tv/wanban/sdk/AppJobs": {
+      "class": {
+        "flags": 1537,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "method run(Ljava/util/concurrent/Callable;Ltv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;": {
+        "flags": 1025,
+        "descriptor": "(Ljava/util/concurrent/Callable;Ltv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;",
+        "signature": "<T:Ljava/lang/Object;>(Ljava/util/concurrent/Callable<TT;>;Ltv/wanban/sdk/AppCallback<TT;>;)Ltv/wanban/sdk/AppTask;"
+      },
+      "method after(JLtv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;": {
+        "flags": 1025,
+        "descriptor": "(JLtv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;",
+        "signature": "(JLtv/wanban/sdk/AppCallback<Ljava/lang/Long;>;)Ltv/wanban/sdk/AppTask;"
+      },
+      "method repeat(JJLtv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;": {
+        "flags": 1025,
+        "descriptor": "(JJLtv/wanban/sdk/AppCallback;)Ltv/wanban/sdk/AppTask;",
+        "signature": "(JJLtv/wanban/sdk/AppCallback<Ljava/lang/Long;>;)Ltv/wanban/sdk/AppTask;"
+      }
+    },
+    "tv/wanban/sdk/AppMeta": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field TYPE_GAMELjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "game"
+      },
+      "field TYPE_APPLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "app"
+      },
+      "field idLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field nameLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field descLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field typeLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field tagsLjava/util/List;": {
+        "flags": 17,
+        "descriptor": "Ljava/util/List;",
+        "signature": "Ljava/util/List<Ljava/lang/String;>;"
+      },
+      "field kindLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field versionLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field apiVersionI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field entryLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field iconLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field publisherLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field capabilitiesLjava/util/List;": {
+        "flags": 17,
+        "descriptor": "Ljava/util/List;",
+        "signature": "Ljava/util/List<Ljava/lang/String;>;"
+      },
+      "field inputLtv/wanban/sdk/InputSpec;": {
+        "flags": 17,
+        "descriptor": "Ltv/wanban/sdk/InputSpec;"
+      },
+      "field backPolicyLtv/wanban/sdk/BackPolicy;": {
+        "flags": 17,
+        "descriptor": "Ltv/wanban/sdk/BackPolicy;"
+      },
+      "method <init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ltv/wanban/sdk/InputSpec;Ltv/wanban/sdk/BackPolicy;)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ltv/wanban/sdk/InputSpec;Ltv/wanban/sdk/BackPolicy;)V",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List<Ljava/lang/String;>;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List<Ljava/lang/String;>;Ltv/wanban/sdk/InputSpec;Ltv/wanban/sdk/BackPolicy;)V"
+      },
+      "method hasCapability(Ljava/lang/String;)Z": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)Z"
+      }
+    },
+    "tv/wanban/sdk/AppPalette": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field BACKGROUNDI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -15721952
+      },
+      "field SURFACEI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -14996943
+      },
+      "field SURFACE_ELEVATEDI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -14271934
+      },
+      "field OUTLINEI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -12690845
+      },
+      "field PRIMARYI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -11544380
+      },
+      "field ACCENTI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -16051
+      },
+      "field SUCCESSI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -8661937
+      },
+      "field ERRORI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -34197
+      },
+      "field TEXT_PRIMARYI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -722694
+      },
+      "field TEXT_SECONDARYI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -3746599
+      },
+      "field TEXT_MUTEDI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -7363669
+      },
+      "field SCRIMI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -1072686560
+      },
+      "field OUTLINE_SOFTI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": 1295932003
+      },
+      "field ERROR_SOFTI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -2130740629
+      },
+      "field FOCUS_SURFACEI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -14271934
+      },
+      "field TILE_EMPTYI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -14535878
+      },
+      "field TILE_2I": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -13743534
+      },
+      "field TILE_4I": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -13082005
+      },
+      "field TILE_8I": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -13725814
+      },
+      "field TILE_16I": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -13654657
+      },
+      "field TILE_32I": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -3568838
+      },
+      "field TILE_64I": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -2056132
+      },
+      "field TILE_128I": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -7356598
+      },
+      "field TILE_256I": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -9449646
+      },
+      "field TILE_512I": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -12597338
+      },
+      "field TILE_1024I": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -11818776
+      },
+      "field TILE_2048I": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -5210904
+      },
+      "field TILE_TEXT_DARKI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -15720406
+      },
+      "field STONE_BLACKI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -15786458
+      },
+      "field STONE_WHITEI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -1182731
+      },
+      "field WALLI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -9597031
+      },
+      "field FLOORI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -14996943
+      },
+      "field BOXI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -5084354
+      },
+      "field GOALI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": -16051
+      },
+      "method <init>()V": {
+        "flags": 1,
+        "descriptor": "()V"
+      }
+    },
+    "tv/wanban/sdk/AppPlayers": {
+      "class": {
+        "flags": 1537,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "method bind(II)Z": {
+        "flags": 1025,
+        "descriptor": "(II)Z"
+      },
+      "method unbind(I)V": {
+        "flags": 1025,
+        "descriptor": "(I)V"
+      },
+      "method playerFor(I)I": {
+        "flags": 1025,
+        "descriptor": "(I)I"
+      },
+      "method controllers()[Ltv/wanban/sdk/AppController;": {
+        "flags": 1025,
+        "descriptor": "()[Ltv/wanban/sdk/AppController;"
+      }
+    },
+    "tv/wanban/sdk/AppTask": {
+      "class": {
+        "flags": 1537,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field NONELtv/wanban/sdk/AppTask;": {
+        "flags": 25,
+        "descriptor": "Ltv/wanban/sdk/AppTask;"
+      },
+      "method cancel()V": {
+        "flags": 1025,
+        "descriptor": "()V"
+      }
+    },
+    "tv/wanban/sdk/BackPolicy": {
+      "class": {
+        "flags": 16401,
+        "super": "java/lang/Enum",
+        "interfaces": [],
+        "signature": "Ljava/lang/Enum<Ltv/wanban/sdk/BackPolicy;>;"
+      },
+      "field INTERNALLtv/wanban/sdk/BackPolicy;": {
+        "flags": 16409,
+        "descriptor": "Ltv/wanban/sdk/BackPolicy;"
+      },
+      "field FIRST_PAGELtv/wanban/sdk/BackPolicy;": {
+        "flags": 16409,
+        "descriptor": "Ltv/wanban/sdk/BackPolicy;"
+      },
+      "field HALLLtv/wanban/sdk/BackPolicy;": {
+        "flags": 16409,
+        "descriptor": "Ltv/wanban/sdk/BackPolicy;"
+      },
+      "field valueLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "method values()[Ltv/wanban/sdk/BackPolicy;": {
+        "flags": 9,
+        "descriptor": "()[Ltv/wanban/sdk/BackPolicy;"
+      },
+      "method valueOf(Ljava/lang/String;)Ltv/wanban/sdk/BackPolicy;": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Ltv/wanban/sdk/BackPolicy;"
+      },
+      "method parse(Ljava/lang/String;)Ltv/wanban/sdk/BackPolicy;": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Ltv/wanban/sdk/BackPolicy;"
+      }
+    },
+    "tv/wanban/sdk/Capabilities": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field INPUT_DPADLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "input.dpad"
+      },
+      "field INPUT_SECONDLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "input.second"
+      },
+      "field BESTSCORELjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "bestscore"
+      },
+      "field SAVELjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "save"
+      },
+      "field PAUSELjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "pause"
+      },
+      "field AUDIOLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "audio"
+      },
+      "field OVERLAY_PADLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "overlay.pad"
+      },
+      "field TOASTLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "toast"
+      },
+      "field PAUSE_MENULjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "pause.menu"
+      },
+      "field NETWORKLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "network"
+      },
+      "field FILESLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "files"
+      },
+      "field UILjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "ui"
+      },
+      "field PLAYERSLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "players"
+      },
+      "field DEVICE_INFOLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "device.info"
+      },
+      "field TASKSLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "tasks"
+      },
+      "field ALL[Ljava/lang/String;": {
+        "flags": 25,
+        "descriptor": "[Ljava/lang/String;"
+      },
+      "method isKnown(Ljava/lang/String;)Z": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Z"
+      }
+    },
+    "tv/wanban/sdk/DeviceInfo": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field screenWidthI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field screenHeightI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field designWidthI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field designHeightI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field cpuCoresI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field memoryClassMbI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field densityF": {
+        "flags": 17,
+        "descriptor": "F"
+      },
+      "field refreshRateHzF": {
+        "flags": 17,
+        "descriptor": "F"
+      },
+      "field totalMemoryBytesJ": {
+        "flags": 17,
+        "descriptor": "J"
+      },
+      "field availableMemoryBytesJ": {
+        "flags": 17,
+        "descriptor": "J"
+      },
+      "field lowRamZ": {
+        "flags": 17,
+        "descriptor": "Z"
+      },
+      "method <init>(IIFFIIJJZ[Ltv/wanban/sdk/AppController;)V": {
+        "flags": 1,
+        "descriptor": "(IIFFIIJJZ[Ltv/wanban/sdk/AppController;)V"
+      },
+      "method controllers()[Ltv/wanban/sdk/AppController;": {
+        "flags": 1,
+        "descriptor": "()[Ltv/wanban/sdk/AppController;"
+      }
+    },
+    "tv/wanban/sdk/GameApp": {
+      "class": {
+        "flags": 1537,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "method onInput(Ltv/wanban/sdk/InputEvent;)Z": {
+        "flags": 1,
+        "descriptor": "(Ltv/wanban/sdk/InputEvent;)Z"
+      },
+      "method releaseInputs()V": {
+        "flags": 1,
+        "descriptor": "()V"
+      },
+      "method start(J)V": {
+        "flags": 1025,
+        "descriptor": "(J)V"
+      },
+      "method draw(Landroid/graphics/Canvas;J)V": {
+        "flags": 1025,
+        "descriptor": "(Landroid/graphics/Canvas;J)V"
+      },
+      "method onKeyDown(Ljava/lang/String;J)Z": {
+        "flags": 1025,
+        "descriptor": "(Ljava/lang/String;J)Z"
+      },
+      "method onKeyUp(Ljava/lang/String;J)Z": {
+        "flags": 1025,
+        "descriptor": "(Ljava/lang/String;J)Z"
+      },
+      "method pause(J)V": {
+        "flags": 1025,
+        "descriptor": "(J)V"
+      },
+      "method resume(J)V": {
+        "flags": 1025,
+        "descriptor": "(J)V"
+      },
+      "method stop()V": {
+        "flags": 1025,
+        "descriptor": "()V"
+      }
+    },
+    "tv/wanban/sdk/HttpRequest": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field urlLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field methodLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field headersLjava/util/Map;": {
+        "flags": 17,
+        "descriptor": "Ljava/util/Map;",
+        "signature": "Ljava/util/Map<Ljava/lang/String;Ljava/lang/String;>;"
+      },
+      "field timeoutMsI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "method <init>(Ljava/lang/String;)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)V"
+      },
+      "method <init>(Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;[BI)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;[BI)V",
+        "signature": "(Ljava/lang/String;Ljava/lang/String;Ljava/util/Map<Ljava/lang/String;Ljava/lang/String;>;[BI)V"
+      },
+      "method body()[B": {
+        "flags": 1,
+        "descriptor": "()[B"
+      }
+    },
+    "tv/wanban/sdk/HttpResponse": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field statusI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field headersLjava/util/Map;": {
+        "flags": 17,
+        "descriptor": "Ljava/util/Map;",
+        "signature": "Ljava/util/Map<Ljava/lang/String;Ljava/lang/String;>;"
+      },
+      "method <init>(ILjava/util/Map;[B)V": {
+        "flags": 1,
+        "descriptor": "(ILjava/util/Map;[B)V",
+        "signature": "(ILjava/util/Map<Ljava/lang/String;Ljava/lang/String;>;[B)V"
+      },
+      "method body()[B": {
+        "flags": 1,
+        "descriptor": "()[B"
+      },
+      "method text()Ljava/lang/String;": {
+        "flags": 1,
+        "descriptor": "()Ljava/lang/String;"
+      }
+    },
+    "tv/wanban/sdk/InputActions": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field MOVE_UPLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "move.up"
+      },
+      "field MOVE_DOWNLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "move.down"
+      },
+      "field MOVE_LEFTLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "move.left"
+      },
+      "field MOVE_RIGHTLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "move.right"
+      },
+      "field CONFIRMLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "confirm"
+      },
+      "field SECONDARYLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "secondary"
+      },
+      "field CANCELLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "cancel"
+      },
+      "field PAUSELjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "pause"
+      },
+      "field MENULjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "menu"
+      },
+      "field BUTTON_XLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "button.x"
+      },
+      "field BUTTON_YLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "button.y"
+      },
+      "field BUTTON_L1Ljava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "button.l1"
+      },
+      "field BUTTON_R1Ljava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "button.r1"
+      },
+      "field BUTTON_L2Ljava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "button.l2"
+      },
+      "field BUTTON_R2Ljava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "button.r2"
+      },
+      "field PAD_KEYS[Ljava/lang/String;": {
+        "flags": 25,
+        "descriptor": "[Ljava/lang/String;"
+      },
+      "field POINTER_MOVELjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "pointer.move"
+      },
+      "field POINTER_DOWNLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "pointer.down"
+      },
+      "field POINTER_UPLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "pointer.up"
+      },
+      "field POINTER_SCROLLLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "pointer.scroll"
+      },
+      "field MOVES[Ljava/lang/String;": {
+        "flags": 25,
+        "descriptor": "[Ljava/lang/String;"
+      },
+      "field BUTTONS[Ljava/lang/String;": {
+        "flags": 25,
+        "descriptor": "[Ljava/lang/String;"
+      },
+      "field POINTERS[Ljava/lang/String;": {
+        "flags": 25,
+        "descriptor": "[Ljava/lang/String;"
+      },
+      "method isPadKey(Ljava/lang/String;)Z": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Z"
+      },
+      "method isMove(Ljava/lang/String;)Z": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Z"
+      },
+      "method isPointer(Ljava/lang/String;)Z": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Z"
+      },
+      "method isKnown(Ljava/lang/String;)Z": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Z"
+      }
+    },
+    "tv/wanban/sdk/InputEvent": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field DOWNI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": 0
+      },
+      "field UPI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": 1
+      },
+      "field AXISI": {
+        "flags": 25,
+        "descriptor": "I",
+        "constant": 2
+      },
+      "field deviceIdI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field playerI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field actionLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field phaseI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field sourceLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field xF": {
+        "flags": 17,
+        "descriptor": "F"
+      },
+      "field yF": {
+        "flags": 17,
+        "descriptor": "F"
+      },
+      "field repeatI": {
+        "flags": 17,
+        "descriptor": "I"
+      },
+      "field timeMsJ": {
+        "flags": 17,
+        "descriptor": "J"
+      },
+      "method <init>(Ljava/lang/String;ILjava/lang/String;FFIJ)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;ILjava/lang/String;FFIJ)V"
+      },
+      "method <init>(Ljava/lang/String;ILjava/lang/String;FFIJII)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;ILjava/lang/String;FFIJII)V"
+      },
+      "method key(Ljava/lang/String;ILjava/lang/String;J)Ltv/wanban/sdk/InputEvent;": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;ILjava/lang/String;J)Ltv/wanban/sdk/InputEvent;"
+      },
+      "method key(Ljava/lang/String;ILjava/lang/String;IJ)Ltv/wanban/sdk/InputEvent;": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;ILjava/lang/String;IJ)Ltv/wanban/sdk/InputEvent;"
+      },
+      "method pointer(Ljava/lang/String;ILjava/lang/String;FFJ)Ltv/wanban/sdk/InputEvent;": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;ILjava/lang/String;FFJ)Ltv/wanban/sdk/InputEvent;"
+      },
+      "method scroll(FLjava/lang/String;J)Ltv/wanban/sdk/InputEvent;": {
+        "flags": 9,
+        "descriptor": "(FLjava/lang/String;J)Ltv/wanban/sdk/InputEvent;"
+      },
+      "method withPhase(I)Ltv/wanban/sdk/InputEvent;": {
+        "flags": 1,
+        "descriptor": "(I)Ltv/wanban/sdk/InputEvent;"
+      },
+      "method toString()Ljava/lang/String;": {
+        "flags": 1,
+        "descriptor": "()Ljava/lang/String;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec$Builder": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": [],
+        "inner_flags": 25
+      },
+      "method action(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method actions([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 129,
+        "descriptor": "([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method label(Ljava/lang/String;Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method repeat([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 129,
+        "descriptor": "([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method pointer(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method pointer(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method keymap(Ljava/lang/String;[Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 129,
+        "descriptor": "(Ljava/lang/String;[Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method pad(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method analog(Z)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 1,
+        "descriptor": "(Z)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method web(Ljava/lang/String;[Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 129,
+        "descriptor": "(Ljava/lang/String;[Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method raw(Ljava/lang/String;[Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 129,
+        "descriptor": "(Ljava/lang/String;[Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method secondaryKey(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method build()Ltv/wanban/sdk/InputSpec;": {
+        "flags": 1,
+        "descriptor": "()Ltv/wanban/sdk/InputSpec;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec$Pointer": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": [],
+        "inner_flags": 25
+      },
+      "field NONELtv/wanban/sdk/InputSpec$Pointer;": {
+        "flags": 25,
+        "descriptor": "Ltv/wanban/sdk/InputSpec$Pointer;"
+      },
+      "field modeLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field clickLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field dragLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "method <init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V"
+      },
+      "method none()Z": {
+        "flags": 1,
+        "descriptor": "()Z"
+      },
+      "method needsPointer()Z": {
+        "flags": 1,
+        "descriptor": "()Z"
+      },
+      "method toString()Ljava/lang/String;": {
+        "flags": 1,
+        "descriptor": "()Ljava/lang/String;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec$Raw": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": [],
+        "inner_flags": 25
+      },
+      "field profileLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field codesLjava/util/List;": {
+        "flags": 17,
+        "descriptor": "Ljava/util/List;",
+        "signature": "Ljava/util/List<Ljava/lang/String;>;"
+      },
+      "method <init>(Ljava/lang/String;Ljava/util/List;)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;Ljava/util/List;)V",
+        "signature": "(Ljava/lang/String;Ljava/util/List<Ljava/lang/String;>;)V"
+      }
+    },
+    "tv/wanban/sdk/InputSpec$Web": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": [],
+        "inner_flags": 25
+      },
+      "field profileLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field confirmKeysLjava/util/List;": {
+        "flags": 17,
+        "descriptor": "Ljava/util/List;",
+        "signature": "Ljava/util/List<Ljava/lang/String;>;"
+      },
+      "method <init>(Ljava/lang/String;Ljava/util/List;)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;Ljava/util/List;)V",
+        "signature": "(Ljava/lang/String;Ljava/util/List<Ljava/lang/String;>;)V"
+      }
+    },
+    "tv/wanban/sdk/InputSpec": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field PAD_AUTOLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "auto"
+      },
+      "field PAD_NONELjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "none"
+      },
+      "field MODE_NONELjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "none"
+      },
+      "field MODE_TAPLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "tap"
+      },
+      "field MODE_DRAGLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "drag"
+      },
+      "field MODE_HOVERLjava/lang/String;": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": "hover"
+      },
+      "method gameId()I": {
+        "flags": 1,
+        "descriptor": "()I"
+      },
+      "method actions()Ljava/util/Set;": {
+        "flags": 1,
+        "descriptor": "()Ljava/util/Set;",
+        "signature": "()Ljava/util/Set<Ljava/lang/String;>;"
+      },
+      "method hasAction(Ljava/lang/String;)Z": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)Z"
+      },
+      "method labels()Ljava/util/Map;": {
+        "flags": 1,
+        "descriptor": "()Ljava/util/Map;",
+        "signature": "()Ljava/util/Map<Ljava/lang/String;Ljava/lang/String;>;"
+      },
+      "method label(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"
+      },
+      "method repeat()Ljava/util/Set;": {
+        "flags": 1,
+        "descriptor": "()Ljava/util/Set;",
+        "signature": "()Ljava/util/Set<Ljava/lang/String;>;"
+      },
+      "method repeats(Ljava/lang/String;)Z": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)Z"
+      },
+      "method pointer()Ltv/wanban/sdk/InputSpec$Pointer;": {
+        "flags": 1,
+        "descriptor": "()Ltv/wanban/sdk/InputSpec$Pointer;"
+      },
+      "method keymap()Ljava/util/Map;": {
+        "flags": 1,
+        "descriptor": "()Ljava/util/Map;",
+        "signature": "()Ljava/util/Map<Ljava/lang/String;Ljava/util/List<Ljava/lang/String;>;>;"
+      },
+      "method pad()Ljava/lang/String;": {
+        "flags": 1,
+        "descriptor": "()Ljava/lang/String;"
+      },
+      "method padAuto()Z": {
+        "flags": 1,
+        "descriptor": "()Z"
+      },
+      "method analog()Z": {
+        "flags": 1,
+        "descriptor": "()Z"
+      },
+      "method web()Ltv/wanban/sdk/InputSpec$Web;": {
+        "flags": 1,
+        "descriptor": "()Ltv/wanban/sdk/InputSpec$Web;"
+      },
+      "method raw()Ltv/wanban/sdk/InputSpec$Raw;": {
+        "flags": 1,
+        "descriptor": "()Ltv/wanban/sdk/InputSpec$Raw;"
+      },
+      "method secondaryKey()Ljava/lang/String;": {
+        "flags": 1,
+        "descriptor": "()Ljava/lang/String;"
+      },
+      "method remotePlayable()Z": {
+        "flags": 1,
+        "descriptor": "()Z"
+      },
+      "method toBuilder()Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 1,
+        "descriptor": "()Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method builder(I)Ltv/wanban/sdk/InputSpec$Builder;": {
+        "flags": 9,
+        "descriptor": "(I)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "method fallback(I)Ltv/wanban/sdk/InputSpec;": {
+        "flags": 9,
+        "descriptor": "(I)Ltv/wanban/sdk/InputSpec;"
+      },
+      "method hall()Ltv/wanban/sdk/InputSpec;": {
+        "flags": 9,
+        "descriptor": "()Ltv/wanban/sdk/InputSpec;"
+      }
+    },
+    "tv/wanban/sdk/InputTarget": {
+      "class": {
+        "flags": 1537,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "method onInput(Ltv/wanban/sdk/InputEvent;)Z": {
+        "flags": 1025,
+        "descriptor": "(Ltv/wanban/sdk/InputEvent;)Z"
+      }
+    },
+    "tv/wanban/sdk/PauseAction": {
+      "class": {
+        "flags": 17,
+        "super": "java/lang/Object",
+        "interfaces": []
+      },
+      "field idLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field labelLjava/lang/String;": {
+        "flags": 17,
+        "descriptor": "Ljava/lang/String;"
+      },
+      "field enabledZ": {
+        "flags": 17,
+        "descriptor": "Z"
+      },
+      "method <init>(Ljava/lang/String;Ljava/lang/String;)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;)V"
+      },
+      "method <init>(Ljava/lang/String;Ljava/lang/String;Z)V": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;Ljava/lang/String;Z)V"
+      }
+    }
+  },
+  "arrays": {
+    "BUTTONS": "[confirm, secondary, cancel, pause, menu, button.x, button.y, button.l1, button.r1, button.l2, button.r2]",
+    "MOVES": "[move.up, move.down, move.left, move.right]",
+    "PAD_KEYS": "[dpad, a, b, x, y, l1, r1, l2, r2, start, select, back]",
+    "POINTERS": "[pointer.move, pointer.down, pointer.up, pointer.scroll]"
+  },
+  "host_only_classes": [
+    "tv/wanban/sdk/GameMetadata",
+    "tv/wanban/sdk/GameMetadata$Pad",
+    "tv/wanban/sdk/GameModule",
+    "tv/wanban/sdk/GamePalette",
+    "tv/wanban/sdk/GameRegistry",
+    "tv/wanban/sdk/GameRegistry$Factory"
+  ],
+  "known_host_differences": {
+    "tv/wanban/sdk/InputSpec#field HALLLjava/lang/String;": {
+      "sdk": null,
+      "host": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": ""
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method builder(I)Ltv/wanban/sdk/InputSpec$Builder;": {
+      "sdk": {
+        "flags": 9,
+        "descriptor": "(I)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "host": null
+    },
+    "tv/wanban/sdk/InputSpec#method builder(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+      "sdk": null,
+      "host": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method buttons()Ljava/util/Set;": {
+      "sdk": null,
+      "host": {
+        "flags": 1,
+        "descriptor": "()Ljava/util/Set;",
+        "signature": "()Ljava/util/Set<Ljava/lang/String;>;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method fallback(I)Ltv/wanban/sdk/InputSpec;": {
+      "sdk": {
+        "flags": 9,
+        "descriptor": "(I)Ltv/wanban/sdk/InputSpec;"
+      },
+      "host": null
+    },
+    "tv/wanban/sdk/InputSpec#method fallback(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec;": {
+      "sdk": null,
+      "host": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method fromMetadata(Ltv/wanban/sdk/GameMetadata;)Ltv/wanban/sdk/InputSpec;": {
+      "sdk": null,
+      "host": {
+        "flags": 9,
+        "descriptor": "(Ltv/wanban/sdk/GameMetadata;)Ltv/wanban/sdk/InputSpec;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method gameId()I": {
+      "sdk": {
+        "flags": 1,
+        "descriptor": "()I"
+      },
+      "host": null
+    },
+    "tv/wanban/sdk/InputSpec#method gameId()Ljava/lang/String;": {
+      "sdk": null,
+      "host": {
+        "flags": 1,
+        "descriptor": "()Ljava/lang/String;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method hasButton(Ljava/lang/String;)Z": {
+      "sdk": null,
+      "host": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)Z"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method of(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec;": {
+      "sdk": null,
+      "host": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method padBits()I": {
+      "sdk": null,
+      "host": {
+        "flags": 1,
+        "descriptor": "()I"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method turboCore()Ljava/util/Set;": {
+      "sdk": null,
+      "host": {
+        "flags": 1,
+        "descriptor": "()Ljava/util/Set;",
+        "signature": "()Ljava/util/Set<Ljava/lang/String;>;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method turboDefault()Ljava/util/Set;": {
+      "sdk": null,
+      "host": {
+        "flags": 1,
+        "descriptor": "()Ljava/util/Set;",
+        "signature": "()Ljava/util/Set<Ljava/lang/String;>;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec$Builder#method buttons([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+      "sdk": null,
+      "host": {
+        "flags": 129,
+        "descriptor": "([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec$Builder#method turboCore([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+      "sdk": null,
+      "host": {
+        "flags": 129,
+        "descriptor": "([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec$Builder#method turboDefault([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+      "sdk": null,
+      "host": {
+        "flags": 129,
+        "descriptor": "([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      }
+    }
+  },
+  "difference_notes": {
+    "tv/wanban/sdk/InputSpec#field HALLLjava/lang/String;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method builder(I)Ltv/wanban/sdk/InputSpec$Builder;": "Historical int/String identity conflict. Preserve both existing source contracts; not interchangeable. No whole-class waiver.",
+    "tv/wanban/sdk/InputSpec#method builder(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": "Historical int/String identity conflict. Preserve both existing source contracts; not interchangeable. No whole-class waiver.",
+    "tv/wanban/sdk/InputSpec#method buttons()Ljava/util/Set;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method fallback(I)Ltv/wanban/sdk/InputSpec;": "Historical int/String identity conflict. Preserve both existing source contracts; not interchangeable. No whole-class waiver.",
+    "tv/wanban/sdk/InputSpec#method fallback(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec;": "Historical int/String identity conflict. Preserve both existing source contracts; not interchangeable. No whole-class waiver.",
+    "tv/wanban/sdk/InputSpec#method fromMetadata(Ltv/wanban/sdk/GameMetadata;)Ltv/wanban/sdk/InputSpec;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method gameId()I": "Historical int/String identity conflict. Preserve both existing source contracts; not interchangeable. No whole-class waiver.",
+    "tv/wanban/sdk/InputSpec#method gameId()Ljava/lang/String;": "Historical int/String identity conflict. Preserve both existing source contracts; not interchangeable. No whole-class waiver.",
+    "tv/wanban/sdk/InputSpec#method hasButton(Ljava/lang/String;)Z": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method of(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method padBits()I": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method turboCore()Ljava/util/Set;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method turboDefault()Ljava/util/Set;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec$Builder#method buttons([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec$Builder#method turboCore([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec$Builder#method turboDefault([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": "Host-only legacy input declaration/metadata adapter member. Not available to applications."
+  }
+}

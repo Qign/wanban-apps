@@ -55,11 +55,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--host-apk', type=Path, required=True)
     args = parser.parse_args()
-    source = json.loads((ROOT/'apps/memorywarehouse/manifest.json').read_text(encoding='utf-8'))['items'][0]
-    row = next(i for i in json.loads((ROOT/'index.json').read_text(encoding='utf-8'))['items'] if i['id'] == source['id'])
+    source = json.loads((ROOT/'src/apps/memorywarehouse/manifest.json').read_text(encoding='utf-8'))['items'][0]
+    row = next(i for i in json.loads((ROOT/'sources/apps/index.json').read_text(encoding='utf-8'))['items'] if i['id'] == source['id'])
     package = ROOT/'apps'/row['file']; data = package.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
-    assert row['version'] == '0.2.0' and row['size'] == len(data) and row['sha256'] == digest
+    assert row['version'] == source['version'] and row['size'] == len(data) and row['sha256'] == digest
     assert {k:v for k,v in row.items() if k not in ('file','size','sha256')} == source
     with zipfile.ZipFile(package) as z:
         assert z.testzip() is None and set(z.namelist()) == {'manifest.json','app.dex'}
@@ -81,10 +81,11 @@ def main():
     assert not sdk_fields-host_fields, sorted(sdk_fields-host_fields)
     old = ROOT/'apps/tv.wanban.memorywarehouse/0.1.3.wba'
     assert hashlib.sha256(old.read_bytes()).hexdigest() == 'a9134b9209150669088a9307d42115db9855ee614bef0a347a956efc0a1efca5'
-    report = {'version':'0.2.0','package_size':len(data),'sha256':digest,'host_apk':str(args.host_apk),
+    report = {'version':source['version'],'package_size':len(data),'sha256':digest,'host_apk':str(args.host_apk),
               'sdk_types':sorted(sdk_types),'sdk_methods':sorted(sdk_methods),'sdk_fields':sorted(sdk_fields),
               'old_package_unchanged':True,'sdk_bundled':False,'desktop_or_test_classes_bundled':False}
     dest = ROOT/'build/memorywarehouse-check'/('package-'+args.host_apk.stem+'.json')
+    dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('PASS package and actual host SDK linkage: '+args.host_apk.name+'; '+str(len(data))+' bytes; '+digest)
 

@@ -1,0 +1,57 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.hexwar",
+      "name": "远征小队",
+      "desc": "率领三人小队挑战随机短征途：选择路线、招募医师、搭配战术，带着伤势与军资突破三场战斗。保留经典六关战役。",
+      "instructions": "首页选择开始／继续征途，方向键和OK选择路线、战术与营地服务。每场三人出战，整备页先选出战队员再选换入队员，选择出发进入战斗。OK选兵、亮色格移动、红色敌人攻击；原地OK打开指令，可选每场一次战技。剑士盾击退敌、弓手缚足、法师震荡、医师包扎，均可在使用前看预览。攻击或战技结束行动。返回逐级撤回选择和移动，空闲时打开宿主暂停。底部可换兵、结束回合、查看队伍战术、保存回标题。征途按已结算动作保存，退出再进选择继续；练习重试恢复战前快照并不计标准纪录。经典六关另有入口，只保存选关进度。支持直接点按，拖动不触发。林地移动耗2并减伤2，山石不可通行，远射可越过山石。",
+      "releaseNotes": "0.1.2：《六角战棋》正式更名《远征小队》，沿用应用身份与经典存档。新增三战随机征途、路线选择、八项战术三选一、营地招募与治疗、医师替补、四职业单次战技、路途事件与守将扫击预警。征途保存至已完成动作，支持退出续玩与练习重试，经典六关进度独立保留。",
+      "type": "game",
+      "category": "strategy",
+      "tags": [
+        "策略",
+        "回合制",
+        "战棋"
+      ],
+      "kind": "DEX",
+      "version": "0.1.2",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.hexwar.MyGameApp",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "bestscore",
+        "save",
+        "audio"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm",
+          "cancel",
+          "menu"
+        ],
+        "labels": {
+          "confirm": "选择／执行",
+          "cancel": "撤回／返回",
+          "menu": "战术菜单"
+        },
+        "repeat": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right"
+        ],
+        "pointer": {
+          "mode": "tap"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall"
+    }
+  ]
+}

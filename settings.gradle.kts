@@ -31,5 +31,13 @@ include(":apps:hextd")
 include(":apps:memorywarehouse")
 include(":apps:frozenwinter")
 include(":apps:zizhenmozhan")
+
+include(":apps:platformprobe")
 include(":apps:cavetreasure")
 include(":apps:doudizhu")
+include(":apps:bombyard")
+
+// Engineering modules are separate from apps/<id> distribution packages.
+rootProject.children.find { it.name == "apps" }?.children?.forEach { module ->
+    module.projectDir = file("src/apps/" + module.name)
+}

@@ -1,0 +1,226 @@
+{
+  "shelf": "儿童音乐（多语）",
+  "count": 20,
+  "stations": [
+    {
+      "name": "Kinderlieder-123",
+      "url_resolved": "http://stream.laut.fm/kinderlieder-123",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "german",
+      "homepage": "http://www.kinderlieder-radio.de/index.php?station=kinderlieder-123",
+      "stationuuid": "96393ef5-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T09:58:42Z"
+    },
+    {
+      "name": "Fun Kids Junior",
+      "url_resolved": "http://listen-funkids.sharp-stream.com/funkidsjunior.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://www.funkidslive.com/",
+      "stationuuid": "44c2e512-9fc4-44ee-9549-b9ee87b296b0",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:23:05Z"
+    },
+    {
+      "name": "Radio Teddy - Kinderlieder",
+      "url_resolved": "http://streamtdy.ir-media-tec.com/kinderlieder/mp3-128/web/play.mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "german",
+      "homepage": "http://www.radioteddy.de/",
+      "stationuuid": "9612e4b6-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:14:54Z"
+    },
+    {
+      "name": "1.FM - Kids FM Radio",
+      "url_resolved": "http://strm112.1.fm/kidsfm_mobile_mp3",
+      "codec": "MP3",
+      "bitrate": 256,
+      "language": "english",
+      "homepage": "http://www.1.fm/",
+      "stationuuid": "962a7f80-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:07:16Z"
+    },
+    {
+      "name": "Radino - Mein Kinderradio Wien 103,2",
+      "url_resolved": "http://stream01.zogl.net:8906/stream",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "german",
+      "homepage": "http://www.meinkinderradio.at/",
+      "stationuuid": "9620cfc5-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:40:28Z"
+    },
+    {
+      "name": "Radio Teddy - Livestream",
+      "url_resolved": "http://streamtdy.ir-media-tec.com/live/mp3-128/web/play.mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "german",
+      "homepage": "http://www.radioteddy.de/",
+      "stationuuid": "9612e37f-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T00:31:12Z"
+    },
+    {
+      "name": "Radio Teddy - Kinder Disco",
+      "url_resolved": "http://streamtdy.ir-media-tec.com/disco/mp3-128/web/play.mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "german",
+      "homepage": "http://www.radioteddy.de/",
+      "stationuuid": "96144ca7-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:52:39Z"
+    },
+    {
+      "name": "Polskie Radio Dzieciom",
+      "url_resolved": "https://stream85.polskieradio.pl/live/radio_dzieciom.sdp/playlist.m3u8",
+      "codec": "AAC",
+      "bitrate": 194,
+      "language": "polish",
+      "homepage": "https://www.polskieradio.pl/18,radio-dzieciom",
+      "stationuuid": "e8d66981-99a5-4149-b34e-8d4924422cb5",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:45:37Z"
+    },
+    {
+      "name": "Fun Kids Soundtracks",
+      "url_resolved": "https://stream.rcs.revma.com/x8wbda03tm0uv",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "english",
+      "homepage": "https://www.funkidslive.com/stations/soundtracks/",
+      "stationuuid": "373f0468-9511-4702-902f-2a1f86e1e4fb",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:28:14Z"
+    },
+    {
+      "name": "TOGGO Radio",
+      "url_resolved": "https://radio.toggo.de/live/mp3-192",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "german",
+      "homepage": "https://www.toggo.de/audio/toggo-radio",
+      "stationuuid": "9e872eab-3ac9-4d55-a104-b4a59d589af3",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2027-01-01T00:08:50Z"
+    },
+    {
+      "name": "Efteling Kids Radio (nieuw)",
+      "url_resolved": "https://media.hostin.live/audio/efteling.mp3?source=eftelingcom",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "dutch",
+      "homepage": "https://www.efteling.com/nl/kids/radio",
+      "stationuuid": "73c83d14-715a-47e3-bbc1-7354a8955339",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T10:39:29Z"
+    },
+    {
+      "name": "RMF Dla dzieci",
+      "url_resolved": "http://195.150.20.8/BABY",
+      "codec": "AAC+",
+      "bitrate": 64,
+      "language": "polish",
+      "homepage": "http://www.rmfon.pl/play,43",
+      "stationuuid": "960dc23c-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:49:29Z"
+    },
+    {
+      "name": "Rai Radio Kids",
+      "url_resolved": "http://icestreaming.rai.it/11.mp3",
+      "codec": "MP3",
+      "bitrate": 256,
+      "language": "italian",
+      "homepage": "http://www.wr8.rai.it/",
+      "stationuuid": "962628ef-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:06:53Z"
+    },
+    {
+      "name": "Kinderlieder Radio",
+      "url_resolved": "http://stream.laut.fm/kinderlieder",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "german",
+      "homepage": "http://www.kinderlieder-radio.de/",
+      "stationuuid": "e447475e-203a-11e8-a334-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T17:14:08Z"
+    },
+    {
+      "name": "Laut.FM Kinderradio",
+      "url_resolved": "http://stream.laut.fm/kinderradio",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "german",
+      "homepage": "http://laut.fm/kinderradio",
+      "stationuuid": "9614a654-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T22:41:46Z"
+    },
+    {
+      "name": "Positively Sleep Kids -om",
+      "url_resolved": "https://streaming.positivity.radio/pr/sleepkids/icecast.audio",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://play.you.radio/station/1147",
+      "stationuuid": "61b6e243-d770-4811-9a1c-19a4f951179b",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T20:43:41Z"
+    },
+    {
+      "name": "181.FM - Christmas Kids",
+      "url_resolved": "https://listen.181fm.com/181-xkids_128k.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "http://www.181.fm/",
+      "stationuuid": "9638ca6a-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:58:40Z"
+    },
+    {
+      "name": "Iheart Kids Hits",
+      "url_resolved": "https://stream.revma.ihrhls.com/zc7223/hls.m3u8",
+      "codec": "AAC",
+      "bitrate": 24,
+      "language": "english",
+      "homepage": "https://www.iheart.com/live/kids-hits-7223/",
+      "stationuuid": "2c374c59-e236-4a28-87a0-8d7bd318632a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:29:05Z"
+    },
+    {
+      "name": "Antenne Bayern - Hits für Kids",
+      "url_resolved": "http://stream.antenne.de/hits-fuer-kids",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "german",
+      "homepage": "http://www.antenne.de/programm/empfang/antenne-bayern-hoeren-internet",
+      "stationuuid": "9611d8eb-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T09:40:48Z"
+    },
+    {
+      "name": "Fun Radio For Kids - Bedtime Stories",
+      "url_resolved": "https://drive.uber.radio/uber/forkidzbedtimestories/icecast.audio",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://forkids.radio/",
+      "stationuuid": "3d91ba0d-c4fa-4a30-ae4d-73aff8e9bc91",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:37:20Z"
+    }
+  ]
+}

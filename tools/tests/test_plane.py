@@ -38,7 +38,7 @@ sources['tv/wanban/apps/plane/PreviousPlaneWarsGame.java']=git('show','855d62c61
 files=[]
 for name,content in sources.items():
     p=OUT/'src'/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content,encoding='utf-8');files.append(str(p))
-files += [str(p) for p in (ROOT/'apps/plane/src/main/java').rglob('*.java')]
+files += [str(p) for p in (ROOT/'src/apps/plane/src/main/java').rglob('*.java')]
 files += [str(ROOT/'tools/tests/PlaneChecks.java'),str(ROOT/'tools/tests/PlaneArsenalChecks.java')]
 java_bin=Path(os.environ.get('JAVA_HOME',''))/'bin'
 def tool(name):

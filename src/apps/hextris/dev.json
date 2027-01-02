@@ -1,0 +1,13 @@
+{
+  "designName": "六边消消",
+  "checks": [
+    {
+      "type": "java",
+      "sources": [
+        "src/apps/hextris/src/main/java/tv/wanban/apps/hextris/GameCore.java",
+        "tools/tests/HextrisChecks.java"
+      ],
+      "main": "tv.wanban.apps.hextris.HextrisChecks"
+    }
+  ]
+}

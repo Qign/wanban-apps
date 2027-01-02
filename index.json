@@ -146,14 +146,15 @@
     {
       "id": "tv.wanban.embertrain",
       "name": "余烬列车",
-      "desc": "永夜故事生存：行动推进时段、收留乘员、探索节点、修车抉择",
+      "icon": "covers/apps/embertrain/icon-uiv2.1-v1.png",
+      "desc": "永夜里的三站短途：每站做两次行动，收集补给、救下乘员、追查灯塔。带着人物与承诺的后果，决定列车的终点。",
       "type": "game",
       "tags": [
         "剧情",
         "生存"
       ],
       "kind": "DEX",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.embertrain.EmberTrainApp",
       "capabilities": [
@@ -166,23 +167,31 @@
         "actions": [
           "move.up",
           "move.down",
-          "confirm"
+          "confirm",
+          "cancel",
+          "pointer.down",
+          "pointer.move",
+          "pointer.up"
         ],
         "labels": {
-          "move.up": "选择/切换选项",
-          "move.down": "选择/切换选项",
-          "confirm": "确认/执行"
+          "move.up": "向上选择",
+          "move.down": "向下选择",
+          "confirm": "打开选项／确认执行",
+          "cancel": "返回上层；本站暂停"
         },
         "repeat": [],
         "pointer": {
-          "mode": "none"
+          "mode": "tap"
         },
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.embertrain/0.1.3.wba",
-      "size": 28031,
-      "sha256": "19309f76fbd417f620642c6c27b4982d3ac037d884800ec59a44a6ab49fb778c"
+      "category": "adventure",
+      "instructions": "上下选择、OK打开选项，再次OK执行；直接点按同样可用，拖出取消。每站最多两次主要行动，可以提前出发。人物能力自动生效，炉火日常自动维持；出发前列出全部煤与口粮消耗，确认才结算。物资不足可拆一次备用车厢换补给。收集两条线索可选广播路线，也可驶向灯塔或留下守夜。返回逐级关闭选项、资料和账单，本站返回交宿主暂停。每次决定后自动保存，标题可继续；重新开始需确认。旧版站台存档独立保留。",
+      "releaseNotes": "0.1.4：重构为无名站台、塌方货站、灯塔岔口三站旅程；每站两次主要行动、集中出发结算，取消反复添柴与切派遣。新增清障／绕行／小满带路、借煤还诺、固定人物能力和三种去向；选择影响后站对白与结局。重做画面与直接点按，独立保存完整选项和结果，修复原温度／乘员显示混淆。",
+      "file": "tv.wanban.embertrain/0.1.4.wba",
+      "size": 40969,
+      "sha256": "c4b3f8e3dd660baeb80e4b79c100e5134fd96fb059914cf3c46aa6481f194d8e"
     },
     {
       "id": "tv.wanban.etching",
@@ -394,22 +403,27 @@
     },
     {
       "id": "tv.wanban.hexwar",
-      "name": "六角战棋",
-      "desc": "单屏六边形回合制战棋，方向键操作",
+      "name": "远征小队",
+      "desc": "率领三人小队挑战随机短征途：选择路线、招募医师、搭配战术，带着伤势与军资突破三场战斗。保留经典六关战役。",
+      "instructions": "首页选择开始／继续征途，方向键和OK选择路线、战术与营地服务。每场三人出战，整备页先选出战队员再选换入队员，选择出发进入战斗。OK选兵、亮色格移动、红色敌人攻击；原地OK打开指令，可选每场一次战技。剑士盾击退敌、弓手缚足、法师震荡、医师包扎，均可在使用前看预览。攻击或战技结束行动。返回逐级撤回选择和移动，空闲时打开宿主暂停。底部可换兵、结束回合、查看队伍战术、保存回标题。征途按已结算动作保存，退出再进选择继续；练习重试恢复战前快照并不计标准纪录。经典六关另有入口，只保存选关进度。支持直接点按，拖动不触发。林地移动耗2并减伤2，山石不可通行，远射可越过山石。",
+      "releaseNotes": "0.1.2：《六角战棋》正式更名《远征小队》，沿用应用身份与经典存档。新增三战随机征途、路线选择、八项战术三选一、营地招募与治疗、医师替补、四职业单次战技、路途事件与守将扫击预警。征途保存至已完成动作，支持退出续玩与练习重试，经典六关进度独立保留。",
       "type": "game",
+      "category": "strategy",
       "tags": [
         "策略",
         "回合制",
         "战棋"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.hexwar.MyGameApp",
       "capabilities": [
         "input.dpad",
         "pause",
-        "bestscore"
+        "bestscore",
+        "save",
+        "audio"
       ],
       "input": {
         "actions": [
@@ -417,21 +431,30 @@
           "move.down",
           "move.left",
           "move.right",
-          "confirm"
+          "confirm",
+          "cancel",
+          "menu"
         ],
         "labels": {
-          "confirm": "确认"
+          "confirm": "选择／执行",
+          "cancel": "撤回／返回",
+          "menu": "战术菜单"
         },
-        "repeat": [],
+        "repeat": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right"
+        ],
         "pointer": {
-          "mode": "none"
+          "mode": "tap"
         },
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.hexwar/0.1.0.wba",
-      "size": 9629,
-      "sha256": "fa97d2095d075138043eea7da3290928f9af64c7ee3457f8ce627380429ccfb8"
+      "file": "tv.wanban.hexwar/0.1.2.wba",
+      "size": 75733,
+      "sha256": "e470eb6a930cc586f38b25e205809715ac66a150e3be55666e9cb4698d3c4801"
     },
     {
       "id": "tv.wanban.ironoutpost",
@@ -476,21 +499,22 @@
     {
       "id": "tv.wanban.kitchenclash",
       "name": "厨房大乱斗",
-      "desc": "单人挑战五发打靶与双人热座炮击，随机地形、武器与风向",
+      "desc": "在错层小厨房里走位、选择厨具，再瞄准投掷。单人六关挑战清盘、连碎、梯架和窗口；双人四种高低场地，落台扣血后换层重生。",
       "type": "game",
       "tags": [
-        "休闲",
-        "射击"
+        "回合制",
+        "厨房",
+        "抛物线"
       ],
       "kind": "DEX",
-      "version": "0.1.2",
+      "version": "0.1.5",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.kitchenclash.KitchenClashApp",
       "capabilities": [
         "input.dpad",
         "bestscore",
         "pause",
-        "toast"
+        "audio"
       ],
       "input": {
         "actions": [
@@ -499,7 +523,10 @@
           "move.up",
           "move.down",
           "confirm",
-          "menu"
+          "menu",
+          "pointer.down",
+          "pointer.move",
+          "pointer.up"
         ],
         "repeat": [
           "move.left",
@@ -508,18 +535,26 @@
           "move.down"
         ],
         "labels": {
-          "confirm": "瞄准/发射",
-          "menu": "切换移动/发射"
+          "move.left": "走位左移 / 瞄准减角度",
+          "move.right": "走位右移 / 瞄准加角度",
+          "move.up": "换厨具 / 增加力度",
+          "move.down": "换厨具 / 减少力度",
+          "confirm": "锁定站位 / 投掷 / 下一关或重开",
+          "menu": "结算后选择玩法"
         },
         "pointer": {
-          "mode": "none"
+          "mode": "drag"
         },
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.kitchenclash/0.1.2.wba",
-      "size": 12365,
-      "sha256": "3db636ea86cb3e0f730ab4a8ea078b3c881755dd35d0b06fb2bf3613caee6ca4"
+      "category": "shooter",
+      "instructions": "左右选择单人或双人；上下选择单人关卡或双人场地，确认开始。每回合先左右走位（总距离80），上下选择厨具，确认锁定站位；再左右调角度、上下调力度，确认投掷。两次确认需松开按键，站位锁定后本回合不能返回移动。平底锅无限，擀面杖和番茄每人每局各2次。双人有四种错层场地，只能在当前平台上走位；落台扣25体力，在己方另一高度的平台安全重生，与对手错开高度，体力耗尽判负；双方各12次投掷后按体力结算。单人按关卡目标清盘并根据剩余投掷评星，通关确认进入下一关。结算菜单键选择玩法。触屏可点按走位、换厨具、开始瞄准，并拖动角度和力度滑杆后投掷。返回键打开宿主暂停。",
+      "releaseNotes": "0.1.5：双人料理台整体抬高并拆成高低错层，落台后切换平台并在台内随机重生，避开对手高度；新增错层料理台、反向高台、长台短台和屋顶对决四种场地，首页上下或点击换关；走位范围、击退落台和弹道碰撞按实际台面计算；单人由三关扩为六关，新增梯架清盘、一锅三响和高低窗口，分别考验分层瞄准、范围连击和穿越挡板。",
+      "icon": "covers/apps/kitchenclash/icon-uiv2.1-v1.png",
+      "file": "tv.wanban.kitchenclash/0.1.5.wba",
+      "size": 57432,
+      "sha256": "f26de4b7c995859c1b722569ef7dec86311bb71c59e0fcdeba7033e790c028b5"
     },
     {
       "id": "tv.wanban.maze",
@@ -563,14 +598,15 @@
     {
       "id": "tv.wanban.memorywarehouse",
       "name": "记忆仓库",
-      "desc": "三种记忆练习：3/4/5盒图案先看后答、五篇随机人物关系故事各12题、50条成语混合练习；不限时，整轮回顾，自动续玩",
+      "icon": "covers/apps/memorywarehouse/icon-uiv2.1-v1.png",
+      "desc": "五种不限时记忆练习：图案、短故事、成语、物品归位与路线记忆。逐件整理货架，带小猫重走路线；结束统一回顾，自动续玩。",
       "type": "game",
       "tags": [
         "休闲",
         "益智"
       ],
       "kind": "DEX",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.memorywarehouse.MemoryWarehouseApp",
       "cover": "covers/tv.wanban.memorywarehouse-v2.jpg",
@@ -592,7 +628,7 @@
           "menu"
         ],
         "labels": {
-          "confirm": "打开/记住了/提交答案",
+          "confirm": "确认/放回物品/路线操作",
           "menu": "玩法说明"
         },
         "repeat": [],
@@ -602,9 +638,12 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.memorywarehouse/0.2.0.wba",
-      "size": 32071,
-      "sha256": "36e3b6cb8656c50bae71cafe1bf0f0bd3e7799d47ca28202f225ec17df25183d"
+      "category": "puzzle",
+      "instructions": "方向键选择，OK确认，菜单键说明，返回键宿主暂停。归位：记好后逐件选格放回，下方按钮切换物品调整，放齐再完成。路线：看完演示可继续观察或重播，开始后方向键每按一次走一格，OK打开撤回、提交和继续操作，走满后确认提交。图案先看完全部盒子；短故事每篇4题。全部不限时、结束回顾，仅按键与虚拟手柄。",
+      "releaseNotes": "新增物品归位：轻松2至3件、标准4至5件、挑战6至8件，可逐件放回并调整。新增路线记忆：轻松3至5步、标准6至10步、挑战11至15步，支持演示重播、逐格复现、撤回和路线对照，按顺序记对的方向计分。两个新玩法按难度分别记准确率并支持续玩。故事缩短为六篇各4题，旧图案、成语进度及分数保留。",
+      "file": "tv.wanban.memorywarehouse/0.2.1.wba",
+      "size": 36791,
+      "sha256": "a7d508ce99edca43c679805c60fdd77009d57db5baa2fbf60c8e42aea5d86a1b"
     },
     {
       "id": "tv.wanban.petrush",
@@ -691,6 +730,46 @@
       "sha256": "f15976f7bafed5818f351029a59ed48b2af5b0a76f72c065e327c033c1586f90"
     },
     {
+      "id": "tv.wanban.platformprobe",
+      "name": "平台能力验收",
+      "desc": "玩家 P1～P4 绑定、设备信息、后台任务与定时器联合验收",
+      "type": "app",
+      "kind": "DEX",
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.platformprobe.PlatformProbeApp",
+      "tags": [
+        "工具",
+        "测试"
+      ],
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "players",
+        "device.info",
+        "tasks"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down",
+          "confirm",
+          "menu"
+        ],
+        "repeat": [],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "file": "tv.wanban.platformprobe/0.1.0.wba",
+      "size": 8209,
+      "sha256": "f2854e5e4a3f99c312c5cec152b7e71421459dec0a9f33a3e6dc520391f8a08f"
+    },
+    {
       "id": "tv.wanban.rhythmcatch",
       "name": "节奏接物",
       "desc": "原版悦耳音效与流畅接物，左右拖动接盘、轻触释放磁力和节拍冲击",
@@ -733,15 +812,19 @@
     {
       "id": "tv.wanban.zizhenmozhan",
       "name": "字阵：墨战",
-      "desc": "遥控器指挥汉字兵团守城的文字策略塔防",
+      "icon": "covers/apps/zizhenmozhan/icon-uiv2.1-v1.png",
+      "desc": "遥控器指挥盾、弓、骑、医四类汉字兵团，利用克制、六阵与关间兵法守住主营。征战山河首章包含六处战场，先读敌情再决定出兵顺序，也可继续挑战经典征战。",
       "type": "game",
+      "category": "strategy",
+      "instructions": "标题页左右选择难度，上下选择征战山河或经典模式，OK 进入。山河图左右查看六关情报，OK 挑战已解锁关卡，返回回到标题。战斗中左右选兵、OK 召唤、上键施放蓄满的泼墨破阵；菜单打开军令，返回打开暂停。盾克骑、骑克弓、弓克盾，连续三次对应召唤可成阵。第 2、4、6 关前选兵法，分别覆盖 2—3、4—5、6 关；重试保留。夺墨与狂暴均预警 4 秒，可用破阵打断。章节需清完第三波和敌将才能通关。章节与经典进度独立，字片和永久强化共用。当前使用方向键操作，未接入直接触屏；无音效。",
+      "releaseNotes": "新增征战山河第一章“江南定墨”六关、山河图与三波敌情预览。新增重甲盾兵、急行骑兵、增援关卡及敌将霸的半血狂暴，狂暴可用破阵打断。章节关卡、兵法和单战纪录按难度独立保存；保留经典征战、旧档与永久强化。沿用静态 WebP 素材和两档特效。本地候选，待电视实测。",
       "tags": [
         "策略",
         "塔防",
         "文字"
       ],
       "kind": "DEX",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "cover": "covers/tv.wanban.zizhenmozhan.png",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.zizhenmozhan.MozhanApp",
@@ -775,9 +858,9 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.zizhenmozhan/0.4.1.wba",
-      "size": 432026,
-      "sha256": "1b19da3c51cee8394677b6198f8b9fd8ac84582153588d4a9cf7f2443accfc25"
+      "file": "tv.wanban.zizhenmozhan/0.5.0.wba",
+      "size": 437613,
+      "sha256": "7f81054a32c4d5d19426990c2509d2952b584e190a4042b8ad8b3363c943ba9a"
     }
   ]
 }

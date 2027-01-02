@@ -1,0 +1,44 @@
+[
+  {
+    "file": "place.wav",
+    "seconds": 0.11,
+    "decodedPcmBytes": 5280,
+    "sha256": "01d62b6945215e1c15281a5a2596926f475f3a808d3d496bb7a7ef9d636a89f7",
+    "source": "原创确定性噪声拟音；非音乐"
+  },
+  {
+    "file": "boom.wav",
+    "seconds": 0.38,
+    "decodedPcmBytes": 18240,
+    "sha256": "68180721fd86664804133d165017fd757403e693098b7acbd4ec5a3ae7af41ff",
+    "source": "原创确定性噪声拟音；非音乐"
+  },
+  {
+    "file": "pickup.wav",
+    "seconds": 0.15,
+    "decodedPcmBytes": 7200,
+    "sha256": "7b5cdc68752330f94f7245a8855a7aa14ee78a05dbff6e154aeb8d2bacd2b48f",
+    "source": "原创确定性噪声拟音；非音乐"
+  },
+  {
+    "file": "hurt.wav",
+    "seconds": 0.22,
+    "decodedPcmBytes": 10560,
+    "sha256": "87355d575631d6208737f315a63a585c4f4f8d8e06bb96522991c3ea6de3734b",
+    "source": "原创确定性噪声拟音；非音乐"
+  },
+  {
+    "file": "clear.wav",
+    "seconds": 0.34,
+    "decodedPcmBytes": 16320,
+    "sha256": "6b8fae9de39c13b506f54f48f267eed37a3fbed0354d6cb7338ce5b6ebf80d3a",
+    "source": "原创确定性噪声拟音；非音乐"
+  },
+  {
+    "file": "rescue.wav",
+    "seconds": 0.25,
+    "decodedPcmBytes": 12000,
+    "sha256": "0efe6437d01c138b218edcc07535285fe3a4b58a4f78ed25c174ffc4fbecd70d",
+    "source": "原创确定性噪声拟音；非音乐"
+  }
+]

@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "apps/frozenwinter/build/guanshan-check"
+OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "src/apps/frozenwinter/build/guanshan-check"
 OUT.mkdir(parents=True, exist_ok=True)
 PREVIEW=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else Path("D:/AI/Codex/wanban/design/关山争雄/关山争雄-0.2.1-预览-v3")
 PREVIEW.mkdir(parents=True,exist_ok=True)
@@ -278,11 +278,11 @@ for name, content in SOURCES.items():
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
     files.append(str(path))
-files += [str(p) for p in (ROOT / "apps/frozenwinter/src/main/java").rglob("*.java")]
+files += [str(p) for p in (ROOT / "src/apps/frozenwinter/src/main/java").rglob("*.java")]
 files += [str(p) for p in (ROOT / "sdk/src/main/java").rglob("*.java")]
 java_bin=Path(os.environ.get("JAVA_HOME", "")) / "bin"
 javac=str(java_bin / "javac.exe") if (java_bin / "javac.exe").exists() else shutil.which("javac")
 java=str(java_bin / "java.exe") if (java_bin / "java.exe").exists() else shutil.which("java")
 subprocess.run([javac,"-encoding","UTF-8","-d",str(OUT / "classes"),*files],check=True)
-subprocess.run([java,"-Djava.awt.headless=true",f"-Dpreview.dir={PREVIEW}",f"-Dasset.dir={ROOT / 'apps/frozenwinter/src/main/assets'}","-cp",str(OUT / "classes"),"tv.wanban.apps.frozenwinter.FrozenWinterChecks"],check=True)
+subprocess.run([java,"-Djava.awt.headless=true",f"-Dpreview.dir={PREVIEW}",f"-Dasset.dir={ROOT / 'src/apps/frozenwinter/src/main/assets'}","-cp",str(OUT / "classes"),"tv.wanban.apps.frozenwinter.FrozenWinterChecks"],check=True)
 print(f"Preview images: {PREVIEW}")

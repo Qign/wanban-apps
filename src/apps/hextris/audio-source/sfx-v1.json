@@ -1,0 +1,50 @@
+{
+  "source": "Original seeded noise transients; no music or external samples",
+  "rate": 22050,
+  "channels": 1,
+  "bits": 16,
+  "events": [
+    {
+      "file": "rotate.wav",
+      "seconds": 0.054965986394557825,
+      "pcmBytes": 2424,
+      "sha256": "aeab8a5a58c7f9adcfade73f48b5622e15e7ac85ac4b79e76a0afd27f614bc2c"
+    },
+    {
+      "file": "land.wav",
+      "seconds": 0.09496598639455782,
+      "pcmBytes": 4188,
+      "sha256": "d87f6f3062ac011f47893dab7ee7de1f53cfda35d5f2debdf84c55165e17d1a6"
+    },
+    {
+      "file": "clear.wav",
+      "seconds": 0.16,
+      "pcmBytes": 7056,
+      "sha256": "78339b43ea7c1dcfe0c9d26fc89d1e167f896252a093e49d2c1c31d9ed5468b1"
+    },
+    {
+      "file": "chain.wav",
+      "seconds": 0.22,
+      "pcmBytes": 9702,
+      "sha256": "44a5313125dc02a8f683b959947280f4bc8de0d74274c20012523423f7ef73db"
+    },
+    {
+      "file": "start.wav",
+      "seconds": 0.12997732426303854,
+      "pcmBytes": 5732,
+      "sha256": "fd3d7e692975adf782f19ca7da08e2483d5e34e85df5f244d18683a3b3da50e1"
+    },
+    {
+      "file": "gameover.wav",
+      "seconds": 0.24,
+      "pcmBytes": 10584,
+      "sha256": "8a6566d0e7c95db762fcd60064c141374f38fcd4d7458651c0a7dbb446e66344"
+    },
+    {
+      "file": "menu.wav",
+      "seconds": 0.06498866213151927,
+      "pcmBytes": 2866,
+      "sha256": "73ce50eb73991dbdcb01c0f4b9a371611b3298c4fdd5330816c6f26c819fb7e7"
+    }
+  ]
+}

@@ -40,7 +40,7 @@ def main() -> None:
     ffmpeg = shutil.which('ffmpeg')
     if not ffmpeg:
         raise RuntimeError('ffmpeg with the libwebp encoder is required')
-    assets = ROOT / 'apps/zizhenmozhan/src/main/assets'
+    assets = ROOT / 'src/apps/zizhenmozhan/src/main/assets'
     rows = []
     for name in NAMES:
         original = args.archive / 'originals-png-v0.4.0' / f'{name}.png'

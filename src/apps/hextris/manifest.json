@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.hextris",
+      "name": "六边消消",
+      "icon": "covers/apps/hextris/icon-uiv2.1-v1.png",
+      "desc": "旋转六边形接住六色色块，三个同色横向、纵向或拐角相连即可消除。整理六条边，争取更长连锁和更高得分。",
+      "type": "game",
+      "tags": [
+        "益智",
+        "休闲"
+      ],
+      "kind": "DEX",
+      "version": "0.1.11",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.hextris.HextrisApp",
+      "cover": "covers/hextris-v2.jpg",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "bestscore",
+        "save",
+        "audio"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down",
+          "confirm",
+          "cancel",
+          "menu"
+        ],
+        "labels": {
+          "move.left": "左转蛛网 / 切难度",
+          "move.right": "右转蛛网 / 切难度",
+          "move.up": "上",
+          "move.down": "下",
+          "confirm": "加速/确认",
+          "cancel": "面板/返回",
+          "menu": "菜单"
+        },
+        "repeat": [
+          "move.left",
+          "move.right"
+        ],
+        "pointer": {
+          "mode": "none"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "category": "puzzle",
+      "instructions": "左右旋转，按 OK 开始，游戏中按住 OK 加速下落；返回打开暂停，选择继续游戏恢复。简单始终六色单颗；一般第4批起双颗；困难第4批双颗、第7批起三颗，落速相同。淡色框提示当前落点，外沿亮起提示堆高危险。连锁逐段结算直到消尽；音效需开启宿主“声音 → 小应用音效”。仅支持按键或虚拟手柄。",
+      "releaseNotes": "新增平滑旋转、落地轻弹、消除闪亮与向内收拢动画；新增落点预览和分边危险提示。简单六色单颗和落速保持不变，一般第4批双颗、困难第7批三颗并提前提示。取消三次连锁截断，逐段累加奖励至无匹配，显示连锁数；补齐七个原创短音效与规则说明。 六色改用不同明度的珊瑚、金黄、松绿、浅蓝、莓紫和米白，提升辨识度并保留柔和深色背景。"
+    }
+  ]
+}

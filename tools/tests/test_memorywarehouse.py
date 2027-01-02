@@ -10,12 +10,16 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'build/memorywarehouse-check'
+OUT = Path(os.environ.get('MEMORY_CHECK_OUT', str(ROOT / 'build/memorywarehouse-spatial-check-021')))
 FORMAL = Path('D:/AI/Codex/wanban/design/记忆仓库')
-VERSION = json.loads((ROOT/'apps/memorywarehouse/manifest.json').read_text(encoding='utf-8'))['items'][0]['version']
+VERSION = json.loads((ROOT/'src/apps/memorywarehouse/manifest.json').read_text(encoding='utf-8'))['items'][0]['version']
 PREVIEW = FORMAL / f'记忆仓库-运行预览-v{VERSION}'
 OUT.mkdir(parents=True, exist_ok=True)
-PREVIEW.mkdir(parents=True, exist_ok=True)
+preview_revision = 2
+while PREVIEW.exists():
+    PREVIEW = FORMAL / f'记忆仓库-运行预览-v{VERSION}-r{preview_revision}'
+    preview_revision += 1
+PREVIEW.mkdir(parents=True, exist_ok=False)
 tree = ast.parse((ROOT/'tools/tests/test_frozenwinter.py').read_text(encoding='utf-8'))
 sources = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
                and any(isinstance(t, ast.Name) and t.id == 'SOURCES' for t in n.targets))
@@ -31,9 +35,9 @@ for name, content in sources.items():
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(content, encoding='utf-8')
     files.append(str(p))
-files += [str(p) for p in (ROOT/'apps/memorywarehouse/src/main/java').rglob('*.java')]
+files += [str(p) for p in (ROOT/'src/apps/memorywarehouse/src/main/java').rglob('*.java')]
 files += [str(p) for p in (ROOT/'sdk/src/main/java').rglob('*.java')]
-files += [str(ROOT/'tools/tests/MemoryWarehouseChecks.java'), str(ROOT/'tools/desktop/MemoryWarehouseDesktop.java')]
+files += [str(ROOT/'tools/tests/MemoryWarehouseChecks.java'), str(ROOT/'tools/tests/SpatialMemoryChecks.java'), str(ROOT/'tools/desktop/MemoryWarehouseDesktop.java')]
 java_bin = Path(os.environ.get('JAVA_HOME', ''))/'bin'
 def tool(name):
     candidate = java_bin/(name+'.exe')
@@ -47,8 +51,9 @@ if result.returncode:
     print(result.stderr, end='')
     result.check_returncode()
 report = {'version': VERSION, 'assertions': int(re.search(r'checks passed: (\d+)', result.stdout).group(1)),
-          'pattern_rounds':450, 'generated_stories':640, 'idiom_rounds':128,
-          'story_render_variants':60, 'preview_directory':str(PREVIEW), 'television_tested':False}
+          'pattern_rounds':450, 'generated_stories':768, 'idiom_rounds':128,
+          'story_render_variants':72, 'shelf_rounds':720, 'route_rounds':720,
+          'preview_directory':str(PREVIEW), 'television_tested':False}
 (OUT/'test-report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 temp = OUT/'memorywarehouse-desktop.jar'
 with zipfile.ZipFile(temp, 'w', zipfile.ZIP_DEFLATED) as z:

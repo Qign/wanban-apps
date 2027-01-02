@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "items": [
+    {
+      "id": "tv.wanban.kitchenclash",
+      "name": "厨房大乱斗",
+      "desc": "在错层小厨房里走位、选择厨具，再瞄准投掷。单人六关挑战清盘、连碎、梯架和窗口；双人四种高低场地，落台扣血后换层重生。",
+      "type": "game",
+      "tags": [
+        "回合制",
+        "厨房",
+        "抛物线"
+      ],
+      "kind": "DEX",
+      "version": "0.1.5",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.kitchenclash.KitchenClashApp",
+      "capabilities": [
+        "input.dpad",
+        "bestscore",
+        "pause",
+        "audio"
+      ],
+      "input": {
+        "actions": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down",
+          "confirm",
+          "menu",
+          "pointer.down",
+          "pointer.move",
+          "pointer.up"
+        ],
+        "repeat": [
+          "move.left",
+          "move.right",
+          "move.up",
+          "move.down"
+        ],
+        "labels": {
+          "move.left": "走位左移 / 瞄准减角度",
+          "move.right": "走位右移 / 瞄准加角度",
+          "move.up": "换厨具 / 增加力度",
+          "move.down": "换厨具 / 减少力度",
+          "confirm": "锁定站位 / 投掷 / 下一关或重开",
+          "menu": "结算后选择玩法"
+        },
+        "pointer": {
+          "mode": "drag"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "category": "shooter",
+      "instructions": "左右选择单人或双人；上下选择单人关卡或双人场地，确认开始。每回合先左右走位（总距离80），上下选择厨具，确认锁定站位；再左右调角度、上下调力度，确认投掷。两次确认需松开按键，站位锁定后本回合不能返回移动。平底锅无限，擀面杖和番茄每人每局各2次。双人有四种错层场地，只能在当前平台上走位；落台扣25体力，在己方另一高度的平台安全重生，与对手错开高度，体力耗尽判负；双方各12次投掷后按体力结算。单人按关卡目标清盘并根据剩余投掷评星，通关确认进入下一关。结算菜单键选择玩法。触屏可点按走位、换厨具、开始瞄准，并拖动角度和力度滑杆后投掷。返回键打开宿主暂停。",
+      "releaseNotes": "0.1.5：双人料理台整体抬高并拆成高低错层，落台后切换平台并在台内随机重生，避开对手高度；新增错层料理台、反向高台、长台短台和屋顶对决四种场地，首页上下或点击换关；走位范围、击退落台和弹道碰撞按实际台面计算；单人由三关扩为六关，新增梯架清盘、一锅三响和高低窗口，分别考验分层瞄准、范围连击和穿越挡板。",
+      "icon": "covers/apps/kitchenclash/icon-uiv2.1-v1.png"
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "shelf": "老歌怀旧",
+  "count": 20,
+  "stations": [
+    {
+      "name": "怀旧音乐广播",
+      "url_resolved": "https://live.ximalaya.com/radio-first-page-app/live/2629/64.m3u8",
+      "codec": "AAC",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://superradio.cc/",
+      "stationuuid": "7f0d6d5c-7707-4812-bbc1-a44eb9ccc74a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:34:11Z"
+    },
+    {
+      "name": "Melody FM",
+      "url_resolved": "https://stream.rcs.revma.com/2u1n6dtbv4uvv/hls.m3u8",
+      "codec": "AAC",
+      "bitrate": 22,
+      "language": "chinese",
+      "homepage": "https://melody.my/",
+      "stationuuid": "4a130805-05a4-4f44-8e0d-cb8526d13310",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T23:55:37Z"
+    },
+    {
+      "name": "两广之声音乐台",
+      "url_resolved": "https://lhttp.qtfm.cn/live/20500149/64k.mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "cantonese,chinese",
+      "homepage": "https://www.qingting.fm/radios/20500149/",
+      "stationuuid": "ba8cf3a2-70c7-4567-9d9f-e6d028aecb2a",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T08:58:08Z"
+    },
+    {
+      "name": "江苏经典流行音乐广播",
+      "url_resolved": "https://lhttp.qtfm.cn/live/4938/64k.mp3",
+      "codec": "MP3",
+      "bitrate": 0,
+      "language": "chinese",
+      "homepage": "https://www.vojs.cn/2014new/c/g/",
+      "stationuuid": "d3eda505-e9d9-4c43-bb42-dae83d9566f6",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:39:03Z"
+    },
+    {
+      "name": "AsiaFM 亚洲经典台【2023.10.17】",
+      "url_resolved": "http://goldfm.cn:8000/goldfm",
+      "codec": "AAC+",
+      "bitrate": 128,
+      "language": "chinese",
+      "homepage": "http://www.goldfm.cn/",
+      "stationuuid": "eacbdd98-2e57-4016-ae2e-7371fc72b7f7",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:48:20Z"
+    },
+    {
+      "name": "Jujube Radio Chinese Classics",
+      "url_resolved": "https://jujuberadio.com/chinese",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "chinese",
+      "homepage": "https://jujuberadio.com/",
+      "stationuuid": "97e7c7c1-713e-4998-9f91-66e83460c803",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T01:49:08Z"
+    },
+    {
+      "name": "# RdMix Classic Rock 70s 80s 90s",
+      "url_resolved": "https://cast1.torontocast.com:4610/stream",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://radiodimensionemix.torontocast.stream/",
+      "stationuuid": "7afae7e3-8d06-42f5-b59e-a52d6e09e60e",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:20:33Z"
+    },
+    {
+      "name": "# 70s 80s 90s RdMix Network",
+      "url_resolved": "https://cast1.torontocast.com:1830/stream",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english",
+      "homepage": "https://radiodimensionemix.torontocast.stream/",
+      "stationuuid": "cf14b5ee-f03e-4468-8ce1-379f171fd8c4",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T11:06:26Z"
+    },
+    {
+      "name": "1000 HITS 80s",
+      "url_resolved": "http://c2.auracast.net:8048/stream",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "http://www.1000hits80s.eu/",
+      "stationuuid": "1fdc8bd2-a8a9-11e8-a907-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T10:22:17Z"
+    },
+    {
+      "name": "80s Drive",
+      "url_resolved": "https://samcloud.spacial.com/api/listen?sid=111415&m=sc&rid=293634&t=ssl?&80sradio128mp3stereo44",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "american english,british english,english",
+      "homepage": "https://mytuner-radio.com/radio/80s-drive-479732/",
+      "stationuuid": "49ad5236-61ab-4c07-b4b6-a8da11bffe83",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T10:53:18Z"
+    },
+    {
+      "name": "Gold",
+      "url_resolved": "https://media-ssl.musicradio.com/GoldMP3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://www.mygoldmusic.co.uk/",
+      "stationuuid": "0a1e0bb0-dc37-11e9-a8ba-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T23:24:57Z"
+    },
+    {
+      "name": "Goldy Mukesh",
+      "url_resolved": "https://stream.zeno.fm/t39watus1p8uv",
+      "codec": "AAC",
+      "bitrate": 112,
+      "language": "",
+      "homepage": "https://zeno.fm/goldy-mukesh/",
+      "stationuuid": "24b4b919-ea81-4e48-8682-ba0fdf9e3a46",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T20:44:53Z"
+    },
+    {
+      "name": "# RdMix DJSET 70s 80s 90s",
+      "url_resolved": "https://cast1.torontocast.com:4560/stream",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "https://radiodimensionemix.torontocast.stream/",
+      "stationuuid": "6cb69b95-72d9-4ea6-859f-52546a85c1fe",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T18:29:05Z"
+    },
+    {
+      "name": "# RdMix Italo Disco 80s",
+      "url_resolved": "https://cast1.torontocast.com:2130/stream",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "english",
+      "homepage": "https://radiodimensionemix.torontocast.stream/",
+      "stationuuid": "e9577c10-e299-4bb8-9313-c6cc2070c1f3",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T16:48:40Z"
+    },
+    {
+      "name": "Nostalgie Vlaanderen",
+      "url_resolved": "https://playerservices.streamtheworld.com/api/livestream-redirect/NOSTALGIEWHATAFEELING.mp3?dist=radiobrowser",
+      "codec": "MP3",
+      "bitrate": 192,
+      "language": "dutch",
+      "homepage": "https://nl.nostalgie.be/",
+      "stationuuid": "451491bd-624e-41e8-ab4c-71816f10611e",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T21:30:09Z"
+    },
+    {
+      "name": ".977 Oldies",
+      "url_resolved": "http://26433.live.streamtheworld.com/977_OLDIES_SC",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "english",
+      "homepage": "http://www.977music.com/",
+      "stationuuid": "961e6ff1-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T02:48:44Z"
+    },
+    {
+      "name": "- 0 N - 70s on Radio",
+      "url_resolved": "https://0n-70s.radionetz.de/0n-70s.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "german",
+      "homepage": "http://www.0nradio.com/",
+      "stationuuid": "6cddaca1-f2c1-11e8-a471-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T23:58:40Z"
+    },
+    {
+      "name": "Laut.FM 1000 Oldies",
+      "url_resolved": "http://1000oldies.stream.laut.fm/1000oldies?t302=2018-01-16_15-40-29&uuid=37780fea-d865-4439-9a4a-66f3ec1715a0",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "german",
+      "homepage": "http://1000oldies.de/",
+      "stationuuid": "9610ac7f-0601-11e8-ae97-52543be04c81",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T19:11:33Z"
+    },
+    {
+      "name": "Groovy Radio - 60's and 70's Oldies",
+      "url_resolved": "https://r1.comcities.com/proxy/emogddug/stream",
+      "codec": "MP3",
+      "bitrate": 160,
+      "language": "english",
+      "homepage": "https://groovyradio.us/",
+      "stationuuid": "69363afd-b084-41e6-a0d4-79bebb629204",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-30T04:24:07Z"
+    },
+    {
+      "name": "80s Zoom",
+      "url_resolved": "https://playerservices.streamtheworld.com/api/livestream-redirect/SAM03AAC226_SC.mp3",
+      "codec": "MP3",
+      "bitrate": 128,
+      "language": "american english,british english,english",
+      "homepage": "http://www.80szoom.com/",
+      "stationuuid": "5ba5ce07-cb82-46ef-874a-7c9613bf2abf",
+      "lastcheckok": 1,
+      "lastchecktime_iso8601": "2026-12-31T16:11:53Z"
+    }
+  ]
+}

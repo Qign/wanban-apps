@@ -1,0 +1,11 @@
+{
+  "java_home": "D:/Developer/DevTools/jdk-17",
+  "android_home": "D:/Developer/DevTools/android-sdk",
+  "gradle_home": "D:/Developer/DevTools/gradle-cache",
+  "gradle": "D:/Developer/DevTools/gradle-8.9/bin/gradle.bat",
+  "host_repo": "D:/AI/wanban-tv",
+  "host_apk": "<actual host baseline APK>",
+  "metadata_checker": "D:/Users/Documents/OS/wanban Wiki/Skills/wanban-apps-dev/scripts/check_release_metadata.py",
+  "design_root": "D:/AI/Codex/wanban/design",
+  "branch": "main"
+}
