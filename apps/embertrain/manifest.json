@@ -4,14 +4,15 @@
     {
       "id": "tv.wanban.embertrain",
       "name": "余烬列车",
-      "desc": "永夜故事生存：行动推进时段、收留乘员、探索节点、修车抉择",
+      "icon": "apps/embertrain/artwork/icon-uiv2.1-v1.png",
+      "desc": "永夜里的三站短途：每站做两次行动，收集补给、救下乘员、追查灯塔。带着人物与承诺的后果，决定列车的终点。",
       "type": "game",
       "tags": [
         "剧情",
         "生存"
       ],
       "kind": "DEX",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.embertrain.EmberTrainApp",
       "capabilities": [
@@ -24,21 +25,28 @@
         "actions": [
           "move.up",
           "move.down",
-          "confirm"
+          "confirm",
+          "cancel",
+          "pointer.down",
+          "pointer.move",
+          "pointer.up"
         ],
         "labels": {
-          "move.up": "选择/切换选项",
-          "move.down": "选择/切换选项",
-          "confirm": "确认/执行"
+          "move.up": "向上选择",
+          "move.down": "向下选择",
+          "confirm": "打开选项／确认执行",
+          "cancel": "返回上层；本站暂停"
         },
         "repeat": [],
         "pointer": {
-          "mode": "none"
+          "mode": "tap"
         },
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "icon": "apps/embertrain/artwork/icon-uiv2.1-v1.png"
+      "category": "adventure",
+      "instructions": "上下选择、OK打开选项，再次OK执行；直接点按同样可用，拖出取消。每站最多两次主要行动，可以提前出发。人物能力自动生效，炉火日常自动维持；出发前列出全部煤与口粮消耗，确认才结算。物资不足可拆一次备用车厢换补给。收集两条线索可选广播路线，也可驶向灯塔或留下守夜。返回逐级关闭选项、资料和账单，本站返回交宿主暂停。每次决定后自动保存，标题可继续；重新开始需确认。旧版站台存档独立保留。",
+      "releaseNotes": "0.1.4：重构为无名站台、塌方货站、灯塔岔口三站旅程；每站两次主要行动、集中出发结算，取消反复添柴与切派遣。新增清障／绕行／小满带路、借煤还诺、固定人物能力和三种去向；选择影响后站对白与结局。重做画面与直接点按，独立保存完整选项和结果，修复原温度／乘员显示混淆。"
     }
   ]
 }
