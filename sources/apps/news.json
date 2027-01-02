@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "items": [
     {
+      "id": "tv.wanban.familykit",
+      "version": "0.1.0",
+      "publishedAt": "2027-01-02T16:48:31Z",
+      "summary": "家里有数首次上线：六个家庭工具，遥控器方向对应页面位置，抽签支持人数±10快调"
+    },
+    {
       "id": "tv.wanban.hextris",
       "version": "0.1.11",
       "publishedAt": "2027-01-02T12:40:34Z",
