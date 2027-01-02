@@ -73,7 +73,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.7 | `apps/tv.wanban.hextd/0.1.7.wba` |
 | `tv.wanban.memorywarehouse` | 记忆仓库 | 0.2.0 | `apps/tv.wanban.memorywarehouse/0.2.0.wba` |
 | `tv.wanban.frozenwinter` | 关山争雄 | 0.2.1 | `apps/tv.wanban.frozenwinter/0.2.1.wba` |
-| `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.4.1 | `apps/tv.wanban.zizhenmozhan/0.4.1.wba` |
+| `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.5.0 | `apps/tv.wanban.zizhenmozhan/0.5.0.wba` |
 
 > 宿主侧身份就是这里的字符串 `id`：数字槽位（原 `300..499` 段、`slotRange`、`AppIdRegistry`）已于 2026-12-23 内测期整体删除，见 C-01 变更记录。
 
@@ -150,6 +150,12 @@ H5 原样留档于 [第一款 H5 游戏标本](archives/rhythmcatch-h5/README.md
 
 历史版本曾使用 JDK 17 检查战斗预览、资源、联盟、270 局模拟、遥控器流程和暂停恢复；当前检查入口为 `python tools/tests/test_frozenwinter.py`，预览输出到正式设计目录。图形适配器仅供测试，不进入小应用包。
 
+### 字阵：墨战 0.5.0 征战山河
+
+新增第一章“江南定墨”六关、章节地图与三波敌军情报，包含夺墨、重甲、急行、援军和墨关首领狂暴。三难度章节进度独立保存，保留经典 99 关与旧档，永久强化共用；章节选卷与重试规则见[模块说明](apps/zizhenmozhan/README.md)。
+
+492 项桌面断言、新档普通六关通关与双特效档压力检查通过；工程／包内／索引元数据一致。0.5.0 包与 UIv2.1 图标随 main 分发，保留 0.4.1。遥控器／手柄和电视性能待设备实测。
+
 ### 字阵：墨战 0.4.1 无损素材压缩
 
 七张运行时 PNG 全部改为无损 WebP，分辨率保持原样，逐张解码验证 RGBA 像素完全一致。图片合计从 709,520 B 降至 404,434 B，减少 43.0%；小应用包从 728,258 B 降至 432,026 B，减少 40.7%。玩法和存档沿用 0.4.0。原始 PNG 保留在 Git 历史与正式设计目录，安装包仅带 WebP，无新增运行时依赖。
@@ -216,7 +222,8 @@ python tools/pack.py --app etching --version 0.1.2
 python tools/pack.py --app hextd --version 0.1.5
 python tools/pack.py --app memorywarehouse --version 0.2.0
 python tools/pack.py --app frozenwinter --version 0.2.1
-python tools/pack.py --app zizhenmozhan --version 0.4.1
+# 字阵墨战 0.5.0 已发布；下次先升工程版本，禁止覆盖历史包
+python tools/pack.py --app zizhenmozhan --version 0.5.1
 ```
 
 脚本会：`assembleRelease` → 从 AAR 取 `classes.jar` → `d8` 生成 `app.dex` → 校验（id 命名空间、entry 存在于 dex、dex 内不得含 `Ltv/wanban/sdk/` 类）→ 打包 `.wba` → 计算 `size`/`sha256` 并回写根 `index.json`。
