@@ -13,6 +13,7 @@ public final class DouDizhuApp implements GameApp {
     static final String[] PLAY_BUTTONS={"出牌","提示","不出","清空","整组"};
     static final String[] BID_BUTTONS={"不叫","1 分","2 分","3 分"};
     final AppContext ctx;final TableRenderer renderer=new TableRenderer();final Random random=new Random();
+    final VoicePlayer voice;final int[] responseCounts=new int[15];
     Game game;Game saved;
     final int[] cards=new int[20],counts=new int[3];
     final String[] roles=new String[3],countText=new String[3],bidText=new String[3];
@@ -30,10 +31,11 @@ public final class DouDizhuApp implements GameApp {
     String status="",selectionText="",trickText="",scoreText="累计积分  0",resultTitle="",resultDetail="",footer="左右选牌 · OK 勾选 · 上键操作 / 下键回牌 · 返回暂停";
     long score;int games,wins,landlordGames,landlordWins,farmerGames,farmerWins;
     Rules.Move selectedMove;
-    public DouDizhuApp(AppContext context){ctx=context;}
+    public DouDizhuApp(AppContext context){ctx=context;voice=new VoicePlayer(context);}
     private boolean can(String capability){try{return ctx.canIUse(capability);}catch(NoSuchMethodError|AbstractMethodError e){return false;}}
     @Override public void start(long time){
         cancelTask();generation++;now=time;paused=false;alive=true;game=null;saved=null;selection=0;confirmNew=false;homeFocus=0;
+        voice.start(time);
         score=0;games=wins=landlordGames=landlordWins=farmerGames=farmerWins=0;
         hasTasks=can("tasks")&&ctx.jobs()!=null;
         load();home();installPause();
@@ -64,7 +66,30 @@ public final class DouDizhuApp implements GameApp {
         int first=saved==null?random.nextInt(3):(saved.firstBid+1)%3;
         setGame(new Game(random,first));
     }
-    void setGame(Game value){cancelTask();generation++;game=value;saved=value;selection=0;cardFocus=0;inButtons=game.phase!=Game.PLAYING||game.seat!=0;buttonFocus=0;refresh();persist();}
+    void setGame(Game value){cancelTask();generation++;voice.clear(now);game=value;saved=value;selection=0;cardFocus=0;inButtons=game.phase!=Game.PLAYING||game.seat!=0;buttonFocus=0;refresh();persist();}
+    private boolean bid(int who,int value){
+        if(!game.bid(who,value,random))return false;
+        changed();voice.offer(VoiceClips.BID+value);voice.update(now);return true;
+    }
+    private boolean pass(int who){
+        if(game.seat!=who||!game.canPass())return false;
+        for(int i=0;i<15;i++)responseCounts[i]=0;
+        long hand=game.hands[who];for(int id=0;id<54;id++)if((hand&(1L<<id))!=0)responseCounts[Rules.rank(id)]++;
+        boolean canRespond=Rules.hasResponse(responseCounts,game.trick);
+        if(!game.pass(who))return false;
+        changed();voice.offer(canRespond?VoiceClips.PASS:VoiceClips.CANNOT_BEAT);voice.update(now);return true;
+    }
+    private boolean play(int who,long mask){
+        if(!game.play(who,mask))return false;
+        int clip=VoiceClips.forMove(game.trick),remaining=Long.bitCount(game.hands[who]);
+        changed();voice.offer(clip);
+        if(game.phase==Game.FINISHED){
+            if(game.spring)voice.offer(VoiceClips.SPRING);
+            voice.offer((game.winner==game.landlord)==(game.landlord==0)?VoiceClips.WIN:VoiceClips.LOSE);
+        }else if(remaining==1)voice.offer(VoiceClips.LAST_ONE);
+        else if(remaining==2)voice.offer(VoiceClips.LAST_TWO);
+        voice.update(now);return true;
+    }
     private void settle(){
         if(game==null||game.phase!=Game.FINISHED||game.accounted)return;
         long delta=game.delta(0);score+=delta;games++;boolean won=(game.winner==game.landlord)==(game.landlord==0);if(won)wins++;
@@ -104,14 +129,15 @@ public final class DouDizhuApp implements GameApp {
     }
     @Override public void draw(Canvas canvas,long time){
         now=time;
+        if(!paused&&alive)voice.update(time);
         if(!paused&&alive&&game!=null&&game.phase!=Game.FINISHED){
-            if(ready!=null&&time>=readyAt){
+            if(ready!=null&&time>=readyAt&&(taskIsHint||!voice.busy(time))){
                 StandardAi.Decision decision=ready;boolean hint=taskIsHint;ready=null;thinking=false;
                 if(hint){hints=decision.suggestions;hintIndex=0;applyHint();}
                 else if(game.seat!=0){
-                    int who=game.seat;boolean ok=game.phase==Game.BIDDING?game.bid(who,decision.bid,random):
-                            decision.move==null?game.pass(who):game.play(who,game.maskFor(who,decision.move));
-                    if(ok)changed();else failTask();
+                    int who=game.seat;boolean ok=game.phase==Game.BIDDING?bid(who,decision.bid):
+                            decision.move==null?pass(who):play(who,game.maskFor(who,decision.move));
+                    if(!ok)failTask();
                 }
             }
             if(game.phase!=Game.FINISHED&&game.seat!=0&&!thinking&&!taskFailed)request(false);
@@ -156,10 +182,10 @@ public final class DouDizhuApp implements GameApp {
         }
         if(!buttonEnabled(index))return;
         if(game.phase==Game.FINISHED){begin();return;}
-        if(game.phase==Game.BIDDING){if(game.bid(0,index,random))changed();return;}
-        if(index==0){if(game.play(0,selection))changed();}
+        if(game.phase==Game.BIDDING){bid(0,index);return;}
+        if(index==0){play(0,selection);}
         else if(index==1){if(!hints.isEmpty())applyHint();else request(true);}
-        else if(index==2){if(game.pass(0))changed();}
+        else if(index==2){pass(0);}
         else if(index==3){manualSelection();selection=0;updateSelection();}
         else if(index==4&&cardCount>0){manualSelection();int r=Rules.rank(cards[cardFocus]);long group=0;for(int i=0;i<cardCount;i++)if(Rules.rank(cards[i])==r)group|=1L<<cards[i];
             selection=(selection&group)==group?selection&~group:selection|group;updateSelection();}
@@ -198,9 +224,9 @@ public final class DouDizhuApp implements GameApp {
                 manualSelection();gestureBase=selection;gestureStart=hit;gestureSelecting=(selection&(1L<<cards[hit]))==0;cardFocus=hit;inButtons=false;previewRange(hit);return;
             }
             pressedButton=TableRenderer.buttonHit(x,y,buttonCount());if(pressedButton>=0){buttonFocus=pressedButton;inButtons=true;}
-        }else if(e.action.equals("pointer.move")&&gestureStart>=0){int hit=hitCard(x,y);if(hit>=0){cardFocus=hit;previewRange(hit);}}
+        }else if(e.action.equals("pointer.move")&&gestureStart>=0){int hit=hitGestureCard(x,y);if(hit>=0){cardFocus=hit;previewRange(hit);}}
         else if(e.action.equals("pointer.up")){
-            if(gestureStart>=0){int hit=hitCard(x,y);if(hit>=0)previewRange(hit);else selection=gestureBase;gestureStart=-1;updateSelection();return;}
+            if(gestureStart>=0){int hit=hitGestureCard(x,y);if(hit>=0)previewRange(hit);else selection=gestureBase;gestureStart=-1;updateSelection();return;}
             int home=pressedHome,button=pressedButton;pressedHome=-1;pressedButton=-1;
             if(game==null){if(home>=0&&TableRenderer.homeHit(x,y,homeCount)==home)activate(home);}
             else if(button==-2){activate(0);}
@@ -212,15 +238,24 @@ public final class DouDizhuApp implements GameApp {
         selection=gestureSelecting?gestureBase|mask:gestureBase&~mask;updateSelection();
     }
     int hitCard(float x,float y){
+        return hitCard(x,y,selection);
+    }
+    private int hitGestureCard(float x,float y){
+        int hit=hitCard(x,y);
+        // A deselected raised card moves down during preview. Its original tab
+        // remains a valid release area for this gesture, so a top-edge tap works.
+        return hit>=0?hit:hitCard(x,y,gestureBase);
+    }
+    private int hitCard(float x,float y,long selectedMask){
         if(game==null||cardCount==0)return -1;float step=TableRenderer.handStep(cardCount),start=TableRenderer.handStart(cardCount);
-        for(int i=cardCount-1;i>=0;i--){float top=TableRenderer.HAND_Y-((selection&(1L<<cards[i]))!=0?24:0);
+        for(int i=cardCount-1;i>=0;i--){float top=TableRenderer.handTop(this,i,selectedMask);
             if(x>=start+i*step&&x<=start+i*step+82&&y>=top&&y<=top+122)return i;}return -1;
     }
     private void releaseGesture(){if(gestureStart>=0){selection=gestureBase;gestureStart=-1;updateSelection();}pressedButton=pressedHome=-1;}
     @Override public void releaseInputs(){releaseGesture();}
-    @Override public void pause(long time){now=time;paused=true;releaseInputs();persist();}
-    @Override public void resume(long time){now=time;paused=false;readyAt=time+350;releaseInputs();}
-    @Override public void stop(){alive=false;generation++;cancelTask();releaseInputs();}
+    @Override public void pause(long time){now=time;paused=true;voice.pause(time);releaseInputs();persist();}
+    @Override public void resume(long time){now=time;paused=false;voice.resume(time);readyAt=time+350;releaseInputs();}
+    @Override public void stop(){alive=false;generation++;voice.stop(now);cancelTask();releaseInputs();}
     private void installPause(){
         if(!can("pause.menu"))return;
         ctx.setPauseActions(new PauseAction[]{new PauseAction("rules","玩法与操作",true),new PauseAction("stats","我的战绩",true)},2,
