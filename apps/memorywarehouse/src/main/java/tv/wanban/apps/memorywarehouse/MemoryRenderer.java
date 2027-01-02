@@ -27,9 +27,14 @@ final class MemoryRenderer {
         else if (g.screen == MemoryGame.BOXES) boxes(g);
         else if (g.screen == MemoryGame.VIEW_BOX) viewBox(g);
         else if (g.screen == MemoryGame.READ_STORY) story(g);
+        else if (g.screen == MemoryGame.SHELF_STUDY || g.screen == MemoryGame.SHELF_PLACE || g.screen == MemoryGame.REVIEW && g.mode == MemoryGame.SHELF) shelf(g);
+        else if (g.screen == MemoryGame.ROUTE_WATCH || g.screen == MemoryGame.ROUTE_WALK || g.screen == MemoryGame.REVIEW && g.mode == MemoryGame.ROUTE) route(g);
         else if (g.screen == MemoryGame.QUESTIONS || g.screen == MemoryGame.REVIEW) question(g);
         else result(g, best);
-        if (!g.notice.isEmpty()) label(g.notice, 640, 645, 24, ACCENT, true);
+        if (!g.notice.isEmpty()) {
+            fill.setColor(BACKGROUND); c.drawRect(52, 91, 1228, 137, fill);
+            label(g.notice, 640, 120, 23, ACCENT, true);
+        }
         if (help) help();
     }
     private void header(String title, String subtitle, String right) {
@@ -40,33 +45,40 @@ final class MemoryRenderer {
     }
     private void footer(String message) { label(message, 640, 694, 22, TEXT_MUTED, true); }
     private void home(MemoryGame g, int best) {
-        header("记忆仓库", "先认真看，再慢慢想", "v0.2.0");
-        String[] descriptions = {"看完所有盒子，再选出各自的图案顺序", "五个故事，人物关系和细节每局变化", "五十条成语，补字与释义混合练习"};
-        for (int i = 0; i < 3; i++) {
-            float x = 60 + i * 396; card(x, 180, 368, 284, g.focus == i, SURFACE);
-            icon(i == 0 ? 3 : i == 1 ? 5 : 6, x + 184, 244, 30, SURFACE);
-            label(MemoryGame.MODE_NAMES[i], x + 184, 324, 32, TEXT_PRIMARY, true);
-            paragraph(descriptions[i], x + 26, 366, 316, 23, 34, 2, TEXT_SECONDARY);
-            label(g.focus == i ? "按 OK 开始" : "选择模式", x + 184, 440, 22, g.focus == i ? PRIMARY : TEXT_MUTED, true);
+        header("记忆仓库", "先认真看，再慢慢想 · 五种不限时练习", "v" + MemoryGame.VERSION);
+        String[] descriptions = {"记住每个盒子里的图案顺序", "六篇短故事，每篇四题", "补字、选成语与释义", "观察货架，把物品逐件放回", "看小猫走一遍，自己重走路线"};
+        for (int i = 0; i < 5; i++) {
+            float x = 60 + i % 3 * 396, y = 166 + i / 3 * 178;
+            card(x, y, 368, 158, g.focus == i, SURFACE);
+            if (i == 4) cat(x + 48, y + 49, 22);
+            else icon(i == 0 ? 3 : i == 1 ? 5 : i == 2 ? 6 : 7, x + 48, y + 49, 22, SURFACE);
+            label(MemoryGame.MODE_NAMES[i], x + 88, y + 59, 30, TEXT_PRIMARY, false);
+            label(descriptions[i], x + 24, y + 105, 23, TEXT_SECONDARY, false);
+            label(g.focus == i ? "按 OK 开始" : "选择模式", x + 24, y + 138, 20, g.focus == i ? PRIMARY : TEXT_MUTED, false);
         }
-        card(60, 490, 1160, 76, g.focus == 3, SURFACE);
-        label("图案难度", 86, 536, 25, TEXT_PRIMARY, false);
+        label("各难度分别记录", 1036, 392, 25, PRIMARY, true);
+        label("当前最佳 " + percent(best), 1036, 438, 24, TEXT_SECONDARY, true);
+        label("记住多少，都有收获", 1036, 476, 22, TEXT_MUTED, true);
+        card(60, 526, 1160, 64, g.focus == 5, SURFACE);
+        label("练习难度", 84, 566, 25, TEXT_PRIMARY, false);
         for (int i = 0; i < 3; i++) {
-            float x = 420 + i * 254; card(x, 502, 236, 52, g.focus == 3 && g.difficulty == i, g.difficulty == i ? SURFACE_ELEVATED : SURFACE);
-            label(MemoryGame.DIFFICULTIES[i] + " · " + (i + 3) + " 盒", x + 118, 536, 24, g.difficulty == i ? PRIMARY : TEXT_MUTED, true);
+            float x = 378 + i * 276; card(x, 534, 258, 48, g.focus == 5 && g.difficulty == i, g.difficulty == i ? SURFACE_ELEVATED : SURFACE);
+            String detail = g.mode == MemoryGame.ROUTE ? (i == 0 ? "3–5 步" : i == 1 ? "6–10 步" : "11–15 步") :
+                    g.mode == MemoryGame.SHELF ? (i == 0 ? "2–3 件" : i == 1 ? "4–5 件" : "6–8 件") : g.mode == MemoryGame.PATTERN ? (i + 3) + " 盒" : "不限时";
+            label(MemoryGame.DIFFICULTIES[i] + " · " + detail, x + 129, 566, 23, g.difficulty == i ? PRIMARY : TEXT_MUTED, true);
         }
-        if (g.hasSaved) button("继续上次未完成的记忆", 360, 590, 560, 60, g.focus == 4);
-        else label("图案与故事均不限时 · 全部答完再揭晓", 640, 620, 24, TEXT_SECONDARY, true);
-        footer("左右选择 · 下键调整图案难度 · OK 确认 · 菜单键说明");
+        if (g.hasSaved) button("继续上次未完成的记忆", 360, 606, 560, 52, g.focus == 6);
+        else label(g.mode == MemoryGame.STORY ? "故事难度随篇目递进，请进入后选篇" : g.mode == MemoryGame.IDIOM ? "成语固定十二题，不分难度" : "不限时 · 记好再开始 · 完成后统一回顾", 640, 638, 24, TEXT_SECONDARY, true);
+        footer("方向选择模式 / 难度 · 难度行左右调整，OK 开始 · 菜单键说明");
     }
     private void storyPicker(MemoryGame g) {
-        header("故事记忆", "完整读完，再连续回答十二道细节题", "每次阅读都有新变化");
+        header("故事记忆", "建议从 01 开始：初级 → 中级 → 高级，每篇四题", "短故事 · 不限时");
         for (int i = 0; i < 6; i++) {
             float x = i % 2 == 0 ? 60 : 652, y = 166 + i / 2 * 144;
             card(x, y, 568, 124, g.focus == i, SURFACE);
-            label(i == 5 ? "？" : "0" + (i + 1), x + 40, y + 52, 28, ACCENT, false);
-            label(i == 5 ? "随机挑一个故事" : StoryBank.TITLES[i], x + 100, y + 48, 29, TEXT_PRIMARY, false);
-            label(i == 5 ? "从五个故事中随机选择" : StoryBank.DESCRIPTIONS[i], x + 100, y + 91, 23, TEXT_SECONDARY, false);
+            label("0" + (i + 1), x + 40, y + 52, 28, ACCENT, false);
+            label(StoryBank.TITLES[i], x + 100, y + 48, 29, TEXT_PRIMARY, false);
+            label(StoryBank.DESCRIPTIONS[i], x + 100, y + 91, 23, TEXT_SECONDARY, false);
         }
         button("返回模式首页", 440, 610, 400, 50, g.focus == 6);
         footer("方向选择 · OK 开始 · 阅读和答题均不限时");
@@ -97,13 +109,13 @@ final class MemoryRenderer {
         footer("按 OK 合上 · 全部看完之前，可以重新打开任意盒子");
     }
     private void story(MemoryGame g) {
-        header(g.story.title, "先读完整个故事，再回答十二道题", "阅读 " + (g.readPage + 1) + " / " + g.story.paragraphs.length);
+        header(g.story.title, "读懂这个短故事，再回答 " + g.questions.length + " 道题", StoryBank.level(g.storyTemplate) + " · 阅读不限时");
         card(60, 170, 1160, 390, false, SURFACE);
-        label("第 " + (g.readPage + 1) + " 段", 100, 220, 24, ACCENT, false);
+        label("短故事 · " + (g.storyTemplate + 1) + " / " + StoryBank.TITLES.length, 100, 220, 24, ACCENT, false);
         paragraph(g.story.paragraphs[g.readPage], 100, 282, 1080, 32, 53, 5, TEXT_PRIMARY);
-        for (int i = 0; i < 4; i++) { fill.setColor(i == g.readPage ? PRIMARY : (g.readMask & (1 << i)) != 0 ? TEXT_SECONDARY : OUTLINE); c.drawCircle(595 + i * 30, 590, 5, fill); }
-        button(g.readPage == 3 ? "读好了，开始十二题" : "读好了，下一段", 400, 612, 480, 48, true);
-        footer("左右翻页 · OK 继续 · 开始答题后正文隐藏 · 不限时");
+        for (int i = 0; i < g.story.paragraphs.length; i++) { fill.setColor(i == g.readPage ? PRIMARY : (g.readMask & (1 << i)) != 0 ? TEXT_SECONDARY : OUTLINE); c.drawCircle(640 + (i - (g.story.paragraphs.length - 1) / 2f) * 30, 590, 5, fill); }
+        button(g.readPage == g.story.paragraphs.length - 1 ? "读好了，开始 " + g.questions.length + " 题" : "读好了，下一段", 400, 612, 480, 48, true);
+        footer("慢慢读，记好再按 OK · 答题时正文隐藏 · 答完可回顾");
     }
     private void question(MemoryGame g) {
         boolean review = g.screen == MemoryGame.REVIEW;
@@ -128,13 +140,128 @@ final class MemoryRenderer {
             footer("左右查看上一题 / 下一题 · OK 返回结算");
         } else footer("方向选择 · OK 提交并进入下一题 · 全部答完后统一揭晓");
     }
+    private void shelf(MemoryGame g) {
+        SpatialMemory s = g.spatial;
+        boolean study = g.screen == MemoryGame.SHELF_STUDY, review = g.screen == MemoryGame.REVIEW;
+        int current = review ? g.reviewIndex : s.item;
+        header(review ? "物品原位回顾" : "物品归位", study ? "记住每件物品的位置，准备好再开始" : review ? "货架展示原来的位置，左右逐件对照" : "把右侧物品放回原位，完成前可以调整", MemoryGame.DIFFICULTIES[g.difficulty] + " · " + s.items.length + " 件");
+        float cw = 744f / s.cols, ch = 420f / s.rows;
+        for (int cell = 0; cell < s.cells(); cell++) {
+            float x = 60 + cell % s.cols * cw, y = 170 + cell / s.cols * ch;
+            boolean selected = !study && !review && g.focus == cell || review && s.homes[current] == cell;
+            card(x, y, cw - 14, ch - 14, selected, SURFACE, review ? SUCCESS : PRIMARY);
+            label(Integer.toString(cell + 1), x + 14, y + 28, 20, TEXT_MUTED, false);
+            int obj = s.occupant(cell, study || review);
+            if (obj >= 0) {
+                float radius = s.rows == 3 ? 25 : 38, cy = y + ch * .43f;
+                icon(s.items[obj], x + (cw - 14) / 2, cy, radius, SURFACE);
+                label(MemoryGame.ICON_NAMES[s.items[obj]], x + (cw - 14) / 2, cy + radius + 28, 24, TEXT_PRIMARY, true);
+            }
+        }
+        card(844, 170, 376, 406, false, SURFACE);
+        label(study ? "观察货架" : review ? "逐件对照" : "当前要归位的物品", 1032, 215, 25, PRIMARY, true);
+        if (study) {
+            icon(7, 1032, 303, 42, SURFACE);
+            label("共 " + s.items.length + " 件物品", 1032, 396, 30, TEXT_PRIMARY, true);
+            label("慢慢看，不用赶时间", 1032, 445, 24, TEXT_SECONDARY, true);
+            label("开始后原物品会隐藏", 1032, 486, 24, TEXT_SECONDARY, true);
+        } else {
+            icon(s.items[current], 1032, 300, 43, SURFACE);
+            label(MemoryGame.ICON_NAMES[s.items[current]], 1032, 385, 34, TEXT_PRIMARY, true);
+            if (review) {
+                label("原位：第 " + (s.homes[current] + 1) + " 格", 1032, 442, 26, SUCCESS, true);
+                label("你放：第 " + (s.placed[current] + 1) + " 格", 1032, 485, 26, s.placed[current] == s.homes[current] ? SUCCESS : ACCENT, true);
+                label(s.placed[current] == s.homes[current] ? "这件记对了" : "再记住它的位置", 1032, 537, 24, TEXT_SECONDARY, true);
+            } else {
+                label("已放 " + s.placedCount() + " / " + s.items.length, 1032, 441, 27, TEXT_PRIMARY, true);
+                label(s.placed[current] < 0 ? "选择格子，按 OK 放下" : "可选空格重新放置", 1032, 489, 24, TEXT_SECONDARY, true);
+                label("下方按钮可切换物品", 1032, 534, 24, TEXT_SECONDARY, true);
+            }
+        }
+        if (study) button("记好了，开始归位", 360, 606, 560, 52, true);
+        else if (review) label("第 " + (current + 1) + " / " + s.items.length + " 件 · 左右查看 · OK 返回结算", 640, 628, 25, TEXT_SECONDARY, true);
+        else {
+            button("上一件物品", 60, 606, 368, 52, g.focus == s.cells());
+            button("下一件物品", 456, 606, 368, 52, g.focus == s.cells() + 1);
+            button("完成归位", 852, 606, 368, 52, g.focus == s.cells() + 2, s.placedCount() == s.items.length);
+        }
+        footer(study ? "不限时观察 · OK 开始 · 返回键暂停" : review ? "原位与本次摆放逐件对照，记对一件也算进步" : "方向选格 · OK 放下 · 货架最下方向下选择按钮 · 上键回货架");
+    }
+    private void route(MemoryGame g) {
+        SpatialMemory s = g.spatial;
+        boolean watch = g.screen == MemoryGame.ROUTE_WATCH, review = g.screen == MemoryGame.REVIEW;
+        header(review ? "路线对照回顾" : "路线记忆", review ? "左右逐步对照，按相同步序的方向计分" : watch ? "看小猫走一遍，再自己完整重走" : "回忆刚才的走法，方向键每按一次走一格", MemoryGame.DIFFICULTIES[g.difficulty] + " · " + s.steps + " 步");
+        if (review) {
+            int step = g.reviewIndex + 1;
+            label("原路线", 350, 199, 27, SUCCESS, true);
+            label("你走的路线", 930, 199, 27, ACCENT, true);
+            routeBoard(s, s.route, s.steps, 60, 222, 550, 355, SUCCESS, step, false);
+            routeBoard(s, s.walked, s.used, 670, 222, 550, 355, ACCENT, step, false);
+            int expected = s.direction(s.route[step - 1], s.route[step]), actual = s.direction(s.walked[step - 1], s.walked[step]);
+            label("第 " + step + " 步：应向" + SpatialMemory.DIRECTIONS[expected] + "，你向" + SpatialMemory.DIRECTIONS[actual] + (expected == actual ? " · 记对了" : " · 方向不同"), 640, 609, 28, expected == actual ? SUCCESS : ACCENT, true);
+            int first = s.firstDifference();
+            label(first == 0 ? "整条路线完整复现了" : "首次出现不同：第 " + first + " 步", 640, 651, 23, TEXT_SECONDARY, true);
+            footer("左右逐步对照 · OK 返回结算"); return;
+        }
+        routeBoard(s, watch ? s.route : s.walked, watch ? s.shown : s.used, 60, 168, 744, 420, watch ? PRIMARY : ACCENT, 0, true);
+        card(844, 170, 376, 418, false, SURFACE);
+        label(watch ? s.shown < s.steps ? "正在演示" : "路线已走完" : "轮到你来走", 1032, 218, 28, PRIMARY, true);
+        cat(1032, 292, 40);
+        label((watch ? s.shown : s.used) + " / " + s.steps + " 步", 1032, 383, 40, TEXT_PRIMARY, true);
+        if (watch) {
+            label("共 " + s.turns + " 次转弯", 1032, 434, 25, TEXT_SECONDARY, true);
+            label("走完后保留完整路线", 1032, 480, 24, TEXT_SECONDARY, true);
+            label("看好再开始，可反复重播", 1032, 524, 23, TEXT_SECONDARY, true);
+            button("记好了，自己走", 180, 606, 440, 52, g.focus == 0, s.shown == s.steps);
+            button("重播路线", 660, 606, 440, 52, g.focus == 1);
+        } else {
+            label("按顺序重走原路线", 1032, 437, 25, TEXT_SECONDARY, true);
+            label("原脚印和终点已隐藏", 1032, 481, 24, TEXT_SECONDARY, true);
+            label("按 OK 可撤回或提交", 1032, 525, 24, TEXT_SECONDARY, true);
+            if (s.controls) {
+                button("撤回一步", 60, 606, 368, 52, g.focus == 0, s.used > 0);
+                button("提交路线", 456, 606, 368, 52, g.focus == 1, s.used == s.steps);
+                button("继续走", 852, 606, 368, 52, g.focus == 2);
+            } else label("OK 打开操作：撤回一步 / 提交路线 / 继续走", 640, 635, 26, PRIMARY, true);
+        }
+        footer(watch ? "演示与观察不限时 · 左右选择，OK 确认 · 返回键暂停" : s.controls ? "方向选择操作 · OK 确认 · 提交前可撤回调整" : "方向键逐格移动，不长按连走 · OK 打开操作 · 返回键暂停");
+    }
+    private void routeBoard(SpatialMemory s, int[] points, int count, float x, float y, float w, float h, int color, int highlight, boolean character) {
+        float pitch = Math.min(w / s.cols, h / s.rows), size = pitch - 8;
+        float ox = x + (w - s.cols * pitch) / 2, oy = y + (h - s.rows * pitch) / 2;
+        for (int cell = 0; cell < s.cells(); cell++) card(ox + cell % s.cols * pitch + 4, oy + cell / s.cols * pitch + 4, size, size, false, SURFACE);
+        stroke.setColor(color); stroke.setStrokeWidth(5);
+        for (int i = 1; i <= count; i++) {
+            float x1 = ox + (points[i - 1] % s.cols + .5f) * pitch, y1 = oy + (points[i - 1] / s.cols + .5f) * pitch;
+            float x2 = ox + (points[i] % s.cols + .5f) * pitch, y2 = oy + (points[i] / s.cols + .5f) * pitch;
+            c.drawLine(x1, y1, x2, y2, stroke);
+        }
+        for (int i = 0; i <= count; i++) {
+            float px = ox + (points[i] % s.cols + .5f) * pitch, py = oy + (points[i] / s.cols + .5f) * pitch;
+            fill.setColor(color); c.drawCircle(px, py, i == highlight ? 17 : 8, fill);
+            if (i == highlight && highlight > 0) label(Integer.toString(i), px, py + 7, 20, BACKGROUND, true);
+        }
+        float sx = ox + (points[0] % s.cols + .5f) * pitch, sy = oy + (points[0] / s.cols + .5f) * pitch;
+        label("起", sx, sy + pitch * .36f, 19, TEXT_SECONDARY, true);
+        if (character) cat(ox + (points[count] % s.cols + .5f) * pitch, oy + (points[count] / s.cols + .5f) * pitch, pitch * .22f);
+    }
+    private void cat(float x, float y, float r) {
+        fill.setColor(0xffe8c495);
+        path.reset(); path.moveTo(x - r, y); path.lineTo(x - r, y - r); path.lineTo(x - r * .25f, y - r * .5f);
+        path.lineTo(x + r * .25f, y - r * .5f); path.lineTo(x + r, y - r); path.lineTo(x + r, y); path.close(); c.drawPath(path, fill);
+        c.drawCircle(x, y, r, fill); fill.setColor(BACKGROUND);
+        c.drawCircle(x - r * .36f, y - r * .05f, r * .1f, fill); c.drawCircle(x + r * .36f, y - r * .05f, r * .1f, fill);
+        c.drawCircle(x, y + r * .28f, r * .09f, fill);
+    }
     private void result(MemoryGame g, int best) {
-        header(g.correctCount() == g.questions.length ? "全部记住了" : "本轮记忆完成", MemoryGame.MODE_NAMES[g.mode] + (g.mode == MemoryGame.STORY ? " · " + g.story.title : ""), g.practice ? "同一局重练" : "本轮结算");
-        label(g.correctCount() + " / " + g.questions.length, 640, 272, 86, TEXT_PRIMARY, true);
-        label("独立答对", 640, 320, 27, TEXT_SECONDARY, true);
+        header(g.correctCount() == g.totalCount() ? "全部记住了" : "本轮记忆完成", MemoryGame.MODE_NAMES[g.mode] + (g.mode == MemoryGame.STORY ? " · " + g.story.title : g.spatialMode() ? " · " + MemoryGame.DIFFICULTIES[g.difficulty] : ""), g.practice ? "同一局重练" : "本轮结算");
+        label(g.correctCount() + " / " + g.totalCount(), 640, 272, 86, TEXT_PRIMARY, true);
+        label(g.mode == MemoryGame.SHELF ? "物品放对位置" : g.mode == MemoryGame.ROUTE ? "按顺序记对方向" : "独立答对", 640, 320, 27, TEXT_SECONDARY, true);
         label(STARS[g.stars()], 640, 375, 36, ACCENT, true);
-        label("准确率 " + percent(g.score()) + "    本模式最佳 " + percent(best), 640, 424, 25, TEXT_SECONDARY, true);
-        String[] buttons = {"逐题回顾", "重新记忆本局", "换一局新内容", "返回模式首页"};
+        label("准确率 " + percent(g.score()) + "    当前练习最佳 " + percent(best), 640, 424, 25, TEXT_SECONDARY, true);
+        String next = g.mode != MemoryGame.STORY ? "换一局新内容" :
+                g.storyTemplate + 1 < StoryBank.TITLES.length ? "下一篇 · " + StoryBank.level(g.storyTemplate + 1) : "回到初级选故事";
+        String[] buttons = {g.mode == MemoryGame.SHELF ? "查看物品原位" : g.mode == MemoryGame.ROUTE ? "对照两条路线" : "逐题回顾", "重新记忆本局", next, "返回模式首页"};
         for (int i = 0; i < 4; i++) button(buttons[i], i % 2 == 0 ? 180 : 660, 474 + i / 2 * 84, 440, 66, g.focus == i);
         footer(g.practice ? "重练用于巩固记忆，不刷新最佳纪录" : "可以先回顾，再重新阅读或观察同一局内容");
     }
@@ -144,14 +271,16 @@ final class MemoryRenderer {
         label("记忆仓库 · 玩法说明", 640, 145, 34, PRIMARY, true);
         String[] lines = {
                 "图案：轻松 3 盒、标准 4 盒、挑战 5 盒，每盒三个图案。",
-                "先看完全部盒子，再按盒子顺序从四个选项中作答。",
-                "故事：先读完四段正文，再连续回答十二道细节题。",
-                "同一故事的人名、关系、物品和地点会在新局中变化。",
-                "成语：保留五十条成语，混合补字、选成语和选释义。",
-                "全部模式不限时；答题期间隐藏原内容，结束后统一回顾。",
-                "进度自动保存；首页可续上次未完成内容。返回键交给宿主暂停。",
-                "暂停菜单可回模式首页、重读本局或查看说明。重练不刷新纪录。"};
-        for (int i = 0; i < lines.length; i++) label(lines[i], 166, 207 + i * 44, 24, TEXT_PRIMARY, false);
+                "故事：六篇短故事，每篇四题，从找信息到关联线索。",
+                "成语：五十条成语，混合补字、选成语和选释义。",
+                "归位：轻松 2–3 件、标准 4–5 件、挑战 6–8 件。",
+                "方向选格，OK 放下；下方切换物品调整，放齐后完成。",
+                "路线：轻松 3–5 步、标准 6–10 步、挑战 11–15 步。",
+                "看完可重播；开始后每按一次方向走一格，OK 撤回 / 提交。",
+                "全部不限时，结束后统一回顾；路线按相同步序的方向计分。",
+                "进度自动保存；返回键打开宿主暂停，可回首页或重新记忆。",
+                "各难度分别记最佳准确率，重练不刷新纪录，旧分数保留。"};
+        for (int i = 0; i < lines.length; i++) label(lines[i], 166, 196 + i * 39, 24, TEXT_PRIMARY, false);
         label("OK 或菜单键关闭说明", 640, 607, 23, ACCENT, true);
     }
     static String percent(int value) { return (value / 10) + (value % 10 == 0 ? "" : "." + value % 10) + "%"; }

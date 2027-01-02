@@ -106,7 +106,7 @@ public final class MemoryWarehouseDesktop extends JPanel {
             app.stop(); System.out.println("Packaged desktop smoke test passed"); return;
         }
         SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("记忆仓库 v0.2.0 · 方向键 / WASD 选择 · Enter 确认 · M 说明 · Esc 暂停");
+            JFrame frame = new JFrame("记忆仓库 · 五种记忆练习 · 方向键 / WASD · Enter 确认 · M 说明 · Esc 暂停");
             MemoryWarehouseDesktop panel = new MemoryWarehouseDesktop(); frame.setContentPane(panel);
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); frame.pack(); frame.setMinimumSize(new Dimension(960, 570));
             frame.setLocationRelativeTo(null); frame.setVisible(true); panel.requestFocusInWindow();

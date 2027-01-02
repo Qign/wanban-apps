@@ -1,232 +1,127 @@
 package tv.wanban.apps.memorywarehouse;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-/** Offline original stories. Text, answers and evidence share the same sampled facts. */
+/** Short stories adapted from the player's examples, ordered by reading skill. */
 final class StoryBank {
-    static final String[] TITLES = {"公园野餐", "包裹接力", "图书馆的一天", "院子里的生日会", "小镇赶集"};
-    static final String[] DESCRIPTIONS = {"物品归属 · 颜色与地点", "人物关系 · 转交与去向", "借还书籍 · 数字与位置", "亲友关系 · 礼物与顺序", "逛摊路线 · 购买与遗落"};
-    static final String[] NAMES = {"小满", "小禾", "阿宁", "大可", "小夏", "小川", "小桃", "小远", "小米", "阿秋", "小雨", "可可"};
-    static final String[] COLORS = {"蓝色", "黄色", "红色", "绿色", "白色", "紫色"};
-    static final String[] GATES = {"东门", "南门", "西门", "北门"};
-    static final String[] SIBLINGS = {"姐姐", "哥哥", "表姐", "表哥"};
-    static final String[] FRIENDS = {"朋友", "同学", "邻居", "表亲"};
-    static final String[] FLOORS = {"一楼", "二楼", "三楼", "四楼"};
+    static final int RECOMMENDED_QUESTIONS = 4, MAX_QUESTIONS = 6;
+    static final String[] TITLES = {"小猫去公园", "超市买东西", "上学路上", "和奶奶包饺子", "河边钓鱼", "动物园的一天"};
+    static final String[] LEVELS = {"初级", "中级", "高级"};
+    static final String[] DESCRIPTIONS = {
+        "初级 · 找人物和地点 · 4题", "初级 · 找物品和颜色 · 4题",
+        "中级 · 分清人物和动作 · 4题", "中级 · 记住先后与细节 · 4题",
+        "高级 · 顺序与简单推想 · 4题", "高级 · 串起多个线索 · 4题"};
+    static String level(int template) { return LEVELS[template / 2]; }
 
     static final class Story {
         final int template;
         final String title;
         final String[] paragraphs;
         final MemoryQuestion[] questions;
-        Story(int template, String[] paragraphs, List<MemoryQuestion> questions) {
-            this.template = template; this.title = TITLES[template]; this.paragraphs = paragraphs;
+        Story(int template, String text, List<MemoryQuestion> questions) {
+            this.template = template; title = TITLES[template]; paragraphs = new String[]{text};
             this.questions = questions.toArray(new MemoryQuestion[0]);
         }
     }
-
     private final Random rng;
     private final List<MemoryQuestion> questions = new ArrayList<>();
-    private int template;
-    private StoryBank(long seed) { rng = new Random(seed); }
-
+    private final int template;
+    private StoryBank(int template, long seed) { this.template = template; rng = new Random(seed); }
     static Story generate(int template, long seed) {
         if (template < 0 || template >= TITLES.length) throw new IllegalArgumentException("story template");
-        StoryBank b = new StoryBank(seed); b.template = template;
+        StoryBank b = new StoryBank(template, seed);
         switch (template) {
-            case 0: return b.picnic();
-            case 1: return b.parcel();
-            case 2: return b.library();
-            case 3: return b.birthday();
-            default: return b.market();
+            case 0: return b.park(); case 1: return b.shop(); case 2: return b.school();
+            case 3: return b.dumplings(); case 4: return b.fishing(); default: return b.zoo();
         }
     }
-
     private String pick(String... values) { return values[rng.nextInt(values.length)]; }
-    private String[] sample(String[] values, int count) {
-        List<String> copy = new ArrayList<>(Arrays.asList(values)); Collections.shuffle(copy, rng);
-        return copy.subList(0, count).toArray(new String[0]);
+    private void q(String id, String stem, String answer, String clue, String... distractors) {
+        question(id, stem, answer, clue, clue, distractors);
     }
-    private void q(String fact, String stem, String answer, String evidence, String... pool) {
-        List<String> choices = new ArrayList<>();
-        for (String value : pool) if (!value.equals(answer) && !choices.contains(value)) choices.add(value);
-        if (choices.size() < 3 || !evidence.contains(answer)) throw new IllegalStateException("bad fact: " + fact);
+    private void question(String id, String stem, String answer, String clue, String evidence, String... distractors) {
+        List<String> choices = new ArrayList<>(); choices.add(answer);
+        for (String value : distractors) if (!choices.contains(value)) choices.add(value);
+        if (choices.size() != 4 || !evidence.contains(answer)) throw new IllegalStateException("bad question: " + id);
         Collections.shuffle(choices, rng);
-        choices = new ArrayList<>(choices.subList(0, 3)); choices.add(answer); Collections.shuffle(choices, rng);
-        questions.add(new MemoryQuestion(template + "." + fact, stem, choices.toArray(new String[0]), choices.indexOf(answer), evidence));
+        questions.add(new MemoryQuestion(template + "." + id, stem, choices.toArray(new String[0]), choices.indexOf(answer), evidence, null, clue));
     }
-    private Story finish(String... paragraphs) {
-        if (questions.size() != 12) throw new IllegalStateException("Each story needs twelve distinct facts");
-        Collections.shuffle(questions, rng);
-        return new Story(template, paragraphs, questions);
+    private Story finish(String text) {
+        if (questions.size() != RECOMMENDED_QUESTIONS || questions.size() > MAX_QUESTIONS)
+            throw new IllegalStateException("Four questions recommended, six maximum");
+        // Keep a gentle teaching order; only the answer slots vary.
+        return new Story(template, text, questions);
     }
-
-    private Story picnic() {
-        String[] n = sample(NAMES, 4), owners = sample(new String[]{n[0], n[1], n[2]}, 3);
-        String relation = pick(SIBLINGS), friend = pick("朋友", "同学", "邻居", "表亲");
-        String[] parks = {"湖心公园", "青石公园", "柳岸公园", "松林公园"};
-        String park = pick(parks), gate = pick(GATES), bag = pick(COLORS), mat = pick(COLORS);
-        String[] fruits = {"苹果", "橘子", "桃子", "梨子"}, foods = {"三明治", "饭团", "面包", "饼干"};
-        String fruit = pick(fruits), food = pick(foods);
-        String[] pets = {"豆包", "团子", "芝麻", "汤圆"}; String pet = pick(pets);
-        String[] stops = {"石桥边", "荷花池边", "小溪边", "湖边木栈道"}; String stop = pick(stops);
-        String[] spots = {"大榕树下", "凉亭旁", "花坛旁", "草地中央"}; String spot = pick(spots);
-        String retriever = pick(n[0], n[1], n[2]);
-        String a = "周六早晨，" + n[0] + "和自己的" + relation + n[1] + "，约上" + n[0] + "的" + friend + n[2] + "去" + park + "野餐。三人在" + gate + "集合。";
-        String b = owners[0] + "背着" + bag + "背包，包里装着" + fruit + "；" + owners[1] + "提着竹篮，篮里装着" + food + "。";
-        String c = owners[2] + "带来" + mat + "野餐垫，还牵着小狗" + pet + "。大家先去" + stop + "看鱼，再到" + spot + "铺好垫子。";
-        String d = "离开时，" + n[0] + "发现红色水壶落在长椅上，" + retriever + "回去取了回来。大家收好东西，一起离开了公园。";
-        q("relationship", n[1] + "是" + n[0] + "的什么人？", relation, a, SIBLINGS);
-        q("park", "大家约在哪个公园野餐？", park, a, parks);
-        q("gate", "三人在哪个入口集合？", gate, a, GATES);
-        q("bag_color", owners[0] + "的背包是什么颜色？", bag, b, COLORS);
-        q("fruit", owners[0] + "的背包里装着什么？", fruit, b, fruits);
-        q("food", "竹篮里装着什么食物？", food, b, foods);
-        q("mat_owner", "谁带来了野餐垫？", owners[2], c, n);
-        q("mat_color", "野餐垫是什么颜色？", mat, c, COLORS);
-        q("pet", "小狗叫什么名字？", pet, c, pets);
-        q("first_stop", "大家先到哪里看鱼？", stop, c, stops);
-        q("picnic_spot", "大家在哪里铺开野餐垫？", spot, c, spots);
-        q("retriever", "谁回去取回了水壶？", retriever, d, n);
-        return finish(a, b, c, d);
+    private Story park() {
+        String name = pick("小红", "小丽", "小美");
+        String a = "小猫带着" + name + "去公园。";
+        String b = "路上遇到一只小狗，小狗摇着尾巴跟着他们。";
+        String c = "到了公园，" + name + "坐在长椅上，小猫去追蝴蝶。";
+        q("companion", "小猫带谁去公园？", name, a, "妈妈", "爸爸", "奶奶");
+        q("animal", "他们在路上遇到了什么动物？", "小狗", b, "小兔", "小鸭", "小马");
+        q("seat", name + "坐在哪里？", "长椅上", c, "草地上", "石桥上", "车子里");
+        q("chase", "小猫去追什么？", "蝴蝶", c, "皮球", "树叶", "小鸟");
+        return finish(a + b + c);
     }
-
-    private Story parcel() {
-        String[] n = sample(NAMES, 4); String relation = pick(SIBLINGS), helper = pick("朋友", "同学", "邻居", "同事");
-        String receiver = pick("奶奶", "外婆", "爷爷", "外公"), color = pick(COLORS);
-        String[] pickups = {"社区驿站", "小区门卫室", "街角邮局", "便民服务站"}; String pickup = pick(pickups);
-        String[] gifts = {"围巾", "手套", "茶叶", "相册"}; String gift = pick(gifts);
-        String[] errands = {"修自行车", "取眼镜", "办理借书证", "给手机换电池"}; String errand = pick(errands);
-        String[] buildings = {"一号楼", "二号楼", "三号楼", "四号楼"}; String building = pick(buildings);
-        String[][] routes = {{"面包店", "买了一袋吐司"}, {"水果店", "买了一袋苹果"}, {"文具店", "买了一支铅笔"}, {"花店", "买了一束鲜花"}};
-        String[] route = routes[rng.nextInt(routes.length)];
-        String[] returns = {"菜市场", "社区活动室", "小公园", "老朋友家"}; String from = pick(returns);
-        String[] places = {"衣柜顶层", "客厅抽屉里", "卧室书架上", "玄关柜里"}; String place = pick(places);
-        String a = "周二下午，" + n[0] + "在" + pickup + "拿到了自己的" + relation + n[1] + "寄来的包裹。包裹用" + color + "盒子装着，里面装着" + gift + "，收件人是" + n[0] + "的" + receiver + "。";
-        String b = n[0] + "要赶去" + errand + "，便把盒子交给自己的" + helper + n[2] + "，请" + n[2] + "送给住在" + building + "的" + receiver + "。";
-        String c = n[2] + "先去" + route[0] + route[1] + "，再到" + building + "。" + receiver + "不在家，" + n[2] + "把盒子交给住在隔壁的" + n[3] + "，请" + n[3] + "转交。";
-        String d = "傍晚，" + receiver + "从" + from + "回来，从" + n[3] + "那里取走盒子，放在" + place + "。这份礼物终于送到了。";
-        q("sender", "包裹是谁寄来的？", n[1], a, n);
-        q("relationship", n[1] + "是" + n[0] + "的什么人？", relation, a, SIBLINGS);
-        q("pickup", n[0] + "在哪里拿到包裹？", pickup, a, pickups);
-        q("box_color", "包裹盒是什么颜色？", color, a, COLORS);
-        q("gift", "包裹里装着什么？", gift, a, gifts);
-        q("errand", n[0] + "要赶去做什么事？", errand, b, errands);
-        q("helper_relationship", n[2] + "是" + n[0] + "的什么人？", helper, b, "朋友", "同学", "邻居", "同事");
-        q("building", "包裹原本要送到几号楼？", building, b, buildings);
-        q("shop", n[2] + "去收件人家之前，顺路去了哪家店？", route[0], c, "面包店", "水果店", "文具店", "花店");
-        q("custodian", "收件人不在家时，谁暂时代收了包裹？", n[3], c, n);
-        q("return_from", "收件人傍晚从哪里回来？", from, d, returns);
-        q("final_location", "包裹最终被放在哪里？", place, d, places);
-        return finish(a, b, c, d);
+    private Story shop() {
+        String name = pick("小明", "小强", "小林"), color = pick("蓝色", "红色", "黄色");
+        String a = "妈妈让" + name + "去超市买一瓶牛奶和一袋面包。";
+        String b = name + "出门时带了一把" + color + "的伞。";
+        String c = "他在超市门口遇到同学小华，两人一起进去。";
+        q("shopping", "妈妈让" + name + "买什么？", "一瓶牛奶和一袋面包", a, "一袋苹果和一盒饼干", "一瓶水和一袋糖果", "一本书和一支笔");
+        q("umbrella", name + "带的伞是什么颜色？", color, b, "绿色", "白色", "紫色");
+        q("classmate", name + "在超市门口遇到了谁？", "小华", c, "老师", "爸爸", "奶奶");
+        q("destination", "妈妈让" + name + "去哪里买东西？", "超市", a, "公园", "学校", "图书馆");
+        return finish(a + b + c);
     }
-
-    private Story library() {
-        String[] n = sample(NAMES, 4); String relation = pick(FRIENDS);
-        String[] times = {"两点", "三点", "四点", "五点"}; String time = pick(times);
-        String[] meetings = {"一楼大厅", "一楼服务台旁", "二楼楼梯口", "三楼休息区"}; String meeting = pick(meetings);
-        String[] topics = {"星星", "昆虫", "海洋", "植物"}; String topic = pick(topics);
-        String floor = pick(FLOORS);
-        String[] books = {"地图册", "字典", "画册", "故事集", "诗集", "散文集"}; String[] chosenBooks = sample(books, 2);
-        String[] counts = {"一本", "两本", "三本", "四本"}; String count = pick(counts);
-        String color = pick(COLORS);
-        String[] notes = new String[COLORS.length]; for (int i = 0; i < notes.length; i++) notes[i] = COLORS[i] + "笔记本里";
-        String[] days = {"下周一", "下周三", "下周五", "下周日"}; String day = pick(days);
-        String[] birds = {"白鹭", "燕子", "喜鹊", "麻雀"}; String bird = pick(birds), gate = pick(GATES);
-        String a = "周三下午，" + n[0] + "与自己的" + relation + n[1] + "来到青石图书馆。两人约好" + time + "在" + meeting + "碰面。";
-        String b = n[0] + "想借关于" + topic + "的书，先去了" + floor + "自然科学区。" + n[1] + "先把一本" + chosenBooks[0] + "还给管理员，再去找" + chosenBooks[1] + "。";
-        String c = n[0] + "一共借到" + count + "书，把借书卡夹进" + color + "笔记本里。管理员提醒两人，要在" + day + "之前归还书籍。";
-        String d = "离开前，" + n[1] + "买了一张画着" + bird + "的书签。两人收好借来的书，最后在图书馆" + gate + "告别。";
-        q("relationship", n[1] + "是" + n[0] + "的什么人？", relation, a, FRIENDS);
-        q("meeting_time", "两人约好几点碰面？", time, a, times);
-        q("meeting_place", "两人约定在哪里碰面？", meeting, a, meetings);
-        q("topic", n[0] + "最初想借什么主题的书？", topic, b, topics);
-        q("floor", "自然科学区在几楼？", floor, b, FLOORS);
-        q("returned_book", n[1] + "先归还了哪种书？", chosenBooks[0], b, books);
-        q("wanted_book", n[1] + "后来去找哪种书？", chosenBooks[1], b, books);
-        q("count", n[0] + "一共借到几本书？", count, c, counts);
-        q("card_location", "借书卡最后夹在哪里？", color + "笔记本里", c, notes);
-        q("due_day", "管理员提醒什么时候之前还书？", day, c, days);
-        q("bookmark", "书签上画着什么鸟？", bird, d, birds);
-        q("exit", "两人最后在哪个门告别？", gate, d, GATES);
-        return finish(a, b, c, d);
+    private Story school() {
+        String name = pick("小丽", "小红", "小美");
+        String a = "早上，爸爸开车送" + name + "去学校。车上还有" + name + "的弟弟小刚。";
+        String b = "经过红绿灯时，爸爸停下车等绿灯。";
+        String c = name + "在车上背古诗，小刚在看窗外的小鸟。";
+        q("traffic", "爸爸在红绿灯前做了什么？", "停下车等绿灯", b, "下车买面包", "转头回家", "把车开进公园");
+        question("activities", name + "和小刚分别在车上做什么？", "背古诗；看小鸟", c, c + "对应顺序：背古诗；看小鸟。", "看小鸟；背古诗", "看书；睡觉", "唱歌；画画");
+        question("passengers", "车上除了" + name + "，还有谁？", "爸爸和弟弟小刚", a, a + "合起来是爸爸和弟弟小刚。", "妈妈和奶奶", "老师和小华", "爷爷和姐姐");
+        q("destination", "爸爸开车送" + name + "去哪里？", "学校", a, "超市", "动物园", "河边");
+        return finish(a + b + c);
     }
-
-    private Story birthday() {
-        String[] n = sample(NAMES, 4); String relation = pick("哥哥", "姐姐", "弟弟", "妹妹"), cousin = pick("表哥", "表姐", "表弟", "表妹");
-        String[] flavors = {"草莓", "巧克力", "芒果", "香草"}; String flavor = pick(flavors);
-        String[] locations = {"中央", "左侧", "右侧", "靠墙一侧"}; String location = pick(locations);
-        String[] gifts = {"画册", "音乐盒", "拼图", "积木"}; String[] pair = sample(gifts, 2);
-        String[] spots = {"窗边", "床头柜上", "书桌上", "储物柜里"}; String spot = pick(spots);
-        String[] shelves = {"第一层", "第二层", "第三层", "第四层"}; String shelf = pick(shelves);
-        String[] counts = {"四个", "五个", "六个", "八个"}; String count = pick(counts);
-        String[] sides = {"左边", "右边", "靠窗一边", "靠门一边"}; String side = pick(sides);
-        String[] drinks = {"橙汁", "苹果汁", "葡萄汁", "桃汁"}; String drink = pick(drinks);
-        String[] activities = {"猜谜", "唱生日歌", "讲笑话", "合影"}; String[] activity = sample(activities, 2);
-        String color = pick(COLORS);
-        String a = "周日下午，" + n[0] + "在自家院子里过生日。" + n[0] + "的" + relation + n[1] + "铺好格子桌布，把" + flavor + "蛋糕放在木桌" + location + "。";
-        String b = n[0] + "的朋友" + n[2] + "送来礼物" + pair[0] + "，" + n[0] + "的" + cousin + n[3] + "送来礼物" + pair[1] + "。" + n[0] + "把" + pair[0] + "放在书架" + shelf + "，把" + pair[1] + "放在" + spot + "。";
-        String c = "妈妈摆好" + count + "纸杯，爸爸把" + drink + "放在木桌" + side + "。大家先" + activity[0] + "，再" + activity[1] + "，最后由" + n[0] + "切蛋糕。";
-        String d = "聚会结束时，大家一起整理院子。" + n[1] + "把剩下的蛋糕装进" + color + "饭盒，" + n[0] + "向来参加生日会的亲友道谢。";
-        q("host", "谁在过生日？", n[0], a, n);
-        q("sibling", n[1] + "是" + n[0] + "的什么人？", relation, a, "哥哥", "姐姐", "弟弟", "妹妹");
-        q("flavor", "生日蛋糕是什么口味？", flavor, a, flavors);
-        q("cake_location", "蛋糕最初放在木桌什么位置？", location, a, locations);
-        q("gift_owner", n[2] + "送了什么礼物？", pair[0], b, gifts);
-        q("cousin", n[3] + "是" + n[0] + "的什么人？", cousin, b, "表哥", "表姐", "表弟", "表妹");
-        q("gift_location", pair[1] + "被放在哪里？", spot, b, spots);
-        q("shelf", pair[0] + "被放在书架第几层？", shelf, b, shelves);
-        q("cups", "妈妈摆了几个纸杯？", count, c, counts);
-        q("drink_side", "爸爸把饮料放在木桌哪一边？", side, c, sides);
-        q("first_activity", "切蛋糕之前，大家最先做了什么活动？", activity[0], c, activities);
-        q("leftovers", "剩下的蛋糕装进什么颜色的饭盒？", color, d, COLORS);
-        return finish(a, b, c, d);
+    private Story dumplings() {
+        String name = pick("妞妞", "朵朵", "圆圆"), filling = pick("白菜猪肉", "韭菜鸡蛋");
+        String a = "奶奶在厨房做饺子。她先和面，再剁馅，馅是" + filling + "的。";
+        String b = "小孙女" + name + "跑进来要帮忙。";
+        String c = "奶奶给了" + name + "一小块面，" + name + "包了一个歪歪扭扭的饺子。";
+        q("order", "奶奶先做什么，再做什么？", "先和面，再剁馅", a, "先剁馅，再和面", "先煮饺子，再和面", "先吃饺子，再剁馅");
+        q("filling", "饺子馅是什么的？", filling, a, "玉米虾仁", "香菇牛肉", "番茄鸡蛋");
+        q("shape", name + "包的饺子怎么样？", "歪歪扭扭", c, "圆圆滚滚", "方方正正", "像一朵花");
+        q("help", "奶奶给了" + name + "什么来帮忙？", "一小块面", c, "一碗汤", "一把青菜", "一颗糖");
+        return finish(a + b + c);
     }
-
-    private Story market() {
-        String[] n = sample(NAMES, 4);
-        String[][] elders = {{"老周", "舅舅"}, {"林阿姨", "姑姑"}, {"陈叔叔", "叔叔"}, {"许阿姨", "姨妈"}};
-        String[] elder = elders[rng.nextInt(elders.length)]; String relation = pick(SIBLINGS);
-        String[] buses = {"一路", "三路", "五路", "八路"}; String bus = pick(buses);
-        String[] markets = {"柳桥集市", "青石集市", "河湾集市", "松山集市"}; String market = pick(markets);
-        String gate = pick(GATES), color = pick(COLORS);
-        String[] firsts = {"水果摊", "杂货铺", "花摊", "面馆"};
-        // All four destinations are visited; only the three shopping stops are permuted.
-        String[] stops = sample(new String[]{"水果摊", "杂货铺", "花摊"}, 3);
-        String[] fruits = {"梨", "苹果", "橘子", "桃子"}; String fruit = pick(fruits);
-        String[] counts = {"三个", "四个", "五个", "六个"}; String count = pick(counts);
-        String[] goods = {"扫帚", "水桶", "毛巾", "杯子"}; String good = pick(goods);
-        String[] flowers = {"茉莉", "栀子", "月季", "菊花"}; String flower = pick(flowers);
-        String[] wraps = {"报纸", "牛皮纸", "彩纸", "泡沫纸"}; String wrap = pick(wraps);
-        String[] lostItems = {"雨伞", "帽子", "围巾", "手套"}; String lost = pick(lostItems), lostPlace = pick(firsts);
-        String[] places = {"阳台", "窗台", "客厅门边", "书房架子上"}; String place = pick(places);
-        String retriever = pick(n[0], n[1], elder[0]);
-        String a = "周六上午，" + n[0] + "和自己的" + elder[1] + elder[0] + "坐" + bus + "公交车去" + market + "。" + n[0] + "的" + relation + n[1] + "已经等在" + gate + "，手里提着" + color + "布袋。";
-        StringBuilder shopping = new StringBuilder();
-        for (int i = 0; i < stops.length; i++) {
-            shopping.append(i == 0 ? "大家先到" : "随后到").append(stops[i]).append("，");
-            if (stops[i].equals("水果摊")) shopping.append(n[0]).append("买了").append(count).append(fruit).append("。");
-            else if (stops[i].equals("杂货铺")) shopping.append(elder[0]).append("买了").append(good).append("。");
-            else shopping.append(n[1]).append("挑了一盆").append(flower).append("，请摊主用").append(wrap).append("包好花盆。");
-        }
-        String b = shopping.toString();
-        String c = "中午，三人在桥边的面馆吃饭。准备离开时，" + elder[0] + "发现" + lost + "落在" + lostPlace + "，" + retriever + "回去取了回来。";
-        String d = "最后，大家坐公交车回家，把花盆放在" + place + "。" + n[0] + "帮忙收好买来的东西，赶集的一天结束了。";
-        q("elder", elder[0] + "是" + n[0] + "的什么人？", elder[1], a, "舅舅", "姑姑", "叔叔", "姨妈");
-        q("bus", "大家乘几路公交车去集市？", bus, a, buses);
-        q("market", "大家去了哪个集市？", market, a, markets);
-        q("gate", n[1] + "在哪个入口等候？", gate, a, GATES);
-        q("bag_color", n[1] + "提的布袋是什么颜色？", color, a, COLORS);
-        q("first_stop", "到集市后，大家最先去了哪里？", stops[0], b, firsts);
-        q("fruit_count", n[0] + "买了几个水果？", count, b, counts);
-        q("goods", elder[0] + "在杂货铺买了什么？", good, b, goods);
-        q("flower", n[1] + "挑了什么花？", flower, b, flowers);
-        q("wrap", "摊主用什么包好花盆？", wrap, b, wraps);
-        q("lost_place", "遗落的东西在哪里找回？", lostPlace, c, firsts);
-        q("final_place", "花盆最后被放在哪里？", place, d, places);
-        return finish(a, b, c, d);
+    private Story fishing() {
+        String name = pick("小强", "小明", "小林"), color = pick("红色", "蓝色", "黄色");
+        String a = "周末，" + name + "和爸爸去河边钓鱼。他们带了一个" + color + "的桶和两根鱼竿。";
+        String b = name + "先钓到一条小鱼，爸爸后来钓到一条大鱼。";
+        String c = "回家前，他们把小鱼放回了河里。";
+        question("release", "想一想：把还小的鱼放回河里，可以让它怎样？", "继续在河里长大", b + c,
+                b + c + "推想：小鱼还小，放回去可以让它继续在河里长大。", "住进家里的桶中", "变成一根鱼竿", "帮忙提桶回家");
+        question("first", "谁先钓到鱼，钓到的是大鱼还是小鱼？", name + "先钓到小鱼", b, b + "所以是" + name + "先钓到小鱼。", "爸爸先钓到大鱼", name + "先钓到大鱼", "爸爸先钓到小鱼");
+        q("bucket", "他们带的桶是什么颜色？", color, a, "绿色", "白色", "紫色");
+        q("ending", "回家前，小鱼最后去了哪里？", "河里", c, "家里的鱼缸", "学校的水池", "超市里");
+        return finish(a + b + c);
+    }
+    private Story zoo() {
+        String animal = pick("猴子", "松鼠"), drink = pick("水", "果汁");
+        String a = "老师带小朋友们去动物园。大家先看了" + animal + "，" + animal + "在树上跳来跳去。";
+        String b = "然后去看大象，大象用鼻子卷起一根树枝。";
+        String c = "最后，老师让大家在长椅上休息，每人发了一瓶" + drink + "。";
+        q("elephant", "大象用鼻子做了什么？", "卷起一根树枝", b, "举起一块石头", "摘下一顶帽子", "捡起一只皮球");
+        question("after", "小朋友们看完大象之后做了什么？", "在长椅上休息", b + c, b + c + "连起来看，看完大象后在长椅上休息。", "回去看" + animal, "走进了学校", "去河边钓鱼");
+        question("when", "老师发饮料是在看" + animal + "之前还是之后？", "看" + animal + "之后", a + b + c,
+                "原文先看" + animal + "，然后看大象，最后休息发饮料。合起来是看" + animal + "之后。", "看" + animal + "之前", "还没进动物园时", "故事没有提到饮料");
+        question("route", "休息喝饮料前，大家依次看了哪些动物？", "先看" + animal + "，再看大象", a + b,
+                a + b + "合起来是先看" + animal + "，再看大象。", "先看大象，再看" + animal, "先看小狗，再看小猫", "先看小鱼，再看蝴蝶");
+        return finish(a + b + c);
     }
 }

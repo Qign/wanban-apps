@@ -14,6 +14,7 @@ public final class MemoryWarehouseChecks {
     static String fingerprint(MemoryGame g) {
         StringBuilder s = new StringBuilder();
         if (g.story != null) s.append(Arrays.toString(g.story.paragraphs));
+        if (g.spatial != null) s.append(Arrays.toString(g.spatial.items)).append(Arrays.toString(g.spatial.homes)).append(Arrays.toString(g.spatial.route));
         for (MemoryQuestion q : g.questions) s.append(q.id).append(q.stem).append(Arrays.toString(q.options)).append(q.correct).append(q.evidence);
         return s.toString();
     }
@@ -33,11 +34,11 @@ public final class MemoryWarehouseChecks {
         g.key("confirm"); require(g.screen == MemoryGame.QUESTIONS, "study before questions");
     }
     static void read(MemoryGame g) {
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < g.story.paragraphs.length; i++) {
             require(g.screen == MemoryGame.READ_STORY && g.readPage == i, "all story paragraphs precede test");
             restoreCheck(g); g.key("confirm");
         }
-        require(g.screen == MemoryGame.QUESTIONS && g.readMask == 15, "complete story read");
+        require(g.screen == MemoryGame.QUESTIONS && g.readMask == (1 << g.story.paragraphs.length) - 1, "complete story read");
     }
     static void answer(MemoryGame g, boolean correct) {
         while (g.screen == MemoryGame.QUESTIONS) {
@@ -68,25 +69,45 @@ public final class MemoryWarehouseChecks {
             String old = fingerprint(g); g.replay(); require(g.practice && fingerprint(g).equals(old) && g.seenMask == 0, "practice same content from study");
             g.fresh(); require(!g.practice && !fingerprint(g).equals(old), "fresh content for new round");
         }
-        for (int template = 0; template < 5; template++) {
+        for (int template = 0; template < StoryBank.TITLES.length; template++) {
             Set<String> variants = new HashSet<>(); Set<Integer> correctSlots = new HashSet<>();
             for (int seed = 0; seed < 128; seed++) {
                 MemoryGame g = new MemoryGame(seed); g.begin(1, 1, template, seed * 7927L + 17, false);
-                require(g.questions.length == 12 && g.story.paragraphs.length == 4, "twelve questions per complete story");
+                require(g.questions.length == 4 && g.questions.length <= StoryBank.MAX_QUESTIONS && g.story.paragraphs.length == 1, "four questions per short story, hard cap six");
                 variants.add(Arrays.toString(g.story.paragraphs)); Set<String> facts = new HashSet<>();
                 String text = String.join("", g.story.paragraphs);
                 for (MemoryQuestion q : g.questions) {
                     require(facts.add(q.id), "no duplicate fact pretending to be another question");
                     require(q.options.length == 4 && new HashSet<>(Arrays.asList(q.options)).size() == 4, "four distinct story options");
                     require(q.correct >= 0 && q.correct < 4 && q.evidence.contains(q.options[q.correct]), "answer supported by evidence");
-                    require(text.contains(q.evidence), "evidence belongs to actual generated text");
+                    require(text.contains(q.sourceEvidence), "evidence belongs to actual generated text");
                     require(!q.stem.contains("{") && !text.contains("{"), "no unfilled template"); correctSlots.add(q.correct);
                 }
                 read(g); answer(g, seed % 2 == 0);
                 if (seed < 4) { g.screen = MemoryGame.REVIEW; restoreCheck(g); }
             }
-            require(variants.size() == 128 && correctSlots.size() == 4, "varied stories and answer placement");
+            require(variants.size() >= 3 && correctSlots.size() == 4, "varied stories and answer placement");
         }
+        MemoryGame progression = new MemoryGame(54);
+        progression.mode = MemoryGame.STORY; progression.screen = MemoryGame.STORY_PICK;
+        for (int t = 0; t < StoryBank.TITLES.length; t++) {
+            MemoryGame picker = new MemoryGame(t); picker.mode = MemoryGame.STORY; picker.screen = MemoryGame.STORY_PICK;
+            if (t % 2 == 1) picker.key("move.right");
+            for (int row = 0; row < t / 2; row++) picker.key("move.down");
+            picker.key("confirm");
+            require(picker.storyTemplate == t && picker.screen == MemoryGame.READ_STORY, "all six picker entries reachable");
+            if (t == 0) progression.key("confirm");
+            require(progression.storyTemplate == t, "next story advances without skipping a level");
+            require(StoryBank.level(t).equals(StoryBank.LEVELS[t / 2]), "two stories per level");
+            require(progression.bestKey().equals("memory021.best.1." + t / 2), "story records separated by level");
+            String snap = progression.snapshot();
+            require(MemoryGame.restore("4d573230" + snap.substring(8), 1) == null, "legacy story format never reinterpreted");
+            read(progression); answer(progression, true);
+            String original = fingerprint(progression); progression.replay();
+            require(original.equals(fingerprint(progression)), "same story and choices during practice");
+            read(progression); answer(progression, false); progression.focus = 2; progression.key("confirm");
+        }
+        require(progression.screen == MemoryGame.STORY_PICK && progression.focus == 0, "finish returns to beginner selection");
         for (int seed = 0; seed < 128; seed++) {
             MemoryGame g = new MemoryGame(seed); g.begin(2, 1, 0, seed, false); Set<String> ids = new HashSet<>();
             for (MemoryQuestion q : g.questions) {
@@ -127,19 +148,19 @@ public final class MemoryWarehouseChecks {
         app.resume(++now); tap(app, "confirm"); require(app.game.seenMask == 1, "pause clears held input");
         String saved = host.saves.get(MemoryWarehouseApp.SAVE_KEY); require(saved != null, "progress persisted on input");
         app.stop(); app.start(++now); require(app.game.hasSaved, "reopen offers continuation");
-        tap(app, "move.down"); tap(app, "move.down"); tap(app, "confirm");
+        tap(app, "move.down"); tap(app, "move.down"); tap(app, "move.down"); tap(app, "confirm");
         require(app.game.snapshot().equals(saved), "continue exact study state");
         app.pause(++now); AppCallback<String> stale = host.menu; host.menu.onResult("memory_home", null); app.resume(++now);
         require(app.game.screen == MemoryGame.HOME && app.game.hasSaved, "mode home preserves unfinished session");
         tap(app, "move.right"); tap(app, "confirm"); require(app.game.screen == MemoryGame.STORY_PICK, "story selection reachable");
-        tap(app, "confirm"); for (int i = 0; i < 4; i++) tap(app, "confirm");
+        tap(app, "confirm"); for (int i = 0, pages = app.game.story.paragraphs.length; i < pages; i++) tap(app, "confirm");
         require(app.game.screen == MemoryGame.QUESTIONS, "read full story before questions");
         while (app.game.screen == MemoryGame.QUESTIONS) { app.game.focus = app.game.questions[app.game.questionIndex].correct; tap(app, "confirm"); }
         require(host.submissions == 1 && !host.saves.containsKey(MemoryWarehouseApp.SAVE_KEY), "report once and clear completed save");
         require("1000".equals(host.saves.get(app.game.bestKey())), "per-mode accuracy saved");
         app.draw(canvas, now); app.draw(canvas, now + 99999999); require(host.submissions == 1, "drawing and elapsed time cannot score");
         app.game.focus = 1; tap(app, "confirm"); require(app.game.practice, "relearn is practice");
-        for (int i = 0; i < 4; i++) tap(app, "confirm");
+        for (int i = 0, pages = app.game.story.paragraphs.length; i < pages; i++) tap(app, "confirm");
         while (app.game.screen == MemoryGame.QUESTIONS) { app.game.focus = app.game.questions[app.game.questionIndex].correct; tap(app, "confirm"); }
         require(host.submissions == 1, "practice cannot refresh record");
         require("3000".equals(host.saves.get("best_dir")) && "1460".equals(host.saves.get("best_idiom_quiz")), "legacy scores preserved");
@@ -153,7 +174,7 @@ public final class MemoryWarehouseChecks {
     static void shot(MemoryGame g, MemoryRenderer renderer, String name) throws Exception { frame(g, renderer); canvas.save(name); }
     static void rendering() throws Exception {
         MemoryRenderer renderer = new MemoryRenderer(); MemoryGame g = new MemoryGame(51);
-        shot(g, renderer, "01-首页"); g.focus = 3; g.difficulty = 2; shot(g, renderer, "02-图案难度选择");
+        shot(g, renderer, "01-首页"); g.focus = 5; g.difficulty = 2; shot(g, renderer, "02-图案难度选择");
         for (int d = 0; d < 3; d++) {
             g.begin(0, d, 0, 35 + d, false); shot(g, renderer, "03-图案盒子-" + MemoryGame.DIFFICULTIES[d]);
             g.key("confirm"); shot(g, renderer, "04-打开盒子-" + MemoryGame.DIFFICULTIES[d]); g.key("confirm");
@@ -163,7 +184,7 @@ public final class MemoryWarehouseChecks {
             g.screen = MemoryGame.REVIEW; shot(g, renderer, "07-图案回顾-" + MemoryGame.DIFFICULTIES[d]);
         }
         g.screen = MemoryGame.STORY_PICK; g.focus = 0; shot(g, renderer, "08-故事选择");
-        for (int t = 0; t < 5; t++) {
+        for (int t = 0; t < StoryBank.TITLES.length; t++) {
             g.begin(1, 1, t, t + 113, false); shot(g, renderer, "09-阅读故事-" + StoryBank.TITLES[t]);
             read(g); shot(g, renderer, "10-故事答题-" + StoryBank.TITLES[t]);
             answer(g, true); shot(g, renderer, "11-故事结算-" + StoryBank.TITLES[t]);
@@ -171,15 +192,15 @@ public final class MemoryWarehouseChecks {
         }
         g.begin(2, 1, 0, 902, false); shot(g, renderer, "13-成语答题");
         renderer.render(canvas, g, 1000, true); canvas.save("14-玩法说明"); require(renderer.truncatedText == 0, "help fits");
-        for (int t = 0; t < 5; t++) for (int seed = 0; seed < 12; seed++) {
+        for (int t = 0; t < StoryBank.TITLES.length; t++) for (int seed = 0; seed < 12; seed++) {
             g.begin(1, 1, t, seed * 333L, false);
-            for (int page = 0; page < 4; page++) { g.readPage = page; frame(g, renderer); }
-            g.readMask = 15; g.screen = MemoryGame.QUESTIONS;
-            for (int i = 0; i < 12; i++) { g.questionIndex = i; frame(g, renderer); }
-            g.questionIndex = 12; Arrays.fill(g.answers, 0); g.screen = MemoryGame.REVIEW;
-            for (int i = 0; i < 12; i++) { g.reviewIndex = i; frame(g, renderer); }
+            for (int page = 0; page < g.story.paragraphs.length; page++) { g.readPage = page; frame(g, renderer); }
+            g.readMask = (1 << g.story.paragraphs.length) - 1; g.screen = MemoryGame.QUESTIONS;
+            for (int i = 0; i < g.questions.length; i++) { g.questionIndex = i; frame(g, renderer); }
+            g.questionIndex = g.questions.length; Arrays.fill(g.answers, 0); g.screen = MemoryGame.REVIEW;
+            for (int i = 0; i < g.questions.length; i++) { g.reviewIndex = i; frame(g, renderer); }
         }
         require(Canvas.overflows == 0, "no off-screen text");
     }
-    public static void main(String[] args) throws Exception { rules(); appTests(); rendering(); System.out.println("MemoryWarehouse checks passed: " + checks); }
+    public static void main(String[] args) throws Exception { rules(); appTests(); rendering(); SpatialMemoryChecks.run(); System.out.println("MemoryWarehouse checks passed: " + checks); }
 }

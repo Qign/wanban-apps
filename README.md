@@ -72,7 +72,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.dianbing` | 点兵三国 | 0.1.5 | `apps/tv.wanban.dianbing/0.1.5.wba` |
 | `tv.wanban.etching` | 蚀刻：流失的形状 | 0.1.2 | `apps/tv.wanban.etching/0.1.2.wba` |
 | `tv.wanban.hextd` | 文字兵棋塔防 | 0.1.7 | `apps/tv.wanban.hextd/0.1.7.wba` |
-| `tv.wanban.memorywarehouse` | 记忆仓库 | 0.2.0 | `apps/tv.wanban.memorywarehouse/0.2.0.wba` |
+| `tv.wanban.memorywarehouse` | 记忆仓库 | 0.2.1 | `apps/tv.wanban.memorywarehouse/0.2.1.wba` |
 | `tv.wanban.frozenwinter` | 关山争雄 | 0.2.1 | `apps/tv.wanban.frozenwinter/0.2.1.wba` |
 | `tv.wanban.zizhenmozhan` | 字阵：墨战 | 0.5.0 | `apps/tv.wanban.zizhenmozhan/0.5.0.wba` |
 
@@ -84,6 +84,10 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 迁移第一款 H5 的 26 个原有事件音效，复用物品、粒子、拖尾与渐变，补按住拖动接盘、轻触技能及暂停清键。保留旧最高分和成就。完整音效及直接触摸需配合后续宿主能力；用户要求宿主先不发包，已发布宿主仍可用按键游玩。详见 [模块说明](apps/rhythmcatch/README.md)。
 
 H5 原样留档于 [第一款 H5 游戏标本](archives/rhythmcatch-h5/README.md)，不进在线游戏索引。未连接手机或电视进行声音延迟、触摸和帧率实测。
+
+### 记忆仓库 0.2.1 五种不限时记忆
+
+新增逐件物品归位（轻松2～3件、标准4～5件、挑战6～8件）和亲自重走路线（轻松3～5步、标准6～10步、挑战11～15步），支持调整、撤回、双图回顾与续玩。六篇短故事每篇4题；211,062项断言、Release／D8／Lint及宿主0.6.0／0.6.0.1 SDK引用通过；电视／手机待实测。[模块说明](apps/memorywarehouse/README.md)
 
 ### 记忆仓库 0.2.0 图案与故事记忆
 

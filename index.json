@@ -659,14 +659,15 @@
     {
       "id": "tv.wanban.memorywarehouse",
       "name": "记忆仓库",
-      "desc": "三种记忆练习：3/4/5盒图案先看后答、五篇随机人物关系故事各12题、50条成语混合练习；不限时，整轮回顾，自动续玩",
+      "icon": "apps/memorywarehouse/artwork/icon-uiv2.1-v1.png",
+      "desc": "五种不限时记忆练习：图案、短故事、成语、物品归位与路线记忆。逐件整理货架，带小猫重走路线；结束统一回顾，自动续玩。",
       "type": "game",
       "tags": [
         "休闲",
         "益智"
       ],
       "kind": "DEX",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.memorywarehouse.MemoryWarehouseApp",
       "cover": "covers/tv.wanban.memorywarehouse-v2.jpg",
@@ -688,7 +689,7 @@
           "menu"
         ],
         "labels": {
-          "confirm": "打开/记住了/提交答案",
+          "confirm": "确认/放回物品/路线操作",
           "menu": "玩法说明"
         },
         "repeat": [],
@@ -698,10 +699,12 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.memorywarehouse/0.2.0.wba",
-      "size": 32071,
-      "sha256": "36e3b6cb8656c50bae71cafe1bf0f0bd3e7799d47ca28202f225ec17df25183d",
-      "icon": "apps/memorywarehouse/artwork/icon-uiv2.1-v1.png"
+      "category": "puzzle",
+      "instructions": "方向键选择，OK确认，菜单键说明，返回键宿主暂停。归位：记好后逐件选格放回，下方按钮切换物品调整，放齐再完成。路线：看完演示可继续观察或重播，开始后方向键每按一次走一格，OK打开撤回、提交和继续操作，走满后确认提交。图案先看完全部盒子；短故事每篇4题。全部不限时、结束回顾，仅按键与虚拟手柄。",
+      "releaseNotes": "新增物品归位：轻松2至3件、标准4至5件、挑战6至8件，可逐件放回并调整。新增路线记忆：轻松3至5步、标准6至10步、挑战11至15步，支持演示重播、逐格复现、撤回和路线对照，按顺序记对的方向计分。两个新玩法按难度分别记准确率并支持续玩。故事缩短为六篇各4题，旧图案、成语进度及分数保留。",
+      "file": "tv.wanban.memorywarehouse/0.2.1.wba",
+      "size": 36791,
+      "sha256": "a7d508ce99edca43c679805c60fdd77009d57db5baa2fbf60c8e42aea5d86a1b"
     },
     {
       "id": "tv.wanban.petrush",
