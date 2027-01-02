@@ -1,12 +1,12 @@
-# 斗地主 0.1.0
+# 斗地主 0.1.1
 
 玩伴官方离线 Java DEX 小应用。ID 固定为 `tv.wanban.doudizhu`，入口为 `tv.wanban.apps.doudizhu.DouDizhuApp`。
 
-一名玩家与两名标准电脑，1／2／3 分叫地主，仅经典随机对局。支持完整牌型、提示循环、整组同点数选牌、本地积分、战绩与本局续玩。使用暖灰牌面和原生矢量花色，不依赖字体是否包含花色字符。
+一名玩家与两名标准电脑，1／2／3 分叫地主，仅经典随机对局。支持完整牌型、提示循环、整组同点数选牌、本地积分、战绩与本局续玩。使用暖灰牌面、44 号加粗紧凑手牌点数和原生矢量花色，不依赖字体是否包含花色字符。
 
 ## 操作与宿主
 
-- 遥控器：左右移动手牌焦点，OK 勾选，下键进入操作栏，上键返回手牌。操作栏包含出牌、提示、不出、清空、整组。
+- 遥控器：左右移动手牌焦点，OK 勾选，上键进入上方操作栏，下键返回下方手牌；轮到自己出牌时默认聚焦手牌。操作栏包含出牌、提示、不出、清空、整组。
 - 触屏：点选或滑动选择范围，反向拖动可缩小范围；取消或暂停恢复手势前的选择。滑动不自动出牌，须点击出牌提交。
 - 暂停由宿主返回键／手机宿主手势处理，游戏不自绘暂停入口，也不预留右下角菜单区域。
 - 宿主暂停面板注册“玩法与操作”“我的战绩”两个按钮。
@@ -30,11 +30,10 @@
 ```powershell
 python tools/tests/test_doudizhu.py
 .\gradlew.bat :apps:doudizhu:assembleRelease :apps:doudizhu:lintRelease :sdk:assembleRelease --offline --console=plain
-python tools/build_doudizhu_review.py --host-apk D:\AI\wanban-tv\app\build\outputs\apk\release\WanbanTV-arm64-v0.5.6.6-release.apk
-python tools/archive_doudizhu.py
+python tools/build_doudizhu_review.py --host-apk "D:/AI/Codex/wanban/design/玩伴TV/玩伴-市场与个人库-v0.5.6.6/WanbanTV-arm64-v0.5.6.6-release.apk"
 ```
 
-打包脚本只生成正式目录内的本地审阅 WBA，不修改市场索引或执行发布。测试脚本输出同一套生产代码的桌面 JAR 和预览，桌面使用 AWT 图形适配器，适配器不进入 WBA。
+先按本机实际路径配置 JAVA_HOME、ANDROID_HOME 和 GRADLE_USER_HOME；本次使用的 Gradle 缓存为 D:/Developer/DevTools/gradle-cache。打包脚本从工程读取版本，校验为渠道索引下一 patch，拒绝覆盖已发布版本；只生成正式目录内的本地审阅 WBA，不修改市场索引或执行发布。测试脚本输出同一套生产代码的桌面 JAR 和预览，桌面使用 AWT 图形适配器，适配器不进入 WBA。首版 archive_doudizhu.py 是历史归档工具，仍固定生成 0.1.0 文档，不用于本版。
 
 元数据按 C-01 §3.7–3.9 和 F-01 §4–5 核对：主分类 board-card，简介、操作说明、版本说明分开。审阅打包器会在构建目录生成隔离的本地验收索引，调用知识库 wanban-apps-dev 的 check_release_metadata.py，核对工程／包内／验收索引三处一致；不将它混同为发布索引。
 
@@ -46,6 +45,10 @@ python tools/archive_doudizhu.py
 
 ## 已验证和限制
 
-已通过规则／候选枚举、牌守恒、完整模拟对局、信息隔离、触屏／遥控器、异步暂停／重开、存档和结算去重检查。Android Release 与 Lint 通过，WBA 的 SDK 引用已与宿主 0.5.6.6 实际 APK 核对。
+0.1.1 已通过 27,259 项断言，包含上下切区、边界不反跳、选牌与焦点保留、叫分结束默认聚焦手牌，以及规则／候选枚举、牌守恒、完整模拟对局、信息隔离、触屏／遥控器、异步暂停／重开、存档和结算去重检查。Android Release 与 Lint 通过，WBA 的 SDK 引用按宿主 0.5.6.6 实际 APK 核对。
+
+## 右下角菜单来源
+
+用户反馈的“菜单”由宿主 ArcadeView.drawMouseButtons() 叠加，不在游戏绘制代码中。文档对应 F-01 §4.6“宿主自己的浮层与右下菜单入口优先处理输入”和 C-03 §4.6“宿主浮层与右下菜单优先”。这些描述的是宿主行为，没有要求游戏添加菜单。本轮依用户确认只修改游戏，未修改宿主和上述协议；游戏继续不自绘暂停入口。
 
 未连接电视或手机实测；桌面性能、颜色和选牌体验不能替代真机结论。标准档当前采用手工评分，强度仍需真人试玩调整。没有接入音频或新增美术资源。

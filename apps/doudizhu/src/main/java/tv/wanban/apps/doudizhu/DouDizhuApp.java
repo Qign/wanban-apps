@@ -27,7 +27,7 @@ public final class DouDizhuApp implements GameApp {
     AppTask task=AppTask.NONE;StandardAi.Decision ready;
     List<Rules.Move> hints=new ArrayList<Rules.Move>();int hintIndex;
     String[] homeButtons={"开始游戏"};
-    String status="",selectionText="",trickText="",scoreText="累计积分  0",resultTitle="",resultDetail="",footer="左右选牌 · OK 勾选 · 下键进入操作 · 返回暂停";
+    String status="",selectionText="",trickText="",scoreText="累计积分  0",resultTitle="",resultDetail="",footer="左右选牌 · OK 勾选 · 上键操作 / 下键回牌 · 返回暂停";
     long score;int games,wins,landlordGames,landlordWins,farmerGames,farmerWins;
     Rules.Move selectedMove;
     public DouDizhuApp(AppContext context){ctx=context;}
@@ -64,7 +64,7 @@ public final class DouDizhuApp implements GameApp {
         int first=saved==null?random.nextInt(3):(saved.firstBid+1)%3;
         setGame(new Game(random,first));
     }
-    void setGame(Game value){cancelTask();generation++;game=value;saved=value;selection=0;cardFocus=0;inButtons=true;buttonFocus=0;refresh();persist();}
+    void setGame(Game value){cancelTask();generation++;game=value;saved=value;selection=0;cardFocus=0;inButtons=game.phase!=Game.PLAYING||game.seat!=0;buttonFocus=0;refresh();persist();}
     private void settle(){
         if(game==null||game.phase!=Game.FINISHED||game.accounted)return;
         long delta=game.delta(0);score+=delta;games++;boolean won=(game.winner==game.landlord)==(game.landlord==0);if(won)wins++;
@@ -72,7 +72,7 @@ public final class DouDizhuApp implements GameApp {
         game.accounted=true;
     }
     private void changed(){
-        cancelTask();generation++;releaseInputs();selection=0;hintIndex=0;hints.clear();inButtons=true;buttonFocus=0;
+        cancelTask();generation++;releaseInputs();selection=0;hintIndex=0;hints.clear();inButtons=game.phase!=Game.PLAYING||game.seat!=0;buttonFocus=0;
         settle();refresh();persist();
     }
     void refresh(){
@@ -176,7 +176,7 @@ public final class DouDizhuApp implements GameApp {
         if(!left&&!right&&!up&&!down)return false;
         if(game==null){if(up||left)homeFocus=Math.max(0,homeFocus-1);if(down||right)homeFocus=Math.min(homeCount-1,homeFocus+1);return true;}
         if(game.phase==Game.FINISHED)return true;
-        if(up&&game.phase==Game.PLAYING){inButtons=false;return true;}if(down){inButtons=true;return true;}
+        if(game.phase==Game.PLAYING){if(up){inButtons=true;return true;}if(down){inButtons=false;return true;}}
         int dir=left?-1:right?1:0;
         if(inButtons||game.phase==Game.BIDDING)buttonFocus=Math.max(0,Math.min(buttonCount()-1,buttonFocus+dir));
         else cardFocus=Math.max(0,Math.min(cardCount-1,cardFocus+dir));return true;
@@ -226,7 +226,7 @@ public final class DouDizhuApp implements GameApp {
         ctx.setPauseActions(new PauseAction[]{new PauseAction("rules","玩法与操作",true),new PauseAction("stats","我的战绩",true)},2,
             new AppCallback<String>(){public void onResult(String id,String error){
                 if(error!=null||!alive||!can("ui"))return;
-                if("rules".equals(id))ctx.showMessage("斗地主 · 玩法与操作","一人对两名标准电脑，1/2/3分叫地主；无人叫分重新发牌。地主先出，任一农民出完即农民方获胜。\n\n左右移动手牌焦点，OK勾选；下键进入操作栏，上键返回手牌。整组选择当前焦点牌的同点数牌；提示可循环查看方案。触屏点按或滑动选牌，点出牌才提交。\n\n顺子至少5张，连对至少3对，飞机至少2组三张；连续主体不含2和王。飞机带单的附件点数互异且不能同时带双王；四带二可带一对。\n\n炸弹、王炸及春天各翻倍。普通牌比较同牌型、同长度的主体大小。返回或宿主手机手势暂停，本局自动保存。");
+                if("rules".equals(id))ctx.showMessage("斗地主 · 玩法与操作","一人对两名标准电脑，1/2/3分叫地主；无人叫分重新发牌。地主先出，任一农民出完即农民方获胜。\n\n左右移动手牌焦点，OK勾选；上键进入上方操作栏，下键返回下方手牌。整组选择当前焦点牌的同点数牌；提示可循环查看方案。触屏点按或滑动选牌，点出牌才提交。\n\n顺子至少5张，连对至少3对，飞机至少2组三张；连续主体不含2和王。飞机带单的附件点数互异且不能同时带双王；四带二可带一对。\n\n炸弹、王炸及春天各翻倍。普通牌比较同牌型、同长度的主体大小。返回或宿主手机手势暂停，本局自动保存。");
                 else if("stats".equals(id))ctx.showMessage("我的战绩","累计积分："+score+"\n总对局："+games+"  获胜："+wins+"\n地主："+landlordWins+" / "+landlordGames+"\n农民："+farmerWins+" / "+farmerGames+"\n\n统计只记录本地已完成的对局。");
             }});
     }

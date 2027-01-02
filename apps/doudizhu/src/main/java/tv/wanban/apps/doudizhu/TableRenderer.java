@@ -4,6 +4,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Path;
+import android.graphics.Typeface;
 
 /** Warm muted cards. Geometry is shared with hit tests; no pause button in the game. */
 final class TableRenderer {
@@ -12,6 +13,7 @@ final class TableRenderer {
             GOLD=0xFFE0B86E,TEXT=0xFFD7D6C8,MUTED=0xFFA2B2A5,EDGE=0xFF537064;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final RectF rect=new RectF();
     private final Path suitPath=new Path();
+    private final Typeface rankTypeface=Typeface.create("sans-serif-condensed",Typeface.BOLD);
     static float handStep(int n){return n<=1?0:Math.min(66,1102f/(n-1));}
     static float handStart(int n){return (1280-82-handStep(n)*(n-1))/2;}
     static float buttonX(int n){return (1280-n*144-(n-1)*16)/2f;}
@@ -78,9 +80,11 @@ final class TableRenderer {
     private void card(Canvas c,int id,float x,float y,float w,float h,boolean focus,boolean selected){
         box(c,x+2,y+3,w,h,0xFF172E29,7);box(c,x,y,w,h,CARD,7);border(c,x,y,w,h,focus?GOLD:0xFF777C70,7,focus?3:1);
         int rank=Rules.rank(id);boolean red=id>=52?id==53:id%4==1||id%4==3;int ink=red?RED:INK;
-        float font=w>=80?36:23;
+        float font=w>=80?44:26;
+        paint.setTypeface(rankTypeface);
         if(rank>=13){text(c,rank==14?"大":"小",x+7,y+font+3,font,ink);text(c,"王",x+7,y+font*2+3,font,ink);}
         else{text(c,Rules.RANK[rank],x+7,y+font+4,font,ink);suit(c,id%4,x+8,y+font+14,w>=80?27:17,ink);}
+        paint.setTypeface(null);
         if(selected){box(c,x+7,y+h-10,w-14,4,RED,2);}
     }
     /** Native vector suits also work on boxes whose default font lacks suit glyphs. */
