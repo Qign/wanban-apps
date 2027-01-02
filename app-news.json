@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "items": [
     {
+      "id": "tv.wanban.doudizhu",
+      "version": "0.1.2",
+      "publishedAt": "2027-01-02T05:21:24Z",
+      "summary": "新增48条离线女声，焦点与选牌更清晰；OGG压缩后整包约352KB。"
+    },
+    {
       "id": "tv.wanban.zizhenmozhan",
       "version": "0.5.0",
       "publishedAt": "2027-01-02T02:13:28Z",
@@ -12,12 +18,6 @@
       "version": "0.1.4",
       "publishedAt": "2027-01-02T01:38:08Z",
       "summary": "新增站位阶段，双人对战加入血量与受击反馈"
-    },
-    {
-      "id": "tv.wanban.doudizhu",
-      "version": "0.1.1",
-      "publishedAt": "2027-01-02T01:16:28Z",
-      "summary": "上键操作、下键回牌，牌面数字更大更清晰"
     },
     {
       "id": "tv.wanban.hexwar",
