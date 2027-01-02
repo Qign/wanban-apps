@@ -16,7 +16,7 @@ source=json.loads((ROOT/'apps/kitchenclash/manifest.json').read_text(encoding='u
 catalog=json.loads((ROOT/'index.json').read_text(encoding='utf-8'))
 row=next(r for r in catalog['items'] if r['id']==source['id'])
 package=ROOT/'apps'/row['file'];data=package.read_bytes();digest=hashlib.sha256(data).hexdigest()
-assert source['version']==row['version']=='0.1.3'
+assert source['version']==row['version']=='0.1.4'
 assert {k:v for k,v in row.items() if k not in ('file','size','sha256')}==source
 assert row['size']==len(data) and row['sha256']==digest
 names={'pan_throw.wav','plate_break.wav','pan_land.wav','round_end.wav'}
@@ -47,12 +47,12 @@ for refs,defined in [(types,host_cs),(methods,host_ms),(fields,host_fs)]:
     missing={r for r in refs if r.startswith('Ltv/wanban/sdk/')}-defined
     assert not missing,sorted(missing)
 old_hashes={}
-for version in ('0.1.1','0.1.2'):
+for version in ('0.1.1','0.1.2','0.1.3'):
     rel='apps/tv.wanban.kitchenclash/'+version+'.wba'
     baseline=subprocess.check_output(['git','-C',str(ROOT),'show','HEAD:'+rel])
     assert (ROOT/rel).read_bytes()==baseline
     old_hashes[version]=hashlib.sha256(baseline).hexdigest()
-report={'version':'0.1.3','bytes':len(data),'sha256':digest,'audio':audio,'classes':sorted(cs),
+report={'version':'0.1.4','bytes':len(data),'sha256':digest,'audio':audio,'classes':sorted(cs),
         'sdk_bundled':False,'test_or_desktop_classes_bundled':False,'actual_host_sdk_linkage':str(args.host_apk),
         'old_packages_unchanged':old_hashes,'television_tested':False}
 out=ROOT/'build/kitchenclash-check/package-report.json'

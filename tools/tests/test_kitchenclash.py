@@ -6,8 +6,11 @@ import zipfile
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'build/kitchenclash-check'
 FORMAL=Path('D:/AI/Codex/wanban/design/厨房大乱斗')
-PREVIEW=FORMAL/'厨房大乱斗-运行预览-v0.1.3-v1'
-PREVIEW.mkdir(parents=True,exist_ok=True)
+PREVIEW=FORMAL/'厨房大乱斗-运行预览-v0.1.4-v1'
+revision=1
+while PREVIEW.exists():
+    revision+=1;PREVIEW=FORMAL/('厨房大乱斗-运行预览-v0.1.4-v'+str(revision))
+PREVIEW.mkdir(parents=True)
 tree=ast.parse((ROOT/'tools/tests/test_frozenwinter.py').read_text(encoding='utf-8'))
 sources=next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='SOURCES' for t in n.targets))
 files=[]
@@ -32,9 +35,9 @@ if desktop.exists():
             if 'Checks' not in path.name:z.write(path,path.relative_to(OUT/'classes').as_posix())
         for path in sorted((ROOT/'apps/kitchenclash/src/main/assets').rglob('*')):
             if path.is_file():z.write(path,'assets/'+path.relative_to(ROOT/'apps/kitchenclash/src/main/assets').as_posix())
-    dest=FORMAL/'厨房大乱斗-桌面试玩-v0.1.3.jar';data=content.read_bytes();revision=2
+    dest=FORMAL/'厨房大乱斗-桌面试玩-v0.1.4.jar';data=content.read_bytes();revision=2
     while dest.exists() and dest.read_bytes()!=data:
-        dest=FORMAL/('厨房大乱斗-桌面试玩-v0.1.3-r'+str(revision)+'.jar');revision+=1
+        dest=FORMAL/('厨房大乱斗-桌面试玩-v0.1.4-r'+str(revision)+'.jar');revision+=1
     if not dest.exists():dest.write_bytes(data)
     subprocess.run(['java','-Djava.awt.headless=true','-jar',str(dest),'--smoke-test'],check=True)
     print('Desktop: '+str(dest))
