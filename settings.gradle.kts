@@ -41,3 +41,7 @@ include(":apps:bombyard")
 rootProject.children.find { it.name == "apps" }?.children?.forEach { module ->
     module.projectDir = file("src/apps/" + module.name)
 }
+
+include(":apps:familykit")
+
+project(":apps:familykit").projectDir = file("src/apps/familykit")

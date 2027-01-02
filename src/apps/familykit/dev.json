@@ -1,0 +1,11 @@
+{
+  "designName": "家庭工具箱",
+  "checks": [{
+    "type": "java",
+    "sources": [
+      "src/apps/familykit/src/main/java/tv/wanban/apps/familykit/FamilyTools.java",
+      "tools/tests/FamilyToolsChecks.java"
+    ],
+    "main": "tv.wanban.apps.familykit.FamilyToolsChecks"
+  }]
+}
