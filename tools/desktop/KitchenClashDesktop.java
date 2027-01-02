@@ -34,7 +34,7 @@ public final class KitchenClashDesktop extends JPanel {
         app.onInput(InputEvent.key(action,down?InputEvent.DOWN:InputEvent.UP,"keyboard",0,now()));
     }
     void pointer(MouseEvent e,String a,int phase){if(paused)return;requestFocusInWindow();double s=Math.min(getWidth()/1280.0,getHeight()/720.0);float x=(float)((e.getX()-(getWidth()-1280*s)/2)/s),y=(float)((e.getY()-(getHeight()-720*s)/2)/s);app.onInput(InputEvent.pointer(a,phase,"mouse",x,y,now()));}
-    void pauseMenu(){if(paused)return;paused=true;clear();app.pause(now());int choice=JOptionPane.showOptionDialog(this,"左右走位，上下换厨具，Enter 锁定。再调弹道，Enter 投掷。鼠标可点击底部按钮和拖动滑杆。","厨房大乱斗 0.1.4",JOptionPane.DEFAULT_OPTION,JOptionPane.PLAIN_MESSAGE,null,new String[]{"继续","重新开始","切换音效"},"继续");if(choice==1)app.start(now());if(choice==2)context.sound=!context.sound;app.resume(now());paused=false;requestFocusInWindow();}
+    void pauseMenu(){if(paused)return;paused=true;clear();app.pause(now());int choice=JOptionPane.showOptionDialog(this,"左右走位，上下换厨具，Enter 锁定。再调弹道，Enter 投掷。鼠标可点击底部按钮和拖动滑杆。","厨房大乱斗 0.1.5",JOptionPane.DEFAULT_OPTION,JOptionPane.PLAIN_MESSAGE,null,new String[]{"继续","重新开始","切换音效"},"继续");if(choice==1)app.start(now());if(choice==2)context.sound=!context.sound;app.resume(now());paused=false;requestFocusInWindow();}
     @Override protected void paintComponent(Graphics g){super.paintComponent(g);Graphics2D copy=(Graphics2D)g.create();double s=Math.min(getWidth()/1280.0,getHeight()/720.0);copy.translate((getWidth()-1280*s)/2,(getHeight()-720*s)/2);copy.scale(s,s);copy.drawImage(canvas.image,0,0,null);copy.dispose();}
     static final class Context implements AppContext {
         int best;boolean sound=true;final Clip[] clips=new Clip[4];
@@ -51,6 +51,6 @@ public final class KitchenClashDesktop extends JPanel {
     }
     public static void main(String[] args){
         if(args.length>0&&args[0].equals("--smoke-test")){KitchenClashApp a=new KitchenClashApp(new Context());a.start(0);a.draw(new Canvas(),16);a.onKeyDown("confirm",17);a.onKeyUp("confirm",17);a.draw(new Canvas(),33);a.pause(34);a.resume(100);a.stop();System.out.println("Kitchen desktop smoke passed");return;}
-        SwingUtilities.invokeLater(()->{KitchenClashDesktop panel=new KitchenClashDesktop();JFrame frame=new JFrame("厨房大乱斗 0.1.4 · 桌面试玩");frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);frame.setContentPane(panel);frame.pack();frame.setLocationRelativeTo(null);frame.addWindowListener(new WindowAdapter(){public void windowClosed(WindowEvent e){panel.timer.stop();panel.app.stop();panel.context.close();}});frame.setVisible(true);panel.requestFocusInWindow();});
+        SwingUtilities.invokeLater(()->{KitchenClashDesktop panel=new KitchenClashDesktop();JFrame frame=new JFrame("厨房大乱斗 0.1.5 · 桌面试玩");frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);frame.setContentPane(panel);frame.pack();frame.setLocationRelativeTo(null);frame.addWindowListener(new WindowAdapter(){public void windowClosed(WindowEvent e){panel.timer.stop();panel.app.stop();panel.context.close();}});frame.setVisible(true);panel.requestFocusInWindow();});
     }
 }

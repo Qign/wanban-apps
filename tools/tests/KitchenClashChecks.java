@@ -18,7 +18,7 @@ public final class KitchenClashChecks {
     static void key(KitchenClashApp a,String s){a.onKeyDown(s,now);a.onKeyUp(s,now);frame(a);}
     static void touch(KitchenClashApp a,float x,float y){a.onInput(InputEvent.pointer("pointer.down",InputEvent.DOWN,"touch",x,y,now));a.onInput(InputEvent.pointer("pointer.up",InputEvent.UP,"touch",x,y,now));frame(a);}
     static void finish(KitchenGame g){for(int i=0;i<2100&&(g.phase==KitchenGame.FLY||g.phase==KitchenGame.IMPACT||g.phase==KitchenGame.RESPAWN);i++)g.step(KitchenGame.DT);require(g.phase==KitchenGame.MOVE||g.phase==KitchenGame.END,"bounded resolution");}
-    static void shot(KitchenClashApp a,String s)throws Exception{Canvas c=new Canvas();a.draw(c,now);c.save(s);}
+    static void shot(KitchenClashApp a,String s)throws Exception{Canvas c=new Canvas();a.draw(c,now);c.save(s.replace("v0.1.4","v"+System.getProperty("kitchen.version","0.1.5")));}
     static void ready(KitchenGame g){if(g.phase==KitchenGame.MOVE)g.lockPosition();}
     static int solve(KitchenGame g,int target){
         ready(g);float bestA=0,bestP=0;int best=-1;
@@ -32,7 +32,7 @@ public final class KitchenClashChecks {
     }
     static void physics(){
         KitchenGame g=new KitchenGame();g.reset();
-        for(int weapon=0;weapon<3;weapon++)for(int level=0;level<3;level++)for(int a=12;a<=80;a+=8)for(int p=25;p<=100;p+=10){
+        for(int weapon=0;weapon<3;weapon++)for(int level=0;level<KitchenGame.LEVELS.length;level++)for(int a=12;a<=80;a+=8)for(int p=25;p<=100;p+=10){
             g.challenge=level;g.begin(KitchenGame.SOLO);g.weapons[0]=weapon;g.lockPosition();g.setAim(a,p);
             float x=g.preview.x,y=g.preview.y;int hit=g.preview.hit;g.fire();
             for(int i=0;i<1300&&g.phase==KitchenGame.FLY;i++)g.step(KitchenGame.DT);
@@ -41,7 +41,7 @@ public final class KitchenClashChecks {
         g.challenge=0;g.begin(KitchenGame.SOLO);g.lockPosition();KitchenGame.Trace t=new KitchenGame.Trace();g.launch(t);float x=t.x,y=t.y,vx=t.vx,vy=t.vy;
         for(int i=0;i<20;i++)g.advance(t);float seconds=20*KitchenGame.DT;
         require(Math.abs(t.x-(x+vx*seconds))<0.01f,"analytic x");require(Math.abs(t.y-(y+vy*seconds+0.5f*KitchenGame.GRAVITY*seconds*seconds))<0.01f,"analytic y");
-        for(int level=0;level<3;level++){
+        for(int level=0;level<KitchenGame.LEVELS.length;level++){
             g.challenge=level;
             for(int i=0;i<6;i++){g.begin(KitchenGame.SOLO);require(solve(g,KitchenGame.PLATE+i)>0,"plate reachable level="+level+" plate="+i);}
             g.begin(KitchenGame.SOLO);
@@ -50,12 +50,18 @@ public final class KitchenClashChecks {
                 int ammo=g.ammo;g.fire();finish(g);require(g.ammo==ammo-1,"one ammo per throw");
             }
             require(g.phase==KitchenGame.END&&g.winner==0&&g.stars>0,"challenge clear within budget level="+level);
-            if(level==1)require(g.maxBurst>=2,"double hit goal");
+            require(g.maxBurst>=KitchenGame.BURST_GOALS[level],"burst goal level="+level);
             System.out.println("Challenge "+level+" cleared: stars="+g.stars+" remaining="+g.ammo);
         }
         g.challenge=0;g.begin(KitchenGame.SOLO);g.lockPosition();g.setAim(80,25);boolean[] plates=g.plateAlive.clone();g.fire();finish(g);require(Arrays.equals(plates,g.plateAlive),"miss preserves targets");
         require(g.hasLast[0],"last endpoint retained");
         for(int i=0;i<7;i++){ready(g);g.setAim(80,25);g.fire();finish(g);}require(g.phase==KitchenGame.END&&g.ammo==0,"ammo exhaustion ends");
+    }
+    static void goals(){
+        KitchenGame g=new KitchenGame();g.reset();g.challenge=4;g.begin(KitchenGame.SOLO);g.cleared=6;g.maxBurst=2;g.finishImpact();
+        require(g.phase==KitchenGame.END&&g.winner==-1&&g.stars==0,"triple goal required despite cleared board");
+        g.winner=0;g.challenge=2;g.nextOrReplay();require(g.challenge==3,"advance beyond old final stage");
+        g.winner=0;g.challenge=KitchenGame.LEVELS.length-1;g.nextOrReplay();require(g.challenge==KitchenGame.LEVELS.length-1,"final stage replays safely");
     }
     static void movementAndWeapons(){
         KitchenGame g=new KitchenGame();g.reset();g.begin(KitchenGame.DUEL);
@@ -71,42 +77,69 @@ public final class KitchenClashChecks {
         for(int w=0;w<3;w++){g.begin(KitchenGame.DUEL);g.shotWeapon=w;g.shot.x=g.px[1]-110;g.shot.y=g.py[1]-8;g.impact();require((g.hp[1]<100)==(w==2),"tomato wider splash");}
     }
     static void duel(){
-        KitchenGame g=new KitchenGame();g.reset();g.begin(KitchenGame.DUEL);
-        require(solve(g,KitchenGame.CHEF+1)>0,"opening opponent reachable");g.fire();finish(g);
-        require(g.hp[1]>=80&&g.hp[1]<100&&g.falls[1]==0,"ordinary opening hit is survivable");require(g.phase==KitchenGame.MOVE&&g.player==1,"counterattack begins with movement");
-        require(solve(g,KitchenGame.CHEF)>0,"mirrored counterattack reachable");float x=g.preview.x,y=g.preview.y;g.fire();
-        for(int i=0;i<1300&&g.phase==KitchenGame.FLY;i++)g.step(KitchenGame.DT);require(g.shot.hit==KitchenGame.CHEF&&Math.abs(g.shot.x-x)<0.001f&&Math.abs(g.shot.y-y)<0.001f,"mirrored preview exact");finish(g);require(g.hp[0]<100,"counterattack damages");
-        for(int who=0;who<2;who++)for(int edge=0;edge<2;edge++){
-            g.begin(KitchenGame.DUEL);g.player=who;g.px[0]=edge==0?140:560;g.px[1]=edge==0?1145:720;
-            require(solve(g,KitchenGame.CHEF+1-who)>0,"both extremes remain shootable");
+        KitchenGame g=new KitchenGame();g.reset();
+        for(int arena=0;arena<KitchenGame.ARENAS.length;arena++){
+            g.arena=arena;g.begin(KitchenGame.DUEL);
+            require(Math.abs(g.py[0]-g.py[1])>=60,"opening elevations differ");
+            require(solve(g,KitchenGame.CHEF+1)>0,"opening opponent reachable arena="+arena);g.fire();finish(g);
+            require(g.hp[1]>=80&&g.hp[1]<100&&g.falls[1]==0,"ordinary opening hit is survivable");
+            require(g.phase==KitchenGame.MOVE&&g.player==1,"counterattack begins with movement");
+            require(solve(g,KitchenGame.CHEF)>0,"counterattack reachable arena="+arena);float x=g.preview.x,y=g.preview.y;g.fire();
+            for(int i=0;i<1300&&g.phase==KitchenGame.FLY;i++)g.step(KitchenGame.DT);
+            require(g.shot.hit==KitchenGame.CHEF&&Math.abs(g.shot.x-x)<0.001f&&Math.abs(g.shot.y-y)<0.001f,"mirrored preview exact");finish(g);require(g.hp[0]<100,"counterattack damages");
+            for(int left=0;left<2;left++)for(int right=2;right<4;right++)for(int who=0;who<2;who++)for(int edge=0;edge<2;edge++){
+                g.begin(KitchenGame.DUEL);int[] slots={left,right};
+                for(int i=0;i<2;i++){g.perch[i]=slots[i];g.py[i]=KitchenGame.ARENA_Y[arena][slots[i]]-27;g.player=i;g.px[i]=(edge==i?g.minPosition():g.maxPosition());}
+                g.player=who;require(solve(g,KitchenGame.CHEF+1-who)>0,"every tier pair shootable arena="+arena+" slots="+left+","+right+" player="+who+" edge="+edge);
+                float ex=g.preview.x,ey=g.preview.y;int eh=g.preview.hit;g.fire();
+                for(int i=0;i<1300&&g.phase==KitchenGame.FLY;i++)g.step(KitchenGame.DT);
+                require(g.shot.hit==eh&&Math.abs(g.shot.x-ex)<0.001f&&Math.abs(g.shot.y-ey)<0.001f,"tier preview equals flight");
+            }
+            g.begin(KitchenGame.DUEL);g.random.setSeed(14+arena);boolean[] seen=new boolean[6];
+            for(int n=0;n<60;n++){
+                int who=n%2;g.hp[who]=100;float previous=g.lastSpawn[who],previousY=g.py[who];int oldPerch=g.perch[who];
+                g.phase=KitchenGame.IMPACT;g.age=0;g.px[who]=who==0?80:1210;g.py[who]=800;g.turn=1;
+                for(int i=0;i<400&&g.phase!=KitchenGame.RESPAWN;i++)g.step(KitchenGame.DT);
+                require(g.phase==KitchenGame.RESPAWN,"respawn visible after impact");require(g.hp[who]==75,"fall charged exactly once");
+                int slot=g.perch[who];float low=KitchenGame.ARENA_X[arena][slot]+50,range=KitchenGame.ARENA_W[arena][slot]-100;
+                require(slot/2==who&&slot!=oldPerch,"respawn changes own tier");
+                require(Math.abs(g.py[who]-previousY)>=60&&Math.abs(g.py[who]-g.py[1-who])>=60,"respawn differs from old and opponent elevation");
+                require(Math.abs(g.px[who]-previous)>=70,"respawn changes location");
+                require(g.px[who]>=low&&g.px[who]<=low+range&&g.standingPerch(who)==slot,"safe supported respawn");
+                seen[Math.min(5,(int)((g.px[who]-low)/range*6))]=true;finish(g);
+                require(g.hp[who]==75&&g.phase==KitchenGame.MOVE,"respawn no repeated penalty");
+                g.player=who;require(g.moveLeft==80,"fresh movement budget");
+                g.move(-1000);require(g.px[who]>=g.minPosition()&&g.px[who]<=g.maxPosition()&&g.standingPerch(who)==slot,"move stays on high ledge");
+                g.move(1000);require(g.standingPerch(who)==slot,"round trip cannot walk off tier");
+            }
+            int diversity=0;for(boolean b:seen)if(b)diversity++;require(diversity>=4,"random spawn variety");
+            g.begin(KitchenGame.DUEL);
+            for(int n=0;n<24&&g.phase!=KitchenGame.END;n++){g.move(g.player==0?16:-16);require(solve(g,KitchenGame.CHEF+1-g.player)>0,"continuous duel remains reachable");g.fire();finish(g);}
+            require(g.phase==KitchenGame.END&&g.turn>=7&&g.turn<=24,"accurate duel has multiple exchanges");
+            System.out.println("Arena "+arena+" accurate duel ended on throw "+g.turn+" winner="+g.winner);
         }
-        g.begin(KitchenGame.DUEL);
-        for(int n=0;n<24&&g.phase!=KitchenGame.END;n++){
-            g.move(g.player==0?32:-32);
-            require(solve(g,KitchenGame.CHEF+1-g.player)>0,"continuous duel target reachable after movement or respawn");
-            g.fire();finish(g);
-        }
-        require(g.phase==KitchenGame.END&&g.turn>=7&&g.turn<=24,"accurate duel provides multiple exchanges");
-        System.out.println("Accurate duel ended on throw "+g.turn+"; winner="+g.winner);
-        g.begin(KitchenGame.DUEL);g.random.setSeed(14);boolean[] seen=new boolean[6];
-        for(int n=0;n<60;n++){
-            int who=n%2;g.hp[who]=100;float previous=g.lastSpawn[who];g.phase=KitchenGame.IMPACT;g.age=0;g.px[who]=who==0?80:1210;g.py[who]=800;g.turn=1;
-            for(int i=0;i<400&&g.phase!=KitchenGame.RESPAWN;i++)g.step(KitchenGame.DT);
-            require(g.phase==KitchenGame.RESPAWN,"respawn visible after impact");require(g.hp[who]==75,"fall charged exactly once");
-            require(Math.abs(g.px[who]-previous)>=70,"respawn changes location");require(g.px[who]>= (who==0?230:795)&&g.px[who]<=(who==0?485:1050),"safe side respawn");
-            seen[Math.round((g.px[who]-(who==0?230:795))/51)]=true;finish(g);require(g.hp[who]==75&&g.phase==KitchenGame.MOVE,"respawn no repeated penalty");
-        }
-        int diversity=0;for(boolean b:seen)if(b)diversity++;require(diversity>=4,"respawn has location variety");
-        g.begin(KitchenGame.DUEL);g.hp[1]=25;g.phase=KitchenGame.IMPACT;g.py[1]=800;g.px[1]=1210;finish(g);require(g.phase==KitchenGame.END&&g.winner==0,"lethal fall ends game");
+        // Land on a lower shelf instead of snapping back to the old global floor.
+        g.arena=0;g.begin(KitchenGame.DUEL);g.perch[0]=1;g.px[0]=200;g.py[0]=383;g.phase=KitchenGame.IMPACT;finish(g);
+        require(g.hp[0]==100&&g.perch[0]==0&&g.py[0]==523,"land on lower tier without fall damage");
+        g.px[0]=80;g.py[0]=800;g.phase=KitchenGame.IMPACT;g.age=0;
+        for(int i=0;i<400&&g.phase!=KitchenGame.RESPAWN;i++)g.step(KitchenGame.DT);
+        require(g.perch[0]==1&&g.py[0]==383,"respawn changes actual fallen tier after landing");finish(g);
+        KitchenGame.Trace block=new KitchenGame.Trace();block.x=480;block.y=413;g.advance(block);require(block.hit==KitchenGame.SOLID,"high ledge blocks shot");
+        block.x=480;block.y=500;block.vx=block.vy=0;block.hit=KitchenGame.NONE;g.advance(block);require(block.hit==KitchenGame.NONE,"space below high ledge remains open");
+        g.arena=0;g.begin(KitchenGame.DUEL);g.hp[1]=25;g.phase=KitchenGame.IMPACT;g.py[1]=800;g.px[1]=1210;finish(g);require(g.phase==KitchenGame.END&&g.winner==0,"lethal fall ends game");
         g.begin(KitchenGame.DUEL);g.phase=KitchenGame.IMPACT;g.hp[0]=g.hp[1]=0;finish(g);require(g.winner==-1,"simultaneous death draw");
-        g.begin(KitchenGame.DUEL);g.phase=KitchenGame.IMPACT;g.px[0]=80;g.px[1]=1210;g.py[0]=g.py[1]=800;finish(g);require(g.hp[0]==75&&g.hp[1]==75&&g.alive[0]&&g.alive[1],"both can respawn after same throw");
+        g.begin(KitchenGame.DUEL);g.phase=KitchenGame.IMPACT;g.px[0]=80;g.px[1]=1210;g.py[0]=g.py[1]=800;finish(g);require(g.hp[0]==75&&g.hp[1]==75&&g.alive[0]&&g.alive[1]&&Math.abs(g.py[0]-g.py[1])>=60,"both respawn off the same line");
         g.begin(KitchenGame.DUEL);g.turn=24;g.hp[0]=80;g.hp[1]=70;g.phase=KitchenGame.IMPACT;finish(g);require(g.phase==KitchenGame.END&&g.winner==0,"equal opportunity turn cap");
-        g.begin(KitchenGame.DUEL);
-        for(int n=0;n<24;n++){ready(g);g.setAim(80,25);g.fire();finish(g);}
+        g.begin(KitchenGame.DUEL);for(int n=0;n<24;n++){ready(g);g.setAim(80,25);g.fire();finish(g);}
         require(g.phase==KitchenGame.END&&g.winner==-1,"full missed-shot duel bounded and drawn");
     }
     static void input()throws Exception{
         Context c=new Context();KitchenClashApp a=new KitchenClashApp(c);a.start(now);frame(a);
+        key(a,"move.up");require(a.game.challenge==KitchenGame.LEVELS.length-1,"solo selection wraps backward");key(a,"move.down");
+        key(a,"move.right");key(a,"move.up");require(a.game.arena==KitchenGame.ARENAS.length-1&&a.game.challenge==0,"independent duel selection");
+        touch(a,500,555);require(a.game.arena==0,"duel touch cycles arena");key(a,"move.down");key(a,"confirm");require(a.game.mode==KitchenGame.DUEL&&a.game.arena==1,"chosen arena starts");
+        a.game.phase=KitchenGame.END;key(a,"menu");require(a.game.arena==1&&a.game.selection==KitchenGame.DUEL,"home remembers arena");
+        key(a,"move.left");require(a.game.challenge==0,"solo selection retained independently");
         require(!a.onKeyDown("cancel",now)&&!a.onKeyDown("unknown",now),"back and unknown delegated");
         key(a,"move.down");require(a.game.challenge==1,"single player level selection");key(a,"move.up");key(a,"confirm");require(a.game.phase==KitchenGame.MOVE,"begin in move");
         float x=a.game.px[0];key(a,"move.right");require(a.game.px[0]==x+16,"direction moves during preparation");
@@ -131,8 +164,9 @@ public final class KitchenClashChecks {
     }
     static void previews()throws Exception{
         KitchenClashApp a=new KitchenClashApp(new Context());a.start(now);shot(a,"厨房大乱斗-首页-v0.1.4-v1");
-        for(int i=0;i<3;i++){a.game.challenge=i;a.game.begin(KitchenGame.SOLO);shot(a,"厨房大乱斗-关卡"+(i+1)+"-走位-v0.1.4-v1");solve(a.game,KitchenGame.PLATE+4);shot(a,"厨房大乱斗-关卡"+(i+1)+"-瞄准-v0.1.4-v1");}
-        a.game.challenge=0;a.game.begin(KitchenGame.DUEL);a.game.cycleWeapon(1);shot(a,"厨房大乱斗-双人走位-v0.1.4-v1");solve(a.game,KitchenGame.CHEF+1);shot(a,"厨房大乱斗-双人瞄准-v0.1.4-v1");a.game.fire();for(int i=0;i<30;i++)a.game.step(KitchenGame.DT);shot(a,"厨房大乱斗-擀面杖飞行-v0.1.4-v1");finish(a.game);
+        for(int i=0;i<KitchenGame.LEVELS.length;i++){a.game.challenge=i;a.game.begin(KitchenGame.SOLO);shot(a,"厨房大乱斗-关卡"+(i+1)+"-走位-v0.1.4-v1");solve(a.game,KitchenGame.PLATE+4);shot(a,"厨房大乱斗-关卡"+(i+1)+"-瞄准-v0.1.4-v1");}
+        for(int arena=0;arena<KitchenGame.ARENAS.length;arena++){a.game.arena=arena;a.game.begin(KitchenGame.DUEL);shot(a,"厨房大乱斗-双人场地"+(arena+1)+"-v0.1.4-v1");}
+        a.game.arena=0;a.game.challenge=0;a.game.begin(KitchenGame.DUEL);a.game.cycleWeapon(1);shot(a,"厨房大乱斗-双人走位-v0.1.4-v1");solve(a.game,KitchenGame.CHEF+1);shot(a,"厨房大乱斗-双人瞄准-v0.1.4-v1");a.game.fire();for(int i=0;i<30;i++)a.game.step(KitchenGame.DT);shot(a,"厨房大乱斗-擀面杖飞行-v0.1.4-v1");finish(a.game);
         a.game.phase=KitchenGame.IMPACT;a.game.age=0;a.game.px[1]=1210;a.game.py[1]=800;for(int i=0;i<400&&a.game.phase!=KitchenGame.RESPAWN;i++)a.game.step(KitchenGame.DT);shot(a,"厨房大乱斗-换位重生-v0.1.4-v1");finish(a.game);a.game.end(0,"蓝方守住了料理台");shot(a,"厨房大乱斗-双人结算-v0.1.4-v1");
     }
     static void performance(){
@@ -140,5 +174,5 @@ public final class KitchenClashChecks {
         long[] samples=new long[600];long sum=0;for(int i=0;i<samples.length;i++){long start=System.nanoTime();frame(a);samples[i]=System.nanoTime()-start;sum+=samples[i];}
         Arrays.sort(samples);System.out.println("Desktop AWT average_ms="+(sum/600.0/1000000)+" p95_ms="+(samples[570]/1000000.0)+"; not device performance");
     }
-    public static void main(String[] args)throws Exception{physics();movementAndWeapons();duel();input();previews();performance();require(Canvas.overflows==0,"text remains on screen");System.out.println("Kitchen checks passed: "+checks+"; television_tested=false");}
+    public static void main(String[] args)throws Exception{physics();goals();movementAndWeapons();duel();input();previews();performance();require(Canvas.overflows==0,"text remains on screen");System.out.println("Kitchen checks passed: "+checks+"; television_tested=false");}
 }

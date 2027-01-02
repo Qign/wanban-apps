@@ -10,12 +10,20 @@ final class KitchenGame {
     static final int FIRE_EVENT=1, HIT_EVENT=2, MISS_EVENT=3, END_EVENT=4;
     static final String[] WEAPONS={"平底锅","擀面杖","番茄"};
     static final String[] WEAPON_HINTS={"均衡伤害 / 无限","强击退 / 低伤害","大溅射 / 弱击退"};
-    static final String[] LEVELS={"01 基础清盘","02 一锅双响","03 越过挡板"};
-    static final String[] GOALS={"8 发清 6 盘","5 发清盘，至少一发连碎两盘","7 发越过挡板，清空 6 盘"};
-    static final float[][] LEVEL_X={{440,650,865,1070,650,1010},{580,620,820,860,1040,1080},{490,650,850,1110,890,1080}};
-    static final float[][] LEVEL_Y={{534,534,534,534,362,282},{534,534,388,388,282,282},{534,534,534,534,350,262}};
+    static final String[] LEVELS={"01 基础清盘","02 一锅双响","03 越过挡板","04 梯架清盘","05 一锅三响","06 高低窗口"};
+    static final String[] GOALS={"8 发清 6 盘","5 发清盘，至少一发连碎两盘","7 发越过挡板，清空 6 盘","6 发清盘，逐层调整弹道","4 发清盘，至少一发连碎三盘","6 发清盘，避开高低挡板"};
+    static final int[] SHOT_LIMITS={8,5,7,6,4,6},BURST_GOALS={0,2,0,0,3,0};
+    static final float[][] LEVEL_X={{440,650,865,1070,650,1010},{580,620,820,860,1040,1080},{490,650,850,1110,890,1080},{480,520,760,800,1050,1090},{570,610,650,990,1030,1070},{470,520,810,860,1060,1110}};
+    static final float[][] LEVEL_Y={{534,534,534,534,362,282},{534,534,388,388,282,282},{534,534,534,534,350,262},{534,534,390,390,272,272},{534,534,534,320,320,320},{534,534,534,534,390,390}};
+    static final String[] ARENAS={"01 错层料理台","02 反向高台","03 长台短台","04 屋顶对决"};
+    static final String[] ARENA_HINTS={"两侧高低错开，落台后换层","高低站位翻转，抛投越过台沿","宽窄台面交替，走位留出余地","高处俯投、低处反击，注意落点"};
+    static final float[][] ARENA_X={{105,375,685,955},{105,350,710,955},{105,345,705,955},{105,370,685,960}};
+    static final float[][] ARENA_W={{220,220,220,225},{220,245,220,225},{205,250,225,225},{230,225,245,220}};
+    static final float[][] ARENA_Y={{550,410,480,340},{410,550,340,480},{480,340,550,410},{340,480,410,550}};
     final float[] targetX=new float[PLATES],targetY=new float[PLATES];
     final float[] shelfX=new float[2],shelfY=new float[2],shelfW=new float[2];
+    final float[] blockX=new float[2],blockY=new float[2],blockW=new float[2],blockH=new float[2];
+    final int[] perch=new int[2];
     final float[] px=new float[2],py=new float[2],vx=new float[2],vy=new float[2];
     final float[] hp=new float[2],angles={44,44},powers={62,62},lastSpawn=new float[2];
     final boolean[] alive=new boolean[2],plateAlive=new boolean[PLATES],fallen=new boolean[2];
@@ -25,25 +33,27 @@ final class KitchenGame {
     final Trace shot=new Trace(),preview=new Trace();
     final java.util.Random random=new java.util.Random();
     int phase=SELECT,mode,selection,challenge,player,ammo,shotLimit,score,combo,cleared,winner=-1;
-    int pathCount,previewHit,revision,eventSerial,eventKind,turn,lastGain,maxBurst,stars,shotWeapon,respawnMask;
+    int pathCount,previewHit,revision,eventSerial,eventKind,turn,lastGain,maxBurst,stars,shotWeapon,respawnMask,arena,blockCount;
     float age,impactX,impactY,impactAge=10f,shotAge,moveLeft;
     boolean successful;
     String message="左右选择玩法，确认开始";
     static final class Trace {float x,y,vx,vy;int steps,hit;}
 
     void reset(){
-        phase=SELECT;selection=mode=challenge=player=score=cleared=combo=maxBurst=stars=0;ammo=shotLimit=SHOTS;
+        phase=SELECT;selection=mode=challenge=arena=player=score=cleared=combo=maxBurst=stars=0;ammo=shotLimit=SHOTS;blockCount=0;
         winner=-1;eventSerial=eventKind=respawnMask=0;impactAge=10;pathCount=0;turn=1;moveLeft=MOVE_BUDGET;
         for(int i=0;i<2;i++){px[i]=py[i]=vx[i]=vy[i]=hp[i]=lastSpawn[i]=0;alive[i]=hasLast[i]=fallen[i]=false;angles[i]=44;powers[i]=62;weapons[i]=PAN;rollingLeft[i]=tomatoLeft[i]=2;falls[i]=0;}
         for(int i=0;i<PLATES;i++)plateAlive[i]=false;
         message="左右选择玩法，上下选择单人关卡";revision++;
     }
     void begin(int selected){
-        mode=selected;selection=selected;phase=MOVE;player=0;shotLimit=challenge==1?5:challenge==2?7:8;
+        mode=selected;selection=selected;phase=MOVE;player=0;shotLimit=SHOT_LIMITS[challenge];
         ammo=shotLimit;score=combo=cleared=maxBurst=stars=0;winner=-1;turn=1;age=shotAge=0;impactAge=10;
         lastGain=0;successful=false;moveLeft=MOVE_BUDGET;respawnMask=0;
         for(int i=0;i<2;i++){
             px[i]=i==0?(mode==SOLO?185:300):980;py[i]=FLOOR-27;lastSpawn[i]=px[i];
+            perch[i]=i*2+(arena%2);
+            if(mode==DUEL){int s=perch[i];px[i]=lastSpawn[i]=ARENA_X[arena][s]+ARENA_W[arena][s]/2;py[i]=ARENA_Y[arena][s]-27;}
             vx[i]=vy[i]=0;hp[i]=100;alive[i]=i==0||mode==DUEL;hasLast[i]=fallen[i]=false;angles[i]=44;powers[i]=62;
             weapons[i]=PAN;rollingLeft[i]=tomatoLeft[i]=2;falls[i]=0;
         }
@@ -51,13 +61,19 @@ final class KitchenGame {
         shelfX[0]=challenge==1?750:challenge==2?805:560;shelfX[1]=challenge==1?970:challenge==2?995:920;
         shelfY[0]=challenge==1?416:challenge==2?378:390;shelfY[1]=challenge==2?290:310;
         shelfW[0]=shelfW[1]=challenge==2?170:180;
+        if(challenge==3){shelfX[0]=700;shelfY[0]=418;shelfW[0]=160;shelfX[1]=990;shelfY[1]=300;shelfW[1]=165;}
+        if(challenge==4){shelfX[0]=935;shelfY[0]=348;shelfW[0]=220;shelfX[1]=730;shelfY[1]=260;shelfW[1]=120;}
+        if(challenge==5){shelfX[0]=1000;shelfY[0]=418;shelfW[0]=170;shelfX[1]=720;shelfY[1]=290;shelfW[1]=130;}
+        blockCount=challenge==2?1:challenge==5?2:0;
+        blockX[0]=challenge==2?720:665;blockY[0]=challenge==2?420:440;blockW[0]=24;blockH[0]=FLOOR-blockY[0];
+        blockX[1]=920;blockY[1]=200;blockW[1]=24;blockH[1]=180;
         message="先走位选厨具，确认后瞄准";refreshPreview();revision++;
     }
     void home(){phase=SELECT;selection=mode;revision++;}
-    void chooseChallenge(int delta){if(phase==SELECT){challenge=((challenge+delta)%3+3)%3;revision++;}}
-    void nextOrReplay(){if(mode==SOLO&&winner==0&&challenge<2)challenge++;begin(mode);}
-    float minPosition(){return player==0?140:720;}
-    float maxPosition(){return mode==SOLO?350:player==0?560:1145;}
+    void chooseChallenge(int delta){if(phase==SELECT){if(selection==SOLO)challenge=((challenge+delta)%LEVELS.length+LEVELS.length)%LEVELS.length;else arena=((arena+delta)%ARENAS.length+ARENAS.length)%ARENAS.length;revision++;}}
+    void nextOrReplay(){if(mode==SOLO&&winner==0&&challenge<LEVELS.length-1)challenge++;begin(mode);}
+    float minPosition(){return mode==SOLO?140:ARENA_X[arena][perch[player]]+35;}
+    float maxPosition(){return mode==SOLO?350:ARENA_X[arena][perch[player]]+ARENA_W[arena][perch[player]]-35;}
     void move(float delta){
         if(phase!=MOVE||moveLeft<=0)return;
         float amount=Math.max(-moveLeft,Math.min(moveLeft,delta));
@@ -95,12 +111,17 @@ final class KitchenGame {
         if(mode==SOLO){
             for(int i=0;i<PLATES;i++)if(plateAlive[i]&&dist2(t.x,t.y,targetX[i],targetY[i])<=34*34){t.hit=PLATE+i;return;}
             for(int i=0;i<2;i++)if(t.x>=shelfX[i]-7&&t.x<=shelfX[i]+shelfW[i]+7&&t.y>=shelfY[i]-7&&t.y<=shelfY[i]+19){t.hit=SOLID;return;}
-            if(challenge==2&&t.x>=713&&t.x<=751&&t.y>=413&&t.y<=FLOOR){t.hit=SOLID;return;}
-        }else for(int i=0;i<2;i++)if(alive[i]&&(i!=player||t.steps>22)&&dist2(t.x,t.y,px[i],py[i]-8)<=34*34){t.hit=CHEF+i;return;}
-        if(t.y>=FLOOR-5&&t.y<=612&&supported(t.x)){t.hit=SOLID;return;}
+            for(int i=0;i<blockCount;i++)if(t.x>=blockX[i]-7&&t.x<=blockX[i]+blockW[i]+7&&t.y>=blockY[i]-7&&t.y<=blockY[i]+blockH[i]+7){t.hit=SOLID;return;}
+            if(t.y>=FLOOR-5&&t.y<=612&&supported(t.x)){t.hit=SOLID;return;}
+        }else{
+            for(int i=0;i<2;i++)if(alive[i]&&(i!=player||t.steps>22)&&dist2(t.x,t.y,px[i],py[i]-8)<=34*34){t.hit=CHEF+i;return;}
+            for(int i=0;i<4;i++)if(t.x>=ARENA_X[arena][i]-7&&t.x<=ARENA_X[arena][i]+ARENA_W[arena][i]+7&&t.y>=ARENA_Y[arena][i]-7&&t.y<=ARENA_Y[arena][i]+48){t.hit=SOLID;return;}
+        }
         if(t.x<-70||t.x>1350||t.y>790||t.y<-350||t.steps>=1200)t.hit=OUT;
     }
-    boolean supported(float x){return mode==SOLO?x>=105&&x<=1180:(x>=105&&x<=595)||(x>=685&&x<=1180);}
+    boolean supported(float x){if(mode==SOLO)return x>=105&&x<=1180;for(int i=0;i<4;i++)if(onPerch(x,i))return true;return false;}
+    boolean onPerch(float x,int s){return x>=ARENA_X[arena][s]&&x<=ARENA_X[arena][s]+ARENA_W[arena][s];}
+    int standingPerch(int who){for(int s=0;s<4;s++)if(onPerch(px[who],s)&&Math.abs(py[who]+27-ARENA_Y[arena][s])<1.1f)return s;return -1;}
     void refreshPreview(){
         launch(preview);pathCount=0;
         for(int i=0;i<1200;i++){advance(preview);if(i%6==0||preview.hit!=NONE){if(pathCount<pathX.length){pathX[pathCount]=preview.x;pathY[pathCount]=preview.y;pathCount++;}}if(preview.hit!=NONE)break;}
@@ -113,7 +134,7 @@ final class KitchenGame {
             boolean moving=false;
             if(mode==DUEL)for(int i=0;i<2;i++)if(alive[i]&&!fallen[i]){
                 float feet=py[i]+27;px[i]+=vx[i]*dt;vx[i]*=0.984f;vy[i]+=GRAVITY*dt;py[i]+=vy[i]*dt;
-                if(vy[i]>=0&&feet<=FLOOR+1&&py[i]+27>=FLOOR&&supported(px[i])){py[i]=FLOOR-27;vy[i]=0;}
+                if(vy[i]>=0)for(int s=0;s<4;s++)if(onPerch(px[i],s)&&feet<=ARENA_Y[arena][s]+1&&py[i]+27>=ARENA_Y[arena][s]){py[i]=ARENA_Y[arena][s]-27;vy[i]=0;perch[i]=s;break;}
                 if(hp[i]<=0){alive[i]=false;hp[i]=0;}
                 else if(py[i]>755){fallen[i]=true;hp[i]=Math.max(0,hp[i]-FALL_DAMAGE);falls[i]++;vx[i]=vy[i]=0;if(hp[i]==0)alive[i]=false;revision++;}
                 if(alive[i]&&!fallen[i]&&(Math.abs(vx[i])>4||vy[i]!=0))moving=true;
@@ -150,28 +171,27 @@ final class KitchenGame {
     void end(int who,String why){phase=END;winner=who;message=why;event(END_EVENT);revision++;}
     void finishImpact(){
         if(mode==SOLO){
-            if(cleared==PLATES||ammo==0){boolean clear=cleared==PLATES&&(challenge!=1||maxBurst>=2);stars=clear?ammo>=2?3:ammo>=1?2:1:0;end(clear?0:-1,clear?"餐盘全清，开饭！":"再试试另一种站位和厨具");return;}
+            if(cleared==PLATES||ammo==0){boolean clear=cleared==PLATES&&maxBurst>=BURST_GOALS[challenge];stars=clear?ammo>=2?3:ammo>=1?2:1:0;end(clear?0:-1,clear?"餐盘全清，开饭！":cleared==PLATES?"已清盘，但未完成连碎目标":"再试试另一种站位和厨具");return;}
             nextTurn();return;
         }
         // At the resolution deadline, never leave a chef suspended beyond a counter.
         for(int i=0;i<2;i++)if(alive[i]&&!fallen[i]){
-            if(!supported(px[i])){fallen[i]=true;hp[i]=Math.max(0,hp[i]-FALL_DAMAGE);falls[i]++;if(hp[i]==0)alive[i]=false;}
-            else{py[i]=FLOOR-27;vx[i]=vy[i]=0;}
+            int s=standingPerch(i);
+            if(s<0){fallen[i]=true;hp[i]=Math.max(0,hp[i]-FALL_DAMAGE);falls[i]++;if(hp[i]==0)alive[i]=false;}
+            else{perch[i]=s;vx[i]=vy[i]=0;}
         }
         if(!alive[0]||!alive[1]){end(alive[0]?0:alive[1]?1:-1,"体力耗尽，本局结束");return;}
         respawnMask=0;
         for(int i=0;i<2;i++)if(fallen[i]){respawn(i);respawnMask|=1<<i;}
-        if(respawnMask!=0){phase=RESPAWN;age=0;message="落台扣 25 体力，换位重生！";revision++;return;}
+        if(respawnMask!=0){phase=RESPAWN;age=0;message="落台扣 25 体力，换层重生！";revision++;return;}
         nextTurn();
     }
     void respawn(int who){
-        float low=who==0?230:795,high=low+255,previous=lastSpawn[who];
-        // Sample the available safe intervals; no fixed spawn-point cycle or retry loop.
-        float leftLength=Math.max(0,Math.min(high,previous-70)-low);
-        float rightStart=Math.max(low,previous+70),rightLength=Math.max(0,high-rightStart);
-        float offset=random.nextFloat()*(leftLength+rightLength);
-        float pick=offset<leftLength?low+offset:rightStart+offset-leftLength;
-        px[who]=lastSpawn[who]=pick;py[who]=FLOOR-27;vx[who]=vy[who]=0;fallen[who]=false;
+        // Each side owns two different-height ledges; opposing ledges also differ by >=70.
+        // Swap the ledge after every fall and randomize safely inside it.
+        int s=who*2+(1-(perch[who]%2));perch[who]=s;
+        float low=ARENA_X[arena][s]+50,range=ARENA_W[arena][s]-100;
+        px[who]=lastSpawn[who]=low+random.nextFloat()*range;py[who]=ARENA_Y[arena][s]-27;vx[who]=vy[who]=0;fallen[who]=false;
     }
     void nextTurn(){
         if(mode==DUEL){

@@ -11,12 +11,14 @@ import zipfile
 ROOT=Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('dex_scan',ROOT/'tools/tests/check_memorywarehouse_package.py')
 scan=importlib.util.module_from_spec(spec);spec.loader.exec_module(scan)
-parser=argparse.ArgumentParser();parser.add_argument('--host-apk',required=True,type=Path);args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--host-apk',required=True,type=Path)
+parser.add_argument('--history-dir',type=Path,help='read-only original WBA folder for an isolated local candidate')
+args=parser.parse_args()
 source=json.loads((ROOT/'apps/kitchenclash/manifest.json').read_text(encoding='utf-8'))['items'][0]
 catalog=json.loads((ROOT/'index.json').read_text(encoding='utf-8'))
 row=next(r for r in catalog['items'] if r['id']==source['id'])
 package=ROOT/'apps'/row['file'];data=package.read_bytes();digest=hashlib.sha256(data).hexdigest()
-assert source['version']==row['version']=='0.1.4'
+assert source['version']==row['version']
 assert {k:v for k,v in row.items() if k not in ('file','size','sha256')}==source
 assert row['size']==len(data) and row['sha256']==digest
 names={'pan_throw.wav','plate_break.wav','pan_land.wav','round_end.wav'}
@@ -47,14 +49,19 @@ for refs,defined in [(types,host_cs),(methods,host_ms),(fields,host_fs)]:
     missing={r for r in refs if r.startswith('Ltv/wanban/sdk/')}-defined
     assert not missing,sorted(missing)
 old_hashes={}
-for version in ('0.1.1','0.1.2','0.1.3'):
-    rel='apps/tv.wanban.kitchenclash/'+version+'.wba'
-    baseline=subprocess.check_output(['git','-C',str(ROOT),'show','HEAD:'+rel])
+history=args.history_dir or ROOT/'apps'/source['id']
+for original in sorted(history.glob('*.wba')):
+    version=original.stem
+    if version==source['version']:continue
+    rel='apps/'+source['id']+'/'+version+'.wba'
+    baseline=original.read_bytes() if args.history_dir else subprocess.check_output(['git','-c','safe.directory='+str(ROOT),'-C',str(ROOT),'show','HEAD:'+rel])
     assert (ROOT/rel).read_bytes()==baseline
     old_hashes[version]=hashlib.sha256(baseline).hexdigest()
-report={'version':'0.1.4','bytes':len(data),'sha256':digest,'audio':audio,'classes':sorted(cs),
+assert old_hashes,'expected previous released packages'
+report={'version':source['version'],'bytes':len(data),'sha256':digest,'audio':audio,'classes':sorted(cs),
         'sdk_bundled':False,'test_or_desktop_classes_bundled':False,'actual_host_sdk_linkage':str(args.host_apk),
         'old_packages_unchanged':old_hashes,'television_tested':False}
 out=ROOT/'build/kitchenclash-check/package-report.json'
+out.parent.mkdir(parents=True,exist_ok=True)
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+chr(10),encoding='utf-8')
 print(json.dumps(report,ensure_ascii=False,indent=2))
