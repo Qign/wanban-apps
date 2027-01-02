@@ -58,6 +58,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 
 | id | 名称 | 版本 | 包 |
 | --- | --- | --- | --- |
+| tv.wanban.bombyard | 炸弹小院 | 0.1.0 | apps/tv.wanban.bombyard/0.1.0.wba |
 | tv.wanban.cavetreasure | 矿洞探宝 | 0.2.2 | apps/tv.wanban.cavetreasure/0.2.2.wba |
 | `tv.wanban.maze` | 迷宫追逐 | 0.1.1 | `apps/tv.wanban.maze/0.1.1.wba` |
 | `tv.wanban.plane` | 飞机大战 | 0.1.4 | `apps/tv.wanban.plane/0.1.4.wba` |
