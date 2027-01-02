@@ -10,14 +10,14 @@ import tv.wanban.sdk.InputTarget;
 /**
  * 六角战棋 · DEX 小应用入口（SDK v1）。
  *
- * <p>清单 id {@code tv.wanban.hexwar}，入口类即本类。玩法本体在 {@link MyGame}，
- * 本类只做 SDK v1 生命周期与语义动作 token 到玩法回调的适配。
+ * <p>清单 id {@code tv.wanban.hexwar}，入口类即本类。玩法本体在 {@link HexWarGame}，
+ * 本类只做 SDK v1 生命周期和归一化输入的适配。
  */
 public final class MyGameApp implements GameApp, InputTarget {
-    private final MyGame game;
+    private final HexWarGame game;
 
     public MyGameApp(AppContext ctx) {
-        this.game = new MyGame(ctx);
+        this.game = new HexWarGame(ctx);
     }
 
     @Override public void start(long now) {
@@ -49,9 +49,8 @@ public final class MyGameApp implements GameApp, InputTarget {
     }
 
     @Override public boolean onInput(InputEvent event) {
-        if (event == null) return false;
-        if (event.phase == InputEvent.DOWN) return game.onKeyDown(event.action, event.timeMs);
-        if (event.phase == InputEvent.UP) return game.onKeyUp(event.action, event.timeMs);
-        return false;
+        return game.onInput(event);
     }
+
+    @Override public void releaseInputs() { game.releaseInputs(); }
 }

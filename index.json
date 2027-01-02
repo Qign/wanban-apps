@@ -395,21 +395,26 @@
     {
       "id": "tv.wanban.hexwar",
       "name": "六角战棋",
-      "desc": "单屏六边形回合制战棋，方向键操作",
+      "desc": "率领剑士、弓手与法师，在横向六角战场完成六场边境战役。利用林地掩护与兵种射程，挑战歼灭、守台和限时占点。",
+      "instructions": "方向键选择关卡，OK 查看简报并出征。战斗中 OK 选兵，再选亮色格确认移动；可直接确认红色敌人攻击，移动后有目标会自动进入攻击选择。方向键切换合法目标，OK 攻击。每名队员每回合最多移动一次、攻击一次，攻击或待机结束行动。返回可从攻击选择退到指令、撤回移动或取消选兵，空闲时返回打开宿主暂停。在队员原地按 OK 打开指令；将光标向下移出棋盘可选择下一队员、结束回合、说明与选关，菜单键也可打开战术菜单。支持直接点按队员、格子和按钮；拖动不触发点击。林地移动耗2并减伤2，山石不可通行；远射按格距判定可越过山石。仅保存关卡解锁与通关进度，离开战斗后从该关重新开始。",
+      "releaseNotes": "0.1.1：重做12×6宽屏地图与三人小队界面，新增六关战役、战前简报、战术手册、胜败结算和关卡进度。简化移动与攻击操作，支持逐级返回、撤回移动、自动换兵、结束回合确认和触屏点按。统一六角移动与射程，修复重复行动和射程外攻击吞行动，改进敌军绕障碍寻路。新增路径预览、伤害预估、兵种图标、行动状态、移动与受击反馈及七种短音效。",
       "type": "game",
+      "category": "strategy",
       "tags": [
         "策略",
         "回合制",
         "战棋"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.hexwar.MyGameApp",
       "capabilities": [
         "input.dpad",
         "pause",
-        "bestscore"
+        "bestscore",
+        "save",
+        "audio"
       ],
       "input": {
         "actions": [
@@ -417,21 +422,30 @@
           "move.down",
           "move.left",
           "move.right",
-          "confirm"
+          "confirm",
+          "cancel",
+          "menu"
         ],
         "labels": {
-          "confirm": "确认"
+          "confirm": "选择／执行",
+          "cancel": "撤回／返回",
+          "menu": "战术菜单"
         },
-        "repeat": [],
+        "repeat": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right"
+        ],
         "pointer": {
-          "mode": "none"
+          "mode": "tap"
         },
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.hexwar/0.1.0.wba",
-      "size": 9629,
-      "sha256": "fa97d2095d075138043eea7da3290928f9af64c7ee3457f8ce627380429ccfb8"
+      "file": "tv.wanban.hexwar/0.1.1.wba",
+      "size": 62510,
+      "sha256": "442ddc5cda3980755f4864155def7aa8e9a94a4ede046419cdbdc65f4a4642cc"
     },
     {
       "id": "tv.wanban.ironoutpost",
