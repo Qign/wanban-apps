@@ -6,11 +6,13 @@ final class GameCore {
     static final int SLOT_COUNT = 6;
     static final int LAYERS = 9;
     static final int MAX_BLOCKS = 24;
-    static final int MAX_CHAIN = 3;
     static final int COLOR_COUNT = 6;
     static final int MAX_BATCH = 3;
-    static final int SINGLE_BATCH_TURNS = 10;
-    static final int DOUBLE_BATCH_TURNS = 20;
+    static final int SINGLE_BATCH_TURNS = 3;
+    static final int DOUBLE_BATCH_TURNS = 6;
+    static final float CLEAR_FLASH = 0.13f;
+    static final float CLEAR_STEP = 0.28f;
+    static final float LAND_TIME = 0.16f;
 
     /** 难度：简单每批 1 颗；一般最多 2 颗；困难按批次数 1→2→3 颗。 */
     static final int DIFF_EASY = 0;
@@ -41,7 +43,7 @@ final class GameCore {
     static final float INNER_APOTHEM = 64f;    // 内圈小六边形
     static final float OUTER_APOTHEM = 280f;   // 外圈安全线
     static final float LAYER_THICK = (OUTER_APOTHEM - INNER_APOTHEM) / LAYERS; // 24
-    static final float SPAWN_R = OUTER_APOTHEM + 70f;
+    static final float SPAWN_R = OUTER_APOTHEM + 56f; // Keep the entire tile inside the 720px viewport.
     static final float COS30 = 0.8660254f;
 
     static final class Block {
@@ -69,6 +71,15 @@ final class GameCore {
     float gameOverTimer;
     int gainAmount;    // 最近一次消除得分，用于蛛网中心的 "+20 消除" 提示
     float gainTimer;
+    float rotationOffset; // Visual easing only; input and collision use webRotation immediately.
+    float clock;
+    final float[] landTimers = new float[SLOT_COUNT];
+    final int[] collapseFrom = new int[SLOT_COUNT * LAYERS];
+    boolean clearing;
+    boolean clearRemoved;
+    float clearTimer;
+    int chainCount;
+    int chainGain;
 
     final int[] matchIdx = new int[3];
 
@@ -91,8 +102,16 @@ final class GameCore {
         gameOverTimer = 0f;
         gainAmount = 0;
         gainTimer = 0f;
+        rotationOffset = 0f;
+        clock = 0f;
+        clearing = false;
+        clearRemoved = false;
+        clearTimer = 0f;
+        chainCount = 0;
+        chainGain = 0;
         for (int s = 0; s < SLOT_COUNT; s++) {
             slotCount[s] = 0;
+            landTimers[s] = 0f;
         }
         for (int i = 0; i < grid.length; i++) {
             grid[i] = -1;
@@ -124,9 +143,17 @@ final class GameCore {
             return;
         }
         webRotation = (webRotation + dir + SLOT_COUNT) % SLOT_COUNT;
+        rotationOffset -= dir * 60f;
     }
 
     void update(float dt, boolean confirm) {
+        clock = (clock + dt) % 100f;
+        float turn = 720f * dt;
+        rotationOffset = rotationOffset > 0f ? Math.max(0f, rotationOffset - turn)
+                : Math.min(0f, rotationOffset + turn);
+        for (int s = 0; s < SLOT_COUNT; s++) {
+            landTimers[s] = Math.max(0f, landTimers[s] - dt);
+        }
         if (gainTimer > 0f) {
             gainTimer = Math.max(0f, gainTimer - dt);
         }
@@ -138,6 +165,12 @@ final class GameCore {
         }
         if (state == STATE_GAME_OVER) {
             gameOverTimer += dt;
+            return;
+        }
+        // Replay each clear and inward collapse before moving the next falling block.
+        // Rotation remains available throughout; pause freezes this same simulation clock.
+        if (clearing) {
+            updateClear(dt);
             return;
         }
 
@@ -178,13 +211,14 @@ final class GameCore {
                 if (state == STATE_GAME_OVER) {
                     return;
                 }
+                if (clearing) return;
             }
         }
     }
 
     /**
      * 每批颗数由难度决定（同批屏幕轨道相邻、同时下落）：
-     * 简单恒为 1 颗；一般前 10 批 1 颗、之后 2 颗封顶；困难前 10 批 1 颗、11~20 批 2 颗、21 批起 3 颗。
+     * 简单恒为 1 颗；一般前 3 批 1 颗、之后 2 颗；困难前 3 批 1 颗、第 4~6 批 2 颗、之后 3 颗。
      */
     private boolean spawnBatch() {
         int batchSize;
@@ -257,6 +291,7 @@ final class GameCore {
         }
         grid[slot * LAYERS + slotCount[slot]] = b.color;
         slotCount[slot]++;
+        landTimers[slot] = LAND_TIME;
         b.active = false;
         while (blockCount > 0 && !blocks[blockCount - 1].active) {
             blockCount--;
@@ -266,28 +301,47 @@ final class GameCore {
     }
 
     private void resolveMatches() {
-        int before = score;
-        int chain = 0;
-        while (chain < MAX_CHAIN) {
-            if (!findMatch()) {
-                break;
-            }
-            grid[matchIdx[0]] = -1;
-            grid[matchIdx[1]] = -1;
-            grid[matchIdx[2]] = -1;
+        chainCount = 0;
+        chainGain = 0;
+        beginClear();
+    }
+
+    private void beginClear() {
+        clearing = findMatch();
+        if (!clearing) return;
+        clearRemoved = false;
+        clearTimer = 0f;
+    }
+
+    private void updateClear(float dt) {
+        clearTimer += dt;
+        if (!clearRemoved && clearTimer >= CLEAR_FLASH) {
+            for (int i = 0; i < 3; i++) grid[matchIdx[i]] = -1;
             compressAll();
-            chain++;
-            score += 10 * chain;
-            pendingSound = (chain >= 2) ? SOUND_CHAIN : SOUND_CLEAR;
-        }
-        int gained = score - before;
-        if (gained > 0) {
-            gainAmount = gained;
+            clearRemoved = true;
+            chainCount++;
+            chainGain += 10 * chainCount;
+            score += 10 * chainCount;
+            bestScore = Math.max(bestScore, score);
+            gainAmount = chainGain;
             gainTimer = 1.1f;
+            pendingSound = chainCount > 1 ? SOUND_CHAIN : SOUND_CLEAR;
         }
-        if (score > bestScore) {
-            bestScore = score;
-        }
+        if (clearTimer >= CLEAR_STEP) beginClear();
+    }
+
+    int landingSlot(Block block) {
+        return (block.baseSlot - webRotation + SLOT_COUNT) % SLOT_COUNT;
+    }
+
+    int nextBatchSize() {
+        if (difficulty == DIFF_EASY || batchIndex < SINGLE_BATCH_TURNS) return 1;
+        return difficulty == DIFF_NORMAL || batchIndex < DOUBLE_BATCH_TURNS ? 2 : 3;
+    }
+
+    boolean batchUpgradeSoon() {
+        return difficulty != DIFF_EASY && (batchIndex == SINGLE_BATCH_TURNS
+                || (difficulty == DIFF_HARD && batchIndex == DOUBLE_BATCH_TURNS));
     }
 
     /**
@@ -370,6 +424,7 @@ final class GameCore {
             for (int k = 0; k < LAYERS; k++) {
                 int c = grid[base + k];
                 if (c >= 0) {
+                    collapseFrom[base + w] = k;
                     if (w != k) {
                         grid[base + w] = c;
                         grid[base + k] = -1;

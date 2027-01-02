@@ -52,20 +52,20 @@ final class Renderer {
     static final int SCORE_HOT_AMBER = 0xD9D8A657;
     static final int SCRIM_COLOR = 0xBD081014;
 
-    /** 6 种低饱和、中等明度色：朱红 / 姜黄 / 豆绿 / 雾蓝 / 丁香紫 / 瓷白，暗底不刺眼。 */
+    /** 色相与明度同时分层：保留柔和暗底，避免六色等亮而难辨。 */
     static final int[] COLORS = {
-            0xFFD16B6B, // 朱红
-            0xFFD4B45E, // 姜黄
-            0xFF7CBB6E, // 豆绿
-            0xFF6F9CD4, // 雾蓝
-            0xFFA57FCF, // 丁香紫
-            0xFFC9C6BC, // 瓷白
+            0xFFCE765E, // 暖珊瑚：向橙红偏移，区别于莓紫
+            0xFFD9B955, // 金黄：较亮但不用荧光黄
+            0xFF4E9475, // 深松绿：降低明度，区别于金黄与浅蓝
+            0xFF83B1D0, // 浅雾蓝：冷色高明度
+            0xFF996AB5, // 莓紫：比浅蓝明显更深
+            0xFFDDD6C4, // 暖米白：最亮的中性色
     };
 
     static final String[] DIFF_DESC = {
             "每批 1 颗，节奏最慢",
-            "前 10 批 1 颗，之后 2 颗封顶",
-            "前 20 批 1→2 颗，之后 3 颗封顶",
+            "前 3 批单颗，第 4 批起双颗",
+            "第 4 批双颗，第 7 批起三颗",
     };
     static final String[] RULES_TAG = {"横向", "纵向", "拐角"};
     static final String[] RULES_DESC = {"同层相邻 3 格同色", "同一条边相邻 3 层同色", "2+1 三格同色"};
@@ -129,6 +129,9 @@ final class Renderer {
     final StringBuilder sb = new StringBuilder();
     String scoreText = "0";
     int lastScore = -1;
+    int lastGain = -1;
+    String gainText = "";
+    final String[] chainLabels = new String[19];
 
     Renderer() {
         bgShader = new LinearGradient(0f, 0f, 0f, 720f, BG_TOP, BG_BOT, Shader.TileMode.CLAMP);
@@ -149,6 +152,7 @@ final class Renderer {
         paint.setStyle(Paint.Style.FILL);
 
         buildCellPaths();
+        for (int i = 0; i < chainLabels.length; i++) chainLabels[i] = i + " 连锁";
     }
 
     void render(Canvas c, GameCore core, boolean panelOpen, int panelPage, int panelIndex) {
@@ -160,11 +164,14 @@ final class Renderer {
         // 蛛网连同已落色块一起旋转；下落块与 HUD 保持屏幕坐标不动
         c.save();
         c.translate(CX, CY);
-        c.rotate(core.webRotation * 60f);
+        c.rotate(core.webRotation * 60f + core.rotationOffset);
         c.translate(-CX, -CY);
         drawCenter(c);
         drawWebLines(c);
+        drawDanger(c, core);
         drawFilledCells(c, core);
+        drawLandingPreview(c, core);
+        drawClearEffect(c, core);
         c.restore();
 
         drawFalling(c, core);
@@ -362,7 +369,7 @@ final class Renderer {
             int col = core.grid[i];
             if (col >= 0) {
                 paint.setColor(COLORS[col]);
-                c.drawPath(cellPaths[i], paint);
+                drawAnimatedCell(c, core, i);
             }
         }
         // 深色缝隙分隔相邻色块，靠缝隙而不是发光描边
@@ -371,10 +378,73 @@ final class Renderer {
         paint.setColor(GAP);
         for (int i = 0; i < total; i++) {
             if (core.grid[i] >= 0) {
-                c.drawPath(cellPaths[i], paint);
+                drawAnimatedCell(c, core, i);
             }
         }
         paint.setStyle(Paint.Style.FILL);
+    }
+
+    private void drawAnimatedCell(Canvas c, GameCore core, int i) {
+        int slot = i / GameCore.LAYERS;
+        float shift = 0f;
+        if (core.clearing && core.clearRemoved) {
+            float left = Math.max(0f, (GameCore.CLEAR_STEP - core.clearTimer)
+                    / (GameCore.CLEAR_STEP - GameCore.CLEAR_FLASH));
+            shift = (core.collapseFrom[i] - i % GameCore.LAYERS) * LAYER_T * left * left;
+        } else {
+            float t = core.landTimers[slot] / GameCore.LAND_TIME;
+            shift = -3f * (float) Math.sin(t * Math.PI);
+        }
+        double angle = Math.toRadians(-90 + slot * 60);
+        c.save();
+        c.translate(shift * (float) Math.cos(angle), shift * (float) Math.sin(angle));
+        c.drawPath(cellPaths[i], paint);
+        c.restore();
+    }
+
+    private void drawDanger(Canvas c, GameCore core) {
+        float pulse = 0.65f + 0.35f * (float) Math.sin(core.clock * 5f);
+        paint.setStyle(Paint.Style.FILL);
+        for (int slot = 0; slot < GameCore.SLOT_COUNT; slot++) {
+            int count = core.slotCount[slot];
+            if (count < 7) continue;
+            int color = count >= 8 ? 0xFFE1877D : AMBER;
+            paint.setColor(withAlpha(color, (int) (pulse * 72f)));
+            c.drawPath(cellPaths[slot * GameCore.LAYERS + 8], paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(count >= 8 ? 3f : 2f);
+            paint.setColor(withAlpha(color, (int) (pulse * 230f)));
+            c.drawPath(cellPaths[slot * GameCore.LAYERS + 8], paint);
+            paint.setStyle(Paint.Style.FILL);
+        }
+    }
+
+    private void drawLandingPreview(Canvas c, GameCore core) {
+        if (core.state != GameCore.STATE_RUNNING || core.clearing) return;
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(2f);
+        for (int i = 0; i < core.blockCount; i++) {
+            GameCore.Block b = core.blocks[i];
+            if (!b.active) continue;
+            int slot = core.landingSlot(b);
+            int layer = core.slotCount[slot];
+            int cell = slot * GameCore.LAYERS + Math.min(layer, GameCore.LAYERS - 1);
+            paint.setColor(layer >= GameCore.LAYERS ? 0xFFFFAAA0 : withAlpha(COLORS[b.color], 150));
+            c.drawPath(cellPaths[cell], paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(withAlpha(COLORS[b.color], 28));
+            c.drawPath(cellPaths[cell], paint);
+            paint.setStyle(Paint.Style.STROKE);
+        }
+        paint.setStyle(Paint.Style.FILL);
+    }
+
+    private void drawClearEffect(Canvas c, GameCore core) {
+        if (!core.clearing || core.clearRemoved) return;
+        float t = Math.min(1f, core.clearTimer / GameCore.CLEAR_FLASH);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(withAlpha(0xFFFFFFFF, (int) (70f + 150f * t)));
+        for (int i = 0; i < 3; i++) c.drawPath(cellPaths[core.matchIdx[i]], paint);
     }
 
     private void drawFalling(Canvas c, GameCore core) {
@@ -423,9 +493,13 @@ final class Renderer {
         text(c, scoreText, CX, CY - 24f, 40f, 32f, hot ? SCORE_HOT : TXT, true, Paint.Align.CENTER);
         if (hot) {
             int alpha = (int) (Math.min(1f, core.gainTimer / 0.3f) * 255f);
-            sb.setLength(0);
-            sb.append('+').append(core.gainAmount).append(" 消除");
-            text(c, sb.toString(), CX, CY + 20f, 18.67f, 16f, withAlpha(TEAL_HI, alpha), true, Paint.Align.CENTER);
+            if (lastGain != core.gainAmount) {
+                lastGain = core.gainAmount;
+                gainText = "+" + core.gainAmount;
+            }
+            text(c, gainText, CX, CY + 14f, 22f, 20f, withAlpha(TEAL_HI, alpha), true, Paint.Align.CENTER);
+            if (core.chainCount > 1) text(c, chainLabels[Math.min(18, core.chainCount)],
+                    CX, CY + 38f, 20f, 16f, withAlpha(SCORE_HOT, alpha), true, Paint.Align.CENTER);
         }
     }
 
@@ -444,7 +518,7 @@ final class Renderer {
     private void drawReadyHud(Canvas c, GameCore core) {
         text(c, "六边消消", LEFT, 48f, 48f, 37.33f, TXT, true, Paint.Align.LEFT);
         fillRound(c, LEFT, 100f, LEFT + 36f, 103.33f, 1.67f, TEAL);
-        text(c, "三色连成一线即可消除", LEFT, 112f, 20f, 16f, TXT3, false, Paint.Align.LEFT);
+        text(c, "三个同色相连即可消除", LEFT, 112f, 20f, 16f, TXT3, false, Paint.Align.LEFT);
         drawDifficultySection(c, core, 161.33f, 190.67f, true, "←  → 切换");
         drawCta(c, "按 OK 开始");
     }
@@ -453,6 +527,12 @@ final class Renderer {
         text(c, "六边消消", LEFT, 49.33f, 40f, 29.33f, TXT, true, Paint.Align.LEFT);
         fillRound(c, LEFT, 88f, LEFT + 30.67f, 90.67f, 1.33f, TEAL);
         drawDifficultySection(c, core, 142.67f, 172f, false, "返回菜单可改");
+        if (core.batchUpgradeSoon()) {
+            text(c, core.nextBatchSize() == 2 ? "下一批开始：双颗组合" : "下一批开始：三颗组合",
+                    LEFT, 264f, 28f, 18f, SCORE_HOT, true, Paint.Align.LEFT);
+        }
+        text(c, "淡色框：当前落点", LEFT, 316f, 24f, 16f, TXT2, false, Paint.Align.LEFT);
+        text(c, "边缘变亮：即将堆满", LEFT, 347f, 24f, 16f, TXT2, false, Paint.Align.LEFT);
         drawRulesCard(c);
     }
 
@@ -668,8 +748,8 @@ final class Renderer {
 
         String[][] cards = {
                 {"简单", "每批 1 颗", "节奏最慢，适合熟悉六边形网格与消除规则"},
-                {"一般", "最多 2 颗", "前 10 批 1 颗，第 11 批起 2 颗封顶"},
-                {"困难", "最多 3 颗", "前 20 批 1→2 颗，第 21 批起 3 颗"},
+                {"一般", "最多 2 颗", "前三批单颗，第 4 批起双颗；落速不变"},
+                {"困难", "最多 3 颗", "第 4 批双颗，第 7 批起三颗；落速不变"},
         };
         int[] accents = {0xFF7CBB6E, TEAL, 0xFFD4B45E};
         float cw = 181.33f, cg = 13.33f, cy = 406.67f, ch = 114.67f;

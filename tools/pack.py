@@ -122,7 +122,7 @@ def assemble_dex(app_name: str) -> Path:
         find_d8(sdk), "--release",
         "--lib", compile_options(sdk),
         "--classpath", sdk_jar,
-        "--min-api", "23",
+        "--min-api", "26",
         "--output", dex_out,
         jar,
     ])

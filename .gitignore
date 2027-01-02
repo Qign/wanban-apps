@@ -13,3 +13,4 @@ __pycache__/
 .workbuddy/
 
 .dev-trash/
+tools/app.local.json

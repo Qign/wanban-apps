@@ -64,15 +64,15 @@ public final class HextrisApp implements GameApp {
 
         int sound = core.consumeSound();
         if (sound == GameCore.SOUND_START) {
-            ctx.playAudio("start");
+            ctx.playAudio("start.wav");
         } else if (sound == GameCore.SOUND_LAND) {
-            ctx.playAudio("land");
+            ctx.playAudio("land.wav");
         } else if (sound == GameCore.SOUND_CLEAR) {
-            ctx.playAudio("clear");
+            ctx.playAudio("clear.wav");
         } else if (sound == GameCore.SOUND_CHAIN) {
-            ctx.playAudio("chain");
+            ctx.playAudio("chain.wav");
         } else if (sound == GameCore.SOUND_GAME_OVER) {
-            ctx.playAudio("gameover");
+            ctx.playAudio("gameover.wav");
         }
 
         renderer.render(canvas, core, panelOpen, panelPage, panelIndex);
@@ -162,7 +162,7 @@ public final class HextrisApp implements GameApp {
             } else {
                 changeDifficulty(-1);
             }
-            ctx.playAudio("rotate");
+            ctx.playAudio("rotate.wav");
             return true;
         }
         if (InputActions.MOVE_RIGHT.equals(action)) {
@@ -171,7 +171,7 @@ public final class HextrisApp implements GameApp {
             } else {
                 changeDifficulty(1);
             }
-            ctx.playAudio("rotate");
+            ctx.playAudio("rotate.wav");
             return true;
         }
         if (InputActions.MOVE_UP.equals(action) || InputActions.MOVE_DOWN.equals(action)) {
@@ -218,7 +218,7 @@ public final class HextrisApp implements GameApp {
         panelPage = PANEL_MAIN;
         panelIndex = 0;
         input.clear();
-        ctx.playAudio("menu");
+        ctx.playAudio("menu.wav");
     }
 
     @Override
