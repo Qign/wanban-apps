@@ -33,6 +33,41 @@ public final class Rules {
         if(m.type==BOMB&&target.type!=BOMB)return true;
         return m.type==target.type&&m.span==target.span&&m.size==target.size&&m.high>target.high;
     }
+    /** Allocation-free existence check for the acting player's pass announcement. */
+    public static boolean hasResponse(int[] hand,Move target){
+        if(target==null){for(int n:hand)if(n>0)return true;return false;}
+        if(target.type==ROCKET)return false;
+        if(hand[13]>0&&hand[14]>0)return true;
+        for(int r=0;r<13;r++)if(hand[r]>=4&&(target.type!=BOMB||r>target.high))return true;
+        if(target.type==BOMB)return false;
+        int type=target.type;
+        if(type==STRAIGHT||type==PAIR_RUN||type==PLANE||type==PLANE_SINGLE||type==PLANE_PAIR){
+            int copies=type==STRAIGHT?1:type==PAIR_RUN?2:3;
+            for(int high=target.high+1;high<12;high++){
+                int low=high-target.span+1;if(low<0)continue;boolean fits=true;
+                for(int r=low;r<=high;r++)if(hand[r]<copies){fits=false;break;}
+                if(!fits)continue;
+                if(type==PLANE_SINGLE||type==PLANE_PAIR){
+                    int groups=0,need=type==PLANE_PAIR?2:1;
+                    for(int r=0;r<15;r++)if((r<low||r>high)&&hand[r]>=need)groups++;
+                    if(type==PLANE_SINGLE&&hand[13]>0&&hand[14]>0)groups--;
+                    if(groups<target.span)continue;
+                }
+                return true;
+            }
+            return false;
+        }
+        int copies=type==SINGLE?1:type==PAIR?2:(type==FOUR_SINGLE||type==FOUR_PAIR)?4:3;
+        for(int main=target.high+1;main<15;main++){
+            if(hand[main]<copies)continue;
+            if(type==SINGLE||type==PAIR||type==TRIPLE)return true;
+            int singles=0,pairs=0;
+            for(int r=0;r<15;r++)if(r!=main){singles+=hand[r];if(hand[r]>=2)pairs++;}
+            if(type==TRIPLE_SINGLE&&singles>=1||type==TRIPLE_PAIR&&pairs>=1||type==FOUR_PAIR&&pairs>=2)return true;
+            if(type==FOUR_SINGLE&&singles>=2&&!(singles==2&&hand[13]>0&&hand[14]>0))return true;
+        }
+        return false;
+    }
     public static Move identify(int[] c,Move target){
         if(c==null||c.length!=15)return null;
         int n=0;for(int i=0;i<15;i++){if(c[i]<0||c[i]>(i<13?4:1))return null;n+=c[i];}

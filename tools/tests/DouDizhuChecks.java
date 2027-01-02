@@ -108,11 +108,12 @@ public final class DouDizhuChecks {
     }
     static String signature(StandardAi.Decision d){return d.bid+":"+(d.move==null?"pass":d.move.type+":"+Arrays.toString(d.move.counts()));}
     static class Context implements AppContext {
-        final Map<String,String> saves=new HashMap<String,String>();final List<Runnable> queued=new ArrayList<Runnable>();PauseAction[] actions;boolean tasks=true;
+        final Map<String,String> saves=new HashMap<String,String>();final List<Runnable> queued=new ArrayList<Runnable>();PauseAction[] actions;boolean tasks=true,audio,audioThrows;
+        final List<String> played=new ArrayList<String>();
         public int designWidth(){return 1280;}public int designHeight(){return 720;}public InputStream openAsset(String n)throws IOException{throw new FileNotFoundException(n);}
         public String saveGet(String k){return saves.get(k);}public void savePut(String k,String v){saves.put(k,v);}public void saveRemove(String k){saves.remove(k);}
-        public int bestScore(){return 0;}public void submitScore(int n){}public void playAudio(String n){}
-        public boolean canIUse(String c){return c.equals("tasks")?tasks:c.equals("save")||c.equals("pause.menu")||c.equals("ui");}
+        public int bestScore(){return 0;}public void submitScore(int n){}public void playAudio(String n){if(audioThrows)throw new IllegalStateException("unavailable");played.add(n);}
+        public boolean canIUse(String c){return c.equals("audio")?audio:c.equals("tasks")?tasks:c.equals("save")||c.equals("pause.menu")||c.equals("ui");}
         public void setPauseActions(PauseAction[] a,int n,AppCallback<String> cb){actions=a;}
         public AppJobs jobs(){return !tasks?null:new AppJobs(){
             public <T> AppTask run(final Callable<T> work,final AppCallback<T> cb){queued.add(()->{try{cb.onResult(work.call(),null);}catch(Exception ex){throw new RuntimeException(ex);}});return AppTask.NONE;}
@@ -169,7 +170,7 @@ public final class DouDizhuChecks {
         require(Canvas.overflows==0,"no text overflows");
     }
     public static void main(String[] args)throws Exception{
-        rules();tactics();model();application();
+        rules();tactics();model();application();DouDizhuVoiceChecks.run();
         System.out.println("{\"assertions\":"+checks+",\"self_play_games\":"+fullGames+",\"comparison_games\":"+comparisonGames+",\"standard_wins\":"+standardWins+",\"decisions\":"+decisions+",\"decision_mean_ms\":"+(totalDecisionNs/1000000.0/decisions)+",\"decision_max_ms\":"+(maxDecisionNs/1000000.0)+"}");
     }
 }

@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 import shutil
 import zipfile
+import wave
 
 ROOT=Path(__file__).resolve().parents[1]
 FORMAL=Path('D:/AI/Codex/wanban/design/斗地主')
@@ -47,7 +48,7 @@ def main():
     env=os.environ.copy();env['PATH']=str(Path(env['JAVA_HOME'])/'bin')+os.pathsep+env['PATH']
     sdk=pack.find_android_sdk()
     subprocess.run([str(pack.find_d8(sdk)),'--release','--lib',str(pack.compile_options(sdk)),
-                    '--classpath',str(WORK/'sdk-classpath.jar'),'--min-api','26','--output',str(WORK/'dex'),str(WORK/'classes.jar')],check=True,env=env)
+                    '--classpath',str(WORK/'sdk-classpath.jar'),'--min-api','23','--output',str(WORK/'dex'),str(WORK/'classes.jar')],check=True,env=env)
     dex=(WORK/'dex/classes.dex').read_bytes()
     cs,types,methods,fields,_,_=scanner.dex(dex)
     assert 'L'+source['entry'].replace('.','/')+';' in cs
@@ -64,12 +65,19 @@ def main():
             assert not missing,sorted(missing)
         linkage=str(args.host_apk)
     content=io.BytesIO()
+    asset_root=ROOT/'src/apps/doudizhu/src/main/assets'
+    assets={('assets/'+p.relative_to(asset_root).as_posix()):p.read_bytes() for p in asset_root.rglob('*') if p.is_file()}
+    audio_checker=load('doudizhu_audio_check',ROOT/'tools/tests/check_doudizhu_package.py')
+    audio_report=audio_checker.verify_audio(assets)
     with zipfile.ZipFile(content,'w',zipfile.ZIP_DEFLATED) as z:
         pack.zip_add(z,'manifest.json',(json.dumps({'version':2,'items':[source]},ensure_ascii=False,indent=2)+'\n').encode('utf-8'))
         pack.zip_add(z,'app.dex',dex)
+        for name,asset_data in sorted(assets.items()):pack.zip_add(z,name,asset_data)
     data=content.getvalue();assert len(data)<8*1024*1024
     dest=preserve(FORMAL/('斗地主-小应用包-v'+VERSION+'.wba'),data)
-    with zipfile.ZipFile(dest) as z:assert z.testzip() is None and set(z.namelist())=={'manifest.json','app.dex'}
+    with zipfile.ZipFile(dest) as z:
+        assert z.testzip() is None and set(z.namelist())=={'manifest.json','app.dex'}|set(assets)
+        for name,asset_data in assets.items():assert z.read(name)==asset_data
     # Isolated review catalog: validate all three layers without changing the release channel.
     stage=WORK/'metadata-review'
     (stage/'src/apps/doudizhu').mkdir(parents=True,exist_ok=True)
@@ -77,9 +85,7 @@ def main():
     shutil.copyfile(ROOT/'src/apps/doudizhu/manifest.json',stage/'src/apps/doudizhu/manifest.json')
     shutil.copyfile(dest,stage/('apps/tv.wanban.doudizhu/'+VERSION+'.wba'))
     row=dict(source,file='tv.wanban.doudizhu/'+VERSION+'.wba',size=len(data),sha256=hashlib.sha256(data).hexdigest())
-    (stage/'sources/apps').mkdir(parents=True,exist_ok=True)
-    (stage/'sources/apps/index.json').write_text(json.dumps({'version':2,'base':'apps/','items':[row]},ensure_ascii=False,indent=2),encoding='utf-8')
-    shutil.copyfile(stage/'sources/apps/index.json',stage/'index.json')
+    (stage/'index.json').write_text(json.dumps({'version':2,'base':'apps/','items':[row]},ensure_ascii=False,indent=2),encoding='utf-8')
     checker=Path('D:/Users/Documents/OS/wanban Wiki/Skills/wanban-apps-dev/scripts/check_release_metadata.py')
     check=subprocess.run([os.sys.executable,str(checker),'--repo',str(stage),'--app','doudizhu','--json'],capture_output=True,text=True,encoding='utf-8',env=dict(env,PYTHONIOENCODING='utf-8'),check=True)
     metadata=json.loads(check.stdout)
@@ -88,6 +94,8 @@ def main():
     report={'id':source['id'],'version':VERSION,'package':str(dest),'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),
             'dex_classes':len(cs),'sdk_bundled':False,'market_index_modified':False,'host_sdk_linkage_checked':linkage,'television_tested':False,
             'category':source['category'],'metadata_review_catalog':str(stage),'metadata_errors':metadata['errors'],'metadata_warnings':metadata['warnings']}
+    report.update(audio_clips=len(assets),audio_source_hashes_verified=True,host_48_sample_capacity_verified=False)
+    report.update(audio_report)
     (WORK/'package-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print(json.dumps(report,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

@@ -5,6 +5,67 @@
   "proxy": "https://gh-proxy.org/",
   "items": [
     {
+      "id": "tv.wanban.bombyard",
+      "name": "炸弹小院",
+      "publisher": "玩伴",
+      "type": "game",
+      "kind": "DEX",
+      "category": "action",
+      "tags": [
+        "庭院",
+        "闯关",
+        "连锁爆炸"
+      ],
+      "version": "0.1.0",
+      "apiVersion": 1,
+      "entry": "tv.wanban.apps.bombyard.BombYardApp",
+      "desc": "在暖色小院里放炸弹、炸开木箱、躲开火焰，清掉小怪并找到钥匙后到院门过关。五座小院支持完整单人闯关与本地双人合作，能连锁引爆、拾取强化、扶起队友。",
+      "instructions": "首页选择单人闯关或双人合作，左右选择已解锁的小院，确定开始。方向键走格子，确定放炸弹，炸弹约2.4秒后沿十字爆炸；虚线格显示当前范围，木箱和陶盆挡住本次火焰，石墙和树篱不能炸毁。找到标记木箱里的钥匙、清光小怪后，全员靠近右下院门过关。自己的炸弹会扣血，队友炸弹只使你短暂眩晕；靠近眩晕队友可加快恢复，靠近倒地队友1.2秒消耗一次救援恢复1点生命，每关共两次。双人模式需要两个不同控制器，在加入画面各按一次确定绑定，不能只依靠宿主FC玩家设置；控制器断开后停止关卡计时并等待重新加入。直接触屏支持单人模式，使用下方方向与放炸弹按钮，也可在棋盘内滑动一步；双人模式使用两个独立控制器。返回交宿主暂停。关卡进度按单/双人分别保存；退出后从已解锁小院重新开局。",
+      "releaseNotes": "首个试玩候选：五座小院、单人与本地双人合作、炸箱找钥匙、两类小怪、连锁爆炸、三种补给与队友救援；沿用已确认的FigCraft庭院画风。",
+      "capabilities": [
+        "input.dpad",
+        "pause",
+        "save",
+        "bestscore",
+        "players",
+        "audio",
+        "pause.menu"
+      ],
+      "input": {
+        "actions": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right",
+          "confirm",
+          "pointer.down",
+          "pointer.move",
+          "pointer.up"
+        ],
+        "labels": {
+          "move.up": "向上 / 选择",
+          "move.down": "向下 / 选择",
+          "move.left": "向左 / 选关",
+          "move.right": "向右 / 选关",
+          "confirm": "放炸弹 / 确定"
+        },
+        "repeat": [
+          "move.up",
+          "move.down",
+          "move.left",
+          "move.right"
+        ],
+        "pointer": {
+          "mode": "drag"
+        },
+        "pad": "auto"
+      },
+      "backPolicy": "hall",
+      "file": "tv.wanban.bombyard/0.1.0.wba",
+      "size": 116062,
+      "sha256": "f19f2b1209ceb6793348362b9f9f9130711006a87b7c2bc98917bae518eabd93"
+    },
+    {
       "id": "tv.wanban.cavetreasure",
       "name": "矿洞探宝",
       "desc": "每趟随机矿洞，规划挖宝与回程，赶在塌方前撤离。完成本局可选委托，还能带回额外奖励。",
@@ -91,13 +152,14 @@
       "backPolicy": "hall",
       "file": "tv.wanban.dianbing/0.1.5.wba",
       "size": 20320,
-      "sha256": "758d0bc4c23549d252477988d77da739ebe11ed823999e5dd29e8d6e3ff12cbe"
+      "sha256": "758d0bc4c23549d252477988d77da739ebe11ed823999e5dd29e8d6e3ff12cbe",
+      "icon": "covers/apps/dianbing/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.doudizhu",
       "name": "斗地主",
       "desc": "经典三人斗地主，一人对两名标准电脑，按1/2/3分叫地主。合理拆牌、保留关键牌并与农民队友配合，争取率先出完手牌；支持离线对局、本地战绩与本局续玩。",
-      "instructions": "开始游戏后轮流叫分，可以不叫，或叫高于当前最高分的1/2/3分；全部不叫则重新发牌。地主获得并公开三张底牌后先出，任一农民出完即农民方获胜。\n\n左右移动手牌焦点，OK勾选，下键进入出牌/提示/不出/清空/整组操作栏，上键回手牌。提示可以循环查看，整组选择当前焦点的同点数牌。触屏点按或滑动选牌，反向拖动缩小范围；点击出牌才提交。领出时不能不出，连续两家不出由最后出牌者重新领出。\n\n返回键或手机宿主手势打开暂停面板，面板内可查看详细玩法和战绩。本局自动保存，重新进入后选择继续本局恢复。",
+      "instructions": "开始游戏后轮流叫分，可以不叫，或叫高于当前最高分的1/2/3分；全部不叫则重新发牌。地主获得并公开三张底牌后先出，任一农民出完即农民方获胜。\n\n左右移动手牌焦点，亮框和箭头表示当前牌；OK勾选后牌面变暖黄、显示勾并抬得更高。上键进入上方的出牌/提示/不出/清空/整组操作栏，下键回手牌。提示可以循环查看，整组选择当前焦点的同点数牌。触屏点按或滑动选牌，反向拖动缩小范围；点击出牌才提交。领出时不能不出，连续两家不出由最后出牌者重新领出。\n\n返回键或手机宿主手势打开暂停面板，面板内可查看详细玩法和战绩。本局自动保存，重新进入后选择继续本局恢复。语音需使用宿主0.5.6.10及以上，在声音设置中开启小应用音效并调高系统媒体音量。",
       "publisher": "玩伴",
       "type": "game",
       "category": "board-card",
@@ -106,7 +168,7 @@
         "回合制"
       ],
       "kind": "DEX",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.doudizhu.DouDizhuApp",
       "capabilities": [
@@ -115,9 +177,10 @@
         "pause",
         "pause.menu",
         "ui",
-        "tasks"
+        "tasks",
+        "audio"
       ],
-      "releaseNotes": "首版：单机经典对局、标准电脑、暖灰牌面、触屏滑选与本局存档。",
+      "releaseNotes": "普通牌面调亮为暖象牙白；当前焦点牌增加亮色粗框、小幅抬起与跟随箭头，已选牌使用暖黄底、勾选与更高抬起。新增48条离线女声，覆盖叫分、出牌、过牌、剩牌和结算，采用OGG压缩减小包体。完整语音建议宿主0.5.6.10及以上；电视及手机效果待实测。",
       "input": {
         "actions": [
           "move.left",
@@ -139,9 +202,9 @@
         "pad": "none"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.doudizhu/0.1.0.wba",
-      "size": 26605,
-      "sha256": "a29c2d30595e2fa999dd8f209022396c7dd19ff09fbf9b55d84b91ab0df0254f"
+      "file": "tv.wanban.doudizhu/0.1.2.wba",
+      "size": 352159,
+      "sha256": "8058dc85af09663c913d1cb44c00892ada27b2169b5dd019baf40158ad4221d4"
     },
     {
       "id": "tv.wanban.embertrain",
@@ -243,7 +306,8 @@
       "backPolicy": "hall",
       "file": "tv.wanban.etching/0.1.2.wba",
       "size": 14806,
-      "sha256": "e441e7ba34f41ebf4db6244020c77076058e9a70e3dd05d5f06cf15be95b3edd"
+      "sha256": "e441e7ba34f41ebf4db6244020c77076058e9a70e3dd05d5f06cf15be95b3edd",
+      "icon": "covers/apps/etching/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.frozenwinter",
@@ -296,7 +360,8 @@
       "releaseNotes": "地图直接下令，侧栏预览进攻与调兵。三方使用相同战力规则，取消阵营克制。返回打开大厅暂停，支持战报、统计与敌军快进。",
       "file": "tv.wanban.frozenwinter/0.2.1.wba",
       "size": 38702,
-      "sha256": "47c91fff04842458cb2e1cdb40e493225dcbad4eb7a0c00e0549804d46ade32b"
+      "sha256": "47c91fff04842458cb2e1cdb40e493225dcbad4eb7a0c00e0549804d46ade32b",
+      "icon": "covers/apps/frozenwinter/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.hextd",
@@ -345,19 +410,21 @@
       "backPolicy": "hall",
       "file": "tv.wanban.hextd/0.1.7.wba",
       "size": 27188,
-      "sha256": "957995f252273dca2653966c4bfe32ffb0ad0f5a265dec799bd093d4d99db9c0"
+      "sha256": "957995f252273dca2653966c4bfe32ffb0ad0f5a265dec799bd093d4d99db9c0",
+      "icon": "covers/apps/hextd/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.hextris",
       "name": "六边消消",
-      "desc": "夜色蛛网新视觉：圆角矩形下落块、低饱和六色不刺眼、横向难度胶囊（简单/一般/困难）",
+      "icon": "covers/apps/hextris/icon-uiv2.1-v1.png",
+      "desc": "旋转六边形接住六色色块，三个同色横向、纵向或拐角相连即可消除。整理六条边，争取更长连锁和更高得分。",
       "type": "game",
       "tags": [
         "益智",
         "休闲"
       ],
       "kind": "DEX",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.hextris.HextrisApp",
       "cover": "covers/hextris-v2.jpg",
@@ -397,9 +464,12 @@
         "pad": "auto"
       },
       "backPolicy": "hall",
-      "file": "tv.wanban.hextris/0.1.10.wba",
-      "size": 16717,
-      "sha256": "a9b8ff7091c95a3b6678cc6259c94018e1ebadcec8cd7992e38a38c47bb630f5"
+      "category": "puzzle",
+      "instructions": "左右旋转，按 OK 开始，游戏中按住 OK 加速下落；返回打开暂停，选择继续游戏恢复。简单始终六色单颗；一般第4批起双颗；困难第4批双颗、第7批起三颗，落速相同。淡色框提示当前落点，外沿亮起提示堆高危险。连锁逐段结算直到消尽；音效需开启宿主“声音 → 小应用音效”。仅支持按键或虚拟手柄。",
+      "releaseNotes": "新增平滑旋转、落地轻弹、消除闪亮与向内收拢动画；新增落点预览和分边危险提示。简单六色单颗和落速保持不变，一般第4批双颗、困难第7批三颗并提前提示。取消三次连锁截断，逐段累加奖励至无匹配，显示连锁数；补齐七个原创短音效与规则说明。 六色改用不同明度的珊瑚、金黄、松绿、浅蓝、莓紫和米白，提升辨识度并保留柔和深色背景。",
+      "file": "tv.wanban.hextris/0.1.11.wba",
+      "size": 48496,
+      "sha256": "41698540aac733d711886d5dc347dc4c223887b4c32cf7c43f771bc93a7cc1ec"
     },
     {
       "id": "tv.wanban.hexwar",
@@ -494,7 +564,8 @@
       "backPolicy": "hall",
       "file": "tv.wanban.ironoutpost/0.2.0.wba",
       "size": 19093,
-      "sha256": "89ebced3544109f4d28afec973e8b7afd64e619bbb415f0d6111f94673837a9d"
+      "sha256": "89ebced3544109f4d28afec973e8b7afd64e619bbb415f0d6111f94673837a9d",
+      "icon": "covers/apps/ironoutpost/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.kitchenclash",
@@ -593,7 +664,8 @@
       "backPolicy": "hall",
       "file": "tv.wanban.maze/0.1.1.wba",
       "size": 11698,
-      "sha256": "cfde3728d895cd9f2d0979cd05a2ab6400fa6879381fa1a0bd83b1c663866810"
+      "sha256": "cfde3728d895cd9f2d0979cd05a2ab6400fa6879381fa1a0bd83b1c663866810",
+      "icon": "covers/apps/maze/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.memorywarehouse",
@@ -727,47 +799,8 @@
       "backPolicy": "internal",
       "file": "tv.wanban.plane/0.2.2.wba",
       "size": 24497,
-      "sha256": "f15976f7bafed5818f351029a59ed48b2af5b0a76f72c065e327c033c1586f90"
-    },
-    {
-      "id": "tv.wanban.platformprobe",
-      "name": "平台能力验收",
-      "desc": "玩家 P1～P4 绑定、设备信息、后台任务与定时器联合验收",
-      "type": "app",
-      "kind": "DEX",
-      "version": "0.1.0",
-      "apiVersion": 1,
-      "entry": "tv.wanban.apps.platformprobe.PlatformProbeApp",
-      "tags": [
-        "工具",
-        "测试"
-      ],
-      "capabilities": [
-        "input.dpad",
-        "pause",
-        "players",
-        "device.info",
-        "tasks"
-      ],
-      "input": {
-        "actions": [
-          "move.left",
-          "move.right",
-          "move.up",
-          "move.down",
-          "confirm",
-          "menu"
-        ],
-        "repeat": [],
-        "pointer": {
-          "mode": "none"
-        },
-        "pad": "auto"
-      },
-      "backPolicy": "hall",
-      "file": "tv.wanban.platformprobe/0.1.0.wba",
-      "size": 8209,
-      "sha256": "f2854e5e4a3f99c312c5cec152b7e71421459dec0a9f33a3e6dc520391f8a08f"
+      "sha256": "f15976f7bafed5818f351029a59ed48b2af5b0a76f72c065e327c033c1586f90",
+      "icon": "covers/apps/plane/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.rhythmcatch",
@@ -825,7 +858,7 @@
       ],
       "kind": "DEX",
       "version": "0.5.0",
-      "cover": "covers/tv.wanban.zizhenmozhan.png",
+      "cover": "covers/apps/zizhenmozhan/detail-v1/mozhan-field.png",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.zizhenmozhan.MozhanApp",
       "capabilities": [
@@ -860,7 +893,13 @@
       "backPolicy": "hall",
       "file": "tv.wanban.zizhenmozhan/0.5.0.wba",
       "size": 437613,
-      "sha256": "7f81054a32c4d5d19426990c2509d2952b584e190a4042b8ad8b3363c943ba9a"
+      "sha256": "7f81054a32c4d5d19426990c2509d2952b584e190a4042b8ad8b3363c943ba9a",
+      "screenshots": [
+        "covers/apps/zizhenmozhan/detail-v1/battleReg040.png",
+        "covers/apps/zizhenmozhan/detail-v1/battle040.png",
+        "covers/apps/zizhenmozhan/detail-v1/tacticReg040.png",
+        "covers/apps/zizhenmozhan/detail-v1/libReg040.png"
+      ]
     }
   ]
 }

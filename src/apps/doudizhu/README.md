@@ -1,54 +1,39 @@
-# 斗地主 0.1.1
+# 斗地主 0.1.2
 
-玩伴官方离线 Java DEX 小应用。ID 固定为 `tv.wanban.doudizhu`，入口为 `tv.wanban.apps.doudizhu.DouDizhuApp`。
+玩伴官方离线 Java DEX 小应用，ID为tv.wanban.doudizhu，入口为tv.wanban.apps.doudizhu.DouDizhuApp。一名玩家与两名标准电脑，1／2／3分叫地主，支持完整牌型、循环提示、整组同点数选牌、积分战绩与本局续玩。
 
-一名玩家与两名标准电脑，1／2／3 分叫地主，仅经典随机对局。支持完整牌型、提示循环、整组同点数选牌、本地积分、战绩与本局续玩。使用暖灰牌面、44 号加粗紧凑手牌点数和原生矢量花色，不依赖字体是否包含花色字符。
+本版使用暖象牙白牌面、焦点箭头／小幅抬牌、暖黄勾选与更高抬牌，并新增48条离线女声。全部语音由已确认WAV转成OGG Vorbis，沿用试听通过的libvorbis -q:a 3 -ar 24000 -ac 1 -map_metadata -1；音色、音量和编排保持原处理结果。48条OGG共346,065字节，WBA为352,159字节，较WAV候选1,230,056字节缩小71.4%。
 
 ## 操作与宿主
 
-- 遥控器：左右移动手牌焦点，OK 勾选，上键进入上方操作栏，下键返回下方手牌；轮到自己出牌时默认聚焦手牌。操作栏包含出牌、提示、不出、清空、整组。
-- 触屏：点选或滑动选择范围，反向拖动可缩小范围；取消或暂停恢复手势前的选择。滑动不自动出牌，须点击出牌提交。
-- 暂停由宿主返回键／手机宿主手势处理，游戏不自绘暂停入口，也不预留右下角菜单区域。
-- 宿主暂停面板注册“玩法与操作”“我的战绩”两个按钮。
-- 声明 `input.pointer.mode=drag`，直接接收 `pointer.down/move/up`。宿主取消触摸时调用 `releaseInputs()`。
-- 电脑与提示计算依赖 `tasks`，缺少时显示升级提示；存档使用 `save`，暂停扩展使用 `pause.menu` 与 `ui`。
+- 左右移动手牌焦点，OK勾选；上键进入出牌／提示／不出／清空／整组操作栏，下键回手牌。触屏点选／滑选，反向拖动缩小范围；出牌需点击提交，暂停／取消恢复手势前的选择。
+- 返回键或手机宿主手势打开宿主暂停面板，应用提供“玩法与操作”“我的战绩”，不自绘暂停菜单或预留右下热区。
+- input.pointer.mode=drag；依赖tasks、save、pause.menu、ui，语音声明audio并使用现有AppContext.playAudio。SDK仍为v1，无新增接口或协议字段。
+- 完整48种样本建议宿主0.5.6.10及以上。设置“声音 → 小应用音效”及系统媒体音量决定是否可听；没有音效能力时正常进行对局。旧宿主可能缺失部分语音。
 
-## 结构
+## 语音与维护
 
-- `Rules`：唯一牌型识别、比较和候选生成实现，人类输入与电脑共用。
-- `Game`：物理牌、叫分、轮转、结算和可校验存档。
-- `StandardAi`：只接收自身手牌与公开信息，做有上限的拆牌规划、风险评估和农民协作。首版未做隐藏手牌抽样搜索。
-- `DouDizhuApp`：输入、后台工作、存档与宿主生命周期。迟到结果按会话与请求序号丢弃，暂停中不推进对局。
-- `TableRenderer`：1280×720 Canvas 牌桌，绘制热路径复用 Paint、RectF、Path。
+src/main/assets/audio/仅放48个OGG，voice/voice-lines-ogg-v1.json记录台词、时长、编码参数、OGG哈希、来源WAV哈希与解码PCM体积。voice-lines-v1.json保留原WAV溯源。语音来自Microsoft zh-CN-XiaoxiaoNeural，经edge-tts生成；不包含音乐或第三方斗地主录音。
 
-后续难度可沿用规则和观察接口，单独添加策略配置；当前仅开放标准档。
+应用按文件时长加140ms串行调度；电脑等待播报，事件顺序为出牌、剩牌或春天及胜负。主动过牌为“不要”，确实无牌可压为“要不起”。暂停／退出丢弃队列，内部新局保留当前短句剩余等待以防重叠。SDK没有单句完成或停止回调，实际设备首次解码、切后台和静音需联调。
 
-## 本地验证与打包
+原音MP3、处理WAV和历史候选都保留在正式目录D:/AI/Codex/wanban/design/斗地主/。离线转换运行python tools/convert_doudizhu_ogg.py；工具检查原WAV哈希，导出正式OGG素材／清单并更新Java引用，原runtime WAV移入build备份，不混入WBA。generate_doudizhu_voice.py默认仅维护原音归档；制作新台词后再转换，不用它将旧WAV重新混入生产assets。现有不同内容拒绝覆盖，新增音色或参数应另建素材版本。
 
-在仓库根执行：
+## 验证与发布
 
-```powershell
+按知识库C-01 §3.7–3.10、F-01 §4–5／§6.7及wanban-apps-dev技能执行，渠道基线0.1.1，本次发布0.1.2，历史包保留。没有独立图标，继续宿主默认展示。
+
+~~~powershell
 python tools/tests/test_doudizhu.py
 .\gradlew.bat :apps:doudizhu:assembleRelease :apps:doudizhu:lintRelease :sdk:assembleRelease --offline --console=plain
-python tools/build_doudizhu_review.py --host-apk "D:/AI/Codex/wanban/design/玩伴TV/玩伴-市场与个人库-v0.5.6.6/WanbanTV-arm64-v0.5.6.6-release.apk"
-```
+python tools/pack.py --app doudizhu --version 0.1.2
+python tools/tests/check_doudizhu_package.py --host-apk <实际宿主APK>
+python tools/tests/test_pack_budgets.py
+python 'D:/Users/Documents/OS/wanban Wiki/Skills/wanban-apps-dev/scripts/check_release_metadata.py' --repo . --app doudizhu
+~~~
 
-先按本机实际路径配置 JAVA_HOME、ANDROID_HOME 和 GRADLE_USER_HOME；本次使用的 Gradle 缓存为 D:/Developer/DevTools/gradle-cache。打包脚本从工程读取版本，校验为渠道索引下一 patch，拒绝覆盖已发布版本；只生成正式目录内的本地审阅 WBA，不修改市场索引或执行发布。测试脚本输出同一套生产代码的桌面 JAR 和预览，桌面使用 AWT 图形适配器，适配器不进入 WBA。首版 archive_doudizhu.py 是历史归档工具，仍固定生成 0.1.0 文档，不用于本版。
+上例记录本次发布步骤，0.1.2发布后不可再次出包覆盖。后续以当前渠道patch加一。build_doudizhu_review.py仅用于未发布版本的本地审阅。
 
-元数据按 C-01 §3.7–3.9 和 F-01 §4–5 核对：主分类 board-card，简介、操作说明、版本说明分开。审阅打包器会在构建目录生成隔离的本地验收索引，调用知识库 wanban-apps-dev 的 check_release_metadata.py，核对工程／包内／验收索引三处一致；不将它混同为发布索引。
+30,566项Java断言覆盖规则、完整对局、语音事件／排序／取消、抬牌命中和触屏；Release和Lint通过。包检查逐条校验48个OGG的哈希、格式、时长和实际解码、源码文件映射及宿主SDK链接；三处元数据核对0错误／0警告。OGG缩小存储和下载，解码后仍占约2.64MB PCM，不能当成运行内存同比降低。
 
-正式产物目录：`D:/AI/Codex/wanban/design/斗地主/`。同名产物内容不同时增加修订后缀，保留历史。
-
-## 规则取舍
-
-无癞子，不设抢地主、加倍和明牌。飞机带单附件点数互异且不得同时带双王；飞机带对的对子点数互异；四带二单可带一对，但不能带双王。顺子、连对和飞机主体不含 2 与王。炸弹、王炸和春天各翻倍。更完整说明见正式目录设计稿。
-
-## 已验证和限制
-
-0.1.1 已通过 27,259 项断言，包含上下切区、边界不反跳、选牌与焦点保留、叫分结束默认聚焦手牌，以及规则／候选枚举、牌守恒、完整模拟对局、信息隔离、触屏／遥控器、异步暂停／重开、存档和结算去重检查。Android Release 与 Lint 通过，WBA 的 SDK 引用按宿主 0.5.6.6 实际 APK 核对。
-
-## 右下角菜单来源
-
-用户反馈的“菜单”由宿主 ArcadeView.drawMouseButtons() 叠加，不在游戏绘制代码中。文档对应 F-01 §4.6“宿主自己的浮层与右下菜单入口优先处理输入”和 C-03 §4.6“宿主浮层与右下菜单优先”。这些描述的是宿主行为，没有要求游戏添加菜单。本轮依用户确认只修改游戏，未修改宿主和上述协议；游戏继续不自绘暂停入口。
-
-未连接电视或手机实测；桌面性能、颜色和选牌体验不能替代真机结论。标准档当前采用手工评分，强度仍需真人试玩调整。没有接入音频或新增美术资源。
+桌面Java Sound没有内置Vorbis解码器：验证脚本将同一组出包OGG解码为桌面专用WAV放入JAR，适配器将.ogg请求映射到该副本；WBA中只有OGG。桌面启动／存档／资源读取通过，桌面效果不等于电视或手机实测。实际设备音质、冷加载、暂停／静音清场及完整对局仍待实测。

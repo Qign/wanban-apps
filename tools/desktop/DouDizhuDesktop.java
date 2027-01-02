@@ -9,6 +9,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.sound.sampled.*;
 import javax.swing.*;
 import tv.wanban.apps.doudizhu.DouDizhuApp;
 import tv.wanban.sdk.*;
@@ -20,20 +22,23 @@ public final class DouDizhuDesktop extends JPanel {
     private final DesktopContext context=new DesktopContext(false);
     private final DouDizhuApp app=new DouDizhuApp(context);
     private final Set<Integer> held=new HashSet<Integer>();
-    private boolean menu;
+    private boolean menu,focusPaused;
     private final javax.swing.Timer timer;
     DouDizhuDesktop(){
         setPreferredSize(new Dimension(1280,720));setBackground(new Color(0x23433c));setFocusable(true);app.start(now());
         addKeyListener(new KeyAdapter(){
             public void keyPressed(KeyEvent e){key(e,true);}public void keyReleased(KeyEvent e){key(e,false);}
         });
-        addFocusListener(new FocusAdapter(){public void focusLost(FocusEvent e){held.clear();app.releaseInputs();}});
+        addFocusListener(new FocusAdapter(){
+            public void focusLost(FocusEvent e){held.clear();app.releaseInputs();if(!menu){focusPaused=true;app.pause(now());context.stopAudio();}}
+            public void focusGained(FocusEvent e){if(focusPaused&&!menu){focusPaused=false;app.resume(now());}}
+        });
         MouseAdapter mouse=new MouseAdapter(){
             public void mousePressed(MouseEvent e){pointer(e,"pointer.down",InputEvent.DOWN);}
             public void mouseDragged(MouseEvent e){pointer(e,"pointer.move",InputEvent.AXIS);}
             public void mouseReleased(MouseEvent e){pointer(e,"pointer.up",InputEvent.UP);}
         };addMouseListener(mouse);addMouseMotionListener(mouse);
-        timer=new javax.swing.Timer(33,e->{if(!menu)app.draw(canvas,now());repaint();});timer.start();
+        timer=new javax.swing.Timer(33,e->{if(!menu&&!focusPaused)app.draw(canvas,now());repaint();});timer.start();
     }
     static long now(){return System.nanoTime()/1000000;}
     private void key(KeyEvent e,boolean down){
@@ -55,7 +60,7 @@ public final class DouDizhuDesktop extends JPanel {
         app.onInput(InputEvent.pointer(action,phase,"mouse",x,y,now()));
     }
     private void pauseMenu(){
-        menu=true;held.clear();app.pause(now());
+        menu=true;held.clear();app.pause(now());context.stopAudio();
         while(true){
             PauseAction[] actions=context.actions;String[] choices=new String[actions.length+3];
             choices[0]="继续";choices[1]="重新开始";choices[2]="返回首页";for(int i=0;i<actions.length;i++)choices[i+3]=actions[i].label;
@@ -65,18 +70,21 @@ public final class DouDizhuDesktop extends JPanel {
                 if(confirm==JOptionPane.OK_OPTION){String blob=context.saveGet("doudizhu.v1");if(blob!=null)context.savePut("doudizhu.v1",blob.split("#",-1)[0]+"#");app.stop();app.start(now());break;}}
             else if(hit==2){app.stop();app.start(now());break;}
             else if(actions[hit-3].enabled&&context.callback!=null)context.callback.onResult(actions[hit-3].id,null);
-        }menu=false;app.resume(now());requestFocusInWindow();
+        }menu=false;focusPaused=false;app.resume(now());requestFocusInWindow();
     }
     @Override protected void paintComponent(Graphics graphics){
         super.paintComponent(graphics);Graphics2D g=(Graphics2D)graphics.create();double scale=Math.min(getWidth()/1280.0,getHeight()/720.0);
         g.translate((getWidth()-1280*scale)/2,(getHeight()-720*scale)/2);g.scale(scale,scale);g.drawImage(canvas.image,0,0,null);g.dispose();
     }
-    private void close(){timer.stop();app.pause(now());app.stop();context.worker.shutdownNow();}
+    private void close(){timer.stop();app.pause(now());app.stop();context.close();}
     static final class DesktopContext implements AppContext {
         final Properties saves=new Properties();final java.nio.file.Path file;
         final ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"doudizhu-desktop-ai");t.setDaemon(true);return t;});
+        final ExecutorService audioWorker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"doudizhu-desktop-audio");t.setDaemon(true);return t;});
+        final Set<Clip> clips=new HashSet<Clip>();final AtomicInteger audioGeneration=new AtomicInteger();final boolean audioEnabled;
         PauseAction[] actions=new PauseAction[0];AppCallback<String> callback;
         DesktopContext(boolean smoke){
+            audioEnabled=!smoke;
             java.nio.file.Path path=null;try{
                 java.nio.file.Path jar=smoke?null:Paths.get(DouDizhuDesktop.class.getProtectionDomain().getCodeSource().getLocation().toURI());
                 if(jar!=null){
@@ -87,10 +95,39 @@ public final class DouDizhuDesktop extends JPanel {
         }
         private void flush(){if(file==null)return;try(OutputStream out=Files.newOutputStream(file)){saves.store(out,"DouDizhu desktop saves");}catch(IOException e){System.err.println("Save write failed: "+e.getMessage());}}
         public int designWidth(){return 1280;}public int designHeight(){return 720;}
-        public InputStream openAsset(String s)throws IOException{throw new FileNotFoundException(s);}
+        public InputStream openAsset(String s)throws IOException{
+            if(s==null||s.contains("..")||s.startsWith("/")||s.indexOf(92)>=0)throw new FileNotFoundException(String.valueOf(s));
+            InputStream in=DouDizhuDesktop.class.getResourceAsStream("/assets/"+s);
+            if(in==null)throw new FileNotFoundException(s);return in;
+        }
         public String saveGet(String key){return saves.getProperty(key);}public void savePut(String key,String value){saves.setProperty(key,value);flush();}
-        public void saveRemove(String key){saves.remove(key);flush();}public int bestScore(){return 0;}public void submitScore(int n){}public void playAudio(String name){}
-        public boolean canIUse(String s){return s.equals("tasks")||s.equals("save")||s.equals("ui")||s.equals("pause.menu");}
+        public void saveRemove(String key){saves.remove(key);flush();}public int bestScore(){return 0;}public void submitScore(int n){}
+        public void playAudio(String name){
+            if(!audioEnabled)return;final int generation=audioGeneration.get();
+            audioWorker.execute(()->{
+                Clip sound=null;
+                try(InputStream raw=openDesktopAudio(name);
+                    AudioInputStream audio=AudioSystem.getAudioInputStream(new BufferedInputStream(raw))){
+                    sound=AudioSystem.getClip();sound.open(audio);final Clip clip=sound;
+                    clip.addLineListener(e->{if(e.getType()==LineEvent.Type.STOP){synchronized(clips){clips.remove(clip);}clip.close();}});
+                    synchronized(clips){
+                        if(generation!=audioGeneration.get()){clip.close();return;}
+                        clips.add(clip);clip.start();
+                    }
+                }catch(Exception e){if(sound!=null)sound.close();}
+            });
+        }
+        InputStream openDesktopAudio(String name)throws IOException{
+            // Java Sound has no bundled Vorbis decoder. These WAVs are decoded from the shipping OGG.
+            return name.endsWith(".ogg")?openAsset("desktop-audio/"+name.substring(0,name.length()-4)+".wav"):openAsset("audio/"+name);
+        }
+        void stopAudio(){
+            audioGeneration.incrementAndGet();
+            Clip[] copy;synchronized(clips){copy=clips.toArray(new Clip[0]);clips.clear();}
+            for(Clip clip:copy){clip.stop();clip.close();}
+        }
+        void close(){stopAudio();worker.shutdownNow();audioWorker.shutdownNow();}
+        public boolean canIUse(String s){return s.equals("audio")?audioEnabled:s.equals("tasks")||s.equals("save")||s.equals("ui")||s.equals("pause.menu");}
         public AppJobs jobs(){return new AppJobs(){
             public <T> AppTask run(final Callable<T> work,final AppCallback<T> callback){
                 final AtomicBoolean cancelled=new AtomicBoolean();Future<?> f=worker.submit(()->{
@@ -109,9 +146,14 @@ public final class DouDizhuDesktop extends JPanel {
             DesktopContext context=new DesktopContext(true);DouDizhuApp app=new DouDizhuApp(context);
             app.start(now());app.draw(new Canvas(),now());app.onKeyDown("confirm",now());
             if(context.saveGet("doudizhu.v1")==null)throw new AssertionError("Desktop package start/save failed");
-            app.stop();context.worker.shutdownNow();System.out.println("Packaged desktop smoke test passed");return;
+            try(InputStream packed=context.openAsset("audio/bomb.ogg");
+                InputStream raw=context.openDesktopAudio("bomb.ogg");
+                AudioInputStream audio=AudioSystem.getAudioInputStream(new BufferedInputStream(raw))){
+                if(packed.read()<0||audio.getFrameLength()<=0)throw new AssertionError("Missing packaged or decoded audio");
+            }catch(Exception e){throw new AssertionError(e);}
+            app.stop();context.close();System.out.println("Packaged desktop start/save/audio-asset smoke test passed");return;
         }
-        SwingUtilities.invokeLater(()->{JFrame frame=new JFrame("斗地主 0.1.0 · 鼠标滑选 / 方向键+Enter · Esc 暂停");
+        SwingUtilities.invokeLater(()->{JFrame frame=new JFrame("斗地主 0.1.2 · 女声播报 · 鼠标滑选 / 方向键+Enter · Esc 暂停");
             DouDizhuDesktop panel=new DouDizhuDesktop();frame.setContentPane(panel);frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
             frame.pack();frame.setMinimumSize(new Dimension(960,570));frame.setLocationRelativeTo(null);frame.setVisible(true);panel.requestFocusInWindow();
             frame.addWindowListener(new WindowAdapter(){public void windowClosed(WindowEvent e){panel.close();}});});
