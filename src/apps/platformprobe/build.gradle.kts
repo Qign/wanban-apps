@@ -8,4 +8,4 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
-dependencies { compileOnly(project(":sdk")) }
+dependencies { compileOnly(project(path = ":sdk", configuration = "pinnedSdk")) }

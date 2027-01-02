@@ -18,8 +18,8 @@ EXCLUDED = {'build', '.gradle', '.git', '__pycache__'}
 SEMVER = re.compile(r'^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$')
 TOOL_FILES = ['tools/app.py', 'tools/app_pipeline.py', 'tools/app_publish.py',
               'tools/app_dex.py', 'tools/pack.py', 'tools/app_news.py', 'tools/source_catalog.py',
-              'tools/sdk_api.py', 'tools/sdk/SdkArrayValues.java',
-              'tools/tests/test_sdk_api.py',
+              'tools/sdk_api.py', 'tools/sdk_artifact.py', 'tools/sdk/SdkArrayValues.java',
+              'tools/tests/test_sdk_api.py', 'tools/tests/test_sdk_artifact.py',
               'tools/APP_TOOL.md', 'tools/APP_DIRECTORIES.md', 'tools/app_layout.py',
               'tools/tests/test_app_layout.py', 'tools/app.local.example.json', 'tools/tests/test_app_tool.py']
 
@@ -243,6 +243,8 @@ def check_candidate(state, local):
     sdk_root = env.get('ANDROID_HOME') or env.get('ANDROID_SDK_ROOT')
     jar = Path(sdk_root) / 'platforms/android-35/android.jar' if sdk_root else None
     state['sdk_api'] = sdk_checker.check_sdk(stage, env.get('JAVA_HOME'), jar)
+    artifact = load_module('candidate_sdk_artifact', stage / 'tools/sdk_artifact.py')
+    state['sdk_release'] = artifact.validate_lock(stage)
     for i, check in enumerate(state['config'].get('checks', [])):
         classes = run / f'checks-{i}'
         classes.mkdir(exist_ok=True)
@@ -298,14 +300,18 @@ def build_candidate(state, local, online=False):
     env = environment(local)
     gradle = local.get('gradle') or stage / ('gradlew.bat' if os.name == 'nt' else 'gradlew')
     command([gradle, f':apps:{module}:assembleRelease', f':apps:{module}:lintRelease',
-             ':sdk:assembleRelease', '--no-daemon', '--console=plain', *([] if online else ['--offline'])],
+             ':sdk:assembleRelease', '-PpythonExecutable=' + os.sys.executable,
+             '--no-daemon', '--console=plain', *([] if online else ['--offline'])],
             stage, env, run / 'gradle.log')
     pack = load_module('candidate_pack', stage / 'tools/pack.py')
     work = run / 'dex'; work.mkdir()
-    for aar, name in ((stage / f'src/apps/{module}/build/outputs/aar/{module}-release.aar', 'app.jar'),
-                      (stage / 'sdk/build/outputs/aar/sdk-release.aar', 'sdk.jar')):
-        with zipfile.ZipFile(aar) as bundle:
-            (work / name).write_bytes(bundle.read('classes.jar'))
+    with zipfile.ZipFile(stage / f'src/apps/{module}/build/outputs/aar/{module}-release.aar') as bundle:
+        (work / 'app.jar').write_bytes(bundle.read('classes.jar'))
+    artifact = load_module('candidate_sdk_artifact', stage / 'tools/sdk_artifact.py')
+    artifact.validate_lock(stage)
+    pinned = artifact.artifact_path(stage)
+    require(digest(pinned.read_bytes()) == state['sdk_release']['artifact_sha256'], 'D8 SDK pin changed')
+    (work / 'sdk.jar').write_bytes(pinned.read_bytes())
     sdk = Path(env.get('ANDROID_HOME') or env.get('ANDROID_SDK_ROOT') or pack.find_android_sdk())
     command([pack.find_d8(sdk), '--release', '--lib', pack.compile_options(sdk),
              '--classpath', work / 'sdk.jar', '--min-api', '26', '--output', work, work / 'app.jar'],

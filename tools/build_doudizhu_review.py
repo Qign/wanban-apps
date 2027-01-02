@@ -38,9 +38,12 @@ def main():
     assert source['id']=='tv.wanban.doudizhu'
     assert source['entry']=='tv.wanban.apps.doudizhu.DouDizhuApp'
     assert source['input']['pointer']['mode']=='drag'
-    for archive,name in [(ROOT/'src/apps/doudizhu/build/outputs/aar/doudizhu-release.aar','classes.jar'),
-                         (ROOT/'sdk/build/outputs/aar/sdk-release.aar','sdk-classpath.jar')]:
-        with zipfile.ZipFile(archive) as z:(WORK/name).write_bytes(z.read('classes.jar'))
+    with zipfile.ZipFile(ROOT/'src/apps/doudizhu/build/outputs/aar/doudizhu-release.aar') as z:
+        (WORK/'classes.jar').write_bytes(z.read('classes.jar'))
+    lock=pack.validate_lock(ROOT)
+    sdk_bytes=pack.artifact_path(ROOT).read_bytes()
+    assert hashlib.sha256(sdk_bytes).hexdigest()==lock['artifact_sha256']
+    (WORK/'sdk-classpath.jar').write_bytes(sdk_bytes)
     env=os.environ.copy();env['PATH']=str(Path(env['JAVA_HOME'])/'bin')+os.pathsep+env['PATH']
     sdk=pack.find_android_sdk()
     subprocess.run([str(pack.find_d8(sdk)),'--release','--lib',str(pack.compile_options(sdk)),

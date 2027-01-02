@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minSdk": 26,
+  "compiler": "javac 17.0.21.1",
+  "android_jar_sha256": "4566663c3876e022b4fa4ced8c8697c4ab1688267f090114fd92d027b32e619b",
+  "source_sha256": "20e026153d56983209a3fd3a42fb5aa4f2e80991a408ca72446798620e2047b7",
+  "api_sha256": "7c3f581db741bf366e0d15de8b76c2278a6bd745fb833995cebc8c6de1d99a75",
+  "builder_sha256": "0c0b89afcf54e5615d297b42b1ba76a171d01cdd8e6bf2a6274a74190dc16b9a",
+  "artifact_sha256": "5a2ff3abf001239ade53379800b6ff0d9373467c65bbdeea523a2f20b6c78b53"
+}

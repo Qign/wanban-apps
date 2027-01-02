@@ -50,7 +50,7 @@ covers/apps/<module>/            独立分发的图标与展示图
 
   src/main/java/...              入口类（实现 tv.wanban.sdk.GameApp）
 
-  build.gradle.kts               Android library，compileOnly(:sdk)
+  build.gradle.kts               Android library，compileOnly(:sdk/pinnedSdk)
 
 sdk/                             SDK v1 契约模块（compileOnly，不打进 dex）
 
@@ -513,7 +513,7 @@ https://raw.githubusercontent.com/Qign/wanban-apps/main/ + apps/ + tv.wanban.iro
 
 - **包内容**：根目录 `manifest.json` + `app.dex` + `assets/**`；禁止 `.so`、额外 dex、`.jar`、`.apk`；单包 ≤ 8 MB。
 
-- **SDK**：应用 `compileOnly(project(":sdk"))`，只用 `tv.wanban.sdk.*` 与 Android/Java 系统 API。
+- **SDK**：应用 `compileOnly(project(path = ":sdk", configuration = "pinnedSdk"))`，只用 `tv.wanban.sdk.*` 与 Android/Java 系统 API。
 
 - **信任**：仅内置可信源分发；首版无签名，靠 https + sha256 + 只读落盘 + 入口校验。
 
@@ -535,7 +535,7 @@ SDK v1 新增 supportsCapability(name) 查询宿主实现、canIUse(name) 查询
 
 
 
-`sdk/` 是 C-02 冻结的 SDK v1 公开面（`GameApp`/`AppContext`/`AppMeta`/`AppPalette`/`Capabilities`/`BackPolicy`/`Input*`），供小应用编译期依赖。当前与宿主仍为两份源码，通过 `sdk/api/public-v1.json` 和自动编译检查守住公开面及依赖边界；InputSpec 的 17 条历史差异逐成员冻结，不能直接互换。单一来源和固定版本依赖留下一步。检查入口、旧 D8 桥和保留 WBA 审计见 [SDK 说明](sdk/README.md)。
+`sdk/` 是 C-02 冻结的 SDK v1 公开面（`GameApp`/`AppContext`/`AppMeta`/`AppPalette`/`Capabilities`/`BackPolicy`/`Input*`），供小应用编译期依赖。公共源码现为唯一来源，宿主与应用/D8消费同一SDK 1.0.0固定JAR；apiVersion仍为1。通过 `sdk/api/public-v1.json` 和自动编译检查守住公开面及依赖边界；InputSpec的宿主扩展移入内部HostInputSpec，现行差异为0，历史差异仅归档。检查入口、旧 D8 桥和保留 WBA 审计见 [SDK 说明](sdk/README.md)。
 
 
 

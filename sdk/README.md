@@ -1,54 +1,31 @@
-# SDK v1 公开边界与一致性检查
+# SDK v1：单一来源与固定版本
 
-2027-01-02 本地落地，设备待实测。SDK 最低 API 26；apiVersion 仍为 1。
+2027-01-02，本地实现，未发布、设备待实测。
 
-公共 SDK 目前仍有宿主、小应用两份源码。本轮先固定接口检查与宿主适配边界，尚未产出版本化公共依赖或删除任何旧签名。
+公共源码只维护 wanban-apps/sdk/src/main/java/tv/wanban/sdk。SDK 产物版本 1.0.0，清单 apiVersion 仍为 1，minSdk 26。宿主 implementation、应用 compileOnly 与 D8 classpath 使用相同 SHA-256 JAR。宿主重复源码已保留至 .dev-trash/sdk-step3-20270102/。
 
-## 自动入口
+sdk/sdk.lock.json 选择当前版本，sdk/releases/1.0.0/sdk.lock.json 保存不可变版本记录；宿主 tools/sdk/sdk.lock.json 固定同一份记录。锁定源码、冻结 API、构建器、编译器、Android jar 与产物 SHA-256。tools/sdk_artifact.py 生成确定性 JAR，路径 sdk/build/releases/wanban-sdk-1.0.0.jar。JAR 为可再生产物，不进代码库；本轮没有上传 Maven/外部制品库，不引用不存在的坐标。
 
-- 小应用统一工具的 check/build/publish 在隔离快照中执行 SDK 检查；只运行 check 不构包、不发布。
-- SDK Gradle 的 preBuild/check 依赖 verifyPublicApi；手工 pack.py 的构建也执行该任务。
-- 宿主的 testDebugUnitTest/check 依赖 verifySdkApi，先编译真实宿主类再对照。固定 release.py 的单测阶段沿用该入口。
-- 双仓工具位于 tools/sdk_api.py。JDK 17、Android 35 android.jar、Python 3 必须可用。Gradle 可通过 -PpythonExecutable=<解释器绝对路径> 指定 Python。
+应用使用 compileOnly(project(path = ":sdk", configuration = "pinnedSdk"))。prepareSdkArtifact 自动生成/校验固定 JAR；SDK Android library 继续执行 Release/Lint，AAR 不再供应用或 D8 作为 SDK 真源。宿主 preparePublicSdk 核对宿主锁并 implementation 同一字节，默认 ../wanban-apps；换布局用 -PwanbanAppsDir=<路径>，Python 用 -PpythonExecutable=<绝对路径>。
 
-在分发仓库运行：
+首次从源码重建要求锁定的 javac 17.0.21.1 和 Android 35 jar，已存在且哈希匹配的 JAR 可复用。相同版本不同字节直接失败，不自动覆盖/更新锁/API 基线。实现变化即使 ABI 不变也须审阅并新增 SDK 产物版本，保留旧记录；apiVersion 按契约单独决定。
 
-~~~powershell
-python tools/sdk_api.py
-# 可选：对照刚完成 compileDebugJavaWithJavac 的宿主输出，并审计全部保留 WBA
-python tools/sdk_api.py --host-classes ../wanban-tv/app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes --host-apk <实际宿主APK> --report build/reports/sdk-api-wba-audit.json
-~~~
+公开 InputSpec 保留应用 SDK 的原类名和全部成员，包括 int gameId()/builder(int)/fallback(int)；新应用仍用清单 input 与 AppMeta.id，不新增数字身份依赖。宿主 String 身份、buttons/turbo/padBits 模型迁入 core.input.HostInputSpec，注册查询/旧元数据适配由 HostInputSpecs 承担。GameRegistry 内部使用 registerInput/upsertInput/hostSpec；原 register/upsert/spec 的公开 InputSpec 描述符由适配入口保留，避免 null 重载歧义，字符串 ID 不映射成数字 ID。GameModule/GameMetadata/GamePalette/GameRegistry 及嵌套类仍保留原全限定名，仅宿主使用。
 
-在宿主运行 gradlew :app:verifySdkApi --offline。默认对照 ../wanban-apps；另一布局用 -PwanbanAppsDir=<分发仓库路径>。两仓必须来自本次准备核对的源码，不能拿旧 class 输出替代新编译。
+20 个顶层、24 个含嵌套公开类的冻结 API 不变，现行公开差异为 0。第二步 17 条历史差异保存在 sdk/api/history/step2-host-differences.json；原宿主同名 String 身份扩展已迁入内部模型，不再作为公开同名类型导出。公开 ABI 保留不代表支持未知分包越界调用过去的宿主私有扩展。
 
-## 检查内容与剩余冲突
+verifyPublicApi/SDK preBuild/check、统一 check/build/publish 与手工 pack.py 均核对契约/锁。宿主 testDebugUnitTest/check 依赖 verifySdkApi，对照实际宿主编译输出与实际固定 JAR；重复源码类、依赖越界、额外差异或锁不符均失败。旧 GameApp$-CC 的两个默认方法桥继续只进宿主，不捆绑进 SDK/WBA，不降低平台基线。
 
-sdk/api/public-v1.json 固定 20 个顶层公开类型、24 个含嵌套类型的公开类，记录 JVM 描述符、可见性/static/final 等标记、泛型、throws、编译期常量及 InputActions 的四组数组值。SDK 单独编译，禁止依赖宿主兼容类型、core/service 或第三方库。它不验证全部方法体行为或 Android API 运行可用性；Lint、真实 WBA 链接与设备回归继续分别执行。
+运行 SDK 工具：
 
-InputActions 的六个扩展动作、PAD_KEYS、isPadKey 及 BUTTONS 与现有宿主一致；这是补齐已有词表，没有新增宿主动作。
+    python tools/sdk_artifact.py --java-home D:/Developer/DevTools/jdk-17 --android-jar D:/Developer/DevTools/android-sdk/platforms/android-35/android.jar
+    python -m unittest discover -s tools/tests -p 'test_sdk*.py'
+    python tools/sdk_api.py --host-classes ../wanban-tv/app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes --host-sdk-jar ../wanban-tv/app/build/generated/public-sdk/wanban-sdk-1.0.0.jar --host-apk <实际新Release-APK> --report build/reports/sdk-api-wba-audit.json
 
-19 个顶层类型与宿主公开面一致。InputSpec 仍有 17 条精确差异：
+--host-apk 先检查实际 APK 的全部冻结 SDK 定义，再扫描 apps/*/*.wba；渠道取 sources/apps/index.json 的 base + file 并核对大小/哈希。报告不替代设备实测。
 
-| 范围 | 现状与使用边界 |
-| --- | --- |
-| gameId / builder / fallback | 分发侧使用 int，宿主使用 String，合计六个不同描述符。属于历史二进制冲突；不能声称可互换，也不能静默改返回类型 |
-| InputSpec 及 Builder 的另外 11 个成员 | HALL、buttons/turbo、padBits、注册查询和旧元数据转换等宿主兼容扩展，逐成员列入基线，不整体排除 InputSpec |
-| GameModule、GameMetadata、GamePalette、GameRegistry 及两个嵌套类型 | 仅在宿主保留原全限定名，不属于应用 SDK，不供新应用引用 |
+## 本地验证
 
-每条差异同时保存两侧实际定义和说明。新增、减少或变化都会失败，已经消失的例外也会失败。工具没有自动重写基线的开关；接口有意演进时应先更新现行协议并审阅 JSON。两个仓库同时改错仍会被独立的冻结基线阻止。
+宿主 836 项单测全绿，Debug/Release 构建与 Lint 通过（各 0 错误、55 警告）；SDK 与 19 应用 Release/Lint、逐应用 API 26 D8、无 SDK 捆绑及实际 Release 链接通过。SDK/固定产物 19 项、统一工具 29 项、宿主发布/资源 30 项回归通过，六边消消统一入口隔离候选 r8 通过真实宿主及三处元数据检查。
 
-新应用用清单声明输入、用 AppMeta.id 的字符串 ID；不要调用分发旧 InputSpec 的数字 ID 工厂或 gameId()。SDK v1 的删改规则继续见知识库 C-02；本次没有据“现存 WBA 未引用”推导可随意删除公开方法。
-
-## 宿主适配与旧 D8 包
-
-宿主 core.input.HostInputSpecs 承担注册查询和旧 GameMetadata 转换。生产调用已迁入该入口；旧 InputSpec.of/fromMetadata 保留转发，其他宿主兼容类型与数据、回调保持原样。
-
-API 26 构建默认使用原生接口默认方法，旧 min-API-23 D8 包可能仍引用 GameApp$-CC。本轮审计发现五个旧版本需要该类：frozenwinter 0.2.1、ironoutpost 0.2.0、petrush 0.1.5/0.1.6、zizhenmozhan 0.5.0。宿主用 tools/sdk/GenerateLegacySdkBridge.java 在构建目录可复现生成两条静态转发；onInput 仍按 DOWN/UP 调用旧按键回调，其余阶段返回 false，releaseInputs 默认空操作。桥只打进宿主，不进入公共 AAR 或 WBA，不降低平台基线。
-
-93 个保留 WBA 在补桥后的实际 Debug APK 上全部链接通过，无 SDK 类捆绑，也没有 InputSpec 或四个宿主兼容类型的引用。包文件哈希与补桥前审计一致。该结论只覆盖本地保留样本，不代表未知外部分包或设备输入已经验收。
-
-渠道真源为 sources/apps/index.json。审计以 base + file 定位本地包，核对索引大小/哈希并逐包标记 current_channel/channel_entry；本轮 18 个当前渠道包全部包含在 93 包中。报告同时保留实际 APK 的哈希和每包哈希，根 index.json 仅为生成兼容出口。运行 python tools/tests/test_sdk_api.py 可验证 12 项公开面、依赖及渠道路径/完整性回归。
-
-## 后续版本化抽取
-
-源码单一来源和固定版本产物留下一项。抽取前须明确解决 InputSpec 的 ID 描述符冲突，继续保留必要的旧二进制入口；SDK 产物版本与清单 apiVersion 分开管理。不得因本轮检查通过就移除兼容类型、重打历史 WBA 或宣布两份 SDK 完全一致。
+实际 Release APK 上 93 个旧 WBA（当前渠道 18 包）全部链接通过，完整冻结 API 类/成员均存在；旧 WBA、索引/动态对照 Git 未变。未升宿主版本、未提交/推送/发布；宿主仍为 0.6.0.1 /107，本次同号开发验证 APK 不用于覆盖线上资产。电视/手机安装、旧/新 DEX、DOWN/UP、暂停/失焦释放、FC 和后台恢复待实测。后续先发布并公开核验分发源/目录迁移，再按固定 release.py 正常升号准备 Beta。

@@ -16,7 +16,7 @@ python tools/app.py build hextris
 python tools/app.py publish hextris --summary "本次更新亮点" --release-notes "实际内容变化"
 ~~~
 
-check 快照指定模块、SDK、所需资源和检查代码；检查清单与图片，独立编译 SDK 核对冻结公开面、常量及依赖边界，再运行模块登记的规则回归。
+check 快照指定模块、SDK、所需资源和检查代码；检查清单与图片，独立编译SDK核对冻结公开面、常量和依赖边界，同时验证sdk/sdk.lock.json及不可变版本记录，再运行模块规则回归。SDK 1.0.0 JAR由prepareSdkArtifact供应用pinnedSdk compileOnly与D8共用；首次重建要求锁定javac/Android jar，见sdk/README.md。实现变化须新产物版本，不原地改锁或覆盖。
 build 在隔离工程中运行 Release、Lint、D8，复用 pack.py 的构包和预算校验，再核对资源字节、
 工程／包内／独立索引，以及配置的真实宿主 APK 的 SDK 类、方法和字段引用。
 模块工程清单、工作区 sources/apps/index.json 和历史 WBA 不随 check/build 改动。

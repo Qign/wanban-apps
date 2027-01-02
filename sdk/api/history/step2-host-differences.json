@@ -1,0 +1,146 @@
+{
+  "known_host_differences": {
+    "tv/wanban/sdk/InputSpec#field HALLLjava/lang/String;": {
+      "sdk": null,
+      "host": {
+        "flags": 25,
+        "descriptor": "Ljava/lang/String;",
+        "constant": ""
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method builder(I)Ltv/wanban/sdk/InputSpec$Builder;": {
+      "sdk": {
+        "flags": 9,
+        "descriptor": "(I)Ltv/wanban/sdk/InputSpec$Builder;"
+      },
+      "host": null
+    },
+    "tv/wanban/sdk/InputSpec#method builder(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+      "sdk": null,
+      "host": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method buttons()Ljava/util/Set;": {
+      "sdk": null,
+      "host": {
+        "flags": 1,
+        "descriptor": "()Ljava/util/Set;",
+        "signature": "()Ljava/util/Set<Ljava/lang/String;>;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method fallback(I)Ltv/wanban/sdk/InputSpec;": {
+      "sdk": {
+        "flags": 9,
+        "descriptor": "(I)Ltv/wanban/sdk/InputSpec;"
+      },
+      "host": null
+    },
+    "tv/wanban/sdk/InputSpec#method fallback(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec;": {
+      "sdk": null,
+      "host": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method fromMetadata(Ltv/wanban/sdk/GameMetadata;)Ltv/wanban/sdk/InputSpec;": {
+      "sdk": null,
+      "host": {
+        "flags": 9,
+        "descriptor": "(Ltv/wanban/sdk/GameMetadata;)Ltv/wanban/sdk/InputSpec;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method gameId()I": {
+      "sdk": {
+        "flags": 1,
+        "descriptor": "()I"
+      },
+      "host": null
+    },
+    "tv/wanban/sdk/InputSpec#method gameId()Ljava/lang/String;": {
+      "sdk": null,
+      "host": {
+        "flags": 1,
+        "descriptor": "()Ljava/lang/String;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method hasButton(Ljava/lang/String;)Z": {
+      "sdk": null,
+      "host": {
+        "flags": 1,
+        "descriptor": "(Ljava/lang/String;)Z"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method of(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec;": {
+      "sdk": null,
+      "host": {
+        "flags": 9,
+        "descriptor": "(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method padBits()I": {
+      "sdk": null,
+      "host": {
+        "flags": 1,
+        "descriptor": "()I"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method turboCore()Ljava/util/Set;": {
+      "sdk": null,
+      "host": {
+        "flags": 1,
+        "descriptor": "()Ljava/util/Set;",
+        "signature": "()Ljava/util/Set<Ljava/lang/String;>;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec#method turboDefault()Ljava/util/Set;": {
+      "sdk": null,
+      "host": {
+        "flags": 1,
+        "descriptor": "()Ljava/util/Set;",
+        "signature": "()Ljava/util/Set<Ljava/lang/String;>;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec$Builder#method buttons([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+      "sdk": null,
+      "host": {
+        "flags": 129,
+        "descriptor": "([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec$Builder#method turboCore([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+      "sdk": null,
+      "host": {
+        "flags": 129,
+        "descriptor": "([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      }
+    },
+    "tv/wanban/sdk/InputSpec$Builder#method turboDefault([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": {
+      "sdk": null,
+      "host": {
+        "flags": 129,
+        "descriptor": "([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;"
+      }
+    }
+  },
+  "difference_notes": {
+    "tv/wanban/sdk/InputSpec#field HALLLjava/lang/String;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method builder(I)Ltv/wanban/sdk/InputSpec$Builder;": "Historical int/String identity conflict. Preserve both existing source contracts; not interchangeable. No whole-class waiver.",
+    "tv/wanban/sdk/InputSpec#method builder(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": "Historical int/String identity conflict. Preserve both existing source contracts; not interchangeable. No whole-class waiver.",
+    "tv/wanban/sdk/InputSpec#method buttons()Ljava/util/Set;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method fallback(I)Ltv/wanban/sdk/InputSpec;": "Historical int/String identity conflict. Preserve both existing source contracts; not interchangeable. No whole-class waiver.",
+    "tv/wanban/sdk/InputSpec#method fallback(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec;": "Historical int/String identity conflict. Preserve both existing source contracts; not interchangeable. No whole-class waiver.",
+    "tv/wanban/sdk/InputSpec#method fromMetadata(Ltv/wanban/sdk/GameMetadata;)Ltv/wanban/sdk/InputSpec;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method gameId()I": "Historical int/String identity conflict. Preserve both existing source contracts; not interchangeable. No whole-class waiver.",
+    "tv/wanban/sdk/InputSpec#method gameId()Ljava/lang/String;": "Historical int/String identity conflict. Preserve both existing source contracts; not interchangeable. No whole-class waiver.",
+    "tv/wanban/sdk/InputSpec#method hasButton(Ljava/lang/String;)Z": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method of(Ljava/lang/String;)Ltv/wanban/sdk/InputSpec;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method padBits()I": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method turboCore()Ljava/util/Set;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec#method turboDefault()Ljava/util/Set;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec$Builder#method buttons([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec$Builder#method turboCore([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": "Host-only legacy input declaration/metadata adapter member. Not available to applications.",
+    "tv/wanban/sdk/InputSpec$Builder#method turboDefault([Ljava/lang/String;)Ltv/wanban/sdk/InputSpec$Builder;": "Host-only legacy input declaration/metadata adapter member. Not available to applications."
+  }
+}

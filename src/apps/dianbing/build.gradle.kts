@@ -18,5 +18,5 @@ android {
 }
 
 dependencies {
-    compileOnly(project(":sdk"))
+    compileOnly(project(path = ":sdk", configuration = "pinnedSdk"))
 }

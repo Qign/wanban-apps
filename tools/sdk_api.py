@@ -1,7 +1,7 @@
 """Freeze the compiled public SDK and compare it with freshly compiled host classes.
 
 No baseline-writing flag: contract changes require an explicit reviewed JSON edit.
-The known InputSpec conflict is reported, never treated as compatible.
+The public InputSpec ABI is frozen; host extensions live outside this package.
 """
 from __future__ import annotations
 
@@ -115,8 +115,15 @@ def classfile(data):
 
 def surface(classes):
     result, dependencies = {}, set()
-    for path in sorted((Path(classes) / PREFIX).rglob('*.class')):
-        owner, api, refs = classfile(path.read_bytes())
+    path = Path(classes)
+    if path.is_file():
+        with zipfile.ZipFile(path) as bundle:
+            entries = [bundle.read(n) for n in sorted(bundle.namelist())
+                       if n.startswith(PREFIX) and n.endswith('.class')]
+    else:
+        entries = [p.read_bytes() for p in sorted((path / PREFIX).rglob('*.class'))]
+    for data in entries:
+        owner, api, refs = classfile(data)
         dependencies.update(refs)
         if api['class']['flags'] & 1:
             result[owner] = api
@@ -175,20 +182,21 @@ def android_jar(repo, explicit=None):
     return jar
 
 
-def array_values(java, helper, classes, jar):
-    lines = run([java, '-cp', os.pathsep.join(map(str, [helper, classes, jar])), 'SdkArrayValues'])
+def array_values(java, helper, classes, jar, extra=None):
+    lines = run([java, '-cp', os.pathsep.join(map(str, [helper, classes, jar, *([extra] if extra else [])])), 'SdkArrayValues'])
     return dict(line.split('=', 1) for line in lines.splitlines())
 
 
-def compile_sdk(repo, output, jar, javac):
+def compile_sdk(repo, output, jar, javac, deterministic=False):
     sources = sorted((Path(repo) / 'sdk/src/main/java').rglob('*.java'))
     require(sources, 'SDK sources missing')
     require(all('/tv/wanban/sdk/' in p.as_posix() for p in sources), 'SDK source outside tv.wanban.sdk')
     output.mkdir(parents=True)
-    run([javac, '-encoding', 'UTF-8', '--release', '17', '-proc:none', '-cp', jar, '-d', output, *sources])
+    run([javac, '-encoding', 'UTF-8', '--release', '17', '-proc:none',
+         *(['-g:none'] if deterministic else []), '-cp', jar, '-d', output, *sources])
 
 
-def check_sdk(repo=ROOT, java_home=None, jar=None, host_classes=None):
+def check_sdk(repo=ROOT, java_home=None, jar=None, host_classes=None, host_sdk_jar=None):
     repo = Path(repo)
     baseline = read_json(repo / 'sdk/api/public-v1.json')
     require(set(baseline['difference_notes']) == set(baseline['known_host_differences']),
@@ -211,6 +219,13 @@ def check_sdk(repo=ROOT, java_home=None, jar=None, host_classes=None):
                   'sdk_api_ok': True, 'dependency_boundary_ok': True}
         if host_classes is not None:
             host, _ = surface(host_classes)
+            require(host_sdk_jar is not None, 'Provide the actual pinned --host-sdk-jar')
+            shared, _ = surface(host_sdk_jar)
+            release = read_json(repo / 'sdk/sdk.lock.json')
+            require(hashlib.sha256(Path(host_sdk_jar).read_bytes()).hexdigest() == release['artifact_sha256'],
+                    'Host SDK artifact differs from the pinned release')
+            require(not (set(host) & set(shared)), 'Duplicate SDK classes in host sources')
+            host.update(shared)
             host_only = sorted(set(host) - set(sdk))
             require(host_only == baseline['host_only_classes'], 'Host-only type inventory changed: ' + str(host_only))
             shared_host = {name: host[name] for name in sdk if name in host}
@@ -218,9 +233,10 @@ def check_sdk(repo=ROOT, java_home=None, jar=None, host_classes=None):
             require(actual == baseline['known_host_differences'],
                     'Unreviewed SDK/host API drift (including stale exceptions):\n' +
                     json.dumps(differences(baseline['known_host_differences'], actual), indent=2))
-            require(array_values(java, helper, host_classes, jar) == arrays, 'Host/SDK array values differ')
+            require(array_values(java, helper, host_classes, jar, host_sdk_jar) == arrays, 'Host/SDK array values differ')
             result.update(host_comparison_ok=True, known_differences=len(actual),
-                          fully_interchangeable=not bool(actual))
+                          fully_interchangeable=not bool(actual), sdk_version=release['version'],
+                          sdk_artifact_sha256=release['artifact_sha256'])
         return result
 
 
@@ -287,17 +303,46 @@ def audit_wbas(repo, host_apk):
             'linkage_failures': sum(row['linkage_error'] is not None for row in rows), 'packages': rows}
 
 
+def check_apk_sdk(repo, host_apk):
+    """Audit even SDK members not referenced by any retained WBA."""
+    from app_dex import dex
+    baseline = read_json(Path(repo) / 'sdk/api/public-v1.json')['classes']
+    classes, methods, fields = set(), set(), set()
+    with zipfile.ZipFile(host_apk) as bundle:
+        for name in bundle.namelist():
+            if re.fullmatch(r'classes[0-9]*\.dex', name):
+                cs, _, _, _, ms, fs = dex(bundle.read(name))
+                classes.update(cs); methods.update(ms); fields.update(fs)
+    missing = []
+    for owner, members in baseline.items():
+        descriptor = 'L' + owner + ';'
+        if descriptor not in classes:
+            missing.append(descriptor)
+        for key, entry in members.items():
+            if key.startswith('method '):
+                ref = descriptor + '->' + key.removeprefix('method ')
+                if ref not in methods: missing.append(ref)
+            elif key.startswith('field '):
+                field = key.removeprefix('field ')
+                ref = descriptor + '->' + field[:-len(entry['descriptor'])] + ':' + entry['descriptor']
+                if ref not in fields: missing.append(ref)
+    require(not missing, 'Actual APK lacks frozen SDK definitions: ' + str(missing))
+    return {'public_classes': len(baseline), 'all_frozen_members_present': True}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo', type=Path, default=ROOT)
     parser.add_argument('--java-home')
     parser.add_argument('--android-jar', type=Path)
     parser.add_argument('--host-classes', type=Path, help='Fresh compileDebugJavaWithJavac output')
+    parser.add_argument('--host-sdk-jar', type=Path, help='Pinned SDK JAR used by this host build')
     parser.add_argument('--host-apk', type=Path, help='Audit every retained WBA against this actual APK')
     parser.add_argument('--report', type=Path)
     args = parser.parse_args()
-    result = check_sdk(args.repo, args.java_home, args.android_jar, args.host_classes)
+    result = check_sdk(args.repo, args.java_home, args.android_jar, args.host_classes, args.host_sdk_jar)
     if args.host_apk:
+        result['apk_sdk'] = check_apk_sdk(args.repo, args.host_apk)
         result['wba_audit'] = audit_wbas(args.repo, args.host_apk)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)

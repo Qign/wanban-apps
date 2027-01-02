@@ -29,6 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from source_catalog import source_path, sync, APP_INDEX
+from sdk_artifact import artifact_path, validate_lock
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_BASE_DEFAULT = "https://raw.githubusercontent.com/Qign/wanban-apps/main/"
@@ -117,9 +118,12 @@ def assemble_dex(app_name: str) -> Path:
         jar = work / "classes.jar"
         jar.write_bytes(zf.read("classes.jar"))
     # Resolve default interface methods against the public SDK without bundling it.
-    with zipfile.ZipFile(ROOT / "sdk/build/outputs/aar/sdk-release.aar") as zf:
-        sdk_jar = work / "sdk-classpath.jar"
-        sdk_jar.write_bytes(zf.read("classes.jar"))
+    lock = validate_lock(ROOT)
+    sdk_jar = work / "sdk-classpath.jar"
+    data = artifact_path(ROOT).read_bytes()
+    if hashlib.sha256(data).hexdigest() != lock['artifact_sha256']:
+        fail("D8 SDK artifact differs from the release pin")
+    sdk_jar.write_bytes(data)
     dex_out = work / "dex"
     dex_out.mkdir()
     run([
