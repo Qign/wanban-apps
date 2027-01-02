@@ -44,7 +44,7 @@ public final class HexWarDesktop extends JPanel {
     }
     private void pauseMenu(){
         paused=true;held.clear();repeating=null;app.pause(now());context.silence();
-        int choice=JOptionPane.showOptionDialog(this,"关卡解锁进度会保留。", "六角战棋 · 桌面暂停",JOptionPane.DEFAULT_OPTION,JOptionPane.PLAIN_MESSAGE,null,new String[]{"继续","重开至标题","退出试玩"},"继续");
+        int choice=JOptionPane.showOptionDialog(this,"征途动作与经典关卡进度会保留。", "远征小队 · 桌面暂停",JOptionPane.DEFAULT_OPTION,JOptionPane.PLAIN_MESSAGE,null,new String[]{"继续","重开至标题","退出试玩"},"继续");
         if(choice==2){timer.stop();app.stop();SwingUtilities.getWindowAncestor(this).dispose();return;}
         if(choice==1)app.start(now());app.resume(now());paused=false;requestFocusInWindow();
     }
@@ -65,6 +65,6 @@ public final class HexWarDesktop extends JPanel {
     }
     public static void main(String[] args){
         if(args.length>0&&args[0].equals("--smoke-test")){MyGameApp app=new MyGameApp(new Context(true));app.start(0);app.draw(new Canvas(),0);app.onKeyDown("confirm",1);app.draw(new Canvas(),2);app.stop();System.out.println("HexWar desktop smoke passed");return;}
-        SwingUtilities.invokeLater(()->{JFrame frame=new JFrame("六角战棋 0.1.1 · 桌面试玩（Enter / 方向 / Esc / M）");frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);HexWarDesktop panel=new HexWarDesktop();frame.setContentPane(panel);frame.pack();frame.setLocationRelativeTo(null);frame.addWindowListener(new WindowAdapter(){public void windowClosed(WindowEvent e){panel.timer.stop();panel.app.stop();panel.context.silence();}});frame.setVisible(true);panel.requestFocusInWindow();});
+        SwingUtilities.invokeLater(()->{JFrame frame=new JFrame("远征小队 0.1.2 · 桌面试玩（Enter / 方向 / Esc / M）");frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);HexWarDesktop panel=new HexWarDesktop();frame.setContentPane(panel);frame.pack();frame.setLocationRelativeTo(null);frame.addWindowListener(new WindowAdapter(){public void windowClosed(WindowEvent e){panel.timer.stop();panel.app.stop();panel.context.silence();}});frame.setVisible(true);panel.requestFocusInWindow();});
     }
 }

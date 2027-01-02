@@ -105,11 +105,11 @@ public final class HexWarChecks {
     static void frames(HexWarGame a,int count){for(int i=1;i<=count;i++)a.frame(canvas,i*50L);}
     static void shot(HexWarGame a,String name)throws Exception{Canvas c=new Canvas();a.frame(c,0);c.save(name);}
     static void inputAndPreviews()throws Exception{
-        Context ctx=new Context();HexWarGame a=new HexWarGame(ctx);a.reset(0);shot(a,"六角战棋-标题-v0.1.1-v1");
-        require(!a.onKeyDown("cancel",0),"title returns control to host");ok(a);require(a.screen==2,"title to brief");shot(a,"六角战棋-战前简报-v0.1.1-v1");ok(a);require(a.screen==3,"brief to play");
-        a.noticeClock=0;shot(a,"六角战棋-宽屏战场-v0.1.1-v1");
+        Context ctx=new Context();HexWarGame a=new HexWarGame(ctx);a.reset(0);shot(a,"远征小队-标题-v0.1.2-v1");
+        require(!a.onKeyDown("cancel",0),"title returns control to host");a.homeIndex=2;ok(a);ok(a);require(a.screen==2,"title to brief");shot(a,"远征小队-战前简报-v0.1.2-v1");ok(a);require(a.screen==3,"brief to play");
+        a.noticeClock=0;shot(a,"远征小队-宽屏战场-v0.1.2-v1");
         for(int c=0;c<72;c++){require(a.view.cx[c]-HexWarView.W*.5f>=48&&a.view.cx[c]+HexWarView.W*.5f<=1232,"board safe horizontal bounds");require(a.view.cy[c]-52>=86&&a.view.cy[c]+52<=602,"board separated from HUD");require(a.view.hitCell(a.view.cx[c],a.view.cy[c])==c,"pointer hits hex center");}
-        ok(a);require(a.selected==0&&a.mode==1,"one confirm selects");shot(a,"六角战棋-移动范围-v0.1.1-v1");
+        ok(a);require(a.selected==0&&a.mode==1,"one confirm selects");shot(a,"远征小队-移动范围-v0.1.2-v1");
         int original=a.g.units[0].cell;key(a,"move.right");ok(a);require(a.g.units[0].cell==original+1&&a.mode==3,"second confirm moves directly");
         key(a,"move.up");require(a.commandIndex==0,"up navigates commands");key(a,"move.down");require(a.commandIndex==1,"down navigates commands");
         require(a.onKeyDown("cancel",0)&&a.g.units[0].cell==original&&a.mode==1,"cancel undoes move");require(a.onKeyDown("cancel",0)&&a.selected<0,"cancel deselects");require(!a.onKeyDown("cancel",0),"idle cancel yields host pause");
@@ -117,37 +117,38 @@ public final class HexWarChecks {
         key(a,"move.up");ok(a);require(a.g.units[0].acted&&a.selected<0,"wait ends action");
         a.focus=original;ok(a);require(a.selected<0,"acted unit cannot reselect");
         a.openBrief(0);ok(a);int archer=a.g.units[1].cell;pointer(a,a.view.cx[archer],a.view.cy[archer]);require(a.selected==1,"touch selects archer");
-        int dest=HexWarEngine.cell(4,2);pointer(a,a.view.cx[dest],a.view.cy[dest]);require(a.g.units[1].cell==dest&&a.mode==2,"touch move selects legal target");a.view.animate(.5f);shot(a,"六角战棋-攻击预览-v0.1.1-v1");
+        int dest=HexWarEngine.cell(4,2);pointer(a,a.view.cx[dest],a.view.cy[dest]);require(a.g.units[1].cell==dest&&a.mode==2,"touch move selects legal target");a.view.animate(.5f);shot(a,"远征小队-攻击预览-v0.1.2-v1");
         int target=a.targets[a.targetIndex],hp=a.g.units[target].hp;ok(a);require(a.g.units[target].hp<hp&&a.g.units[1].acted,"confirm attacks once");
-        frames(a,6);shot(a,"六角战棋-攻击反馈-v0.1.1-v1");
+        frames(a,6);shot(a,"远征小队-攻击反馈-v0.1.2-v1");
         a.openBrief(0);ok(a);int before=a.focus;
         a.onInput(InputEvent.pointer("pointer.down",0,"touch",a.view.cx[before],a.view.cy[before],0));a.releaseInputs();a.onInput(InputEvent.pointer("pointer.up",1,"touch",a.view.cx[before],a.view.cy[before],1));require(a.selected<0,"release cancels tap");
         a.onInput(InputEvent.pointer("pointer.down",0,"touch",a.view.cx[before],a.view.cy[before],0));a.onInput(InputEvent.pointer("pointer.move",2,"touch",a.view.cx[before]+30,a.view.cy[before],1));a.onInput(InputEvent.pointer("pointer.up",1,"touch",a.view.cx[before],a.view.cy[before],2));require(a.selected<0,"drag is not tap");
         a.onInput(InputEvent.pointer("pointer.down",0,"touch",Float.NaN,20,0));require(a.selected<0,"nonfinite pointer ignored");
-        key(a,"menu");shot(a,"六角战棋-战术菜单-v0.1.1-v1");key(a,"move.down");require(a.overlayIndex==1,"vertical menu uses down");key(a,"cancel");
-        a.returnScreen=3;a.screen=5;shot(a,"六角战棋-战术手册-v0.1.1-v1");ok(a);
+        key(a,"menu");shot(a,"远征小队-战术菜单-v0.1.2-v1");key(a,"move.down");require(a.overlayIndex==1,"vertical menu uses down");key(a,"cancel");
+        a.returnScreen=3;a.screen=5;shot(a,"远征小队-战术手册-v0.1.2-v1");ok(a);
         // Follow a complete legal engine playthrough, then let the production controller record the result.
         while(a.g.phase<2){if(a.g.phase==0)playerTurn(a.g,null);else a.g.stepEnemy();}
-        a.onKeyDown("confirm",0);frames(a,20);require(a.screen==4&&a.unlocked==2,"result unlocks next level");shot(a,"六角战棋-胜利结算-v0.1.1-v1");
+        a.onKeyDown("confirm",0);frames(a,20);require(a.screen==4&&a.unlocked==2,"result unlocks next level");shot(a,"远征小队-胜利结算-v0.1.2-v1");
         require(ctx.saves.containsKey("campaign.completed.v1")&&ctx.best>0,"completion persisted");ok(a);require(a.screen==2&&a.g.level==1,"result advances next level");
-        a.reset(0);require(a.unlocked==2&&a.cardIndex==1,"campaign resumes unlocked progress");a.screen=1;shot(a,"六角战棋-关卡选择-v0.1.1-v1");
-        a.openBrief(3);ok(a);a.noticeClock=0;shot(a,"六角战棋-守台战场-v0.1.1-v1");a.openBrief(4);ok(a);a.noticeClock=0;shot(a,"六角战棋-占点战场-v0.1.1-v1");
+        a.reset(0);require(a.unlocked==2&&a.cardIndex==1,"campaign resumes unlocked progress");a.screen=1;shot(a,"远征小队-关卡选择-v0.1.2-v1");
+        a.openBrief(3);ok(a);a.noticeClock=0;shot(a,"远征小队-守台战场-v0.1.2-v1");a.openBrief(4);ok(a);a.noticeClock=0;shot(a,"远征小队-占点战场-v0.1.2-v1");
         require(ctx.sounds>0,"audio events emitted");
         MyGameApp app=new MyGameApp(ctx);app.start(0);app.onInput(InputEvent.key("confirm",0,"remote",0));app.pause(1);app.releaseInputs();app.resume(100000);app.draw(canvas,100001);app.stop();
         Context corrupt=new Context();corrupt.saves.put("campaign.unlocked.v1","bad");corrupt.saves.put("campaign.last.v1","9999");HexWarGame b=new HexWarGame(corrupt);b.reset(0);require(b.unlocked==1&&b.cardIndex==0,"invalid save safely clamps");
     }
     public static void main(String[] args)throws Exception{
         if(args.length>0&&args[0].equals("--perf")){
-            HexWarGame a=new HexWarGame(new Context());a.reset(0);ok(a);ok(a);
+            HexWarGame a=new HexWarGame(new Context());a.reset(0);a.homeIndex=2;ok(a);ok(a);ok(a);
             for(int i=0;i<12000;i++)a.frame(canvas,i);
             com.sun.management.ThreadMXBean meter=(com.sun.management.ThreadMXBean)java.lang.management.ManagementFactory.getThreadMXBean();
             long thread=Thread.currentThread().getId(),before=meter.getThreadAllocatedBytes(thread),start=System.nanoTime();
             for(int i=0;i<20000;i++)a.frame(canvas,i+12000);
             long elapsed=System.nanoTime()-start,allocated=meter.getThreadAllocatedBytes(thread)-before;
             require(allocated<=1024,"steady draw must not allocate objects");
+            HexWarExpeditionChecks.idlePerformance();
             System.out.println("{\"idle_frames\":20000,\"idle_allocated_bytes\":"+allocated+",\"noop_canvas_avg_ns\":"+(elapsed/20000)+"}");return;
         }
-        geometry();rules();campaigns();inputAndPreviews();require(Canvas.overflows==0,"no text outside design viewport");
+        geometry();rules();campaigns();inputAndPreviews();HexWarExpeditionChecks.run();require(Canvas.overflows==0,"no text outside design viewport");
         System.out.println("{\"checks\":"+checks+",\"completed_matches\":"+fullGames+",\"campaign_wins\":6,\"viewport_text_overflows\":"+Canvas.overflows+"}");
     }
 }

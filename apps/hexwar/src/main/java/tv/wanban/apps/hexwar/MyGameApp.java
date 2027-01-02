@@ -8,7 +8,7 @@ import tv.wanban.sdk.InputEvent;
 import tv.wanban.sdk.InputTarget;
 
 /**
- * 六角战棋 · DEX 小应用入口（SDK v1）。
+ * 远征小队 · DEX 小应用入口（SDK v1）。
  *
  * <p>清单 id {@code tv.wanban.hexwar}，入口类即本类。玩法本体在 {@link HexWarGame}，
  * 本类只做 SDK v1 生命周期和归一化输入的适配。

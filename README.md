@@ -66,7 +66,7 @@ FC 模拟器游戏的白名单放在仓库根目录的 `fc-rom.json`，宿主**�
 | `tv.wanban.petrush` | 萌宠大暴走 | 0.1.6 | `apps/tv.wanban.petrush/0.1.6.wba` |
 | `tv.wanban.embertrain` | 余烬列车 | 0.1.3 | `apps/tv.wanban.embertrain/0.1.3.wba` |
 | `tv.wanban.hextris` | 六边消消 | 0.1.5 | `apps/tv.wanban.hextris/0.1.5.wba` |
-| `tv.wanban.hexwar` | 六角战棋 | 0.1.1 | `apps/tv.wanban.hexwar/0.1.1.wba` |
+| `tv.wanban.hexwar` | 远征小队（原六角战棋） | 0.1.2 | `apps/tv.wanban.hexwar/0.1.2.wba` |
 | `tv.wanban.kitchenclash` | 厨房大乱斗 | 0.1.4 | `apps/tv.wanban.kitchenclash/0.1.4.wba` |
 | `tv.wanban.dianbing` | 点兵三国 | 0.1.5 | `apps/tv.wanban.dianbing/0.1.5.wba` |
 | `tv.wanban.etching` | 蚀刻：流失的形状 | 0.1.2 | `apps/tv.wanban.etching/0.1.2.wba` |
@@ -273,3 +273,7 @@ SDK v1 新增 supportsCapability(name) 查询宿主实现、canIUse(name) 查询
 ## 音乐目录
 
 宿主 0.5.5.12 起默认从本仓库 music/shelves/index.json 读取电台分组，当前 13 类、每类 20 条，共 260 个分类条目。目录只含名称、元数据和直链，不包含音频文件。分类和电台更新只推送本仓库即可；维护与校验见 [music/README.md](music/README.md)。
+
+### 远征小队 0.1.2 随机征途
+
+《六角战棋》更名《远征小队》，沿用应用 ID 与经典存档。新增三战选路、八项战术、营地招募医师和治疗、四职业战技、守将预警及中途续玩，保留经典六关。电视／手机待实测。详见[模块说明](apps/hexwar/README.md)。

@@ -9,9 +9,9 @@ import zipfile
 sys.stdout.reconfigure(encoding='utf-8')
 
 ROOT=Path(__file__).resolve().parents[2]
-OUT=Path(os.environ.get('HEXWAR_CHECK_OUT','D:/AI/Codex/wanban/check/hexwar-011'))
+OUT=Path(os.environ.get('HEXWAR_CHECK_OUT','D:/AI/Codex/wanban/check/expedition-012-release-tests'))
 FORMAL=Path('D:/AI/Codex/wanban/design/六角战棋')
-PREVIEW=FORMAL/'六角战棋-运行预览-v0.1.1'
+PREVIEW=FORMAL/'远征小队-运行预览-v0.1.2'
 PREVIEW.mkdir(parents=True,exist_ok=True)
 tree=ast.parse((ROOT/'tools/tests/test_frozenwinter.py').read_text(encoding='utf-8'))
 sources=next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='SOURCES' for t in n.targets))
@@ -27,7 +27,7 @@ for name,body in sources.items():
     path.write_text(body,encoding='utf-8');files.append(str(path))
 files += [str(p) for p in (ROOT/'apps/hexwar/src/main/java').rglob('*.java')]
 files += [str(p) for p in (ROOT/'sdk/src/main/java').rglob('*.java')]
-files += [str(ROOT/'tools/tests/HexWarChecks.java')]
+files += [str(ROOT/'tools/tests/HexWarChecks.java'),str(ROOT/'tools/tests/HexWarExpeditionChecks.java')]
 desktop=ROOT/'tools/desktop/HexWarDesktop.java'
 if desktop.exists():files.append(str(desktop))
 jdk=Path(os.environ.get('JAVA_HOME','D:/Developer/DevTools/jdk-17'))/'bin'
@@ -50,8 +50,8 @@ public void drawText(String s,float a,float b,Paint p){}public void save(String 
 public java.awt.image.BufferedImage desktopImage(){return null;}}
 ''',encoding='utf-8')
 subprocess.run([str(jdk/'javac.exe'),'-cp',str(OUT/'classes'),'-d',str(OUT/'noop-classes'),str(noop)],check=True)
-perf=subprocess.run([str(jdk/'java.exe'),'-cp',str(OUT/'noop-classes')+os.pathsep+str(OUT/'classes'),'tv.wanban.apps.hexwar.HexWarChecks','--perf'],capture_output=True,text=True,encoding='utf-8',check=True)
-print(perf.stdout,end='');report.update(json.loads(perf.stdout.strip().splitlines()[-1]))
+perf=subprocess.run([str(jdk/'java.exe'),'-cp',str(OUT/'noop-classes')+os.pathsep+str(OUT/'classes'),'tv.wanban.apps.hexwar.HexWarChecks','--perf'],capture_output=True,text=True,encoding='utf-8')
+print(perf.stdout,end='');print(perf.stderr,end='');perf.check_returncode();report.update(json.loads(perf.stdout.strip().splitlines()[-1]))
 (OUT/'test-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 if desktop.exists():
     target=OUT/'hexwar-desktop.jar'
@@ -63,10 +63,10 @@ if desktop.exists():
             if 'Checks' not in p.name:add(p.relative_to(OUT/'classes').as_posix(),p.read_bytes())
         for p in (ROOT/'apps/hexwar/src/main/assets').rglob('*'):
             if p.is_file():add('assets/'+p.relative_to(ROOT/'apps/hexwar/src/main/assets').as_posix(),p.read_bytes())
-    dest=FORMAL/'六角战棋-桌面试玩-v0.1.1.jar'
+    dest=FORMAL/'远征小队-桌面试玩-v0.1.2.jar'
     data=target.read_bytes();revision=2
     while dest.exists() and dest.read_bytes()!=data:
-        dest=FORMAL/f'六角战棋-桌面试玩-v0.1.1-r{revision}.jar';revision+=1
+        dest=FORMAL/f'远征小队-桌面试玩-v0.1.2-r{revision}.jar';revision+=1
     if not dest.exists():dest.write_bytes(data)
     subprocess.run([str(jdk/'java.exe'),'-Djava.awt.headless=true','-jar',str(dest),'--smoke-test'],check=True)
     print('Desktop: '+str(dest))
