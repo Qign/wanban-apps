@@ -35,7 +35,7 @@
       "size": 24592,
       "type": "ACT",
       "year": 1985,
-      "controls": "方向移动 · A 开火",
+      "controls": "方向移动 · A 开火。支持遥控器，可按遥控器菜单键进入游戏。",
       "remote": true
     },
     {
@@ -45,7 +45,7 @@
       "size": 24592,
       "type": "ACT",
       "year": 1985,
-      "controls": "方向移动 · A 放炸弹",
+      "controls": "方向移动 · A 放炸弹。支持遥控器，可按遥控器菜单键进入游戏。",
       "remote": true
     },
     {
