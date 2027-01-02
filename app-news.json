@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "items": [
     {
+      "id": "tv.wanban.bombyard",
+      "version": "0.1.0",
+      "publishedAt": "2027-01-02T06:54:20Z",
+      "summary": "炸弹小院首次上架：五座暖色小院，支持单人闯关、双人合作、连锁爆炸和队友救援。"
+    },
+    {
       "id": "tv.wanban.kitchenclash",
       "version": "0.1.5",
       "publishedAt": "2027-01-02T06:46:51Z",
