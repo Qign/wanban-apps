@@ -3,9 +3,9 @@
   "items": [
     {
       "id": "tv.wanban.familykit",
-      "version": "0.1.0",
-      "publishedAt": "2027-01-02T16:48:31Z",
-      "summary": "家里有数首次上线：六个家庭工具，遥控器方向对应页面位置，抽签支持人数±10快调"
+      "version": "0.1.1",
+      "publishedAt": "2027-01-02T17:07:47Z",
+      "summary": "深色界面；抽签号码范围扩至99，每次抽1号，可随时结束，兼容旧存档"
     },
     {
       "id": "tv.wanban.hextris",
