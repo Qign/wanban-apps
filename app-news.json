@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "items": [
     {
+      "id": "tv.wanban.memorywarehouse",
+      "version": "0.2.1",
+      "publishedAt": "2027-01-02T09:27:36Z",
+      "summary": "新增逐件物品归位与路线记忆，五种不限时练习；支持调整、撤回、回顾和续玩"
+    },
+    {
       "id": "tv.wanban.bombyard",
       "version": "0.1.0",
       "publishedAt": "2027-01-02T06:54:20Z",
