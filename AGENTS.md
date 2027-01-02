@@ -11,3 +11,6 @@
 - 保留已发布版本包；修改工程清单或指南不代表包内/索引/已安装数据已更新。不要用已发布版本覆盖打包。未实测项如实记录。
 - 设计源稿、素材、截图与正式交付预览统一按 `D:/AI/Codex/wanban/AGENTS.md` 存到 `design/<游戏名>/`，先读 `design/README.md`，保留历史版本。
 - 出包前检查模块 README、covers/apps/<module>/ 和工程清单的 icon / cover。已有 UIv2.1 图标在covers/apps/<module>/icon-uiv2.1-v1.png；清单路径相对源仓库根，图片须与新包、索引一起提交发布。没有独立图标的应用保留默认展示，用于比较两种视觉效果，无须补齐。未重发的旧包保留原状。
+
+
+2027-01-02 源 URL 兼容范围按用户最新确认及 C-01 §2.1：迁移后目录为准，仅小应用（含 WEB）、FC、音乐、直播保留旧源出口。动态只发布 sources/apps/news.json，插件只发布 sources/plugins/index.json；旧工程/图片/运行数据 URL 不保留。旧 WBA 与版本包仍保留；发布宿主前先公开核验四类源新旧地址和新目录资源。

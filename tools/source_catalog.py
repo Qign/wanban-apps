@@ -1,22 +1,17 @@
-"""Generate legacy URLs from canonical sources and the Etching runtime asset."""
+"""Generate legacy URLs only for app, FC, music and live sources."""
 import argparse
 import json
 from pathlib import Path
 
 APP_INDEX = 'sources/apps/index.json'
 APP_NEWS = 'sources/apps/news.json'
-ETCHING_LIBRARY = 'src/apps/etching/src/main/assets/templates-v1.json'
 MAPPINGS = {
     APP_INDEX: 'index.json',
     'sources/apps/webapps.json': 'webapps.json',
-    APP_NEWS: 'app-news.json',
     'sources/fc/all.json': 'fc-rom.json',
     'sources/fc/curated.json': 'fc-rom1.json',
     'sources/live/config.json': 'live-probe.json',
     'sources/live/webview.m3u': 'webview.m3u',
-    'sources/plugins/index.json': 'plugins.json',
-    # Published WBA fetches this exact URL; this is data, not an old engineering tree.
-    ETCHING_LIBRARY: 'apps/etching/src/main/assets/templates-v1.json',
 }
 
 

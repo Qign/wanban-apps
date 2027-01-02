@@ -46,7 +46,7 @@ class SourceCatalogTests(unittest.TestCase):
         sources.sync(self.repo)
         self.put('sources/apps/index.json', b'{"items":["new"]}')
         before = (self.repo / 'index.json').read_bytes()
-        (self.repo / 'sources/plugins/index.json').unlink()
+        (self.repo / 'sources/fc/all.json').unlink()
         with self.assertRaises(FileNotFoundError):
             sources.sync(self.repo)
         self.assertEqual(before, (self.repo / 'index.json').read_bytes())
@@ -91,13 +91,12 @@ class SourceCatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sources.sync(self.repo, only=['../unknown'])
 
-    def test_etching_runtime_url_is_generated_from_moved_asset(self):
-        payload = b'{"version":1,"templates":[]}'
-        self.put(sources.ETCHING_LIBRARY, payload)
-        changed = sources.sync(self.repo, only=[sources.ETCHING_LIBRARY])
-        self.assertEqual(['apps/etching/src/main/assets/templates-v1.json'], changed)
-        self.assertEqual(payload, (self.repo / changed[0]).read_bytes())
-        self.assertEqual([], sources.sync(self.repo, only=[sources.ETCHING_LIBRARY], check=True))
+    def test_compatibility_scope_excludes_news_plugins_and_runtime_assets(self):
+        sources.sync(self.repo)
+        for old in ['app-news.json', 'plugins.json', 'apps/etching/src/main/assets/templates-v1.json']:
+            self.assertFalse((self.repo / old).exists())
+            with self.assertRaises(ValueError):
+                sources.source_path(self.repo, old)
 
     def test_music_refresh_selection_does_not_touch_other_outlets(self):
         sources.sync(self.repo)

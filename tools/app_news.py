@@ -1,7 +1,7 @@
-"""Maintain app-news.json after a version is published; never touch WBA or index metadata."""
+"""Maintain sources/apps/news.json after a version is published; never touch WBA or index metadata."""
 import argparse,datetime,json
 from pathlib import Path
-from source_catalog import source_path, sync, APP_NEWS
+from source_catalog import source_path, APP_NEWS
 
 def update(feed,index,app_id,summary,published_at):
     stamp=datetime.datetime.strptime(published_at,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
@@ -22,15 +22,10 @@ def main():
     parser.add_argument('--id',required=True);parser.add_argument('--summary',required=True)
     parser.add_argument('--published-at',required=True,help='Actual publication time in UTC: YYYY-MM-DDTHH:MM:SSZ')
     parser.add_argument('--repo',type=Path,default=Path(__file__).resolve().parents[1])
-    args=parser.parse_args();path=source_path(args.repo, 'app-news.json')
-    if (args.repo/'app-news.json').exists() and not path.exists():
-        raise ValueError('Missing sources/apps/news.json; finish source migration first')
-    if path.exists() and sync(args.repo, only=[APP_NEWS], check=True):
-        raise ValueError('News outlets differ; review sources/apps/news.json and regenerate outlets')
+    args=parser.parse_args();path=args.repo / APP_NEWS
     feed=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'schemaVersion':1,'items':[]}
     index=json.loads(source_path(args.repo, 'index.json').read_text(encoding='utf-8'))
     result=update(feed,index,args.id,args.summary,args.published_at)
     path.write_text(json.dumps(result,ensure_ascii=False,indent=2)+chr(10),encoding='utf-8')
-    sync(args.repo, only=[APP_NEWS])
-    print('Updated sources/apps/news.json and legacy app-news.json; verify publication before pushing.')
+    print('Updated sources/apps/news.json; verify publication before pushing.')
 if __name__=='__main__':main()

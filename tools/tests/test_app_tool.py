@@ -252,9 +252,9 @@ class AppToolTests(unittest.TestCase):
         self.assertEqual('https://legacy.example.test/other', pipeline.catalog_row(index, 'test.other')['url'])
         self.assertEqual({'retain': True}, index['customExtension'])
         self.assertEqual(self.original_package, self.remote_bytes('', 'apps/test.game/0.1.0.wba'))
-        self.assertEqual('0.1.1', json.loads(self.remote_bytes('', 'app-news.json'))['items'][0]['version'])
+        self.assertEqual('0.1.1', json.loads(self.remote_bytes('', 'sources/apps/news.json'))['items'][0]['version'])
         self.assertEqual(self.remote_bytes('', 'index.json'), self.remote_bytes('', APP_INDEX))
-        self.assertEqual(self.remote_bytes('', 'app-news.json'), self.remote_bytes('', 'sources/apps/news.json'))
+        self.assertFalse((self.repo / 'app-news.json').exists())
 
     def test_root_only_edit_blocks_snapshot(self):
         (self.repo / 'index.json').write_text('{"version":2,"items":[]}', encoding='utf-8')

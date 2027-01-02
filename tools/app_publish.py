@@ -157,18 +157,13 @@ def prepare_news(state):
     require(catalog_row(read(source_path(checkout, 'index.json')), state['entry']['id']) == state['published_row'],
             'Channel advanced before news; do not publish stale feed')
     tool = load_module('publish_news', stage / 'tools/app_news.py')
-    path = source_path(checkout, 'app-news.json')
-    require(path.exists() or not (checkout / 'app-news.json').exists(),
-            'Missing canonical news; finish source migration first')
-    require(not path.exists() or not sync(checkout, only=[APP_NEWS], check=True),
-            'Remote news outlets differ')
+    path = checkout / APP_NEWS
     feed = read(path) if path.exists() else {'schemaVersion': 1, 'items': []}
     result = tool.update(feed, read(source_path(checkout, 'index.json')), state['entry']['id'],
                          state['summary'], state['published_at'])
     write(path, result)
-    sync(checkout, only=[APP_NEWS])
     state['news_row'] = next(r for r in result['items'] if r['id'] == state['entry']['id'])
-    git(checkout, 'add', '--', APP_NEWS, 'app-news.json')
+    git(checkout, 'add', '--', APP_NEWS)
     if git(checkout, 'diff', '--cached', '--name-only'):
         git(checkout, 'commit', '-m', f"News {state['entry']['id']} {state['entry']['version']}")
     state['news_commit'] = git(checkout, 'rev-parse', 'HEAD')
@@ -207,7 +202,6 @@ def publish_candidate(state, local, summary, warning_reason=None):
     def verify_news():
         public_package(state)
         payload = fetch_public(state['public_base'], APP_NEWS)
-        require(payload == fetch_public(state['public_base'], 'app-news.json'), 'Public news outlets differ')
         feed = json.loads(payload)
         rows = [r for r in feed['items'] if r['id'] == state['entry']['id']]
         require(rows == [state['news_row']], 'Public news differs; retry this run later')

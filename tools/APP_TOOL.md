@@ -2,7 +2,7 @@
 
 工程目录第二步（2027-01-02，本地实现）：工程为 src/apps/<module>/；展示图片独立放 covers/apps/<module>/。Gradle 任务名保持 :apps:<module>，根工程与隔离候选均设置 projectDir。历史包仍在 apps/<id>/。先提交并发布完整目录迁移，再使用新版 publish；工具遇到远端仍有 apps/<module>/manifest.json 时停止，避免游戏发布顺手复制出两套工程。旧候选不改快照，按新版工具重新 build。细节见 APP_DIRECTORIES.md。
 
-源归集（2027-01-02）：check/build 读取 sources/apps/index.json；隔离候选同时生成根 index.json。publish 在独立 checkout 同时提交正式索引/根出口，动态同时提交 sources/apps/news.json/app-news.json，并公开核对两套地址字节一致。先发布源目录迁移，再使用新版发布工具；旧候选不改快照绕过校验，需按新版工具重建。手工改源后运行 python tools/source_catalog.py 和 --check。
+源归集（2027-01-02）：check/build 读取 sources/apps/index.json；隔离候选同时生成根 index.json。publish 在独立 checkout 同时提交正式索引/根出口，动态仅提交并公开核对 sources/apps/news.json；四类源的正式配置与旧出口逐字节一致。先发布源目录迁移，再使用新版发布工具；旧候选不改快照绕过校验，需按新版工具重建。手工改源后运行 python tools/source_catalog.py 和 --check。
 
 从 wanban-apps 仓库运行。当前支持 DEX 小应用；首个接入游戏为六边消消（hextris）。
 桌面试玩、截图和源码审阅压缩包均不是前置条件。

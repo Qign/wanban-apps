@@ -17,7 +17,7 @@ Gradle 模块名继续使用 :apps:<module>。根 settings.gradle.kts 将工程�
 
 工程和渠道的旧 artwork 图片引用已直接改为 covers/apps/<module>/，不建立旧图片兼容副本；图片字节和原文件名保留。已发布包中的旧图片字段不重写、不因此重发。属性检查器将工程/渠道一致且新本地图片存在的旧包图片差异列为明确警告，其他元数据差异仍报错。新构建的工程、包内清单与索引应保持一致。
 
-蚀刻的在线图案库是单独的运行时数据依赖：src/apps/etching/src/main/assets/templates-v1.json 是唯一维护文件，source_catalog.py 生成 apps/etching/src/main/assets/templates-v1.json，保留旧 WBA 使用的数据 URL。该出口只含 514 字节 JSON，不含旧源码、清单或构建文件，不作为工程兼容目录。
+2027-01-02 用户收敛兼容范围：以迁移后目录为准，仅小应用（DEX/WEB）、FC、音乐、直播四类源保留旧 URL；动态、插件索引、旧工程路径和图片不保留兼容出口。蚀刻在线图案库仅维护 src/apps/etching/src/main/assets/templates-v1.json，旧 WBA 的旧图案库 URL 不再承诺；历史 WBA 保留原字节。退役出口移入本地 .dev-trash/20270102-source-scope。
 
 在仓库根运行：
 
