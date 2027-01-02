@@ -1,0 +1,27 @@
+{
+  "source": "Original deterministic procedural sound effects created for Kitchen Clash 0.1.3. No external samples, music, melody or recordings.",
+  "generator": "tools/generate_kitchenclash_audio.py",
+  "license": "CC0-1.0",
+  "files": [
+    {
+      "file": "pan_throw.wav",
+      "seconds": 0.18,
+      "bytes": 7982
+    },
+    {
+      "file": "plate_break.wav",
+      "seconds": 0.3,
+      "bytes": 13274
+    },
+    {
+      "file": "pan_land.wav",
+      "seconds": 0.16,
+      "bytes": 7100
+    },
+    {
+      "file": "round_end.wav",
+      "seconds": 0.24,
+      "bytes": 10628
+    }
+  ]
+}

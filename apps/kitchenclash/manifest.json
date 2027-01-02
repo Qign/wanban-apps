@@ -4,21 +4,22 @@
     {
       "id": "tv.wanban.kitchenclash",
       "name": "厨房大乱斗",
-      "desc": "单人挑战五发打靶与双人热座炮击，随机地形、武器与风向",
+      "desc": "在暖色小厨房里甩出平底锅。单人用8发打碎6只餐盘，或与朋友轮流炮击，将对手击退并打落料理台。",
       "type": "game",
       "tags": [
-        "休闲",
-        "射击"
+        "回合制",
+        "厨房",
+        "抛物线"
       ],
       "kind": "DEX",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.kitchenclash.KitchenClashApp",
       "capabilities": [
         "input.dpad",
         "bestscore",
         "pause",
-        "toast"
+        "audio"
       ],
       "input": {
         "actions": [
@@ -27,7 +28,10 @@
           "move.up",
           "move.down",
           "confirm",
-          "menu"
+          "menu",
+          "pointer.down",
+          "pointer.move",
+          "pointer.up"
         ],
         "repeat": [
           "move.left",
@@ -36,15 +40,22 @@
           "move.down"
         ],
         "labels": {
-          "confirm": "瞄准/发射",
-          "menu": "切换移动/发射"
+          "move.left": "减小角度",
+          "move.right": "增大角度",
+          "move.up": "增加力度",
+          "move.down": "减小力度",
+          "confirm": "出手/再来一局",
+          "menu": "结算后选择玩法"
         },
         "pointer": {
-          "mode": "none"
+          "mode": "drag"
         },
         "pad": "auto"
       },
-      "backPolicy": "hall"
+      "backPolicy": "hall",
+      "category": "shooter",
+      "instructions": "左右选择餐盘挑战或双人热座，确认开始。左右微调角度，上下微调力度，按住方向键可加速调整，确认甩锅。虚线显示真实飞行路径，橙色圆圈是预计碰撞点，灰色十字是上一发落点。餐盘整局保留，连续命中提高得分。双人共用设备轮流出手，体力耗尽或落台出局，最多20回合后按体力结算。结算按确认再来一局，菜单键选择玩法。触屏或鼠标可拖动底部角度、力度滑杆，点击出手。返回键打开宿主暂停面板。",
+      "releaseNotes": "0.1.3 玩法验证版：重做固定无风餐盘挑战与厨房画面；统一瞄准预览和实际弹道、碰撞；短按精调、长按加速；保留上一发落点和各自瞄准参数；新增平底锅旋转、餐盘碎屑、命中加分和4种原创短音效；双人击退、落台判负与20回合上限；支持触屏滑杆和确认重开。暂只保留平底锅，电脑对手、随机风和多武器待后续评估。"
     }
   ]
 }
