@@ -42,7 +42,8 @@
         },
         "pad": "auto"
       },
-      "backPolicy": "hall"
+      "backPolicy": "hall",
+      "icon": "apps/memorywarehouse/artwork/icon-uiv2.1-v1.png"
     }
   ]
 }

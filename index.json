@@ -152,7 +152,8 @@
       "backPolicy": "hall",
       "file": "tv.wanban.dianbing/0.1.5.wba",
       "size": 20320,
-      "sha256": "758d0bc4c23549d252477988d77da739ebe11ed823999e5dd29e8d6e3ff12cbe"
+      "sha256": "758d0bc4c23549d252477988d77da739ebe11ed823999e5dd29e8d6e3ff12cbe",
+      "icon": "apps/dianbing/artwork/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.doudizhu",
@@ -244,7 +245,8 @@
       "backPolicy": "hall",
       "file": "tv.wanban.embertrain/0.1.3.wba",
       "size": 28031,
-      "sha256": "19309f76fbd417f620642c6c27b4982d3ac037d884800ec59a44a6ab49fb778c"
+      "sha256": "19309f76fbd417f620642c6c27b4982d3ac037d884800ec59a44a6ab49fb778c",
+      "icon": "apps/embertrain/artwork/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.etching",
@@ -296,7 +298,8 @@
       "backPolicy": "hall",
       "file": "tv.wanban.etching/0.1.2.wba",
       "size": 14806,
-      "sha256": "e441e7ba34f41ebf4db6244020c77076058e9a70e3dd05d5f06cf15be95b3edd"
+      "sha256": "e441e7ba34f41ebf4db6244020c77076058e9a70e3dd05d5f06cf15be95b3edd",
+      "icon": "apps/etching/artwork/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.frozenwinter",
@@ -349,7 +352,8 @@
       "releaseNotes": "地图直接下令，侧栏预览进攻与调兵。三方使用相同战力规则，取消阵营克制。返回打开大厅暂停，支持战报、统计与敌军快进。",
       "file": "tv.wanban.frozenwinter/0.2.1.wba",
       "size": 38702,
-      "sha256": "47c91fff04842458cb2e1cdb40e493225dcbad4eb7a0c00e0549804d46ade32b"
+      "sha256": "47c91fff04842458cb2e1cdb40e493225dcbad4eb7a0c00e0549804d46ade32b",
+      "icon": "apps/frozenwinter/artwork/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.hextd",
@@ -398,7 +402,8 @@
       "backPolicy": "hall",
       "file": "tv.wanban.hextd/0.1.7.wba",
       "size": 27188,
-      "sha256": "957995f252273dca2653966c4bfe32ffb0ad0f5a265dec799bd093d4d99db9c0"
+      "sha256": "957995f252273dca2653966c4bfe32ffb0ad0f5a265dec799bd093d4d99db9c0",
+      "icon": "apps/hextd/artwork/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.hextris",
@@ -452,7 +457,8 @@
       "backPolicy": "hall",
       "file": "tv.wanban.hextris/0.1.10.wba",
       "size": 16717,
-      "sha256": "a9b8ff7091c95a3b6678cc6259c94018e1ebadcec8cd7992e38a38c47bb630f5"
+      "sha256": "a9b8ff7091c95a3b6678cc6259c94018e1ebadcec8cd7992e38a38c47bb630f5",
+      "icon": "apps/hextris/artwork/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.hexwar",
@@ -547,7 +553,8 @@
       "backPolicy": "hall",
       "file": "tv.wanban.ironoutpost/0.2.0.wba",
       "size": 19093,
-      "sha256": "89ebced3544109f4d28afec973e8b7afd64e619bbb415f0d6111f94673837a9d"
+      "sha256": "89ebced3544109f4d28afec973e8b7afd64e619bbb415f0d6111f94673837a9d",
+      "icon": "apps/ironoutpost/artwork/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.kitchenclash",
@@ -646,7 +653,8 @@
       "backPolicy": "hall",
       "file": "tv.wanban.maze/0.1.1.wba",
       "size": 11698,
-      "sha256": "cfde3728d895cd9f2d0979cd05a2ab6400fa6879381fa1a0bd83b1c663866810"
+      "sha256": "cfde3728d895cd9f2d0979cd05a2ab6400fa6879381fa1a0bd83b1c663866810",
+      "icon": "apps/maze/artwork/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.memorywarehouse",
@@ -692,7 +700,8 @@
       "backPolicy": "hall",
       "file": "tv.wanban.memorywarehouse/0.2.0.wba",
       "size": 32071,
-      "sha256": "36e3b6cb8656c50bae71cafe1bf0f0bd3e7799d47ca28202f225ec17df25183d"
+      "sha256": "36e3b6cb8656c50bae71cafe1bf0f0bd3e7799d47ca28202f225ec17df25183d",
+      "icon": "apps/memorywarehouse/artwork/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.petrush",
@@ -776,7 +785,8 @@
       "backPolicy": "internal",
       "file": "tv.wanban.plane/0.2.2.wba",
       "size": 24497,
-      "sha256": "f15976f7bafed5818f351029a59ed48b2af5b0a76f72c065e327c033c1586f90"
+      "sha256": "f15976f7bafed5818f351029a59ed48b2af5b0a76f72c065e327c033c1586f90",
+      "icon": "apps/plane/artwork/icon-uiv2.1-v1.png"
     },
     {
       "id": "tv.wanban.rhythmcatch",
@@ -834,7 +844,7 @@
       ],
       "kind": "DEX",
       "version": "0.5.0",
-      "cover": "covers/tv.wanban.zizhenmozhan.png",
+      "cover": "apps/zizhenmozhan/artwork/detail-v1/mozhan-field.png",
       "apiVersion": 1,
       "entry": "tv.wanban.apps.zizhenmozhan.MozhanApp",
       "capabilities": [
@@ -869,7 +879,13 @@
       "backPolicy": "hall",
       "file": "tv.wanban.zizhenmozhan/0.5.0.wba",
       "size": 437613,
-      "sha256": "7f81054a32c4d5d19426990c2509d2952b584e190a4042b8ad8b3363c943ba9a"
+      "sha256": "7f81054a32c4d5d19426990c2509d2952b584e190a4042b8ad8b3363c943ba9a",
+      "screenshots": [
+        "apps/zizhenmozhan/artwork/detail-v1/battleReg040.png",
+        "apps/zizhenmozhan/artwork/detail-v1/battle040.png",
+        "apps/zizhenmozhan/artwork/detail-v1/tacticReg040.png",
+        "apps/zizhenmozhan/artwork/detail-v1/libReg040.png"
+      ]
     }
   ]
 }

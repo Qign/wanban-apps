@@ -37,7 +37,8 @@
         },
         "pad": "auto"
       },
-      "backPolicy": "hall"
+      "backPolicy": "hall",
+      "icon": "apps/embertrain/artwork/icon-uiv2.1-v1.png"
     }
   ]
 }

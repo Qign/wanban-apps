@@ -40,7 +40,8 @@
         },
         "pad": "auto"
       },
-      "backPolicy": "internal"
+      "backPolicy": "internal",
+      "icon": "apps/plane/artwork/icon-uiv2.1-v1.png"
     }
   ]
 }
