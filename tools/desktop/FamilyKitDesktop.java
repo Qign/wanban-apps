@@ -73,7 +73,7 @@ public final class FamilyKitDesktop extends JPanel {
     }
     public static void main(String[] args){
         if(args.length>0&&args[0].equals("--smoke-test")){Context c=new Context(false);FamilyKitApp a=new FamilyKitApp(c);a.start(0);a.draw(new Canvas(),16);a.pause(17);a.resume(18);a.stop();System.out.println("FamilyKit desktop smoke passed");return;}
-        SwingUtilities.invokeLater(()->{FamilyKitDesktop panel=new FamilyKitDesktop();JFrame frame=new JFrame("家里有数 0.1.0 · 家庭工具箱本地试玩 · 方向+Enter / 点击 / Esc暂停");
+        SwingUtilities.invokeLater(()->{FamilyKitDesktop panel=new FamilyKitDesktop();JFrame frame=new JFrame("家里有数 0.1.1 · 家庭工具箱本地试玩 · 方向+Enter / 点击 / Esc暂停");
             frame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);frame.addWindowListener(new WindowAdapter(){public void windowClosed(WindowEvent e){panel.app.stop();System.exit(0);}});frame.setContentPane(panel);frame.pack();frame.setLocationRelativeTo(null);frame.setVisible(true);panel.requestFocusInWindow();});
     }
 }

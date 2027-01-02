@@ -50,8 +50,8 @@ public final class FamilyKitChecks {
         a=open(4);direction(a,54,"right",50);direction(a,50,"right",51);direction(a,51,"right",55);direction(a,55,"left",51);
         direction(a,52,"right",90);direction(a,52,"up",50);direction(a,55,"right",55);
         focus(a,55);key(a,"confirm");ok(a.tools.lotSize==16,"remote adds ten people");shot(a,"17-抽签快速调整人数");
-        key(a,"confirm");ok(a.tools.lotSize==26,"remote repeats explicit add ten");key(a,"confirm");ok(a.tools.lotSize==30&&!a.buttonEnabled(index(a,55))&&!a.buttonEnabled(index(a,51)),"add ten clamps at 30 and disables increases");
-        tap(a,54);ok(a.tools.lotSize==20,"subtract ten");tap(a,54);tap(a,54);ok(a.tools.lotSize==2&&!a.buttonEnabled(index(a,54))&&!a.buttonEnabled(index(a,50)),"subtract ten clamps at 2 and disables decreases");
+        key(a,"confirm");ok(a.tools.lotSize==26,"remote repeats explicit add ten");for(int n=0;n<8;n++)key(a,"confirm");ok(a.tools.lotSize==99&&!a.buttonEnabled(index(a,55))&&!a.buttonEnabled(index(a,51)),"add ten clamps at 99 and disables increases");
+        tap(a,54);ok(a.tools.lotSize==89,"subtract ten");while(a.tools.lotSize>2)tap(a,54);ok(a.tools.lotSize==2&&!a.buttonEnabled(index(a,54))&&!a.buttonEnabled(index(a,50)),"subtract ten clamps at 2 and disables decreases");
         tap(a,55);tap(a,52);String saved=a.tools.save();tap(a,55);
         ok(a.modal()==6&&a.tools.save().equals(saved)&&a.buttonAction(a.focus())==92,"bulk change with records defaults cancel without mutation");shot(a,"18-抽签改人数确认");key(a,"confirm");ok(a.tools.save().equals(saved),"cancel bulk change preserves exact draw");
         tap(a,55);tap(a,91);ok(a.tools.lotSize==22&&a.tools.lotCount==0&&a.tools.lotResult==0,"confirm bulk change clears draw history");
@@ -64,7 +64,7 @@ public final class FamilyKitChecks {
         a=open(3);tap(a,45);direction(a,92,"left",91);direction(a,91,"right",92);direction(a,92,"right",92);
     }
     public static void main(String[] args)throws Exception{
-        Context ctx=new Context(false);FamilyKitApp a=app(ctx);shot(a,"01-工具首页");int writes=ctx.writes;for(int i=0;i<30;i++)frame(a);ok(writes==ctx.writes,"idle frames do not write storage");
+        Context ctx=new Context(false);FamilyKitApp a=app(ctx);shot(a,"01-工具首页");ok(canvas.pixel(10,10)==tv.wanban.sdk.AppPalette.BACKGROUND,"uses SDK dark background");int writes=ctx.writes;for(int i=0;i<30;i++)frame(a);ok(writes==ctx.writes,"idle frames do not write storage");
         a.onKeyDown("confirm",now);a.onKeyDown("confirm",now);ok(a.screen()==0,"callback only queues");frame(a);ok(a.screen()==1&&!a.tools.timerRunning,"held confirm does not start timer after opening");a.releaseInputs();
         shot(a,"02-倒计时设置");tap(a,26);ok(a.tools.timerSeconds==300,"timer preset");tap(a,20);now+=5000;frame(a);ok(a.tools.remainingMs<=295000&&a.tools.remainingMs>294900,"timer elapsed");shot(a,"03-倒计时运行");
         key(a,"cancel");ok(a.modal()==1&&!a.tools.timerRunning&&a.focus()==1,"leave pauses and defaults cancel");shot(a,"04-离开倒计时确认");key(a,"confirm");ok(a.screen()==1&&a.modal()==0,"default confirm preserves timer");tap(a,20);a.pause(now+1000);long remaining=a.tools.remainingMs;now+=100000;a.resume(now);frame(a);ok(a.tools.remainingMs==remaining&&!a.tools.timerRunning,"host pause excludes background and needs manual resume");
@@ -78,7 +78,7 @@ public final class FamilyKitChecks {
         ctx=new Context(false);ctx.data.put(FamilyKitApp.SAVE_KEY,"broken");a=app(ctx);ok(ctx.writes==0,"invalid save not overwritten while idle");tap(a,12);tap(a,41);ok(new FamilyTools().restore(ctx.saveGet(FamilyKitApp.SAVE_KEY)),"new action replaces invalid save");
         spatialChecks();
         for(int screen=0;screen<=7;screen++){reachability(screen,false);if(screen>=1&&screen<=5)reachability(screen,true);}
-        a=open(3);a.tools.scoreA=a.tools.scoreB=999;a.tools.changed();frame(a);shot(a,"12-三位数记分");a=open(4);a.tools.setLotSize(30);for(int i=0;i<30;i++)a.tools.drawLot();frame(a);shot(a,"13-三十人抽签");
+        a=open(3);a.tools.scoreA=a.tools.scoreB=999;a.tools.changed();frame(a);shot(a,"12-三位数记分");a=open(4);a.tools.setLotSize(99);for(int i=0;i<99;i++)tap(a,52);frame(a);shot(a,"13-九十九人抽签");ok(!a.buttonEnabled(index(a,52)),"99-person complete disables draw");FamilyTools full=new FamilyTools();ok(full.restore(a.tools.save())&&full.lotCount==99,"99-person UI save restores full round");
         a=open(2);a.tools.watchMs=FamilyTools.MAX_WATCH_MS;a.tools.changed();frame(a);shot(a,"14-秒表上限");ok(Canvas.overflows==0,"all drawn text in canvas bounds");
         for(int screen:new int[]{0,2}){a=open(screen);if(screen==2)tap(a,30);for(int i=0;i<120;i++)frame(a);long[] durations=new long[360];for(int i=0;i<durations.length;i++){now+=16;long start=System.nanoTime();a.draw(canvas,now);durations[i]=System.nanoTime()-start;}Arrays.sort(durations);System.out.printf(java.util.Locale.ROOT,"Desktop AWT draw screen %d: median %.3f ms, p95 %.3f ms, max %.3f ms (not Android device measurements)%n",screen,durations[180]/1e6,durations[342]/1e6,durations[359]/1e6);}
         System.out.println("FamilyKit entry/input/render checks passed: "+checks);
