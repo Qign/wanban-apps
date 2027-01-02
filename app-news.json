@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "items": [
     {
+      "id": "tv.wanban.kitchenclash",
+      "version": "0.1.5",
+      "publishedAt": "2027-01-02T06:46:51Z",
+      "summary": "双人新增四种高低错层场地，落台后换层重生；单人扩为六关，加入梯架清盘、一锅三响和高低窗口。"
+    },
+    {
       "id": "tv.wanban.hexwar",
       "version": "0.1.2",
       "publishedAt": "2027-01-02T06:21:43Z",
@@ -18,12 +24,6 @@
       "version": "0.5.0",
       "publishedAt": "2027-01-02T02:13:28Z",
       "summary": "新增第一章关卡、章节进度与战役记录"
-    },
-    {
-      "id": "tv.wanban.kitchenclash",
-      "version": "0.1.4",
-      "publishedAt": "2027-01-02T01:38:08Z",
-      "summary": "新增站位阶段，双人对战加入血量与受击反馈"
     },
     {
       "id": "tv.wanban.cavetreasure",
