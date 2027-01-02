@@ -37,6 +37,8 @@ ENTRY_RE = re.compile(r"^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)+$")
 SDK_PREFIX = "Ltv/wanban/sdk/"
 
 MAX_PACKAGE_BYTES = 8 * 1024 * 1024
+MAX_UNPACKED_BYTES = 16 * 1024 * 1024
+MAX_PACKAGE_ENTRIES = 512
 HOST_SDK_VERSION = 1
 
 
@@ -210,6 +212,8 @@ def build_wba(app_name: str, entry: dict, dex_path: Path) -> Path:
     ) + "\n"
 
     out = ROOT / "apps" / entry["id"] / f"{entry['version']}.wba"
+    if out.exists():
+        fail(f"published version already exists, refusing to overwrite: {out}")
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".wba.tmp")
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -219,6 +223,12 @@ def build_wba(app_name: str, entry: dict, dex_path: Path) -> Path:
         if assets.is_dir():
             for file in sorted(p for p in assets.rglob("*") if p.is_file()):
                 zip_add(zf, "assets/" + file.relative_to(assets).as_posix(), file.read_bytes())
+    with zipfile.ZipFile(tmp, "r") as zf:
+        files = zf.infolist()
+        over_budget = len(files) > MAX_PACKAGE_ENTRIES or sum(f.file_size for f in files) > MAX_UNPACKED_BYTES
+    if over_budget:
+        tmp.unlink()
+        fail("package exceeds entry or unpacked-size budget")
     if tmp.stat().st_size > MAX_PACKAGE_BYTES:
         tmp.unlink()
         fail(f"package exceeds {MAX_PACKAGE_BYTES} bytes")
