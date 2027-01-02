@@ -4,7 +4,7 @@ import java.util.Random;
 
 /** Bounded, platform-independent tool state. A stopped session never advances time. */
 public final class FamilyTools {
-    public static final int MAX_TIMER_SECONDS=5999, MAX_SCORE=999, MAX_LAPS=8;
+    public static final int MAX_TIMER_SECONDS=5999, MAX_SCORE=999, MAX_LAPS=8, MAX_LOT_SIZE=99;
     public static final long MAX_WATCH_MS=359999990L;
     public static final int[] TARGETS={0,11,21,50,100};
     public static final String[] MEALS={"番茄鸡蛋面","土豆炖牛肉","香菇滑鸡饭","饺子","青椒肉丝","咖喱鸡饭","蒸鱼配米饭","西兰花炒虾仁","麻婆豆腐","香煎鸡腿","菌菇汤面","南瓜小米粥"};
@@ -13,7 +13,7 @@ public final class FamilyTools {
     public long remainingMs=900000,watchMs;
     public boolean timerRunning,watchRunning,timerDone;
     public final long[] laps=new long[MAX_LAPS];
-    public final int[] drawn=new int[30],dice=new int[4];
+    public final int[] drawn=new int[MAX_LOT_SIZE],dice=new int[4];
     private final int[] historyTeam=new int[64],historyValue=new int[64];
     private int historyCount;
     private long lastNow,displayTimer=-1,displayWatch=-1;
@@ -51,8 +51,8 @@ public final class FamilyTools {
     public boolean undo(){if(historyCount==0)return false;int i=--historyCount;if(historyTeam[i]==0)scoreA=historyValue[i];else scoreB=historyValue[i];changed();return true;}
     public void resetScores(){scoreA=scoreB=historyCount=0;changed();}
     public void cycleTarget(){targetIndex=(targetIndex+1)%TARGETS.length;changed();}
-    public void setLotSize(int size){int n=Math.max(2,Math.min(30,size));if(n!=lotSize){lotSize=n;resetLot();}}
-    public void resetLot(){lotCount=lotResult=0;for(int i=0;i<30;i++)drawn[i]=0;changed();}
+    public void setLotSize(int size){int n=Math.max(2,Math.min(MAX_LOT_SIZE,size));if(n!=lotSize){lotSize=n;resetLot();}}
+    public void resetLot(){lotCount=lotResult=0;for(int i=0;i<drawn.length;i++)drawn[i]=0;changed();}
     public int drawLot(){
         int left=lotSize-lotCount;if(left==0)return 0;int index=random.nextInt(left),value=0;
         for(int n=1;n<=lotSize;n++){boolean used=false;for(int j=0;j<lotCount;j++)if(drawn[j]==n){used=true;break;}if(!used&&index--==0){value=n;break;}}
@@ -69,26 +69,29 @@ public final class FamilyTools {
         for(int i=0;i<MEALS.length;i++)if((mealMask&(1<<i))!=0&&i!=skip&&n--==0){mealResult=i;changed();return i;}return -1;
     }
     public String save(){
-        StringBuilder s=new StringBuilder(512);s.append("FK1|").append(timerSeconds).append('|').append(remainingMs).append('|').append(timerDone?1:0).append('|').append(watchMs).append('|').append(scoreA).append('|').append(scoreB).append('|').append(targetIndex).append('|').append(lotSize).append('|').append(lotCount).append('|').append(lotResult).append('|').append(diceCount).append('|').append(diceRolls).append('|').append(mealMask).append('|').append(mealResult).append('|').append(lapCount);
+        StringBuilder s=new StringBuilder(512);s.append("FK2|").append(timerSeconds).append('|').append(remainingMs).append('|').append(timerDone?1:0).append('|').append(watchMs).append('|').append(scoreA).append('|').append(scoreB).append('|').append(targetIndex).append('|').append(lotSize).append('|').append(lotCount).append('|').append(lotResult).append('|').append(diceCount).append('|').append(diceRolls).append('|').append(mealMask).append('|').append(mealResult).append('|').append(lapCount);
         for(long lap:laps)s.append('|').append(lap);for(int n:drawn)s.append('|').append(n);for(int n:dice)s.append('|').append(n);
         return s.toString();
     }
     public boolean restore(String value){
         if(value==null||value.length()>2048)return false;
         try{
-            String[] p=value.split("\\|",-1);if(p.length!=58||!p[0].equals("FK1"))return false;
+            String[] p=value.split("\\|",-1);
+            boolean legacy=p.length==58&&p[0].equals("FK1");
+            if(!legacy&&(p.length!=127||!p[0].equals("FK2")))return false;
+            int storedLots=legacy?30:MAX_LOT_SIZE;
             FamilyTools candidate=new FamilyTools(new Random(0));int i=1;
             candidate.timerSeconds=integer(p[i++],1,MAX_TIMER_SECONDS);candidate.remainingMs=number(p[i++],0,candidate.timerSeconds*1000L);candidate.timerDone=integer(p[i++],0,1)==1;
             if(candidate.timerDone!=(candidate.remainingMs==0))return false;
             candidate.watchMs=number(p[i++],0,MAX_WATCH_MS);candidate.scoreA=integer(p[i++],0,999);candidate.scoreB=integer(p[i++],0,999);candidate.targetIndex=integer(p[i++],0,4);
-            candidate.lotSize=integer(p[i++],2,30);candidate.lotCount=integer(p[i++],0,candidate.lotSize);candidate.lotResult=integer(p[i++],0,candidate.lotSize);candidate.diceCount=integer(p[i++],1,4);candidate.diceRolls=integer(p[i++],0,999999);
+            candidate.lotSize=integer(p[i++],2,storedLots);candidate.lotCount=integer(p[i++],0,candidate.lotSize);candidate.lotResult=integer(p[i++],0,candidate.lotSize);candidate.diceCount=integer(p[i++],1,4);candidate.diceRolls=integer(p[i++],0,999999);
             candidate.mealMask=integer(p[i++],1,4095);candidate.mealResult=integer(p[i++],-1,11);if(candidate.mealResult>=0&&(candidate.mealMask&(1<<candidate.mealResult))==0)return false;
             candidate.lapCount=integer(p[i++],0,MAX_LAPS);long previous=0;for(int j=0;j<MAX_LAPS;j++){candidate.laps[j]=number(p[i++],0,candidate.watchMs);if(j<candidate.lapCount){if(candidate.laps[j]<previous)return false;previous=candidate.laps[j];}else if(candidate.laps[j]!=0)return false;}
-            int used=0;for(int j=0;j<30;j++){int n=integer(p[i++],0,candidate.lotSize);candidate.drawn[j]=n;if(j<candidate.lotCount){if(n==0||(used&(1<<(n-1)))!=0)return false;used|=1<<(n-1);}else if(n!=0)return false;}
+            boolean[] used=new boolean[MAX_LOT_SIZE+1];for(int j=0;j<storedLots;j++){int n=integer(p[i++],0,candidate.lotSize);candidate.drawn[j]=n;if(j<candidate.lotCount){if(n==0||used[n])return false;used[n]=true;}else if(n!=0)return false;}
             if(candidate.lotResult!=(candidate.lotCount==0?0:candidate.drawn[candidate.lotCount-1]))return false;
             for(int j=0;j<4;j++){candidate.dice[j]=integer(p[i++],0,6);if(j<candidate.diceCount&&candidate.diceRolls>0&&candidate.dice[j]==0)return false;if(candidate.diceRolls==0&&candidate.dice[j]!=0)return false;if(j>=candidate.diceCount&&candidate.dice[j]!=0)return false;}
             timerSeconds=candidate.timerSeconds;remainingMs=candidate.remainingMs;timerDone=candidate.timerDone;watchMs=candidate.watchMs;scoreA=candidate.scoreA;scoreB=candidate.scoreB;targetIndex=candidate.targetIndex;lotSize=candidate.lotSize;lotCount=candidate.lotCount;lotResult=candidate.lotResult;diceCount=candidate.diceCount;diceRolls=candidate.diceRolls;mealMask=candidate.mealMask;mealResult=candidate.mealResult;lapCount=candidate.lapCount;
-            System.arraycopy(candidate.laps,0,laps,0,8);System.arraycopy(candidate.drawn,0,drawn,0,30);System.arraycopy(candidate.dice,0,dice,0,4);
+            System.arraycopy(candidate.laps,0,laps,0,8);System.arraycopy(candidate.drawn,0,drawn,0,MAX_LOT_SIZE);System.arraycopy(candidate.dice,0,dice,0,4);
             historyCount=0;timerRunning=watchRunning=false;clockSet=false;changed();return true;
         }catch(IllegalArgumentException ex){return false;}
     }

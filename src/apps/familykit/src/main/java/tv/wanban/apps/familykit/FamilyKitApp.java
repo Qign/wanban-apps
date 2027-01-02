@@ -4,6 +4,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import tv.wanban.sdk.AppContext;
+import tv.wanban.sdk.AppPalette;
 import tv.wanban.sdk.GameApp;
 import tv.wanban.sdk.InputEvent;
 
@@ -11,7 +12,8 @@ import tv.wanban.sdk.InputEvent;
 public final class FamilyKitApp implements GameApp {
     public static final String SAVE_KEY="family.tools.v1";
     public static final int HOME=0,TIMER=1,WATCH=2,SCORE=3,LOT=4,DICE=5,MEAL=6,MENU=7;
-    private static final int BG=0xFFF3F0E8,PAPER=0xFFFFFDF7,INK=0xFF223E36,MUTED=0xFF647169,GREEN=0xFF345747,SAGE=0xFFDDE6D8,GOLD=0xFFEBD39C,LINE=0xFFD4D9CD,RED=0xFF9B453B;
+    private static final int BG=AppPalette.BACKGROUND,PAPER=AppPalette.SURFACE,INK=AppPalette.TEXT_PRIMARY,MUTED=AppPalette.TEXT_SECONDARY,GREEN=AppPalette.PRIMARY,SAGE=AppPalette.SURFACE_ELEVATED,GOLD=0xFF453723,LINE=AppPalette.OUTLINE,RED=AppPalette.ERROR;
+    private static final int ON_ACCENT=AppPalette.BACKGROUND,TEAM_GREEN=0xFF234C43,FOCUS_RING=AppPalette.TEXT_PRIMARY;
     private static final String[] NAMES={"倒计时","秒表","记分牌","抽个签","掷骰子","今天吃什么"};
     private static final String[] INTRO={"做饭、运动，时间刚刚好","开始、暂停，记下每一圈","两队对决，大屏看得清","谁先来？交给运气决定","桌游聚会，随手掷一点","纠结的晚饭，轻松做决定"};
     private static final String[] PRESETS={"煮面    5 分钟","午休    15 分钟","专注    25 分钟","运动    45 分钟"};
@@ -28,10 +30,11 @@ public final class FamilyKitApp implements GameApp {
     private final long[] queueTimes=new long[32];
     private final boolean[] held=new boolean[6];
     private final String[] lapLines=new String[8];
+    private final String[] drawnLabels=new String[FamilyTools.MAX_LOT_SIZE];
     private int screen,focus,count,qRead,qCount,modal,returnFocus,proposedLot,homeFocus,lastRevision=-1,savedRevision=-1,pointer=-1,pointerScreen,pointerModal;
     private float downX,downY;
     private boolean paused,dirty=true,pointerCancelled,restoreFailed;
-    private String timerText="15:00",watchText="00:00.0",scoreAText="0",scoreBText="0",targetText="",lotText="—",lotSummary="",drawnLine1="",drawnLine2="",diceSummary="",mealSummary="",modalTitle="",modalBody="",notice="",lastSaved,homeTimerHint="",scoreSubtitle="",diceSubtitle="",mealExtra="";
+    private String timerText="15:00",watchText="00:00.0",scoreAText="0",scoreBText="0",targetText="",lotText="—",lotSummary="",diceSummary="",mealSummary="",modalTitle="",modalBody="",notice="",lastSaved,homeTimerHint="",scoreSubtitle="",diceSubtitle="",mealExtra="";
     private int lapLinesCount;
     private long lastDraw;
 
@@ -61,8 +64,7 @@ public final class FamilyKitApp implements GameApp {
             scoreAText=Integer.toString(tools.scoreA);scoreBText=Integer.toString(tools.scoreB);
             targetText=FamilyTools.TARGETS[tools.targetIndex]==0?"目标：不限分":"目标："+FamilyTools.TARGETS[tools.targetIndex]+" 分";
             lotText=tools.lotResult==0?"?":Integer.toString(tools.lotResult);lotSummary="1 至 "+tools.lotSize+" 号 · 已抽 "+tools.lotCount+" / "+tools.lotSize;
-            StringBuilder one=new StringBuilder(),two=new StringBuilder();for(int i=0;i<tools.lotCount;i++){StringBuilder s=i<15?one:two;if(s.length()>0)s.append("  ·  ");s.append(tools.drawn[i]);}
-            drawnLine1=one.length()==0?"还没有抽签记录":one.toString();drawnLine2=two.toString();
+            for(int i=0;i<tools.lotCount;i++)drawnLabels[i]=Integer.toString(tools.drawn[i]);
             diceSummary=tools.diceRolls==0?"每颗骰子为 1—6 点":"本次合计 "+tools.diceTotal()+" 点 · 已掷 "+tools.diceRolls+" 次";
             mealSummary="预置家常菜 · 已选 "+tools.mealCount()+" / 12 道";
             homeTimerHint="倒计时已暂停，剩余 "+timerText;scoreSubtitle=targetText+" · 双方可自由加减分";diceSubtitle=tools.diceCount+" 颗六面骰 · 轻松开一局";mealExtra="……还有 "+(tools.mealCount()-4)+" 道";
@@ -87,9 +89,9 @@ public final class FamilyKitApp implements GameApp {
             button(42,"−1",988,442,1166,504,tools.scoreB>0);button(43,"+1",988,348,1166,410,tools.scoreB<999);
             button(44,"撤销上一分",74,588,320,646,tools.canUndo());button(45,"重新开始",342,588,588,646,true);button(46,targetText,610,588,912,646,true);button(BACK,"返回工具",934,588,1206,646,true);
         }else if(screen==LOT){
-            button(50,"−1 人",190,474,270,522,tools.lotSize>2);button(51,"+1 人",282,474,362,522,tools.lotSize<30);
+            button(50,"−1 人",190,474,270,522,tools.lotSize>2);button(51,"+1 人",282,474,362,522,tools.lotSize<FamilyTools.MAX_LOT_SIZE);
             button(52,tools.lotCount==tools.lotSize?"本轮已抽完":"抽一个号",74,558,432,620,tools.lotCount<tools.lotSize);button(53,"新的一轮",454,558,812,620,tools.lotCount>0);button(BACK,"返回工具",834,558,1206,620,true);
-            button(54,"−10 人",98,474,178,522,tools.lotSize>2);button(55,"+10 人",374,474,454,522,tools.lotSize<30);
+            button(54,"−10 人",98,474,178,522,tools.lotSize>2);button(55,"+10 人",374,474,454,522,tools.lotSize<FamilyTools.MAX_LOT_SIZE);
         }else if(screen==DICE){
             button(60,"− 颗数",74,558,284,620,tools.diceCount>1);button(61,"+ 颗数",306,558,516,620,tools.diceCount<4);button(62,"掷骰子",538,558,874,620,true);button(BACK,"返回工具",896,558,1206,620,true);
         }else if(screen==MEAL){button(70,tools.mealResult<0?"选一道晚饭":"再选一次",74,558,432,620,true);button(71,"管理候选菜",454,558,812,620,true);button(BACK,"返回工具",834,558,1206,620,true);}
@@ -121,7 +123,7 @@ public final class FamilyKitApp implements GameApp {
             case 30:tools.toggleWatch(now);break;case 31:tools.lap();break;case 32:ask(3,"清空秒表记录？","累计时间和最近计圈都会清零。");break;
             case 40:tools.adjustScore(0,-1);break;case 41:tools.adjustScore(0,1);break;case 42:tools.adjustScore(1,-1);break;case 43:tools.adjustScore(1,1);break;case 44:tools.undo();break;
             case 45:ask(4,"开始一场新比赛？","两队比分和本次撤销记录将清零；目标分数保持不变。");break;case 46:tools.cycleTarget();break;
-            case 50:case 51:case 54:case 55:proposedLot=Math.max(2,Math.min(30,tools.lotSize+(action==50?-1:action==51?1:action==54?-10:10)));if(tools.lotCount>0)ask(6,"调整人数并重新抽签？","人数将改为 "+proposedLot+" 人，本轮已抽号码将清空。");else tools.setLotSize(proposedLot);break;
+            case 50:case 51:case 54:case 55:proposedLot=Math.max(2,Math.min(FamilyTools.MAX_LOT_SIZE,tools.lotSize+(action==50?-1:action==51?1:action==54?-10:10)));if(tools.lotCount>0)ask(6,"调整人数并重新抽签？","人数将改为 "+proposedLot+" 人，本轮已抽号码将清空。");else tools.setLotSize(proposedLot);break;
             case 52:tools.drawLot();break;case 53:ask(5,"重新开始这一轮？","已抽号码将清空，所有号码重新加入。");break;
             case 60:tools.setDiceCount(tools.diceCount-1);break;case 61:tools.setDiceCount(tools.diceCount+1);break;case 62:tools.rollDice();break;
             case 70:tools.chooseMeal();break;case 71:open(MENU,0);break;case 112:tools.allMeals();break;
@@ -158,7 +160,7 @@ public final class FamilyKitApp implements GameApp {
         if(modal==0)for(int i=0;i<count;i++)drawButton(c,i,screen==HOME);
         String hint=notice.length()>0?notice:screen==HOME?"方向键 选择    ·    确认 打开    ·    返回 宿主暂停":"方向键 选择    ·    确认 操作    ·    返回 上一层";
         text(c,hint,74,690,18,notice.length()>0?RED:MUTED);
-        if(modal!=0){box(c,0,0,1280,720,0,0x880F211B);box(c,292,264,988,544,24,PAPER);text(c,modalTitle,334,328,32,INK);textFit(c,modalBody,334,382,610,21,MUTED);for(int i=0;i<count;i++)drawButton(c,i,false);}
+        if(modal!=0){box(c,0,0,1280,720,0,AppPalette.SCRIM);box(c,292,264,988,544,24,PAPER);outline(c,292,264,988,544,24,LINE,2);text(c,modalTitle,334,328,32,INK);textFit(c,modalBody,334,382,610,21,MUTED);for(int i=0;i<count;i++)drawButton(c,i,false);}
     }
     private void brand(Canvas c){box(c,74,46,114,86,11,GREEN);stroke(c,82,64,94,54,PAPER,2);stroke(c,94,54,106,64,PAPER,2);stroke(c,84,63,84,79,PAPER,2);stroke(c,104,63,104,79,PAPER,2);stroke(c,84,79,104,79,PAPER,2);text(c,"家里有数",132,78,28,INK);text(c,"家庭工具箱",1050,76,18,MUTED);}
     private void drawHome(Canvas c){
@@ -178,15 +180,16 @@ public final class FamilyKitApp implements GameApp {
         else for(int i=0;i<lapLinesCount;i++)text(c,lapLines[lapLinesCount-1-i],828,330+i*25,18,INK);
     }
     private void drawScore(Canvas c){
-        box(c,74,258,620,566,22,GREEN);box(c,660,258,1206,566,22,GOLD);text(c,"青队",104,306,28,PAPER);text(c,"橙队",690,306,28,INK);
-        textFit(c,scoreAText,112,454,264,132,PAPER);textFit(c,scoreBText,698,454,264,132,INK);
+        box(c,74,258,620,566,22,TEAM_GREEN);box(c,660,258,1206,566,22,GOLD);text(c,"青队",104,306,28,INK);text(c,"橙队",690,306,28,INK);
+        textFit(c,scoreAText,112,454,264,132,INK);textFit(c,scoreBText,698,454,264,132,INK);
         int target=FamilyTools.TARGETS[tools.targetIndex];if(target>0&&(tools.scoreA>=target||tools.scoreB>=target)){String s=tools.scoreA==tools.scoreB?"双方同分，继续比赛":tools.scoreA>tools.scoreB?"青队达到目标，可继续记分":"橙队达到目标，可继续记分";text(c,s,708,246,18,GREEN);}
     }
     private void drawLot(Canvas c){
-        box(c,74,258,480,534,22,GOLD);text(c,tools.lotCount==tools.lotSize?"本轮最后一位":"这一次，轮到",104,304,22,INK);text(c,lotText,176,444,124,INK);text(c,"号",338,444,28,INK);
+        box(c,74,258,480,534,22,GOLD);text(c,tools.lotCount==tools.lotSize?"本轮最后一位":"这一次，轮到",104,304,22,INK);textFit(c,lotText,142,444,184,124,INK);text(c,"号",350,444,28,INK);
         box(c,504,258,1206,534,22,PAPER);text(c,"本轮已抽 · 不会重复",534,304,26,INK);
-        textFit(c,drawnLine1,534,370,642,22,MUTED);textFit(c,drawnLine2,534,416,642,22,MUTED);
-        if(tools.lotCount==tools.lotSize)text(c,"全部抽完啦，开始新的一轮吧。",534,488,23,GREEN);
+        if(tools.lotCount==0)text(c,"还没有抽签记录",534,370,22,MUTED);
+        else for(int i=0;i<tools.lotCount;i++)text(c,drawnLabels[i],534+(i%11)*58,335+(i/11)*19,18,MUTED);
+        if(tools.lotCount==tools.lotSize)text(c,"全部抽完啦，开始新的一轮吧。",534,518,19,GREEN);
     }
     private void drawDice(Canvas c){
         box(c,74,258,1206,534,22,SAGE);
@@ -205,10 +208,10 @@ public final class FamilyKitApp implements GameApp {
         if(home){if(i==focus)outline(c,left[i]-5,top[i]-5,right[i]+5,bottom[i]+5,24,GREEN,3);return;}
         boolean selected=i==focus,active=enabled[i];int bg=selected&&active?GREEN:PAPER;
         box(c,left[i],top[i],right[i],bottom[i],18,bg);
-        if(selected&&active){outline(c,left[i]-4,top[i]-4,right[i]+4,bottom[i]+4,22,PAPER,7);outline(c,left[i]-4,top[i]-4,right[i]+4,bottom[i]+4,22,GREEN,2);}
-        textCentered(c,labels[i],(left[i]+right[i])/2,(top[i]+bottom[i])/2+8,22,!active?MUTED:selected?PAPER:INK);
+        if(selected&&active){outline(c,left[i]-4,top[i]-4,right[i]+4,bottom[i]+4,22,FOCUS_RING,7);outline(c,left[i]-4,top[i]-4,right[i]+4,bottom[i]+4,22,GREEN,2);}
+        textCentered(c,labels[i],(left[i]+right[i])/2,(top[i]+bottom[i])/2+8,22,!active?AppPalette.TEXT_MUTED:selected?ON_ACCENT:INK);
         if(screen==MENU&&modal==0&&actions[i]>=100&&actions[i]<112){
-            float x=left[i]+22,y=(top[i]+bottom[i])/2-9;int color=selected?PAPER:INK;outline(c,x,y,x+18,y+18,3,color,2);
+            float x=left[i]+22,y=(top[i]+bottom[i])/2-9;int color=selected?ON_ACCENT:INK;outline(c,x,y,x+18,y+18,3,color,2);
             if((tools.mealMask&(1<<(actions[i]-100)))!=0){stroke(c,x+4,y+9,x+8,y+13,color,2);stroke(c,x+8,y+13,x+15,y+5,color,2);}
         }
         if(!active)stroke(c,left[i]+20,bottom[i]-8,right[i]-20,bottom[i]-8,LINE,2);
